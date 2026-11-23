@@ -9,10 +9,11 @@ données, jamais par sa mécanique) :
     Dépenses_t = Dépenses_{t-1} × (1 + g_vol,t) × (1 + π_idx,t)
 
 - ``g_vol,t`` : croissance en VOLUME, moyenne des taux réels par catégorie
-  (rythme de l'année civile, ruptures datées de ``depense/rythmes.py``, +
-  ajustements sectoriels ; plus aucun supplément daté selon l'année depuis le
-  19/11/2026, plus de facteur de conjoncture depuis le 22/11/2026) pondérée
-  par les parts courantes (base × facteur cumulé).
+  (rythme de l'année civile, ruptures datées de ``depense/rythmes.py`` ;
+  seul ajustement restant : plancher de 0,1 % du rythme de ``collectivites``
+  dès l'année 5 ; plus aucun supplément daté depuis le 19/11/2026, plus de
+  règle de la transition ni de facteur de conjoncture depuis le 22/11/2026)
+  pondérée par les parts courantes (base × facteur cumulé).
 - ``π_idx,t`` : indexation mixte — ``INDEXATION_DEPENSES_INFLATION_PASSEE`` (~54 %)
   de la dépense suit l'inflation PASSÉE (pensions, prestations revalorisées
   sur N−1 : réalité institutionnelle française, FIPECO), le solde suit le
@@ -167,11 +168,11 @@ class ExpendituresMixin:
                 # de la santé (+0,1 point par an des années 3 à 7) et de la
                 # dépendance (+0,3 point dès l'année 5) sont retirés
                 # (arbitrage du mainteneur du 19/11/2026) : rien ne s'ajoute
-                # au rythme d'une ligne selon l'année.
+                # au rythme d'une ligne selon l'année. La règle sans source de
+                # la transition écologique (rythme × 1,5 jusqu'à l'année 5, puis
+                # × 0,5) est retirée (arbitrage du mainteneur du 22/11/2026).
                 if category == 'collectivites' and year >= 5:
                     real_growth = max(real_growth, 0.001)
-                elif category == 'transition_eco':
-                    real_growth *= 1.5 if year <= 5 else 0.5
 
                 # Le facteur de conjoncture sans source (croissance en volume
                 # × 0,90 sous un écart de production de −2 %, × 1,02 au-dessus

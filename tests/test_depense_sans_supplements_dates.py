@@ -12,15 +12,15 @@ Mesure : un pas de ``calculate_expenditures`` depuis l'état de départ
 1 + rythme de l'année, quelle que soit l'année simulée.
 
 Hors du test : ``chomage`` (son facteur suit le taux de chômage, il n'a pas de
-rythme) et ``transition_eco`` (règle × 1,5 / × 0,5 selon l'année, retirée par
-un commit à part, tests/test_depense_transition_sans_regle.py).
+rythme). ``transition_eco`` y est depuis le retrait de sa règle × 1,5 / × 0,5
+(22/11/2026, tests/test_depense_transition_sans_regle.py).
 """
 import pytest
 
 from budget_simulator.depense import rythmes
 from budget_simulator.simulator import BudgetSimulatorV45
 
-HORS = {'chomage', 'transition_eco'}
+HORS = {'chomage'}
 
 
 def rythme_de_l_annee(sim, ligne, year):
