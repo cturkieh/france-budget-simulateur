@@ -370,8 +370,9 @@ OUTPUT_GAP_RAPPEL = 0.2
 
 # === RÉGIMES CONJONCTURELS — transition CONTINUE (v0.6.7, lot 3b) ===
 # Chaque dépendance du moteur à la conjoncture (multiplicateurs récession /
-# expansion / ZLB, dépenses en volume, inflation déflation / tensions, hystérèses
-# du chômage et du potentiel) passe par un POIDS de régime w ∈ [0 ; 1] : rampe
+# expansion / ZLB, hystérèses du chômage et du potentiel ; jusqu'à v0.9.1 aussi
+# les dépenses en volume et l'inflation déflation / tensions, retirées par la
+# vague du 23/11/2026) passe par un POIDS de régime w ∈ [0 ; 1] : rampe
 # linéaire centrée sur le seuil historique (w = 0,5 au seuil), nulle à seuil − h,
 # pleine à seuil + h (engine/_regimes.py). Jusqu'en v0.6.6 c'étaient des MARCHES :
 # une variation infinitésimale d'un paramètre déplaçait la dette 2035 de 0,2 à
@@ -389,11 +390,14 @@ OUTPUT_GAP_RAPPEL = 0.2
 #    seuil −2 % ; arbitrage de la session, 07/10/2026) ;
 #  - ±0,5 pt sur la croissance : avec ±1 pt, la zone du seuil +2 % commencerait à
 #    +1 % et engloberait la croissance NORMALE (0,9-1,2 % au statu quo) ;
-#  - ±0,3 pt sur l'inflation (plancher accommodant BCE à 0,8 %, engine/inflation.py) :
-#    l'ancienne marche faisait REMONTER π de 0,80 à 1,04 % ; étalé sur ±0,2 pt la
-#    règle resterait décroissante par endroits, ±0,3 pt est la plus petite valeur
-#    ronde qui la garde croissante avec marge (pente minimale +0,15), et la zone
-#    0,5-1,1 % reste sous l'inflation la plus basse du statu quo (1,34 %).
+#  - ±0,3 pt sur l'inflation : SANS LECTEUR depuis le 23/11/2026 (règle monétaire
+#    du moteur retirée, engine/inflation.py, « RETIRÉ ») ; constante gardée en
+#    attendant son retrait, aucun calcul ne la lit. Historique : elle étalait le
+#    plancher accommodant de 0,8 % ; l'ancienne marche faisait REMONTER π de 0,80
+#    à 1,04 % ; étalé sur ±0,2 pt la règle restait décroissante par endroits,
+#    ±0,3 pt était la plus petite valeur ronde qui la gardait croissante avec
+#    marge (pente minimale +0,15), la zone 0,5-1,1 % restant sous l'inflation la
+#    plus basse du statu quo d'alors (1,34 %).
 REGIME_DEMI_LARGEUR_ECART = 0.01
 REGIME_DEMI_LARGEUR_CROISSANCE = 0.005
 REGIME_DEMI_LARGEUR_INFLATION = 0.003
@@ -489,14 +493,15 @@ MULT_BAISSE_IMPOTS = 0.674    # 0,35 → 0,455 → 0,63 → 0,615 (= k hausse) :
                               # mécanique du retrait (pas un recalage sur une nouvelle cible).
 TAUX_PRELEVEMENTS_AUTOFINANCEMENT = 0.51  # recettes/PIB du moteur : seuil d'autofinancement = 1 / 0,51
 
-# BCE_PLANCHER_ACCOMMODANT : seuil bas de la règle monétaire du moteur, pendant
-# symétrique de BCE_CIBLE_INFLATION (seuil haut) — nommé en v0.6.1 pour que la
-# règle monétaire ne porte plus un seuil en littéral quand l'autre est une
-# constante. Valeur INCHANGÉE. Enjeu mesuré : sous ce seuil le plancher tire
-# l'inflation vers la tendancielle, et en v0.6.0 il se déclenchait DÈS
-# L'ANNÉE 1 du statu quo (0,725 % pré-garde → 0,95 % publiée) : la calibration
-# était portée par un clip. tests/test_phillips_v061.py vérifie désormais que
-# les deux garde-fous restent INERTES en statu quo.
+# BCE_PLANCHER_ACCOMMODANT : SANS LECTEUR depuis le 23/11/2026 — la règle
+# monétaire du moteur est retirée (arbitrage du mainteneur du 18/11/2026,
+# engine/inflation.py, « RETIRÉ ») ; constante gardée en attendant son retrait,
+# aucun calcul ne la lit. Historique : seuil bas de cette règle, pendant de
+# BCE_CIBLE_INFLATION (seuil haut), nommé en v0.6.1 ; sous ce seuil le plancher
+# tirait l'inflation vers la tendancielle, et en v0.6.0 il se déclenchait DÈS
+# L'ANNÉE 1 du statu quo (0,725 % pré-garde → 0,95 % publiée). Le test qui
+# vérifiait les deux garde-fous inertes en statu quo est remplacé
+# (tests/test_phillips_v061.py : la règle n'a plus aucun lecteur).
 BCE_PLANCHER_ACCOMMODANT = 0.008  # 0,8 % — seuil de la politique monétaire accommodante
 # --- Traînée de dette (Kumar & Woo 2010, IMF WP/10/174 ; effet d'OFFRE depuis
 # v0.6.7 B3, engine/growth.py) — source unique (v0.6.7, lot 3b ; était un
@@ -674,10 +679,13 @@ FP_TAUX_NON_REMPLACEMENT_MAX = 0.67
 #   TAXE (mesure explicite), jamais en taux global.
 
 # === CIBLE D'INFLATION BCE ===
-# Seuil ET point d'ancrage du rappel monétaire restrictif (engine/inflation.py) :
-# au-dessus de la cible, la BCE freine (blend 50/50 vers la cible). Source :
-# cible symétrique 2 % BCE (revue stratégique 2021). Refonte 2026-06 : sert de
-# GARDE-FOU de surchauffe (l'ancien seuil 2,3 % en faisait un thermostat).
+# SANS LECTEUR depuis le 23/11/2026 : le rappel monétaire du moteur est retiré
+# (arbitrage du mainteneur du 18/11/2026, engine/inflation.py, « RETIRÉ ») ;
+# constante gardée en attendant son retrait, aucun calcul ne la lit. Source de la
+# valeur : cible symétrique 2 % de la BCE (revue stratégique 2021), qui porte sur
+# l'inflation de la zone euro. Historique : jusqu'à v0.9.1, seuil et point
+# d'ancrage du rappel (au-dessus, blend 50/50 vers la cible) ; refonte 2026-06 :
+# garde-fou de surchauffe (l'ancien seuil 2,3 % en faisait un thermostat).
 BCE_CIBLE_INFLATION = 0.020
 
 # === ÉLASTICITÉ DES PRÉLÈVEMENTS OBLIGATOIRES AU PIB NOMINAL ===
@@ -2349,11 +2357,19 @@ def fraude_budget_saturant_md_eur(phasing: float, asu_ph: float = 0.0) -> float:
 # Contrat DISTINCT de l'ex-INDEXATION_BASELINE_RATIO (qui chiffrait la protection des
 # REVENUS DES MÉNAGES pour le pouvoir d'achat, assiette 1 380 Md€ de revenus) :
 # celui-ci chiffre la part de la DÉPENSE PUBLIQUE (assiette 1 649 Md€ de
-# primaire) revalorisée sur l'inflation de l'année PRÉCÉDENTE — pensions
-# (révalo légale sur l'IPC passé), prestations, bases forfaitaires (FIPECO :
-# ~500 Md€ indexés de droit + indexation de fait). Même valeur 0,54 par
-# coïncidence de calibration 2026-06 : un recalibrage de l'un NE DOIT PAS
-# entraîner l'autre silencieusement (revue type-design 2026-06-10).
+# primaire) qui suit l'inflation de l'année PRÉCÉDENTE ; le solde (0,46) suit
+# celle de l'année même. Le 0,54 est une CALIBRATION (refonte de juin 2026),
+# pas un chiffre lu dans une source. La fiche FIPECO « L'impact de l'inflation
+# sur le déficit public » (08/04/2026, § B.1), longtemps citée ici, ne le fonde
+# pas : elle compte environ 500 Md€ de prestations sociales indexées, de droit
+# ou de fait, soit environ 30 % de cette assiette ; citation retirée comme
+# fondement (arbitrage du mainteneur du 21/11/2026). Même valeur 0,54 que
+# l'ex-INDEXATION_BASELINE_RATIO par coïncidence de calibration : un
+# recalibrage de l'un NE DOIT PAS entraîner l'autre silencieusement (revue
+# type-design 2026-06-10). Équation gardée telle quelle (arbitrage du 21/11/2026,
+# « option C ») : les salaires publics suivent eux aussi les prix, en un an
+# environ, sans qu'aucun texte l'impose (limite déclarée dans METHODOLOGIE,
+# « Salaires publics et prix »).
 # Consommée par engine/expenditures.py (π_idx, refonte assemblage temporel).
 INDEXATION_DEPENSES_INFLATION_PASSEE = 0.54
 

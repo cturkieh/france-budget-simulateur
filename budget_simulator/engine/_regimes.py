@@ -39,6 +39,7 @@ def poids_recession(output_gap: float, unemployment_gap: float) -> float:
 
 
 def poids_expansion(output_gap: float, unemployment_gap: float) -> float:
-    """Ex-« gap > 2 % ET écart de chômage < −1 pt » (multiplicateurs, et
-    tensions inflationnistes : même condition)."""
+    """Ex-« gap > 2 % ET écart de chômage < −1 pt » (multiplicateurs seuls ;
+    jusqu'à v0.9.1, même condition pour le régime « tensions » de l'inflation,
+    retiré le 23/11/2026, ``engine/inflation.py``)."""
     return min(au_dessus(output_gap, 0.02), en_dessous(unemployment_gap, -0.01))
