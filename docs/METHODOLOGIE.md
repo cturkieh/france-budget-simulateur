@@ -197,7 +197,7 @@ le 07/11/2026).
    hérite de rien, le handler lit ses défauts pour les paramètres absents, comme en mode
    historique, car ajouter une clé du droit pourrait masquer le mode choisi. Quand un paramètre
    posé vaut le budget voté mais diffère du réajusté, un avis le signale dans `report.warnings`
-   (« defense.budget : 57 imposé (budget voté), annule le réajustement 2026 (58) ») ; le
+   (« defense.budget : 57,3 imposé (budget voté), annule le réajustement 2026 (58) ») ; le
    résultat reste valide. Jusqu'en v0.7.1, un « pont » traitait une valeur égale au voté comme
    non touchée et lui substituait le réajusté, sans le signaler. Le fichier du droit en vigueur reste le budget
    VOTÉ ; le scénario « Budget 2026 voté, réajusté sur l'exécution 2026 » de l'application est ce droit réajusté,
@@ -205,7 +205,7 @@ le 07/11/2026).
 
 | Levier | Voté → réajusté | Motif (source dans le fichier) |
 |---|---|---|
-| `defense.budget` | 57 → 58 Md€ | crédits de la loi de programmation militaire exécutés à 58 Md€ |
+| `defense.budget` | 57,3 → 58 (crédits 57,1 → 57,8 Md€) | +0,7 Md€ de crédits de paiement ouverts sur la mission « Défense » par le projet de loi de finances de fin de gestion pour 2026 (n° 3434, état B) ; sur l'échelle « budget − 58 » du curseur, 58 suit la trajectoire votée, qui porte en 2026 l'exécuté (57,1 + 0,7 = 57,8), et 57,3 = 57,1 − 57,8 + 58 est le voté de 2026 de la loi n° 2026-791 (art. 3) ; l'avis du HCFP n° HCFP-2026-6 (tableau 2) arrondit à l'unité : 57 → 58 |
 | `sante.franchise_participation_taux` | 100 → 120 % | hausse des plafonds des franchises décidée en 2026, environ 0,3 Md€ |
 | `is_exceptionnel_tge.montant` | 7,3 → 6,8 Md€ | rendement de la surtaxe révisé de −0,5 Md€ en comptabilité nationale |
 
@@ -232,6 +232,10 @@ Sources et dates de chaque valeur : dans le fichier. Décomposition publiée par
 | Chômage | 7,82 % | 8,3 % | +0,48 point |
 | Solde | −5,78 % du PIB | −5,5 % | réajustements −1,2 Md€, puis résidu +8,4 Md€ de recettes |
 | Dette | 119,04 % du PIB | 119,4 % | ajustement stock-flux de +11,1 Md€ |
+
+<!-- À MESURER (temps 2) : tableau ci-dessus, lignes Solde et Dette (réajustements −0,9 Md€ attendus depuis le
+57,3 du droit en vigueur, résidu, stock-flux), et la phrase « déficit 2027 / dette 2027 / croissance 2027 » ci-dessous. -->
+
 
 Le solde « modèle » est celui du moteur avec les réajustements et le déflateur injecté. Même
 après eux, le moteur reste plus pessimiste que la dernière prévision officielle : le résidu est
@@ -533,7 +537,11 @@ Toutes les lignes suivent en plus les prix (indexation mixte, § « Assemblage d
 
 **La loi de programmation militaire dans la base** (arbitrage du mainteneur du 22/11/2026). La base suit
 la loi n° 2026-791 du 16 août 2026, article 3 : crédits de paiement de la mission « Défense » de 57,1 /
-63,3 / 69,5 / 72,6 / 75,7 Md€ de 2026 à 2030, en euros courants, contre 50,5 en 2025. La ligne défense
+63,3 / 69,5 / 72,6 / 75,7 Md€ de 2026 à 2030, en euros courants, contre 50,5 en 2025. **2026 est pris à
+l'exécuté**, 57,8 Md€ : les 57,1 de la loi plus 0,7 Md€ de crédits de paiement ouverts sur la mission
+« Défense » par le projet de loi de finances de fin de gestion pour 2026 (n° 3434 du 04/11/2026, exposé des
+motifs et état B : 700 000 000 €) ; ce dépassement est compté en 2026 seulement, la loi dès 2027
+(arbitrage du mainteneur du 23/11/2026). La ligne défense
 porte déjà la dépense de 2025 : seules les hausses sur 2025 s'y ajoutent, chaque année ramenées aux prix
 de 2025 par l'indice des dépenses. Hors de la loi, la ligne n'a pas de rythme propre (0 % hors prix).
 Après 2030, dernière année de la loi, le volume reste stable : c'est une **hypothèse du simulateur**.
@@ -546,11 +554,12 @@ laquelle seules les hausses sont reprises.
 `defense.budget` vaut 58 Md€ par défaut : un programme à 58 suit la loi et n'ajoute rien. Chaque milliard
 au-dessus s'ajoute à la loi, chaque année ; chaque milliard en dessous s'en retranche. Bornes inchangées
 [40 ; 70] : 40 = 18 Md€ sous la loi, 70 = 12 au-dessus. Un programme qui dit autre chose que la loi
-(la suivre, la compléter, rester au niveau actuel) s'encode d'après ce qu'il écrit. **Limite** : 58 est
-le montant exécuté en 2026 (avis du HCFP n° HCFP-2026-6, tableau 2 : 57 → 58 Md€), alors que la loi dit
-57,1 pour 2026 ; la base porte la loi, l'écart d'exécution de 2026 n'est pas dans la trajectoire. Un
-programme à 58 n'a plus d'impact défense : la ligne « défense » disparaît de ses impacts publiés par
-année.
+(la suivre, la compléter, rester au niveau actuel) s'encode d'après ce qu'il écrit. 58 = suivre la
+trajectoire votée, qui porte en 2026 l'exécuté (57,8 Md€, ci-dessus) ; l'avis du HCFP n° HCFP-2026-6
+(tableau 2) arrondit cette exécution à l'unité (57 → 58 Md€). Le droit en vigueur non réajusté vaut 57,3
+sur la même échelle (les 57,1 votés : 57,1 − 57,8 + 58) ; le réajustement de l'atterrissage 2026 lui ajoute
+les 0,7 Md€ de fin de gestion. Un programme à 58 n'a plus d'impact défense : la ligne « défense » disparaît
+de ses impacts publiés par année.
 
 **La contribution à l'Union européenne** (arbitrage du mainteneur du 22/11/2026). Elle est une partie
 nommée de la ligne « autres » (22,983 Md€ en 2025, Eurostat, opération D76 des administrations
@@ -656,6 +665,10 @@ la fait rougir (`tests/test_baseline_properties.py`). Mesure du moteur, statu qu
 dépenses primaires : 1,37 / 1,26 / 1,18 / 1,02 / 1,02 % de 2026 à 2030, dans la fourchette ; puis 0,75 / 0,75 /
 0,74 / 0,76 / 0,76 % de 2031 à 2035, sous la fourchette qui valait jusque-là pour toutes les années : c'est
 l'effet attendu d'une base qui ne prolonge que le voté.
+
+<!-- À MESURER (temps 2) : série 2026-2035 ci-dessus. Depuis la défense de 2026 à l'exécuté (57,8), 2026 a été
+mesuré à 1,4095 %, au-dessus du plafond de 1,4 % (garde de propriété rouge, à trancher, pas à élargir). -->
+
 
 ### Calibrage sur Projections Officielles (historique, v3.0)
 
@@ -3641,8 +3654,13 @@ BAISSAIT le taux), terme calendaire, falaise +100 pb (vecu 2024-2026 : +21 pb).
 **Prime d'effort budgetaire** : 20 pb par point de PIB d'effort (FMI WEO
 oct. 2010 ch. 3 ; Furceri et al. 2025 ; Laubach 2009 ; vecu France 2024-2026 :
 15-21 pb), amplifiee par la dette au-dela de 90 % (ACL), continue, symetrique
-jusqu'aux plafonds — plafond de bonus -45 pb (mission IGF 07/2026, encadre 4),
-cap de malus +60 pb (~2x le pic France 2024-2026). Limitation assumee :
+jusqu'aux plafonds — **remise plafonnée à 40 pb** (mission IGF 07/2026, encadré 4 :
+« La mission pose l'hypothèse favorable que l'engagement dans une stratégie de
+consolidation pourrait conduire à une baisse des taux de l'ordre de 0,4 %, à 3,3 % » ;
+arbitrage du mainteneur du 23/11/2026, au lieu de 45 pb), cap de malus +60 pb
+(~2x le pic France 2024-2026). La pénalité de 60 pb, la pente de 20 pb par point
+d'effort et l'amplification par la dette sont des **choix du moteur** : la mission
+ne donne que le plafond de la remise. Limitation assumee :
 `effort_budgetaire` est un NIVEAU d'effort vs baseline, pas un flux annuel —
 le cumul partiel avec le deplacement le long de la courbe de dette est borne
 par ces plafonds (cf. choix de design).
@@ -3656,7 +3674,7 @@ ainsi de 2,2 % vers ~3,1 % en 2030, comme dans le tendanciel officiel.
 **Fait non reproduit (documente)** : la Grece (dette ~143 %) emprunte en 2026
 MOINS cher que la France — les marches pricent la trajectoire ANTICIPEE, pas
 le ratio courant. Une courbe assise sur le ratio courant ne peut pas
-reproduire ce fait ; le plafond de bonus -45 pb (source mission) prime.
+reproduire ce fait ; le plafond de remise de 40 pb (source mission) prime.
 
 ### Inflation et Courbe de Phillips
 

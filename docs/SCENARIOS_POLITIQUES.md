@@ -77,7 +77,7 @@ convention. Aucune des cinq lignes ci-dessous ne change une valeur : elles la qu
 | `is_exceptionnel_tge = 0` (contribution due pour 2026) | Contribution exceptionnelle sur les bénéfices des grandes entreprises : le moteur la compte pour **6,8 Md€ en 2026** (réajustement sur l'exécution 2026, après la révision de −0,5 Md€ relevée par le HCFP, avis HCFP-2026-6 § 33c). Votée pour les deux premiers exercices clos à compter du 31 décembre 2025 (loi 2026-103, art. 12), elle n'est pas reconduite : 0 à partir de 2027, tant qu'aucune loi de finances pour 2027 n'est votée. Le projet de loi de finances pour 2027, qui la prorogeait, a été considéré comme rejeté par l'Assemblée nationale le 4 novembre 2026 (T.A. n° 362). Dans le moteur, c'est une valeur datée du droit en vigueur ; le scénario porte la valeur de 2028, premier budget du mandat. |
 
 **Réajustement sur l'exécution 2026 (08/11/2026, v0.7.2).** Le scénario porte le budget voté
-RÉAJUSTÉ, égal au point de départ du mode cadre : défense 58 Md€ (57 votés), franchises médicales
+RÉAJUSTÉ, égal au point de départ du mode cadre : défense 58 (57,3 votés sur l'échelle du curseur : 57,1 Md€ de la loi, 57,8 exécutés), franchises médicales
 120 % (100 % votés) ; la surtaxe d'impôt sur les sociétés, comptée pour 6,8 Md€ en 2026,
 s'arrête dès 2027 (valeur datée du droit en vigueur, moteur v0.8.1). Sources et montants :
 `budget_simulator/data/atterrissage_observe.json` (bloc `reajustements_droit_en_vigueur`) ; garde :
