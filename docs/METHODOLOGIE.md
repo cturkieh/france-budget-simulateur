@@ -3227,6 +3227,13 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > sorties du moteur (deux décimales), s'y ajoutent un ex æquo nouveau au 6ᵉ rang de croissance et un ex æquo au 6ᵉ
 > rang de chômage ; à une décimale, comme le site, l'ex æquo du 5ᵉ rang de déficit se départage, la croissance
 > compte un ex æquo à trois au 6ᵉ rang et l'ex æquo du 9ᵉ rang de chômage se départage.
+> **Sur la vague du moteur de novembre 2026** (mesure du moteur, même comparaison : part investie à 0 contre la part
+> retenue), en pleine précision : en dette 2032, deux programmes échangent les 6ᵉ et 7ᵉ rangs ; en déficit 2032, le
+> budget 2026 voté et un programme échangent les 5ᵉ et 6ᵉ rangs ; en chômage 2032, trois rangs bougent (le budget voté
+> du 7ᵉ au 6ᵉ, un programme du 6ᵉ au 8ᵉ, un autre du 8ᵉ au 7ᵉ) ; croissance, pouvoir d'achat, compétitivité et Gini :
+> aucun rang ne change. À une décimale, comme le site : un programme passe du 7ᵉ au 6ᵉ rang de dette ; un autre du
+> 5ᵉ au 6ᵉ rang de déficit et du 6ᵉ au 7ᵉ de pouvoir d'achat ; en croissance, deux programmes bougent (du 5ᵉ au 6ᵉ et
+> du 7ᵉ au 6ᵉ, ex æquo) ; chômage, compétitivité et Gini : aucun rang ne change.
 
 **Transferts symétriques en signe (v0.6.7, lot 3b — réfuteur macro).** Gechert (2015) classe par INSTRUMENT, pas par signe : une COUPE de transfert (`TRANSFER_MEASURES` hors SMIC, multiplié sur son solde net) prend désormais le même coefficient que la hausse (k = 0,71). Jusqu'ici elle prenait celui de la coupe générique, atténué ÷1,10 « confiance » : couper 1 % du PIB de pensions coûtait 0,707 point de PIB à 4 ans quand la hausse en rapportait 0,653 (+8,2 %). Déplace la dette 2035 des seuls programmes qui coupent des transferts (IM Compétitivité −0,12, Horizons −0,11, Renaissance −0,05, LR −0,04, IM Rabot −0,02 pt). **Asymétrie résiduelle déclarée jusqu'à v0.8.1** : en moteur complet, la coupe coûtait encore 4,4 % de plus que la hausse ne rapportait ; c'était l'éviction (« crowding-out »), qui réduisait l'effet des seules expansions financées par la dette au-delà de 100 % du PIB sans « crowding-in » symétrique pour les consolidations (éviction neutralisée : 0,9 %). Éviction retirée au lot 1 (15/11/2026) : 0,1 %, verrouillé à 1 % par `tests/test_symetrie_transferts_v067.py`.
 (Correction du lot 5 : la symétrie de signe n'est pas un résultat de Gechert 2015, qui classe par instrument et ne teste pas le signe ; c'est une convention du mainteneur, pour toutes les familles. Limite déclarée : encadré « Dépense courante symétrique en signe ».)
@@ -3425,8 +3432,10 @@ cadre (médiane des dix programmes publiés, machine de développement), soit ×
   propres à chaque canal ; à instruire avec ces délais.
 - **Domaine de la croissance dès la première année** : l'effet de la première année arrivant l'année du budget, la
   croissance peut dépasser +2,5 % (`CROISSANCE_FILET_MAX`, borne de validité des multiplicateurs linéaires) cette
-  année-là. En mode historique (non publié), deux des dix programmes publiés en sortent dès leur première année
-  (2026), contre un seul, la deuxième année, avant ce lot ; en mode cadre (publié), aucun. Depuis le retrait de
+  année-là. En mode historique (non publié), un seul des dix programmes publiés en sort dès sa première année
+  (2026), depuis la vague du moteur de novembre 2026 (relu dans les photos de référence : 3,58 % ; le second
+  programme qui en sortait est redescendu sous la borne, à 2,06 % au lieu de 2,78 %) ; avant la vague, deux en
+  sortaient dès 2026, et avant ce lot, un seul, la deuxième année ; en mode cadre (publié), aucun. Depuis le retrait de
   l'écrêtage (arbitrage du mainteneur du 16/11/2026), un avis le signale et la hausse et la baisse d'un même gros
   choc restent en miroir (`tests/test_symetrie_depense_courante.py`) ; jusque-là, le filet les en écartait de la
   part écrêtée exactement.
