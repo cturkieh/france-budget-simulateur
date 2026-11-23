@@ -103,9 +103,20 @@ def test_v2_02_colonne_potentiel_total_2030_est_le_potentiel_consomme():
     # potentiel consommé 1,227719. Pile d'intégration (lot 2 puis lot 6 entier) :
     # croissance 1,282173, gap 0,149757, potentiel consommé 1,228071 ; le potentiel
     # préparé pour 2031 diffère (1,186554) : le test garde son pouvoir.
-    assert df.loc[ANNEE_AUDIT, 'Croissance %'] == pytest.approx(1.282173, abs=5e-7)
-    assert detail.loc[ANNEE_AUDIT, 'Output_Gap %'] == pytest.approx(0.149757, abs=5e-7)
-    assert consomme[ANNEE_AUDIT]['total'] * 100 == pytest.approx(1.228071, abs=5e-7)
+    # Vague du moteur assemblée (23/11/2026, re-déclaré par le lot L11, mesure de la
+    # tête d'intégration, étapes dans l'ordre de l'assemblage) : suppléments datés
+    # retirés → 1,282340 / 0,149756 / 1,228239 ; ancre du taux des émissions →
+    # 1,280968 / 0,149764 / 1,226865 ; pente de Phillips 0,33 → 1,279754 / 0,150356 /
+    # 1,225578 ; écart de départ +0,2 % (au lieu de −0,7 %) → 1,202640 / 0,450903 /
+    # 1,223892 ; rythmes de la santé et de la dépendance → 1,203303 / 0,450901 /
+    # 1,224556 ; loi militaire et contribution européenne dans la base → 1,192096 /
+    # 0,450954 / 1,213325 ; transition → 1,192421 / 0,450952 / 1,213651 ; rythmes hors
+    # prix → 1,197168 / 0,450933 / 1,218407 ; découpage des lignes → 1,196443 /
+    # 0,450936 / 1,217681 ; ligne handicap → croissance 1,196713, gap 0,450935,
+    # potentiel consommé 1,217951 ; préparé pour 2031 : 1,173840 (pouvoir gardé).
+    assert df.loc[ANNEE_AUDIT, 'Croissance %'] == pytest.approx(1.196713, abs=5e-7)
+    assert detail.loc[ANNEE_AUDIT, 'Output_Gap %'] == pytest.approx(0.450935, abs=5e-7)
+    assert consomme[ANNEE_AUDIT]['total'] * 100 == pytest.approx(1.217951, abs=5e-7)
     assert abs(consomme[ANNEE_AUDIT + 1]['total'] - consomme[ANNEE_AUDIT]['total']) * 100 > 0.01
 
     # La colonne publiée est le potentiel consommé, pas celui préparé pour 2031.

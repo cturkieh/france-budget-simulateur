@@ -54,8 +54,8 @@ def test_v2_03_dix_revalorisations_a_2_pourcent_ecart_exact():
 
 
 @pytest.mark.parametrize('mesures, dette_2035', [
-    pytest.param({'retraites': {'indexation': 0.0}}, 147.72, id='gel_pensions'),
-    pytest.param({'prestations_indexation': {'taux_indexation': 0.0}}, 150.27,
+    pytest.param({'retraites': {'indexation': 0.0}}, 151.55, id='gel_pensions'),
+    pytest.param({'prestations_indexation': {'taux_indexation': 0.0}}, 153.37,
                  id='gel_prestations'),
 ])
 def test_v2_03_dette_2035_des_gels_totaux(mesures, dette_2035):
@@ -77,7 +77,18 @@ def test_v2_03_dette_2035_des_gels_totaux(mesures, dette_2035):
     mainteneur du 18/11/2026 : prélèvements sociaux sur les prestations en espèces) :
     une pension gelée ne porte plus sa CSG (6,14 % de l'économie, perdus l'année même),
     une prestation de solidarité gelée sa CRDS (0,36 %) : 147,49 → 147,72 et
-    150,26 → 150,27."""
+    150,26 → 150,27.
+    Vague du moteur assemblée (23/11/2026, re-déclaré par le lot L11, mesure de la
+    tête d'intégration, chaque étape mesurée dans l'ordre de l'assemblage depuis
+    v0.9.1, pensions / prestations) : suppléments datés retirés −1,73 / −1,73 ;
+    retours fiscaux +0,23 / 0 ; paramètres de la base (ancre du taux des émissions
+    +1,45 / +1,47, pente de Phillips +1,83 / +1,13, écart de départ +2,53 / +2,74,
+    rythmes des retraites −1,45 / −1,45, de la santé −0,56 / −0,56, de la
+    dépendance −0,32 / −0,32) ; loi militaire et contribution européenne dans la
+    base +7,54 / +7,52 ; transition −0,22 / −0,21 ; rythmes hors prix −6,02 / −6,03 ;
+    découpage des lignes +0,92 / +0,91 ; gel des pensions fixées par la loi +0,22 / 0 ;
+    ligne handicap −0,36 / −0,36 : 147,72 → 151,55 et 150,27 → 153,37 (le niveau du
+    statu quo bouge, le gel reste une consolidation)."""
     df, _, _ = BudgetSimulatorV45(periods=10, mesures=mesures).simulate()
     dette = df.loc[df['Année'] == 2035, 'Dette/PIB %'].iloc[0]
     assert dette == pytest.approx(dette_2035, abs=0.005)

@@ -67,17 +67,25 @@ def test_la_coupe_suit_les_prix_pas_seulement_le_volume():
 
 def test_part_reelle_de_l_ancienne_assiette_publiee_liee_a_la_mesure():
     """METHODOLOGIE et CHANGELOG écrivent qu'avec l'ancienne assiette en volume, un rabot de 8 % ne valait
-    qu'environ 7,4 % des dépenses de l'année en 2032 : 8 % / indice de prix des dépenses de 2032."""
+    qu'environ 7,4 % des dépenses de l'année en 2032 : 8 % / indice de prix des dépenses de 2032.
+
+    Re-déclaré le 23/11/2026 (vague du moteur, lot L11). La phrase publiée est HISTORIQUE : elle dit ce que
+    valait l'ancienne assiette quand le lot 3 l'a retirée (note de la v0.9.0 au CHANGELOG, version publiée,
+    qui ne se réécrit pas ; « jusqu'au lot 3 » dans METHODOLOGIE) ; mesurée sur le moteur de la v0.9.1 :
+    7,38. Elle reste vérifiée telle qu'écrite. La part sur le moteur courant est une PHOTO : 7,456, l'indice
+    de prix des dépenses de 2032 baissant le long de la vague (pente de Phillips 0,33 : 7,52 ; écart de
+    départ +0,2 % : 7,45 ; loi militaire et contribution européenne dans la base : 7,46 ; rythmes hors
+    prix : 7,456) ; à une décimale, 7,5 depuis la loi militaire."""
     from pathlib import Path
     _, ctx = _coupes({'rabot_uniforme': {'taux_reduction': 0.08, 'exclure_defense': 0, 'exclure_ue': 0}})
-    part = f"{8 / ctx[2032]['indice_prix']:.1f}".replace('.', ',')
-    assert part == '7,4'
+    assert 8 / ctx[2032]['indice_prix'] == pytest.approx(7.456, abs=5e-4)
+    historique = '7,4'   # valeur publiée à la v0.9.0 (moteur de la v0.9.1 : 7,38)
     # Documents du MOTEUR : `resolve()` suit le lien `tests` du dépôt du site jusqu'au moteur ; `absolute()` lirait
     # le CHANGELOG du site, qui n'est pas celui-ci.
     racine = Path(__file__).resolve().parent.parent
     for doc in ('docs/METHODOLOGIE.md', 'CHANGELOG.md'):
         texte = ' '.join((racine / doc).read_text(encoding='utf-8').split())
-        assert f"environ {part} % des dépenses de l'année en 2032" in texte, doc
+        assert f"environ {historique} % des dépenses de l'année en 2032" in texte, doc
 
 
 # --- Défense : mécanisme de retrait au-delà des équipements (équation, valeur neutre) ------------------
