@@ -3452,20 +3452,22 @@ TAUX_IS_REFERENCE_BENEFICES = _defaut_du_registre('impot_societes', 'taux')
 #   mainteneur du 15/11/2026 ; engine/growth.py, _contribution_du_stock).
 #   Retenu : 0,06 (R&D civile — le levier est « recherche fondamentale : CNRS,
 #   CEA, universités » ; borne prudente de la fourchette 0,06-0,20).
-#   K_RD : inventaire permanent sur le flux de R&D des APU, 28 Md€ en 2025 (INSEE
-#   comptes de patrimoine via FIPECO 2026), au taux de dépréciation du canal
-#   (15 %/an, DEPRECIATION_RD_PUBLIQUE, que SUPPLY_EFFECTS['recherche_publique']
-#   lit aussi : OCDE, Guellec & van Pottelsberghe 2001, DSTI/DOC(2001)3, stocks de
-#   R&D publique à 15 % ; Khan & Luintel 2006, 15 % ; 0,16 en moyenne au BEA selon
-#   Fieldhouse & Mertens) : 28 / 0,15 ≈ 187 Md€. AUCUNE statistique publiée du
-#   stock de R&D des APU trouvée (recherche du 02/11/2026) : dérivation déclarée.
+#   K_RD : stock net de R&D des administrations publiques (S13) fin 2025,
+#   133,81 Md€ : Insee, comptes nationaux annuels (base 2020), « Comptes de
+#   patrimoine en 2025 », publié le 30/07/2026, tableau 8.204, ligne N1171N
+#   « Recherche et développement (net) » (Eurostat nama_10_nfa_bs, même ligne :
+#   4,42 à 4,55 % du PIB chaque année de 2010 à 2025 hors 2020-2021). Usure δ
+#   (DEPRECIATION_RD_PUBLIQUE, que SUPPLY_EFFECTS['recherche_publique'] lit) :
+#   consommation de capital fixe de 2025 rapportée au stock d'ouverture, même
+#   publication, tableau 8.214, ligne N1171 : 26,17 / 130,50 ≈ 20,05 %/an (19,9 à
+#   20,4 % chaque année de 2019 à 2025). Arbitrage du mainteneur du 23/11/2026.
 #   → forme du lot 2 (arbitrage du mainteneur du 16/11/2026) : contribution
 #   ε × [ln(K_RD + A_t) − ln(K_RD + A_{t−1})], A le stock ajouté par le programme
 #   — la calibration à ÉLASTICITÉ CONSTANTE que l'étude donne pour un modèle
 #   (p. PDF 31 : « For the purpose of calibrating an aggregate production
 #   function with constant elasticities […] can be multiplied by 0.5 », d'où le
 #   0,06), aux rendements décroissants doux. Pour les petits montants, ε / K_RD ≈
-#   3,2e-4 : +0,032 pt par Md€ ajouté au stock.
+#   4,5e-4 : +0,045 pt par Md€ ajouté au stock.
 # Rénovation énergétique (transition_ecologique.renovation) : PAS d'effet d'offre.
 #   DG Trésor, Trésor-Éco n° 394 (07/2026), « ThreeME : un modèle macroéconomique
 #   vert… », tableau 1 : une hausse de 50 % des subventions à la rénovation des
@@ -3496,9 +3498,8 @@ ELASTICITE_PIB_CAPITAL_PUBLIC = 0.106      # Bom & Ligthart 2014, moyenne des 57
 EFFICIENCE_INVESTISSEMENT_PUBLIC = 0.87     # 1 − 0,13 : écart d'efficience des économies avancées (FMI 2015)
 CAPITAL_PUBLIC_PRODUCTIF_MD_EUR = 2945 * (1 - 0.37)  # ≈ 1 855 Md€ : actifs non financiers APU hors terrains (INSEE 2025 via FIPECO)
 ELASTICITE_PIB_CAPITAL_RD_PUBLIC = 0.06    # Fieldhouse & Mertens, R&D civile (note 2)
-INVESTISSEMENT_RD_APU_MD_EUR = 28.0        # flux de R&D des APU 2025 (INSEE via FIPECO)
-DEPRECIATION_RD_PUBLIQUE = 0.15            # OCDE 2001, Khan & Luintel 2006 (BEA ≈ 0,16) ; stock du canal recherche, lu par SUPPLY_EFFECTS
-CAPITAL_RD_PUBLIC_MD_EUR = INVESTISSEMENT_RD_APU_MD_EUR / DEPRECIATION_RD_PUBLIQUE  # ≈ 187 Md€ (inventaire permanent)
+DEPRECIATION_RD_PUBLIQUE = 26.17 / 130.50  # Insee, tableau 8.214, N1171 : consommation de capital fixe 2025 / stock d'ouverture (≈ 20,05 %)
+CAPITAL_RD_PUBLIC_MD_EUR = 133.81          # Insee, tableau 8.204, N1171N : stock net de R&D des APU fin 2025, Md€
 OFFRE_PENTE_CAPITAL_PUBLIC = (ELASTICITE_PIB_CAPITAL_PUBLIC * EFFICIENCE_INVESTISSEMENT_PUBLIC
                               / CAPITAL_PUBLIC_PRODUCTIF_MD_EUR)   # ≈ 5,0e-5 par Md€/an (+0,005 pt)
 OFFRE_PENTE_RENOVATION = 0.0               # ThreeME (Trésor-Éco 394) : aucun effet de niveau durable

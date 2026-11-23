@@ -131,7 +131,9 @@ CANAUX = {
 DELAIS = {'recherche_publique': 0, 'transition_invest': 3, 'transition_renovation': 2, 'education': 15,
           'collectivites_invest': 3}
 FORME_STOCK = {'recherche_publique'}
-DEPRECIATIONS = {'recherche_publique': 0.15, 'transition_invest': 0.05,
+# Recherche publique : usure de 2025 de l'Insee (tableau 8.214, N1171 : 26,17 / 130,50 ; arbitrage du mainteneur du
+# 23/11/2026, jusque-là 0,15).
+DEPRECIATIONS = {'recherche_publique': 26.17 / 130.50, 'transition_invest': 0.05,
                  'transition_renovation': 0.03, 'education': 0.05, 'collectivites_invest': 0.05}
 
 
@@ -292,8 +294,9 @@ def test_pentes_derivees_des_elasticites_et_des_stocks():
     assert _c('OFFRE_PENTE_CAPITAL_PUBLIC') == pytest.approx(
         _c('ELASTICITE_PIB_CAPITAL_PUBLIC') * _c('EFFICIENCE_INVESTISSEMENT_PUBLIC')
         / _c('CAPITAL_PUBLIC_PRODUCTIF_MD_EUR'))
-    assert _c('CAPITAL_RD_PUBLIC_MD_EUR') == pytest.approx(
-        _c('INVESTISSEMENT_RD_APU_MD_EUR') / _c('DEPRECIATION_RD_PUBLIQUE'))
+    # Stock de R&D des APU observé (Insee, tableau 8.204, N1171N, fin 2025 ; arbitrage du mainteneur du 23/11/2026),
+    # et non plus dérivé du flux et de la dépréciation.
+    assert _c('CAPITAL_RD_PUBLIC_MD_EUR') == 133.81
     assert _c('OFFRE_PENTE_RENOVATION') == 0.0
     # Ordres de grandeur sourcés : +0,005 pt par Md€/an de capital public,
     # +0,03 pt par Md€ ajouté au stock de R&D publique (pente à l'origine de sa
@@ -607,11 +610,10 @@ def test_w6_4_donnees_sourcees_valeurs_centrales_livrees():
     assert _c('CAPITAL_PUBLIC_PRODUCTIF_MD_EUR') == 2945 * (1 - 0.37)
     # Fieldhouse & Mertens (Dallas Fed WP 2305 rév. 2024), R&D non militaire.
     assert _c('ELASTICITE_PIB_CAPITAL_RD_PUBLIC') == 0.06
-    # INSEE 2025 (via FIPECO) : 28 Md€ de R&D des APU ; dépréciation du canal.
-    assert _c('INVESTISSEMENT_RD_APU_MD_EUR') == 28.0
-    assert _c('DEPRECIATION_RD_PUBLIQUE') == DEPRECIATIONS['recherche_publique']
-    assert _c('CAPITAL_RD_PUBLIC_MD_EUR') == (_c('INVESTISSEMENT_RD_APU_MD_EUR')
-                                              / _c('DEPRECIATION_RD_PUBLIQUE'))
+    # Insee, comptes de patrimoine 2025 (arbitrage du mainteneur du 23/11/2026) : stock de R&D des APU fin 2025
+    # (tableau 8.204, N1171N) et usure de 2025 sur le stock d'ouverture (tableau 8.214, N1171).
+    assert _c('DEPRECIATION_RD_PUBLIQUE') == DEPRECIATIONS['recherche_publique'] == 26.17 / 130.50
+    assert _c('CAPITAL_RD_PUBLIC_MD_EUR') == 133.81
     # Dérivations EXACTES (expressions des noms, jamais un nombre recopié).
     assert _c('OFFRE_PENTE_CAPITAL_PUBLIC') == (
         _c('ELASTICITE_PIB_CAPITAL_PUBLIC') * _c('EFFICIENCE_INVESTISSEMENT_PUBLIC')
@@ -643,7 +645,7 @@ def test_w6_4_ordres_de_grandeur_publies_par_le_plan():
 
 NOMS_W6 = ('ELASTICITE_PIB_CAPITAL_PUBLIC', 'EFFICIENCE_INVESTISSEMENT_PUBLIC',
            'CAPITAL_PUBLIC_PRODUCTIF_MD_EUR', 'ELASTICITE_PIB_CAPITAL_RD_PUBLIC',
-           'INVESTISSEMENT_RD_APU_MD_EUR', 'DEPRECIATION_RD_PUBLIQUE', 'CAPITAL_RD_PUBLIC_MD_EUR',
+           'DEPRECIATION_RD_PUBLIQUE', 'CAPITAL_RD_PUBLIC_MD_EUR',   # 23/11/2026 : INVESTISSEMENT_RD_APU_MD_EUR retirée
            'OFFRE_PENTE_CAPITAL_PUBLIC', 'OFFRE_PENTE_RENOVATION',
            'OFFRE_PENTE_EDUCATION', 'OFFRE_PLAFOND')   # lot 2 : OFFRE_PENTE_RD_PUBLIQUE retirée
 

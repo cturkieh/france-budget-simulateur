@@ -96,7 +96,7 @@ def test_canal_recherche_en_forme_stock_sans_delai_ajoute():
     cfg = BudgetSimulatorV45.SUPPLY_EFFECTS[CLE]
     assert cfg['forme'] == 'stock'
     assert cfg['delay'] == 0
-    assert cfg['deprec'] == C.DEPRECIATION_RD_PUBLIQUE == 0.15
+    assert cfg['deprec'] == C.DEPRECIATION_RD_PUBLIQUE == 26.17 / 130.50   # Insee 2025 (arbitrage du 23/11/2026)
     assert (cfg['measure_id'], cfg['param']) == ('recherche_publique', 'budget')
     # Les autres canaux restent dans le flux : leur dépréciation et leur délai, en forme stock, n'ont pas
     # de source arrêtée (METHODOLOGIE, « Limites dites »).

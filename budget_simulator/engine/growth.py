@@ -765,10 +765,10 @@ class GrowthMixin:
     # d'éducation : inchangés depuis la v3.1 (FMI 2015/2020, OCDE/IEA 2014,
     # Hanushek & Woessmann 2010 — non ré-audités).
     # Recherche publique en forme STOCK (lot 2, arbitrage du mainteneur du
-    # 15/11/2026) : ``'forme': 'stock'``, voir ``_contribution_du_stock``. La
-    # dépréciation est lue dans DEPRECIATION_RD_PUBLIQUE, dont dérive aussi le
-    # stock CAPITAL_RD_PUBLIC_MD_EUR (inventaire permanent) : un seul nombre pour
-    # le canal et pour sa pente. ``delay`` y est le décalage entre la dépense et
+    # 15/11/2026) : ``'forme': 'stock'``, voir ``_contribution_du_stock``. Stock
+    # de départ CAPITAL_RD_PUBLIC_MD_EUR et dépréciation DEPRECIATION_RD_PUBLIQUE :
+    # les deux de l'Insee (comptes de patrimoine 2025, constants.py). ``delay`` y
+    # est le décalage entre la dépense et
     # son entrée au stock : 0, l'effet commençant l'année qui suit la dépense
     # (le bonus posé en fin d'année est consommé l'année suivante).
     # Investissement des collectivités (revue adverse de la release E) : capital
@@ -794,11 +794,12 @@ class GrowthMixin:
         productivité suit le STOCK, sans délai propre, à élasticité constante
         (lot 2, arbitrage du mainteneur du 16/11/2026 : la forme que la même
         étude donne pour calibrer un modèle, p. PDF 31 ; rendements décroissants
-        doux ; une coupe pèse plus qu'une hausse du même montant, jusqu'à 45 % à
+        doux ; une coupe pèse plus qu'une hausse du même montant, jusqu'à 47 % à
         long terme pour la plus forte coupe du levier ; aucun plafond fixe).
         Conséquence déclarée (METHODOLOGIE) : une hausse de recherche se
-        rembourse avant la fin du mandat, le rendement de l'étude (1,71 € de PIB
-        par an et par euro de stock) dépassant celui du moteur (0,96 à 1,14).
+        rembourse avant la fin du mandat ; rendement du moteur ε × PIB / K, en €
+        de PIB par an et par euro de stock : 1,37 en 2026 à 1,73 en 2035 au
+        budget voté, contre 1,71 dans l'étude.
         C'est l'équation structurelle de Fieldhouse &
         Mertens (Dallas Fed WP 2305, rév. 11/2024, éq. (6) : Δtfp_t = ϕ Δk_t,
         k_t log du stock de R&D publique), dont le moteur tire déjà l'élasticité ;
@@ -808,10 +809,11 @@ class GrowthMixin:
         mesuré, sur données américaines ; aucune source française trouvée. Les
         « 8 à 15 ans » de la même étude séparent un VOTE de crédits de l'effet
         significatif : ils comprennent le passage des crédits à la dépense, que le
-        levier du moteur, une dépense, a déjà franchi. Dépréciation : 15 %/an
-        (OCDE, Guellec & van Pottelsberghe 2001, DSTI/DOC(2001)3, stocks de R&D
-        publique ; Khan & Luintel 2006 ; 0,16 en moyenne pour la R&D publique au
-        BEA selon Fieldhouse & Mertens). Symétrique : une coupe ôte du stock ce
+        levier du moteur, une dépense, a déjà franchi. Stock de départ et
+        dépréciation de l'Insee (comptes de patrimoine 2025, tableaux 8.204 et
+        8.214, ligne R&D des APU) : 133,81 Md€ fin 2025, 26,17 / 130,50 ≈ 20 %/an
+        (consommation de capital fixe de 2025 sur le stock d'ouverture).
+        Symétrique : une coupe ôte du stock ce
         qu'une hausse y ajoute ; une dépense d'une seule année donne un gain
         temporaire, qui s'efface au rythme de la dépréciation."""
         flux = self._supply_flux.setdefault(key, [])
