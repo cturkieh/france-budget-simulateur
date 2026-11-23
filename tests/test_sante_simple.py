@@ -7,18 +7,35 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from budget_simulator.engine.cadre import charger_droit_en_vigueur
 from budget_simulator.simulator import BudgetSimulatorV45
 
 
+def _droit_sante():
+    """Efforts (fraction) hôpital, ambulatoire, prévention-organisation du droit en vigueur, lus dans le fichier."""
+    sante = charger_droit_en_vigueur().mesures['sante']
+    return tuple(sante[k] / 100 for k in ('effort_hopital', 'effort_ambu', 'effort_prev_org'))
+
+
 def test_efforts_max_2030():
-    """Test 1: Efforts max en 2030 (phasing complet)"""
+    """Test 1: Efforts max en 2030 (phasing complet de la part au-dessus du droit).
+
+    Re-déclaré le 23/11/2026 (effort de santé voté figé, décision du 22/11/2026,
+    arbitrage du mainteneur) : la part des curseurs jusqu'au droit en vigueur reste
+    à son niveau de la première année de l'horloge (phasages 0,50 / 0,20) ; seule la
+    part au-dessus atteint le potentiel complet. Potentiels inchangés (13 / 10 / 7,
+    soit 30 Md€ quand le droit est à 0 : tests/test_sante_effort_vote_fige.py)."""
     sim = BudgetSimulatorV45()
     params = {'effort_hopital': 100, 'effort_ambu': 100, 'effort_prev_org': 100}
     delta_spend, _, _ = sim._apply_sante(
         {}, params, 2030, 3000.0, 0.017, 0.073
     )
-    assert abs(delta_spend - (-30.0)) < 0.5, (
-        f"Expected delta ~-30.0, got {delta_spend:.1f}"
+    dh, da, dp = _droit_sante()
+    attendu = (-(13.0 * (1 - dh) + 10.0 * (1 - da) + 7.0 * (1 - dp))
+               - (13.0 * dh * 0.20 + 10.0 * da * (0.70 * 0.20 + 0.30 * 0.50)
+                  + 7.0 * dp * (0.80 * 0.50 + 0.20 * 0.20)))
+    assert abs(delta_spend - attendu) < 1e-9, (
+        f"Expected delta {attendu:.3f}, got {delta_spend:.3f}"
     )
 
 
@@ -35,14 +52,20 @@ def test_efforts_max_2026():
 
 
 def test_effort_hopital_seul():
-    """Test 3: effort_hopital seul"""
+    """Test 3: effort_hopital seul.
+
+    Re-déclaré le 23/11/2026 (effort de santé voté figé, décision du 22/11/2026,
+    arbitrage du mainteneur) : la part jusqu'au droit en vigueur reste au phasage
+    structurel de la première année (0,20), la part au-dessus est pleine en 2030."""
     sim = BudgetSimulatorV45()
     params = {'effort_hopital': 100}
     delta_spend, _, _ = sim._apply_sante(
         {}, params, 2030, 3000.0, 0.017, 0.073
     )
-    assert abs(delta_spend - (-13.0)) < 0.5, (
-        f"Expected delta ~-13.0 for effort_hopital seul, got {delta_spend:.1f}"
+    dh = _droit_sante()[0]
+    attendu = -13.0 * (1 - dh) - 13.0 * dh * 0.20
+    assert abs(delta_spend - attendu) < 1e-9, (
+        f"Expected delta {attendu:.3f} for effort_hopital seul, got {delta_spend:.3f}"
     )
 
 

@@ -11,8 +11,11 @@ Mesures couvertes (6 handlers) :
   de la v0.6.0 (14,2 sous 64 ans) sont RETIRÉS : ils venaient d'une collision
   entre deux « 17,7 Md€ » sans rapport (cf. constants.py § barème d'âge).
 - ``sante`` : réforme structurelle 3 leviers (hôpital, ambulatoire,
-  prévention/organisation, potentiel -30 Md€ en 2030, phasing admin vs
-  structurel distinct) + franchise/participation forfaitaire + budget
+  prévention/organisation, potentiel -30 Md€ à phasage complet, phasing admin
+  vs structurel distinct ; l'effort VOTÉ du droit en vigueur reste figé au
+  niveau de la première année de l'horloge, seule la part au-dessus du droit
+  monte en charge — décision du 22/11/2026, arbitrage du mainteneur) +
+  franchise/participation forfaitaire + budget
   prévention absolu (base 7,5 Md€ = prévention institutionnelle DREES,
   borne haute 11,2 Md€ = convergence OCDE ; taux de compensation différé de
   4 ans, +10 pts/an, plafonné à 50 % et SYMÉTRIQUE). Le rendement de la
@@ -127,6 +130,7 @@ avant clip/agrégation, donc pas d'erreur runtime. À aplatir lors d'un
 futur chantier de durcissement du contrat (typage strict) — ne pas
 reproduire le pattern.
 """
+import math
 from typing import TYPE_CHECKING, Dict, Optional, Tuple
 
 from ..constants import (
@@ -171,8 +175,86 @@ from .._seniors import (
     retraites_annee_debut_ecart_age_handler,
     retraites_ecart_age_ans,
 )
+from ..engine.cadre import charger_droit_en_vigueur, reference_du_profil
 from ._phasing import _year_phasing, asu_is_active, asu_phasing
 from ._types import ImpactsDict, canaux_menages
+
+
+# Curseurs de la réforme structurelle de santé (0-100), dans l'ordre des trois
+# leviers : hôpital, ambulatoire, prévention et organisation.
+CURSEURS_EFFORT_SANTE = ('effort_hopital', 'effort_ambu', 'effort_prev_org')
+
+
+def phasages_sante(ecoulees: int) -> Tuple[float, float]:
+    """(administratif, structurel) du levier santé selon les années écoulées sur
+    son horloge (v0.7.0 ; années 2026-2030 écrites en dur jusqu'ici, identiques
+    en mode historique : 0 = 2026). Administratif 50 / 80 / 100 %, structurel
+    20 / 40 / 60 / 80 / 100 % ; rien avant la première année."""
+    if ecoulees < 0:
+        return 0, 0
+    if ecoulees == 0:
+        return 0.50, 0.20
+    if ecoulees == 1:
+        return 0.80, 0.40
+    if ecoulees == 2:
+        return 1.00, 0.60
+    if ecoulees == 3:
+        return 1.00, 0.80
+    return 1.00, 1.00  # 2030+ en mode historique
+
+
+def economies_reformes_sante(effort_hopital: float, effort_ambu: float, effort_prev_org: float,
+                             phasing_admin: float, phasing_struct: float) -> Tuple[float, float, float]:
+    """Économies (Md€, négatives) des trois leviers de la réforme structurelle
+    de santé pour des efforts en fraction (0-1) et des phasages donnés.
+    Potentiel total : −30 Md€ à phasage complet. Sources : PLFSS 2026, IGAS 2024,
+    CCSS 2024 (docs/METHODOLOGIE.md § Santé)."""
+    # Potentiels max (Md€)
+    POT_HOPITAL = 13.0     # Réforme hospitalière (100% structurel)
+    POT_AMBU = 10.0        # Ambulatoire (70% struct + 30% admin)
+    POT_PREV_ORG = 7.0     # Prévention & organisation (80% admin + 20% struct)
+
+    # === LEVIER 1: HOPITAL (100% structurel) ===
+    # Composantes:
+    # - Réorganisation filières (-5 Md€)
+    # - Rationalisation plateau technique (-4 Md€)
+    # - Optimisation achats/logistique (-2 Md€)
+    # - Efficience RH médicale (-2 Md€)
+    econ_hopital = -POT_HOPITAL * effort_hopital * phasing_struct
+
+    # === LEVIER 2: AMBULATOIRE (mixte 70% struct + 30% admin) ===
+    # Composantes:
+    # - Virage ambulatoire/HAD (-6 Md€, structurel)
+    # - Contrôle prescriptions/iatrogénie (-2 Md€, admin)
+    # - Forfaits parcours coordonnés (-2 Md€, mixte)
+    phasing_ambu = (0.70 * phasing_struct) + (0.30 * phasing_admin)
+    econ_ambu = -POT_AMBU * effort_ambu * phasing_ambu
+
+    # === LEVIER 3: PREVENTION & ORGANISATION (mixte 80% admin + 20% struct) ===
+    # Composantes:
+    # - Numérique santé/DMP (-3 Md€, admin)
+    # - Prévention/dépistage (-2 Md€, admin rapide + ROI moyen terme)
+    # - Pertinence soins/référentiels HAS (-2 Md€, mixte)
+    phasing_prev_org = (0.80 * phasing_admin) + (0.20 * phasing_struct)
+    econ_prev_org = -POT_PREV_ORG * effort_prev_org * phasing_prev_org
+    return econ_hopital, econ_ambu, econ_prev_org
+
+
+def efforts_sante_du_droit_en_vigueur() -> Tuple[float, float, float]:
+    """Efforts (fraction 0-1) des trois curseurs de la réforme de santé dans le
+    droit en vigueur livré : ``data/droit_en_vigueur.json``, ``mesures.sante``,
+    lu par ``engine.cadre.charger_droit_en_vigueur`` (jamais recopié ici). Un
+    curseur absent du droit prend sa référence (``cadre.reference_du_profil`` :
+    neutre, à défaut le défaut du moteur, 0). ``RuntimeError`` si le fichier est
+    absent ou invalide, ou si une référence n'est pas un nombre fini."""
+    droit = charger_droit_en_vigueur().mesures
+    efforts = []
+    for cle in CURSEURS_EFFORT_SANTE:
+        valeur = reference_du_profil('sante', cle, droit)
+        if isinstance(valeur, bool) or not isinstance(valeur, (int, float)) or not math.isfinite(valeur):
+            raise RuntimeError(f"droit en vigueur : sante.{cle} = {valeur!r}, nombre fini attendu")
+        efforts.append(valeur / 100)
+    return efforts[0], efforts[1], efforts[2]
 
 
 # Base des deux leviers d'indexation (pensions, prestations) : la pleine
@@ -465,11 +547,22 @@ class DepensesMixin(_MixinBase):
         - effort_ambu: Réforme ambulatoire (max -10 Md€)
         - effort_prev_org: Prévention & organisation (max -7 Md€)
 
-        Potentiel total: -30 Md€ en 2030
+        Potentiel total: -30 Md€ à phasage complet
 
-        Phasing progressif:
+        Phasing progressif (horloge du levier, ``phasages_sante``) :
         - Admin: 50%(2026) → 80%(2027) → 100%(2028+)
         - Structural: 20%(2026) → 40%(2027) → 60%(2028) → 80%(2029) → 100%(2030+)
+
+        Effort VOTÉ figé (décision du 22/11/2026, arbitrage du mainteneur ;
+        règle « la base porte ce qui est voté, pour la durée votée ») : pour
+        chaque curseur, la part jusqu'au niveau du droit en vigueur
+        (``efforts_sante_du_droit_en_vigueur``) garde les phasages de la
+        PREMIÈRE année de l'horloge du levier, pour toujours ; seule la part
+        au-dessus du droit monte en charge. Avant et pendant la première année :
+        inchangé. Même règle en mode historique et en mode cadre (chaque monde de
+        la composition des horloges l'applique). Franchises et prévention :
+        inchangées. LIMITE : le montant figé est celui que le moteur calcule la
+        première année, pas un montant lu dans la LFSS 2026.
 
         Sources: PLFSS 2026, IGAS 2024, CCSS 2024
         Voir METHODOLOGIE.md § Sante
@@ -481,59 +574,26 @@ class DepensesMixin(_MixinBase):
         effort_ambu = params.get('effort_ambu', 0) / 100
         effort_prev_org = params.get('effort_prev_org', 0) / 100
 
-        # === CONSTANTES ===
-        # Potentiels max (Md€)
-        POT_HOPITAL = 13.0     # Réforme hospitalière (100% structurel)
-        POT_AMBU = 10.0        # Ambulatoire (70% struct + 30% admin)
-        POT_PREV_ORG = 7.0     # Prévention & organisation (80% admin + 20% struct)
-
         # === PHASING ===
-        # Déterminer les coefficients de phasing selon les années écoulées sur
-        # l'horloge du levier (v0.7.0 ; années 2026-2030 écrites en dur
-        # jusqu'ici, identiques en mode historique : 0 = 2026).
+        # Coefficients de phasing selon les années écoulées sur l'horloge du
+        # levier (v0.7.0).
         ecoulees = year - self._origine('sante')
-        if ecoulees < 0:
-            phasing_admin = 0
-            phasing_struct = 0
-        elif ecoulees == 0:
-            phasing_admin = 0.50
-            phasing_struct = 0.20
-        elif ecoulees == 1:
-            phasing_admin = 0.80
-            phasing_struct = 0.40
-        elif ecoulees == 2:
-            phasing_admin = 1.00
-            phasing_struct = 0.60
-        elif ecoulees == 3:
-            phasing_admin = 1.00
-            phasing_struct = 0.80
-        else:  # 2030+ en mode historique
-            phasing_admin = 1.00
-            phasing_struct = 1.00
+        phasing_admin, phasing_struct = phasages_sante(ecoulees)
 
-        # === LEVIER 1: HOPITAL (100% structurel) ===
-        # Composantes:
-        # - Réorganisation filières (-5 Md€)
-        # - Rationalisation plateau technique (-4 Md€)
-        # - Optimisation achats/logistique (-2 Md€)
-        # - Efficience RH médicale (-2 Md€)
-        econ_hopital = -POT_HOPITAL * effort_hopital * phasing_struct
-
-        # === LEVIER 2: AMBULATOIRE (mixte 70% struct + 30% admin) ===
-        # Composantes:
-        # - Virage ambulatoire/HAD (-6 Md€, structurel)
-        # - Contrôle prescriptions/iatrogénie (-2 Md€, admin)
-        # - Forfaits parcours coordonnés (-2 Md€, mixte)
-        phasing_ambu = (0.70 * phasing_struct) + (0.30 * phasing_admin)
-        econ_ambu = -POT_AMBU * effort_ambu * phasing_ambu
-
-        # === LEVIER 3: PREVENTION & ORGANISATION (mixte 80% admin + 20% struct) ===
-        # Composantes:
-        # - Numérique santé/DMP (-3 Md€, admin)
-        # - Prévention/dépistage (-2 Md€, admin rapide + ROI moyen terme)
-        # - Pertinence soins/référentiels HAS (-2 Md€, mixte)
-        phasing_prev_org = (0.80 * phasing_admin) + (0.20 * phasing_struct)
-        econ_prev_org = -POT_PREV_ORG * effort_prev_org * phasing_prev_org
+        # === LEVIERS 1 À 3 : HÔPITAL, AMBULATOIRE, PRÉVENTION & ORGANISATION ===
+        # (formules et potentiels : ``economies_reformes_sante``)
+        if ecoulees <= 0:
+            econ_hopital, econ_ambu, econ_prev_org = economies_reformes_sante(
+                effort_hopital, effort_ambu, effort_prev_org, phasing_admin, phasing_struct)
+        else:
+            # Effort voté figé : part jusqu'au droit en vigueur aux phasages de
+            # la première année de l'horloge, part au-dessus à ceux de l'année.
+            efforts = (effort_hopital, effort_ambu, effort_prev_org)
+            part_votee = [min(e, d) for e, d in zip(efforts, efforts_sante_du_droit_en_vigueur())]
+            part_au_dessus = [e - v for e, v in zip(efforts, part_votee)]
+            figee = economies_reformes_sante(*part_votee, *phasages_sante(0))
+            montante = economies_reformes_sante(*part_au_dessus, phasing_admin, phasing_struct)
+            econ_hopital, econ_ambu, econ_prev_org = (f + m for f, m in zip(figee, montante))
 
         # === MESURES ADDITIONNELLES (indépendantes des réformes structurelles) ===
 
