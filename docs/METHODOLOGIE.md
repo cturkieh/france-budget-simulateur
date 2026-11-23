@@ -363,8 +363,10 @@ s'applique à la revalorisation de chaque année, et un programme écrit un gel 
 pas une montée progressive du coefficient). Le moteur garde le coefficient de CHAQUE revalorisation
 écoulée : un gel en 2028 suivi d'une revalorisation normale laisse l'écart de niveau de 2028, appliqué
 ensuite à la masse revalorisée de chaque année ; aucun rattrapage. L'économie de l'année t ≥ 2028 vaut
-donc part indexée × masse nominale de t × π₂₀₂₇ / (1 + π₂₀₂₇) (pensions : part indexée 0,86 ;
-prestations : toute la masse), la même que celle d'un gel permanent en 2028. Au statu quo, un gel
+donc assiette × π₂₀₂₇ / (1 + π₂₀₂₇) (pensions : depuis la vague de novembre 2026, les pensions dont la
+loi fixe la revalorisation, 301,8 Md€ en 2025 portés à l'année t, et non plus 0,86 de la masse de la
+ligne ; prestations : l'assiette en attente de 90 Md€, § « Ce que la base contient »), la même que celle
+d'un gel permanent en 2028. Au statu quo, un gel
 total des deux en 2028 rend 6,1 Md€ en 2028, puis 6,3, 6,5, 6,7 et 6,9 Md€ de 2029 à 2032 (inflation
 2027 du moteur : 1,37 %), contre 32,3 Md€ en 2032 pour un gel permanent. Avant cette correction, le
 moteur recalculait tout l'écart au coefficient de l'année : un retour à 1 effaçait l'économie
@@ -673,6 +675,13 @@ encore la fourchette sur toutes les années.
 | Transition eco | +2,5%/an | MaPrimeRenov post-montee en charge |
 
 **Important v3.0** : Defense est a +3,0%/an reel (pas 5,5%), transition_eco a +2,5%/an (pas 4,0%). Ces corrections evitent une surestimation des depenses baseline.
+
+**Rabot uniforme : assiette en attente (vague du moteur de novembre 2026).** Depuis le nouveau découpage
+des lignes, le rabot coupe encore les treize lignes de la v0.9.1 (retraites 380, santé 250, … dotations
+120, « autres » 84,3), chacune sur le chemin de la ligne de même nom, sans la loi militaire ni la
+contribution européenne qui s'ajoutent à la base : c'est une question ouverte au mainteneur (couper les
+nouvelles lignes, décision liée au curseur « dotations »), pas un choix. Les paragraphes qui suivent
+décrivent le rabot sur ces anciennes lignes.
 
 **Rabot uniforme (v3.0)** : Utilise desormais la base de depenses dynamique de l'annee en cours, et non plus la base figee 2025. Cela evite la sous-estimation de l'impact des coupes dans le temps.
 
@@ -1079,6 +1088,12 @@ ligne, elle est citee **par son relais**, jamais comme source de premiere main.
 **Indexation des pensions :**
 - Base : 17 millions de retraites x pension moyenne
 - Indexation 100% = maintien pouvoir d'achat (statu quo legal, impact budgetaire nul)
+- **Assiette depuis la vague de novembre 2026** (arbitrage du mainteneur du 23/11/2026) : la masse qui
+  porte l'économie est celle des pensions dont la loi fixe la revalorisation, 301,8 Md€ en 2025
+  (régimes de base et pensions publiques ; hors régimes complémentaires, revalorisés par leurs propres
+  instances ; COR, juin 2026, calcul de France Budget), sur le chemin de la ligne des retraites ; l'effet
+  sur les inégalités lit la même assiette. La part indexée 0,86 décrite ci-dessous n'est plus lue par le
+  moteur (elle était dérivée de l'ancienne ligne de 380 Md€) ; le reste de la formule est inchangé.
 - Erosion CUMULATIVE (v0.6.7, audit externe Codex 10/2026) : `économie(t) = 0,86 de la masse
   nominale des pensions de l'année × [1 − Π_s (1 + (1 − δ) × π⁺_{s−1}) / (1 + π⁺_{s−1})]`,
   π⁺ = max(π, 0), δ = 1 − indexation, une revalorisation par an dès 2026, sept au plus (plateau
@@ -4110,9 +4125,12 @@ oeuvre via `_is_first_year_change()` (ou `years_elapsed == 0`) ; l'indice cumule
   si l'inflation tombait à 0 ; audit externe Codex, 10/2026). À inflation constante, les
   deux formules coïncident. Les deux limites signalées au lot 2 sont levées au lot 3C, par
   alignement sur la convention des pensions : l'assiette n'est plus 90 Md EUR figés en euros 2025
-  mais la masse nominale de la catégorie `minima_sociaux` (90 Md EUR en 2025), et la première
+  mais la masse nominale de la catégorie `minima_sociaux` (90 Md EUR en 2025 ; depuis le découpage de
+  novembre 2026, une partie nommée en attente de la ligne des aides sociales, sur son chemin), et la première
   revalorisation est celle de 2026 (un gel voté pour 2026 rapporte en 2026)
-- Retraites (indexation) : même forme que les prestations depuis v0.6.7 — `0,86 × masse
+- Retraites (indexation) : depuis la vague de novembre 2026, l'assiette est celle des pensions fixées
+  par la loi (301,8 Md€ en 2025, § « Ce que la base contient »), Gini compris. Historique : même forme que
+  les prestations depuis v0.6.7 — `0,86 × masse
   nominale des pensions × [1 − Π (1 + (1 − δ) × π⁺_s) / (1 + π⁺_s)]`, sept revalorisations au plus
   (§ Retraites ; la constante 1,5 Md EUR, insensible à l'inflation, a disparu)
 - Transition ecologique COMPOSANTE renovation : Primes versees chaque annee a de nouveaux beneficiaires
