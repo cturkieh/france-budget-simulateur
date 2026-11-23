@@ -110,10 +110,30 @@ def test_aucun_saut_hors_interrupteurs(sid, pleine_precision):
 # voit encore à une amplitude 3 à 9 fois plus petite, selon l'état du moteur (a = 0,3
 # après le seul retrait du terme d'effort de l'inflation, 0,11 une fois la cicatrice
 # retirée, 0,2 en v0.8.1) ; en deçà, elle ne la voit plus et rougit.
+#
+# Re-déclaré le 23/11/2026 (vague du moteur, lot L11), troisième composante : 30 Md€ de
+# crédits de l'État en moins dès la première année. Cause instruite de la contre-épreuve
+# devenue vacante (0,0 avec la marche) : l'écart de production de départ passé de −0,7 %
+# à +0,2 % (décision G1, commit « écart de production de départ +0,2 % ») a relevé l'écart
+# de 2026 du scénario de −2,11 % à −1,40 %. Aucun des quatre balayages ne le fait plus
+# franchir −2 % en 2026 (−1,52 % à −0,97 %) ; il reste sous −2 % de 2027 à 2033, et le seul
+# franchissement, en 2034, ne déplace pas la dette 2035 (plus aucune impulsion à pondérer).
+# Mesuré le long de la vague : 3,56 points vus juste avant G1 (après la pente de Phillips),
+# 0,0 dès G1, toujours 0,0 à la tête assemblée. Avec la troisième composante (sous le plafond de 5 % du PIB par mesure, que le
+# rabot touche dès 10 %), l'écart de 2026 vaut −2,04 % (−2,19 % à −1,64 % sur les
+# balayages) : la marche y est vue à 3,9 points (décote, investissement des collectivités) ;
+# à amplitude réduite, vue à a = 0,2 (0,76 point), plus à a = 0,15. Elle reste vue pour un
+# écart de départ de 0 à +0,4 %, plus à −0,3 % ni à +0,7 % : la contre-épreuve dépend du
+# franchissement du seuil en 2026 ; si elle redevient vacante, le message d'échec donne
+# l'écart de 2026 aux bornes de chaque balayage (recaler la troisième composante).
+# Écarté : balayer les crédits de l'État eux-mêmes (écart de 2026 de −2,7 % à −0,7 %) ;
+# la marche y est noyée dans la pente (limite déclarée du repérage par contraste).
 SCENARIO_SYNTHETIQUE = {'rabot_uniforme': {'taux_reduction': 0.09},
-                        'fonction_publique': {'effectifs': -300000}}
+                        'fonction_publique': {'effectifs': -300000},
+                        'depenses_publiques': {'credits_etat': -30.0}}
 BALAYAGES_DE_LA_CONTRE_EPREUVE = (('impot_revenu', 'taux_superieur'), ('impot_revenu', 'decote'),
                                   ('collectivites', 'investissement'), ('recherche_publique', 'budget'))
+SEUIL_DE_LA_MARCHE = -0.02   # ex-« gap < −2 % » du régime de récession (engine/_regimes.py)
 
 
 def _sauts_synthetiques():
@@ -124,6 +144,19 @@ def _sauts_synthetiques():
     return sauts
 
 
+def _ecarts_2026_aux_bornes():
+    """Diagnostic d'une contre-épreuve vacante : écart de production de 2026 (en %)
+    du scénario synthétique aux deux bornes de chaque balayage. La marche n'est vue
+    que si l'un d'eux encadre le seuil de −2 %."""
+    ecarts = {}
+    for levier, param in BALAYAGES_DE_LA_CONTRE_EPREUVE:
+        lo, hi = PARAM_DOMAINS[levier][param]
+        ecarts[f'{levier}.{param}'] = tuple(
+            round(float(scan._simuler(scan._avec(SCENARIO_SYNTHETIQUE, levier, param, float(x)))[1]
+                        ['Output_Gap %'].iloc[1]), 3) for x in (lo, hi))
+    return ecarts
+
+
 def test_la_garde_n_est_pas_vide(pleine_precision, monkeypatch):
     """Contre-épreuve : le repérage de la garde, à ``POINTS`` points, sans marche,
     ne voit rien sur le scénario synthétique ; avec l'ancienne MARCHE du régime de
@@ -132,10 +165,16 @@ def test_la_garde_n_est_pas_vide(pleine_precision, monkeypatch):
 
     Jusqu'au lot 1, la contre-épreuve visait un balayage d'un programme publié (le
     budget de la défense du scénario en récession profonde, −2,06 pt) ; elle dépendait
-    de son encodage et sautait sans ``scenarios.json``."""
+    de son encodage et sautait sans ``scenarios.json``.
+
+    23/11/2026 (lot L11) : scénario synthétique recalé sur le seuil après l'écart de
+    production de départ +0,2 % (voir le commentaire de ``SCENARIO_SYNTHETIQUE``) ; la
+    marche réinjectée et le seuil de 0,1 point sont inchangés."""
     assert not [s for s in _sauts_synthetiques() if abs(s['saut_dette_2035']) > EPSILON_PT]
     import budget_simulator.simulator as sim_mod
     monkeypatch.setattr(sim_mod, 'poids_recession',
-                        lambda g, u: 1.0 if (g < -0.02 or u > 0.02) else 0.0)
+                        lambda g, u: 1.0 if (g < SEUIL_DE_LA_MARCHE or u > 0.02) else 0.0)
     sauts = _sauts_synthetiques()
-    assert max((abs(s['saut_dette_2035']) for s in sauts), default=0.0) > 0.1, sauts
+    assert max((abs(s['saut_dette_2035']) for s in sauts), default=0.0) > 0.1, (
+        f"contre-épreuve vacante ; sauts {sauts} ; écart de production de 2026 (%) aux bornes "
+        f"des balayages, seuil {SEUIL_DE_LA_MARCHE:+.0%} : {_ecarts_2026_aux_bornes()}")
