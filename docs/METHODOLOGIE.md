@@ -3424,21 +3424,32 @@ Lot 6 (release de paramètres, arbitrage du mainteneur) : les cinq premiers term
 
 **Architecture** : `taux_marginal(dette, effort) = ancre_zone_euro + spread_France`.
 Toute la litterature estime l'effet de la dette sur le SPREAD, jamais sur le
-taux total ; l'ancre zone euro (2,65 % = Bund 10 ans 3,24 % - 59 pb de coin de
-maturite, calage 08/2026) est une constante exogene datee — le moteur ne
+taux total ; l'ancre zone euro (2,82 % depuis la vague de novembre 2026 ; 2,65 % au calage d'août
+2026 = Bund 10 ans 3,24 % - 59 pb de coin de maturite) est une constante exogene datee — le moteur ne
 prevoit pas la politique monetaire (choix de design assume).
 
-**Table d'ancrage du taux marginal** (point observe : 3,47 % au ratio de dette
-117,6 % — taux moyen pondere des emissions MLT, AFT aout 2026) :
+**Mise à jour de novembre 2026** (arbitrage du mainteneur du 17/11/2026, vague du moteur, non
+publiée) : le taux des emprunts nouveaux est recalé sur le dernier chiffre publié de la même mesure,
+le « Taux Moyen Pondéré OAT (moyenne des émissions annuelles 2026) », **3,64 %** au 31/10/2026 (Agence
+France Trésor, chiffres clefs), contre 3,47 % au calage d'août 2026. La hausse de 17 pb est portée par
+l'ancre zone euro (2,65 % → 2,82 %), l'écart propre à la France restant le même : seule la somme est
+mesurée, le partage entre les deux est une construction du moteur (limite). Règle : à chaque version,
+le dernier chiffre publié (garde `tests/test_taux_reference_aft.py`). Toute la table monte de 17 pb,
+pentes inchangées.
+
+**Table d'ancrage du taux marginal** (point observe : 3,64 % au ratio de dette
+117,6 % — taux moyen pondere des emissions 2026, AFT, 31/10/2026 ; valeurs du moteur, arrondies) :
 
 | Dette/PIB | Taux marginal | Statut |
 |-----------|---------------|--------|
-| 100 % | 2,94 % | interpole, source |
-| 115 % | 3,39 % | interpole, source |
-| **117,6 %** | **3,47 %** | **ancre observee (AFT)** |
-| 130 % | 4,09 % | interpole, source |
-| 150 % | 5,19 % | borne haute du domaine estime |
-| 170 % | 6,79 % | EXTRAPOLATION assumee (aucune estimation > ~180 %) |
+| 100 % | 3,11 % | interpole, source |
+| 115 % | 3,56 % | interpole, source |
+| **117,6 %** | **3,64 %** | **ancre observee (AFT)** |
+| 130 % | 4,26 % | interpole, source |
+| 150 % | 5,36 % | borne haute du domaine estime |
+| 170 % | 6,96 % | EXTRAPOLATION assumee (aucune estimation > ~180 %) |
+
+Table d'août 2026 (calage à 3,47 %) : 2,94 / 3,39 / 3,47 / 4,09 / 5,19 / 6,79 %.
 
 Pentes du spread : 2 pb/pt (< 90 %), 3 pb/pt (90-120 % — solide : Laubach 2009,
 Pamies et al. 2021, Baldacci-Kumar 2010), 5,5 pb/pt (120-150 %), 8 pb/pt
