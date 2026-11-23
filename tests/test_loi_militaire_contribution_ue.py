@@ -132,9 +132,12 @@ def test_le_plafond_de_60_pourcent_du_pib_ne_mord_pas(deroule):
 
 
 def test_la_table_livree_porte_la_loi_militaire_et_la_contribution_ue():
+    # Loi de programmation de la recherche ajoutée à la table (arbitrage du mainteneur du 23/11/2026, sujet 4 ;
+    # tests/test_loi_programmation_recherche.py).
     par_ligne = {(t.ligne, t.mode, t.apres, t.sous_masse) for t in T.trajectoires_en_vigueur()}
     assert par_ligne == {('defense_equipement', 'hausses_sur_2025', 'volume_stable', None),
-                         ('autres', 'niveau_sous_masse', 'prix', 'contribution_ue')}
+                         ('autres', 'niveau_sous_masse', 'prix', 'contribution_ue'),
+                         ('investissements', 'hausses_sur_2025', 'volume_stable', None)}
     assert SOUS_MASSES_2025['contribution_ue'] == ('autres', CONTRIBUTION_UE_2025_MD)
 
 

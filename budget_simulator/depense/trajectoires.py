@@ -46,7 +46,11 @@ Exemples (formules du plan de la vague du 23/11/2026, § 2.2) :
   ``hausses_sur_2025``, montants 2025 à 2030, après ``volume_stable`` ;
 - contribution à l'Union européenne : ligne ``autres``, mode
   ``niveau_sous_masse`` (``contribution_ue``), montants 2026 et 2027, après
-  ``prix``.
+  ``prix`` ;
+- loi de programmation de la recherche (arbitrage du mainteneur du
+  23/11/2026) : ligne ``investissements``, mode ``hausses_sur_2025``
+  (programmes 172 et 193 et incidence sur le programme 150, additionnés),
+  montants 2025 à 2030, après ``volume_stable``.
 Plusieurs trajectoires d'une même ligne s'ajoutent. Toute clé JSON en double
 est refusée au chargement ; un volume de ligne (base × f + S) devenu négatif
 lève au calcul (``engine/expenditures.py``).

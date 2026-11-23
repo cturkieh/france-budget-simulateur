@@ -78,7 +78,7 @@ def load_default_values():
         'elargissement_ir': {'taux_contribuables_cible': 0.45},  # DGFiP 2024: 19M/41M = 45%
         'fiscalite_patrimoine': {'intensite': 0.0},
         # RECHERCHE PUBLIQUE
-        'recherche_publique': {'budget': 10},  # 10 Md€ base actuelle
+        'recherche_publique': {'budget': 10},  # 10 = suivre la trajectoire votée (loi recherche comprise)
         # NOUVELLES MESURES PRÉSIDENTIELLE 2027
         'smic': {'montant_brut': 1867.02},  # SMIC_BRUT_MENSUEL_REFERENCE_EUR (JO, 1er juin 2026)
         'isf_climatique': {'intensite': 0},  # 0% = IFI maintenu, 100% = ISF NFP

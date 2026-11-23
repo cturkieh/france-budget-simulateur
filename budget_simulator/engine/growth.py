@@ -791,6 +791,18 @@ class GrowthMixin:
     # (DELAI_EFFET_RD_PUBLIQUE_ANNEES), moins un an, car le stock de fin d'année
     # t sert la productivité de t + 1 (le bonus posé en fin d'année est consommé
     # l'année suivante) ; décalage non entier : _entree_au_stock.
+    # Le canal lit l'écart du curseur ``recherche_publique.budget`` à sa valeur
+    # par défaut (10), jamais la dépense de base : la loi n° 2020-1674 de
+    # programmation de la recherche, trajectoire votée de la ligne
+    # d'investissement (data/trajectoires_votees.json), entre dans la dépense
+    # seulement (arbitrage du mainteneur du 23/11/2026). Raison : le stock de
+    # base suit le PIB en valeur du budget voté, c'est-à-dire qu'il suppose
+    # une recherche publique de référence qui grandit comme ce PIB ; la loi
+    # est ce qui la fait grandir. La compter aussi au stock ajouté compterait
+    # deux fois la même croissance et donnerait un effet d'offre au budget
+    # voté lui-même. Le curseur se lit donc en écart au voté : 10 = suivre la
+    # trajectoire votée ; chaque Md€ au-dessus s'y ajoute et entre au stock
+    # (tests/test_loi_programmation_recherche.py).
     # Investissement des collectivités (revue adverse de la release E) : capital
     # public comme l'investissement de l'État, même pente, délai et
     # dépréciation ; canal distinct (un paramètre n'alimente qu'un canal), dont
@@ -845,7 +857,9 @@ class GrowthMixin:
         Limite : la ligne d'investissement de la dépense de base, qui porte la
         recherche immobilisée des administrations, suit les prix seuls
         (``depense/rythmes.py``, ``'investissements'``, rythme 0,0 ;
-        ``depense/lignes.py``), quand ce stock de base suit le PIB en valeur :
+        ``depense/lignes.py``), plus, jusqu'en 2030, les hausses de la loi de
+        programmation de la recherche (``data/trajectoires_votees.json``,
+        volume stable ensuite), quand ce stock de base suit le PIB en valeur :
         les deux ne grandissent pas au même rythme."""
         if annee == self.annee_base:
             return cfg['stock']

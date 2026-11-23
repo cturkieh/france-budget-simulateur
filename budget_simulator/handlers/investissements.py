@@ -348,6 +348,14 @@ class InvestissementsMixin(_MixinBase):
                                    gdp: float, inflation: float, unemployment: float) -> Tuple[float, float, ImpactsDict]:
         """Recherche publique (R&D). Actuel ~10 Md€ (hors CIR 7 Md€).
 
+        Le curseur se lit en écart au voté (arbitrage du mainteneur du
+        23/11/2026) : 10 = suivre la trajectoire votée, loi n° 2020-1674 de
+        programmation de la recherche comprise, que la dépense de base porte
+        déjà (``data/trajectoires_votees.json``, ligne d'investissement) ;
+        ``budget − 10`` s'ajoute chaque année à cette trajectoire, et seul cet
+        écart entre au stock du canal d'offre (``engine/growth.py``,
+        SUPPLY_EFFECTS : la loi n'y entre pas).
+
         SOURCES EMPIRIQUES COMPÉTITIVITÉ :
         - Guellec & Van Pottelsberghe (OECD 2004) : élasticité output R&D public = 0.17 (16 pays OECD)
         - Moyenne élasticité R&D OECD = 0.21 (panel 16 pays)
@@ -361,7 +369,7 @@ class InvestissementsMixin(_MixinBase):
                  Oxford Academic 2021 "Economic impact of public R&D",
                  France Stratégie 2023 "Dépenses R&D"
         """
-        budget = params.get('budget', 10)  # 10 Md€ base actuelle (hors CIR)
+        budget = params.get('budget', 10)  # 10 = suivre la trajectoire votée
         budget_base = 10
 
         # Dépenses additionnelles
