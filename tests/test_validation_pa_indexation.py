@@ -82,8 +82,17 @@ def test_mesures_deltas_preserves():
     # Delta CSG progressive : effet ONE-TIME en 2026 (+0,4 pt d'indice) qui,
     # depuis v0.6.7 (lot 3E, indice = Π (1 + g)), persiste en NIVEAU au lieu de
     # « s'estomper avec l'indexation baseline » (supprimée) : 0,44 pt en 2035.
-    assert delta_csg > 0, f"Delta CSG ({delta_csg:.3f}) devrait être positif"
-    assert delta_csg < 0.5, f"Delta CSG ({delta_csg:.3f}) trop élevé"
+    # Re-déclaré le 24/11/2026 sur ce que fait le moteur : depuis le retrait de la
+    # traînée de dette (décision du mainteneur du 23/11/2026, 7dd4976), l'écart vaut
+    # 0,0 EXACTEMENT chaque année (0,0042 pt en 2035 juste avant, venu de la seule
+    # traînée : moins de dette, moins de frein au potentiel). La progressivité à taux
+    # moyen inchangé (0,097, le défaut) ne publie ni recette ni canal des ménages
+    # (tous nuls) ; elle agit par le chômage (−0,0015) et la compétitivité (−0,003)
+    # de son impact, qui ne passent pas dans le pouvoir d'achat, et baisse la dette
+    # (−0,21 point en 2035, mesuré). Point signalé à part au mainteneur.
+    assert delta_csg == 0.0, f"Delta CSG ({delta_csg!r}) : la progressivité seule ne bouge plus le pouvoir d'achat"
+    assert list(df_csg['Pouvoir d\'Achat']) == list(df_sq['Pouvoir d\'Achat'])
+    assert df_csg.iloc[10]['Dette/PIB %'] < df_sq.iloc[10]['Dette/PIB %'] - 0.1   # la mesure agit (non-vacuité)
 
 
 def test_evolution_annuelle(statu_quo):

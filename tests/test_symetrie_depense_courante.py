@@ -372,13 +372,33 @@ def test_etats_non_triviaux(trajectoires):
     """Les états sondés diffèrent vraiment du banc historique : l'écart de production négatif
     active le régime de récession (×1,15 au plein régime) ; la dette haute, le mode cadre et l'écart
     de production positif déplacent la référence ; l'écart positif garde l'économie au-dessus de
-    son potentiel quand l'impulsion est stockée."""
+    son potentiel quand l'impulsion est stockée.
+
+    Re-déclaré le 24/11/2026 (décisions du mainteneur du 23/11/2026) :
+    - facteurs de conjoncture retirés (e4b8921) : l'écart de production négatif n'amplifie plus
+      l'effet (mesuré 1,009 fois celui du banc, contre plus de 1,05 avec le régime) ; il déplace
+      toujours la référence ;
+    - traînée de dette retirée (7dd4976) : un état de dette (160 %, 180 %, 85 % du PIB en 2025) ne
+      déplace plus le PIB réel de la référence, identique AU BIT à celui du banc, alors que la dette
+      de l'état est bien posée (dette/PIB de 2026 à plus de 25 points du banc : 31 à 65 mesurés) ;
+      une dette sous 110 % du PIB garde un effet propre sur l'impulsion, le facteur « dette élevée »
+      (× 0,95 au-delà) ;
+    - le mode cadre et l'écart de production positif déplacent toujours la référence."""
     h = {etat: _niveau(trajectoires, etat, 'depense_courante_synthetique', +0.01, 4) for etat in ETATS}
-    assert h['ecart_negatif'] > 1.05 * h['banc_historique'], h
-    for etat in ('dette_haute', 'cadre_2028', 'ecart_negatif', 'ecart_positif', 'dette_tres_haute',
-                 'dette_basse'):
+    assert h['ecart_negatif'] != h['banc_historique'], h
+    assert abs(h['ecart_negatif'] / h['banc_historique'] - 1) < 0.05, h
+    for etat in ('cadre_2028', 'ecart_negatif', 'ecart_positif'):
         i = _indice(etat, 4)
         assert trajectoires(etat)[i] != trajectoires('banc_historique')[i], etat
+    dette_2026 = {}
+    for etat in ('banc_historique', 'dette_haute', 'dette_tres_haute', 'dette_basse'):
+        df, _, _ = _simulateur(etat).simulate()
+        dette_2026[etat] = float(df['Dette/PIB %'].iloc[1])
+    for etat in ('dette_haute', 'dette_tres_haute', 'dette_basse'):
+        assert list(trajectoires(etat)) == list(trajectoires('banc_historique')), etat
+        assert abs(dette_2026[etat] - dette_2026['banc_historique']) > 25, (etat, dette_2026)
+    assert h['dette_haute'] == h['dette_tres_haute'] == h['banc_historique'], h   # au-delà de 110 % : × 0,95
+    assert h['dette_basse'] > h['banc_historique'], h                              # sous 110 % : × 1
     sim = _simulateur('ecart_positif', 'depense_courante_synthetique', +0.01)
     ecarts = []
     origine = sim._stocker_impulsions

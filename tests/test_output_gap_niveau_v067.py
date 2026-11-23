@@ -60,22 +60,34 @@ def test_statu_quo_ecart_de_croissance_egal_au_rappel(statu_quo):
         assert ecart == pytest.approx(attendu, abs=1e-12), an
 
 
-def test_la_trainee_de_dette_n_ouvre_ni_gap_ni_chomage(statu_quo):
-    """Effet d'OFFRE : changer le coefficient de traînée déplace le PIB et le
-    potentiel ensemble, ni l'output gap ni le chômage (Okun lit g − g*)."""
+def test_un_choc_d_offre_n_ouvre_ni_gap_ni_chomage(statu_quo):
+    """Effet d'OFFRE : un choc d'offre déplace le PIB et le potentiel ensemble,
+    ni l'output gap ni le chômage (Okun lit g − g*).
+
+    Re-déclaré le 24/11/2026. Jusque-là, le choc était la traînée de dette
+    (coefficient porté à −0,010) ; elle est retirée (décision du mainteneur du
+    23/11/2026, 7dd4976 ; « la dette ne déplace plus le PIB » est gardé par
+    tests/test_trainee_dette_retiree.py). Même exigence sur le canal d'offre qui
+    reste exogène : le tendanciel d'entrée, posé par l'appelant 0,3 point plus
+    bas (mesuré : PIB réel 2035 −2,9 %, écart de gap au plus 0,0002 pt, de
+    chômage 0,0001 pt). Ancien nom : test_la_trainee_de_dette_n_ouvre_ni_gap_ni_chomage."""
     import budget_simulator.engine.orchestrator as orch
     mp = pytest.MonkeyPatch()
     mp.setattr(orch, 'round', lambda x, n=None: float(x), raising=False)
     try:
         sim = BudgetSimulatorV45(periods=10, mesures={})
-        sim.economic_coeffs['debt_drag'] = -0.010
+        # Tendanciel posé par l'appelant, comme le constructeur le retient (_pre_simulate_croissance_potentielle,
+        # point de départ du profil de la prévision et des bornes de l'hystérèse).
+        sim.base_params['croissance_potentielle'] -= 0.003
+        sim._pre_simulate_croissance_potentielle = sim.base_params['croissance_potentielle']
         df2, d2, _ = sim.simulate()
     finally:
         mp.undo()
     df, detail = statu_quo
     assert list(d2['PIB_Réel_Base2025'])[-1] < detail['PIB_Réel_Base2025'].iloc[-1] * 0.99
+    assert list(d2['Croissance_Potentielle %'])[1] < list(detail['Croissance_Potentielle %'])[1] - 0.29
     # Au second ordre près : l'identité de niveau divise par (1 + g*), qui porte
-    # la traînée — 0,0004 pt de gap au plus (contre −2,0 pts cumulés en v0.6.6).
+    # le choc — 0,0004 pt de gap au plus (contre −2,0 pts cumulés en v0.6.6).
     for a, b in zip(d2['Output_Gap %'], detail['Output_Gap %']):
         assert a == pytest.approx(b, abs=2e-3)
     for a, b in zip(df2['Chômage %'], df['Chômage %']):

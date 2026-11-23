@@ -1337,10 +1337,13 @@ def _effet_age0(sim, annee, sauf='transferts_etranger'):
 
 def _residu_t_plus_1(annee_debut, x, valorisation_second_ordre=True):
     """Écart de croissance réelle de t+1 (fraction) entre ``transferts_etranger
-    = x`` et le scénario sans le levier, MOINS le seul canal autre que la
-    demande : la TRAÎNÉE DE DETTE (effet d'offre, ``DEBT_DRAG_COEFF`` × écart de
-    dette/PIB de fin d'année t, au-delà de ``DEBT_DRAG_SEUIL``). Rend aussi
-    l'écart de PIB réel de t+1 et sa valeur attendue par ce canal.
+    = x`` et le scénario sans le levier. Jusqu'au 23/11/2026, on en retranchait le
+    seul canal autre que la demande, la TRAÎNÉE DE DETTE (``DEBT_DRAG_COEFF`` ×
+    écart de dette/PIB de fin d'année t) ; elle est retirée (décision du
+    mainteneur du 23/11/2026, 7dd4976) : il ne reste AUCUN canal, et l'écart de
+    croissance de t+1 doit être nul. Rend aussi l'écart de PIB réel de t+1, sa
+    valeur attendue (nulle, hors valorisation) et l'écart de dette/PIB de t
+    (non-vacuité : le flux déplace bien la dette).
     Lot 6 (calendrier de l'impulsion) : le budget de t+1 (droit en vigueur ou
     programme) agit l'année même, son effort rapporté au PIB de t+1 hors de son
     effet propre, que la traînée de dette déplace ; cet effet d'ÉTAT sur la
@@ -1357,18 +1360,18 @@ def _residu_t_plus_1(annee_debut, x, valorisation_second_ordre=True):
         avec = _simuler_brut({'transferts_etranger': {'montant': x}}, annee_debut)
     r_ref, r_avec = ref[0].set_index('Année'), avec[0].set_index('Année')
     d_ref, d_avec = ref[1].set_index('Année'), avec[1].set_index('Année')
-    # Ratios au PIB INTERNE, ceux que lit la traînée de dette (lot 5d ; règle unique de la paie publique : le
-    # droit en vigueur porte un effet prix sur le PIB publié).
-    ratio_ref, ratio_avec = _ratio_interne(ref, t), _ratio_interne(avec, t)
-    assert min(ratio_ref, ratio_avec) > C.DEBT_DRAG_SEUIL  # canal actif dans les deux
-    canal_dette = C.DEBT_DRAG_COEFF * (ratio_avec - ratio_ref)
+    # Ratios au PIB INTERNE, ceux que lit le moteur (lot 5d ; règle unique de la paie publique : le droit en
+    # vigueur porte un effet prix sur le PIB publié).
+    ecart_ratio = _ratio_interne(avec, t) - _ratio_interne(ref, t)
     valorisation = _effet_age0(avec[3], t + 1) - _effet_age0(ref[3], t + 1)
     if valorisation_second_ordre:   # faux sous mutation (test (b))
-        assert abs(valorisation) < 0.05 * abs(canal_dette), (valorisation, canal_dette)
+        # Sans traînée de dette, plus de canal de référence pour la comparer : nulle à l'arrondi près (mesurée 0,0
+        # dans les deux modes, droit constant, 24/11/2026).
+        assert abs(valorisation) <= 1e-12, valorisation
     ecart_croissance = (r_avec.at[t + 1, 'Croissance %'] - r_ref.at[t + 1, 'Croissance %']) / 100
     ecart_pib = d_avec.at[t + 1, 'PIB_Réel_Base2025'] - d_ref.at[t + 1, 'PIB_Réel_Base2025']
-    pib_attendu = d_ref.at[t, 'PIB_Réel_Base2025'] * (canal_dette + valorisation)
-    return ecart_croissance - canal_dette - valorisation, ecart_pib, pib_attendu
+    pib_attendu = d_ref.at[t, 'PIB_Réel_Base2025'] * valorisation
+    return ecart_croissance - valorisation, ecart_pib, pib_attendu, ecart_ratio
 
 
 @pytest.mark.parametrize('annee_debut', list(MODES.values()), ids=list(MODES))
@@ -1382,27 +1385,32 @@ def test_w2_15_t1_a_aucune_impulsion_stockee(annee_debut, x):
 
 
 @pytest.mark.parametrize('annee_debut', list(MODES.values()), ids=list(MODES))
-def test_w2_15_t1_c_coupe_sans_effet_de_demande_canal_dette_nomme(annee_debut):
+def test_w2_15_t1_c_coupe_sans_effet_de_demande_aucun_canal(annee_debut):
     """W2-15 (c) : avec la garde, une coupe de 5 Md€ (consolidation ; ni
-    éviction ni cicatrice, toutes deux retirées au lot 1) ne laisse en t+1 qu'UN canal, nommé
-    et chiffré : la traînée de dette (moindre dette → potentiel moins freiné).
-    Résidu de croissance hors ce canal ≤ 1e-12 ; écart de PIB réel de t+1 =
-    PIB réel de t × ``DEBT_DRAG_COEFF`` × Δ(dette/PIB) à 1e-9 Md€."""
-    residu, ecart_pib, attendu = _residu_t_plus_1(annee_debut, -5.0)
+    éviction ni cicatrice, toutes deux retirées au lot 1) ne laissait en t+1 qu'UN
+    canal, nommé et chiffré : la traînée de dette. Re-déclaré le 24/11/2026 : la
+    traînée de dette est retirée (décision du mainteneur du 23/11/2026, 7dd4976),
+    il ne reste AUCUN canal : écart de croissance de t+1 ≤ 1e-12, écart de PIB réel
+    de t+1 nul à 1e-9 Md€, alors que la coupe baisse bien la dette/PIB de t
+    (non-vacuité). Ancien nom : test_w2_15_t1_c_coupe_sans_effet_de_demande_canal_dette_nomme."""
+    residu, ecart_pib, attendu, ecart_ratio = _residu_t_plus_1(annee_debut, -5.0)
     assert abs(residu) <= 1e-12, residu
-    assert ecart_pib == pytest.approx(attendu, abs=1e-9)
-    assert ecart_pib > 0  # le canal nommé a le bon signe (coupe → moins de dette)
+    assert ecart_pib == pytest.approx(attendu, abs=1e-9) and abs(attendu) <= 1e-9
+    assert ecart_ratio < -1e-4  # la coupe baisse la dette de t : le canal retiré aurait eu de quoi agir
 
 
 @pytest.mark.parametrize('annee_debut', list(MODES.values()), ids=list(MODES))
-def test_w2_15_t1_d_hausse_dans_l_effort_seul_canal_dette(annee_debut):
+def test_w2_15_t1_d_hausse_dans_l_effort_aucun_canal(annee_debut):
     """W2-15 (d), re-déclaré au lot 1 (15/11/2026). Jusque-là (arbitrage du contrat,
     § 1.2-3 et § 8 : « éviction conservée, effet de financement ») : une HAUSSE de
     5 Md€ laissait en t+1 deux canaux, traînée de dette et éviction. L'éviction est
     retirée (option C du 21/10/2026, tests/test_eviction_retiree.py) : la hausse
     entre toujours dans l'effort budgétaire (Δeffort de t = −x / PIB de t,
     exactement ; il nourrit la prime de taux) et ne laisse plus en t+1 qu'un canal,
-    la traînée de dette, comme la coupe du test (c)."""
+    la traînée de dette, comme la coupe du test (c). Re-déclaré le 24/11/2026 : la
+    traînée de dette est retirée (7dd4976), la hausse ne laisse AUCUN canal en t+1
+    (croissance et PIB réel inchangés), alors qu'elle relève la dette/PIB de t.
+    Ancien nom : test_w2_15_t1_d_hausse_dans_l_effort_seul_canal_dette."""
     x, t = 5.0, _debut(annee_debut)
     with droit_sans_valeurs_datees():          # droit constant : voir _residu_t_plus_1
         ref = _simuler_brut({}, annee_debut)
@@ -1413,19 +1421,20 @@ def test_w2_15_t1_d_hausse_dans_l_effort_seul_canal_dette(annee_debut):
     # L'effort est rapporté au PIB INTERNE (lot 5d : le PIB publié porte en plus l'effet prix des rémunérations
     # publiques) : reconstruit depuis les sorties, il ne dépend pas d'une absence de rémunération dans le banc.
     assert eff_avec - eff_ref == pytest.approx(-x / _pib_interne(ref, t), abs=1e-15)
-    residu, ecart_pib, attendu = _residu_t_plus_1(annee_debut, x)
+    residu, ecart_pib, attendu, ecart_ratio = _residu_t_plus_1(annee_debut, x)
     assert abs(residu) <= 1e-12, residu
-    assert ecart_pib == pytest.approx(attendu, abs=1e-9)
-    assert ecart_pib < 0  # le canal nommé a le bon signe (hausse → plus de dette)
+    assert ecart_pib == pytest.approx(attendu, abs=1e-9) and abs(attendu) <= 1e-9
+    assert ecart_ratio > 1e-4  # la hausse relève la dette de t
 
 
 @pytest.mark.parametrize('annee_debut', list(MODES.values()), ids=list(MODES))
 def test_w2_15_t1_b_mutation_sans_la_garde(monkeypatch, annee_debut):
     """W2-15 (b) par MUTATION : ``MESURES_HORS_DEMANDE_INTERIEURE`` vidé, la
-    coupe porte une impulsion keynésienne : le résidu de t+1 hors canal de dette
-    dépasse 1e-6 (le test (c) rougit sans la garde)."""
+    coupe porte une impulsion keynésienne : le résidu de t+1 (hors canal de dette
+    jusqu'au 23/11/2026 ; sans aucun canal depuis le retrait de la traînée de
+    dette, 7dd4976) dépasse 1e-6 (le test (c) rougit sans la garde)."""
     monkeypatch.setattr(BudgetSimulatorV45, 'MESURES_HORS_DEMANDE_INTERIEURE', frozenset())
-    residu, _, _ = _residu_t_plus_1(annee_debut, -5.0, valorisation_second_ordre=False)
+    residu, _, _, _ = _residu_t_plus_1(annee_debut, -5.0, valorisation_second_ordre=False)
     assert abs(residu) > 1e-6, residu
 
 
@@ -1471,7 +1480,10 @@ def test_w2_15_f_consolidation_severe_le_flux_n_agit_que_par_la_dette(annee_debu
     avec eux (sans lecteur). La propriété qu'ils servaient se vérifie désormais
     sur la croissance elle-même : le flux ne change la croissance de t+1 que par
     la traînée de dette (résidu ≤ 1e-12, comme le test (c)). Non-vacuité : l'effort
-    total avec le flux dépasse 3 % du PIB, le seuil de l'ancienne cicatrice."""
+    total avec le flux dépasse 3 % du PIB, le seuil de l'ancienne cicatrice.
+    Re-déclaré le 24/11/2026 : traînée de dette retirée (décision du mainteneur du
+    23/11/2026, 7dd4976) ; le flux ne change plus du tout la croissance de t+1
+    (écart ≤ 1e-12), alors qu'il déplace la dette/PIB de t."""
     x = -32.009
     t = _debut(annee_debut)
     with droit_sans_valeurs_datees():
@@ -1481,13 +1493,12 @@ def test_w2_15_f_consolidation_severe_le_flux_n_agit_que_par_la_dette(annee_debu
     d_avec = avec[1].set_index('Année')
     assert d_avec.at[t, 'Effort_Budgétaire %'] > 3.0, 'NON_VACUITE : effort total sous 3 % du PIB'
     ratio_ref, ratio_avec = _ratio_interne(ref, t), _ratio_interne(avec, t)   # au PIB interne : voir (c)
-    assert min(ratio_ref, ratio_avec) > C.DEBT_DRAG_SEUIL
-    canal_dette = C.DEBT_DRAG_COEFF * (ratio_avec - ratio_ref)
+    assert ratio_ref - ratio_avec > 1e-3   # le flux coupé baisse la dette de t (non-vacuité)
     # Lot 6 : effet d'état sur la valorisation du budget de t+1 (voir _residu_t_plus_1).
     valorisation = _effet_age0(avec[3], t + 1) - _effet_age0(ref[3], t + 1)
-    assert abs(valorisation) < 0.05 * abs(canal_dette), (valorisation, canal_dette)
+    assert abs(valorisation) <= 1e-12, valorisation
     ecart = (r_avec.at[t + 1, 'Croissance %'] - r_ref.at[t + 1, 'Croissance %']) / 100
-    assert abs(ecart - canal_dette - valorisation) <= 1e-12, (ecart, canal_dette, valorisation)
+    assert abs(ecart - valorisation) <= 1e-12, (ecart, valorisation)
 
 
 def test_w2_15_f_la_croissance_ne_lit_plus_l_effort_interieur():

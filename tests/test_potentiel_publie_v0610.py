@@ -31,6 +31,11 @@ from budget_simulator.simulator import BudgetSimulatorV45
 CAS_AUDIT = {'recherche_publique': {'budget': 20}}
 CAS_HYSTERESE = 'levier_rabot_uniforme_8_hysteresis'
 ANNEE_AUDIT = 2030
+# Re-déclaré le 24/11/2026 : depuis le délai de 6,5 ans de la recherche (décision du 23/11/2026, 2223570), le bonus
+# du cas du contre-audit naît à la clôture de 2031 (consommé dès 2032) ; en 2030, le potentiel préparé pour 2031 est
+# le même que celui consommé (1,0 %), et le test perdrait son pouvoir. L'année vérifiée est celle qui précède le
+# premier bonus consommé : sa colonne publiée (1,0 %) diffère du potentiel préparé pour l'année suivante (1,19 %).
+ANNEE_VERIFIEE = 2031
 
 
 class _SimulateurInstrumente(BudgetSimulatorV45):
@@ -55,7 +60,6 @@ class _SimulateurInstrumente(BudgetSimulatorV45):
             'tendanciel': self.base_params['croissance_potentielle'],
             'offre_structurelle': self._potential_growth_bonus,
             'offre_travail': self._labour_supply_bonus,
-            'trainee_dette': self._debt_drag,
         }
         super().update_potential_growth(growth, year)
 
@@ -114,14 +118,22 @@ def test_v2_02_colonne_potentiel_total_2030_est_le_potentiel_consomme():
     # prix → 1,197168 / 0,450933 / 1,218407 ; découpage des lignes → 1,196443 /
     # 0,450936 / 1,217681 ; ligne handicap → croissance 1,196713, gap 0,450935,
     # potentiel consommé 1,217951 ; préparé pour 2031 : 1,173840 (pouvoir gardé).
-    assert df.loc[ANNEE_AUDIT, 'Croissance %'] == pytest.approx(1.196713, abs=5e-7)
-    assert detail.loc[ANNEE_AUDIT, 'Output_Gap %'] == pytest.approx(0.450935, abs=5e-7)
-    assert consomme[ANNEE_AUDIT]['total'] * 100 == pytest.approx(1.217951, abs=5e-7)
-    assert abs(consomme[ANNEE_AUDIT + 1]['total'] - consomme[ANNEE_AUDIT]['total']) * 100 > 0.01
+    # Décisions du mainteneur du 23/11/2026 (re-déclaré le 24/11/2026, mesure de la tête
+    # 9a504d6, valeurs non arrondies) : traînée de dette retirée (7dd4976), facteurs de
+    # conjoncture retirés, potentiel de la prévision année par année (5688698 : 1,1 % en
+    # 2026, 1,2 % en 2027-2028, 1,0 % dès 2029), stock de recherche de l'Insee sur le PIB
+    # de référence et délai de 6,5 ans (2223570 : le bonus de ce cas naît à la clôture de
+    # 2031). Année vérifiée 2031 (ANNEE_VERIFIEE) : croissance 0,916838, gap 0,370382,
+    # potentiel consommé 1,000000 ; préparé pour 2032 : 1,188388 (pouvoir gardé).
+    # Simulation sans bloc retraites : à remesurer après le lot « âge de la retraite ».
+    assert df.loc[ANNEE_VERIFIEE, 'Croissance %'] == pytest.approx(0.916838, abs=5e-7)
+    assert detail.loc[ANNEE_VERIFIEE, 'Output_Gap %'] == pytest.approx(0.370382, abs=5e-7)
+    assert consomme[ANNEE_VERIFIEE]['total'] * 100 == pytest.approx(1.000000, abs=5e-7)
+    assert abs(consomme[ANNEE_VERIFIEE + 1]['total'] - consomme[ANNEE_VERIFIEE]['total']) * 100 > 0.01
 
-    # La colonne publiée est le potentiel consommé, pas celui préparé pour 2031.
-    assert detail.loc[ANNEE_AUDIT, 'Croissance_Potentielle_Totale %'] == pytest.approx(
-        consomme[ANNEE_AUDIT]['total'] * 100, abs=1e-12)
+    # La colonne publiée est le potentiel consommé, pas celui préparé pour l'année suivante.
+    assert detail.loc[ANNEE_VERIFIEE, 'Croissance_Potentielle_Totale %'] == pytest.approx(
+        consomme[ANNEE_VERIFIEE]['total'] * 100, abs=1e-12)
 
 
 # ---------------------------------------------------------------------------
@@ -230,8 +242,10 @@ def test_chaque_colonne_de_potentiel_est_la_valeur_consommee(cas):
     output gap de l'année, photographié avant la clôture d'année — et ce
     total est bien celui que la loi de croissance a lu (aucun écrivain
     d'offre entre les deux) ; et la
-    colonne totale = tendanciel + offre structurelle + offre de travail +
-    traînée de dette (la dernière sans colonne propre)."""
+    colonne totale = tendanciel + offre structurelle + offre de travail,
+    exactement, sans autre terme (re-déclaré le 24/11/2026 : la traînée de
+    dette, quatrième terme sans colonne propre, est retirée par la décision du
+    mainteneur du 23/11/2026, 7dd4976)."""
     _, detail, sim = _simuler_brut_avec_simulateur(CAS[cas])
     consomme = sim.potentiel_consomme
     colonnes = {'Croissance_Potentielle %': 'tendanciel',
@@ -247,8 +261,7 @@ def test_chaque_colonne_de_potentiel_est_la_valeur_consommee(cas):
             assert detail.loc[an, colonne] == pytest.approx(etat[cle] * 100, abs=1e-12), (
                 f"{cas} {an} {colonne}")
         assert etat['total'] == pytest.approx(
-            etat['tendanciel'] + etat['offre_structurelle'] + etat['offre_travail']
-            + etat['trainee_dette'], abs=1e-15)
+            etat['tendanciel'] + etat['offre_structurelle'] + etat['offre_travail'], abs=1e-15)
 
 
 @pytest.mark.parametrize('cas', sorted(CAS))
@@ -256,7 +269,8 @@ def test_ligne_de_l_annee_de_base_publie_le_potentiel_d_entree(cas):
     """Ligne 2025 (branche de l'année de base, sans clôture d'année) : le
     potentiel publié est celui d'ENTRÉE de la simulation — tendanciel saisi,
     aucun bonus d'offre (ni structurelle, ni travail : leurs producteurs ne
-    tournent qu'à partir de 2026), aucune traînée de dette. Oracle
+    tournent qu'à partir de 2026 ; la traînée de dette n'existe plus depuis
+    le 23/11/2026). Oracle
     indépendant de la photographie : la valeur saisie, conservée par le
     simulateur dans ``_pre_simulate_croissance_potentielle``.
     """
