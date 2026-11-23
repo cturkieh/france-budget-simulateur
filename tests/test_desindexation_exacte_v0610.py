@@ -56,8 +56,8 @@ def test_v2_03_dix_revalorisations_a_2_pourcent_ecart_exact():
 # Gel des pensions seul : clé « la loi » posée (re-déclaré le 23/11/2026 : sans âge, le bloc ajouterait le coût du
 # maintien de 62,75 ans). La valeur attendue n'est pas recalée ici (test déjà rouge avant ce lot, pour une autre cause).
 @pytest.mark.parametrize('mesures, dette_2035', [
-    pytest.param({'retraites': {'indexation': 0.0, 'age_suit_la_loi': 1}}, 151.55, id='gel_pensions'),
-    pytest.param({'prestations_indexation': {'taux_indexation': 0.0}}, 153.37,
+    pytest.param({'retraites': {'indexation': 0.0, 'age_suit_la_loi': 1}}, 150.82, id='gel_pensions'),
+    pytest.param({'prestations_indexation': {'taux_indexation': 0.0}}, 152.60,
                  id='gel_prestations'),
 ])
 def test_v2_03_dette_2035_des_gels_totaux(mesures, dette_2035):
@@ -90,7 +90,14 @@ def test_v2_03_dette_2035_des_gels_totaux(mesures, dette_2035):
     base +7,54 / +7,52 ; transition −0,22 / −0,21 ; rythmes hors prix −6,02 / −6,03 ;
     découpage des lignes +0,92 / +0,91 ; gel des pensions fixées par la loi +0,22 / 0 ;
     ligne handicap −0,36 / −0,36 : 147,72 → 151,55 et 150,27 → 153,37 (le niveau du
-    statu quo bouge, le gel reste une consolidation)."""
+    statu quo bouge, le gel reste une consolidation).
+    Décisions du mainteneur du 23/11/2026 (re-déclaré le 24/11/2026, chaque commit
+    mesuré dans l'ordre de la branche, pensions / prestations) : traînée de dette
+    retirée (7dd4976) −2,66 / −2,70 ; défense 2026 à 57,8 Md€ (9e99be6) +0,03 / +0,03 ;
+    potentiel de la prévision année par année (5688698) +1,29 / +1,29 ; loi de
+    programmation de la recherche dans la dépense de base (a3fcdb2) +0,61 / +0,61 ;
+    les autres commits 0 : 151,55 → 150,82 et 153,37 → 152,60. Bloc retraites sans
+    âge : à remesurer après le lot « âge de la retraite »."""
     df, _, _ = BudgetSimulatorV45(periods=10, mesures=mesures).simulate()
     dette = df.loc[df['Année'] == 2035, 'Dette/PIB %'].iloc[0]
     assert dette == pytest.approx(dette_2035, abs=0.005)
