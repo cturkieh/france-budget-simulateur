@@ -11,9 +11,10 @@ scalaires ``spending_growth_rates`` du simulateur en est DÉRIVÉ (rythme de la
 première rupture), pour ses lecteurs existants ; il n'est pas lu par le calcul
 de la dépense de base.
 
-La ligne ``chomage`` n'a pas besoin de rythme : son facteur de volume suit le
-taux de chômage (rapport au taux de base). Sa valeur de la version 0.9.1 est
-gardée telle quelle, jamais lue par la dépense de base.
+La ligne ``chomage`` n'a pas de rythme : son facteur de volume suit le taux de
+chômage (rapport au taux de base). Le rythme de −0,3 % de la version 0.9.1,
+jamais lu, est retiré (arbitrage du mainteneur du 23/11/2026, sans effet sur
+les calculs).
 
 Valeurs de la version 0.9.1, déplacées sans changement depuis ``simulator.py``
 avec leurs justifications d'origine (aucune source primaire relue pour ce
@@ -50,8 +51,6 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                "de 2026 à 2030, soit ≈ 3,5 %/an prix compris, moins ≈ 1,58 %/an de prix (hypothèses de la "
                "mission : 2,7 %/an en valeur, croissance potentielle 1,2 / 1,2 / 1,0 / 1,0 %) = 1,87 %, "
                "arrondi à 1,9 % ; aucune source ne décrit de rupture après 2030"),),
-    'chomage': ((PREMIERE_ANNEE_SIMULEE, -0.003,
-                 "Stable, réforme assurance chômage compense (jamais lu : le facteur suit le taux de chômage)"),),
     'dependance': ((PREMIERE_ANNEE_SIMULEE, 0.021,
                     "Arbitrage du mainteneur du 21/11/2026, calcul de France Budget : HCSP, « Finances "
                     "publiques à l'horizon 2050 », document de travail n° 2026-01 (09/2026), p. 48 — aide à "

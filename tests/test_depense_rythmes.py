@@ -66,6 +66,16 @@ def test_chaque_ligne_a_un_rythme_et_aucun_rythme_n_est_orphelin():
         assert all(math.isfinite(t) and s.strip() for _a, t, s in ruptures), ligne
 
 
+def test_la_ligne_chomage_n_a_pas_de_rythme():
+    """Arbitrage du mainteneur du 23/11/2026 : le rythme de −0,3 % de la version
+    0.9.1, jamais lu (le facteur de la ligne suit le taux de chômage), est
+    retiré ; la dépense de base calcule sans lui."""
+    assert 'chomage' not in rythmes.RYTHMES_HORS_PRIX
+    sim = BudgetSimulatorV45(periods=1)
+    assert 'chomage' not in sim.rythmes_depense and 'chomage' not in sim.spending_growth_rates
+    assert _facteur_apres_un_pas(sim, 'chomage', 1) == 1.0     # chômage au taux de base
+
+
 @pytest.mark.parametrize('defaut', [
     {'ligne_inconnue': ((2026, 0.0, 's'),)},
     {'retraites': ()},
