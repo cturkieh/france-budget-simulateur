@@ -6,9 +6,9 @@
       "id": "loi_programmation_militaire",
       "ligne": "defense_equipement",
       "mode": "hausses_sur_2025",
-      "montants_md_eur_courants": {"2025": 50.5, "2026": 57.1, "2027": 63.3, "2028": 69.5, "2029": 72.6, "2030": 75.7},
+      "montants_md_eur_courants": {"2025": 50.5, "2026": 57.8, "2027": 63.3, "2028": 69.5, "2029": 72.6, "2030": 75.7},
       "apres": "volume_stable",
-      "source": "Loi n° 2026-791 du 16 août 2026 actualisant la programmation militaire pour les années 2024 à 2030 (JORF du 18/08/2026), art. 3 : tableau de l'article 4 de la loi n° 2023-703, crédits de paiement de la mission « Défense », trajectoire actualisée, en milliards d'euros courants. Le montant de 2025 est déjà dans la base : seules les hausses s'ajoutent. Après 2030, dernière année de la loi : volume stable (arbitrage du mainteneur du 22/11/2026 ; hypothèse, la loi s'arrête en 2030). Une loi de programmation n'oblige pas les budgets annuels."
+      "source": "Loi n° 2026-791 du 16 août 2026 actualisant la programmation militaire pour les années 2024 à 2030 (JORF du 18/08/2026), art. 3 : tableau de l'article 4 de la loi n° 2023-703, crédits de paiement de la mission « Défense », trajectoire actualisée, en milliards d'euros courants. 2026 à l'exécuté : 57,8 = 57,1 de la loi + 0,7 Md€ de crédits de paiement ouverts sur la mission « Défense » par le projet de loi de finances de fin de gestion pour 2026, n° 3434 (Assemblée nationale, 04/11/2026 ; exposé des motifs : « +0,7 Md€ sur la mission « Défense » » ; état B : 700 000 000 € de crédits de paiement ouverts) ; le dépassement de 2026 est compté en 2026 seulement, la loi dès 2027 (arbitrage du mainteneur du 23/11/2026). Le montant de 2025 est déjà dans la base : seules les hausses s'ajoutent. Après 2030, dernière année de la loi : volume stable (arbitrage du mainteneur du 22/11/2026 ; hypothèse, la loi s'arrête en 2030). Une loi de programmation n'oblige pas les budgets annuels."
     },
     {
       "id": "contribution_union_europeenne",

@@ -4,7 +4,10 @@ Décisions du mainteneur des 22 et 23/11/2026 (plan de la vague du moteur, § 2.
 - la ligne ``defense_equipement`` suit la loi n° 2026-791 du 16 août 2026 actualisant la programmation militaire,
   art. 3 (crédits de paiement de la mission « Défense », trajectoire actualisée, Md€ courants : 50,5 en 2025, puis
   57,1 / 63,3 / 69,5 / 72,6 / 75,7 de 2026 à 2030) : composante votée S_t = LPM_t / I_t − LPM_2025 jusqu'en 2030,
-  puis volume stable ; rythme organique de la ligne 0 ;
+  puis volume stable ; rythme organique de la ligne 0 ; 2026 à l'exécuté, 57,8 = 57,1 + 0,7 Md€ de crédits de
+  paiement ouverts sur la mission « Défense » par le projet de loi de finances de fin de gestion pour 2026, n° 3434
+  (04/11/2026, état B) : le dépassement de 2026 est compté en 2026 seulement, la loi dès 2027 (arbitrage du
+  mainteneur du 23/11/2026) ;
 - la contribution à l'UE (sous-masse de « autres ») vaut 28,44 Md€ en 2026 (loi n° 2026-103 du 19 février 2026 de
   finances pour 2026, art. 143 : 28 439 880 549 €), 30,9 en 2027 (annexe « Relations financières avec l'Union
   européenne » du projet de loi de finances pour 2027), puis suit l'indice de prix des dépenses ;
@@ -28,7 +31,12 @@ from budget_simulator.engine import cadre
 from budget_simulator.simulator import BudgetSimulatorV45
 
 # Loi n° 2026-791, art. 3 (tableau de l'article 4 de la loi n° 2023-703, trajectoire actualisée).
-LPM = {2025: 50.5, 2026: 57.1, 2027: 63.3, 2028: 69.5, 2029: 72.6, 2030: 75.7}
+LOI = {2025: 50.5, 2026: 57.1, 2027: 63.3, 2028: 69.5, 2029: 72.6, 2030: 75.7}
+# 2026 à l'exécuté : la loi plus les crédits de paiement ouverts en fin de gestion (projet de loi de finances de fin de
+# gestion pour 2026, n° 3434, état B, mission « Défense » : 700 000 000 €).
+OUVERTURE_FIN_DE_GESTION_2026 = 0.7
+EXECUTE_2026 = LOI[2026] + OUVERTURE_FIN_DE_GESTION_2026
+LPM = {**LOI, 2026: EXECUTE_2026}   # table livrée (data/trajectoires_votees.json)
 UE_VOTEE = {2026: 28.44, 2027: 30.9}
 PIVOT_LOI = 58          # valeur du curseur qui suit la loi (droit en vigueur 2026 réajusté)
 
@@ -215,3 +223,15 @@ def test_simuler_les_defauts_n_ajoute_aucune_defense():
     appels = sim.__dict__['_defense']
     assert sorted(appels) == list(range(2026, 2036))
     assert all(v == 0.0 for vs in appels.values() for v in vs), appels
+
+
+def test_defense_2026_a_l_execute_puis_la_loi(deroule):
+    """Défense de 2026 (périmètre de la loi : masse de la ligne − (base − 50,5) × I) à l'exécuté, 57,8 Md€ (57,1 de la
+    loi + 0,7 ouverts en fin de gestion) ; la loi dès 2027 (63,3) ; le curseur du budget voté n'ajoute rien. Dans les
+    deux modes et au statu quo."""
+    nom, _sim, lignes = deroule
+    base = BASES_LIGNES_2025['defense_equipement']
+    perimetre_loi = {r['annee']: r['masse_defense'] - (base - LOI[2025]) * r['I'] for r in lignes}
+    assert abs(EXECUTE_2026 - 57.8) <= 1e-12
+    assert abs(perimetre_loi[2026] - EXECUTE_2026) <= 1e-9, (nom, perimetre_loi[2026])
+    assert abs(perimetre_loi[2027] - LOI[2027]) <= 1e-9, (nom, perimetre_loi[2027])
