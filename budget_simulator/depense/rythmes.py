@@ -18,8 +18,9 @@ gardée telle quelle, jamais lue par la dépense de base.
 Valeurs de la version 0.9.1, déplacées sans changement depuis ``simulator.py``
 avec leurs justifications d'origine (aucune source primaire relue pour ce
 déplacement), dans l'ordre de la version 0.9.1. Exceptions, chacune avec sa
-source sur sa rupture : retraites, santé, dépendance, masse salariale, défense
-et transition écologique (arbitrages du mainteneur de novembre 2026).
+source sur sa rupture : retraites, santé, dépendance, masse salariale, défense,
+investissements et transition écologique (arbitrages du mainteneur de novembre
+2026).
 
 Règle des enveloppes (arbitrage du mainteneur du 22/11/2026) : une dépense
 votée chaque année en valeur, sans texte qui fixe ses montants au-delà de
@@ -76,8 +77,12 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                             "volume stable après 2030) ; arbitrage du mainteneur du 22/11/2026"),),
     'collectivites': ((PREMIERE_ANNEE_SIMULEE, 0.008,
                        "Cour des comptes : dépense locale dynamique (ex-0.005)"),),
-    'investissements': ((PREMIERE_ANNEE_SIMULEE, 0.010,
-                         "France 2030, rythme stabilisé"),),
+    'investissements': ((PREMIERE_ANNEE_SIMULEE, 0.0,
+                         "Aucun texte voté au-delà de l'année : les prix seuls (règle des enveloppes) ; "
+                         "arbitrage du mainteneur du 22/11/2026. L'ancien motif (1 %, « France 2030, rythme "
+                         "stabilisé ») est contredit par la mission sur la transparence des finances publiques "
+                         "(07/2026), p. 8 : les dépenses de France 2030 sont « supposées s'éteindre "
+                         "progressivement », sans « reconduction tacite »"),),
     'aides_entreprises': ((PREMIERE_ANNEE_SIMULEE, 0.000,
                            "CIR/CICE stables, pas de baisse programmée"),),
     'transition_eco': ((PREMIERE_ANNEE_SIMULEE, 0.0,
