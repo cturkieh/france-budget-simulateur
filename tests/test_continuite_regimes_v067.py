@@ -6,7 +6,10 @@ conjoncture était une MARCHE :
 - multiplicateurs ×1,15 si gap < −2 % ou écart de chômage > 2 pts, ×0,85 si
   gap > 2 % et écart < −1 pt, ×1,3 (ZLB) si taux < 2 % et gap < −2 %
   (simulator.py, FiscalMultipliers) ;
-- dépenses en volume ×0,90 si gap < −2 %, ×1,02 si gap > 2 % (expenditures.py) ;
+- dépenses en volume ×0,90 si gap < −2 %, ×1,02 si gap > 2 % (expenditures.py ;
+  facteur retiré le 22/11/2026, arbitrage du mainteneur : la continuité de la
+  dépense au seuil, test_depenses_continues_au_seuil, est désormais triviale,
+  tests/test_depense_sans_conjoncture.py garde l'indépendance à l'écart) ;
 - inflation ×0,80 si gap < −2,5 % et écart > 1 pt, ×1,08 si gap > 2 % et
   écart < −1 pt (inflation.py) ;
 - chômage +0,2 pt si croissance < −1,5 %, −0,1 pt si croissance > 2 % au-dessus

@@ -10,9 +10,9 @@ données, jamais par sa mécanique) :
 
 - ``g_vol,t`` : croissance en VOLUME, moyenne des taux réels par catégorie
   (rythme de l'année civile, ruptures datées de ``depense/rythmes.py``, +
-  ajustements sectoriels/cycliques ; plus aucun supplément daté selon l'année
-  depuis le 19/11/2026) pondérée par les parts courantes (base × facteur
-  cumulé).
+  ajustements sectoriels ; plus aucun supplément daté selon l'année depuis le
+  19/11/2026, plus de facteur de conjoncture depuis le 22/11/2026) pondérée
+  par les parts courantes (base × facteur cumulé).
 - ``π_idx,t`` : indexation mixte — ``INDEXATION_DEPENSES_INFLATION_PASSEE`` (~54 %)
   de la dépense suit l'inflation PASSÉE (pensions, prestations revalorisées
   sur N−1 : réalité institutionnelle française, FIPECO), le solde suit le
@@ -66,7 +66,6 @@ from .._logging import _log_debug
 from ..constants import INDEXATION_DEPENSES_INFLATION_PASSEE
 from ..depense.rythmes import rythme_de_l_annee
 from ..depense.trajectoires import composante_de_l_annee
-from ._regimes import au_dessus, en_dessous
 
 
 class ExpendituresMixin:
@@ -127,7 +126,9 @@ class ExpendituresMixin:
         """Dépenses primaires nominales de l'année (récurrence unique, toutes années ≥ 1).
 
         ``inflation`` = inflation CONTEMPORAINE de l'année simulée ;
-        ``inflation_prev`` = inflation de l'année précédente (part indexée).
+        ``inflation_prev`` = inflation de l'année précédente (part indexée) ;
+        ``output_gap`` n'est plus lu (facteur de conjoncture retiré le
+        22/11/2026), gardé dans la signature pour l'appelant.
         """
         debug_this_year = year in [1, 2, 5, 10]
         annee = self.annee_base + year
@@ -172,13 +173,10 @@ class ExpendituresMixin:
                 elif category == 'transition_eco':
                     real_growth *= 1.5 if year <= 5 else 0.5
 
-                # AJUSTEMENT CYCLIQUE (neutre en régime normal) — récession :
-                # dépenses comprimées ×0,90 ; surchauffe : ×1,02. Transition
-                # CONTINUE autour de gap ∓2 % (v0.6.7, engine/_regimes.py) :
-                # c'était une marche, au même seuil que le régime récession des
-                # multiplicateurs.
-                real_growth *= ((1 + (0.90 - 1) * en_dessous(output_gap, -0.02))
-                                * (1 + (1.02 - 1) * au_dessus(output_gap, 0.02)))
+                # Le facteur de conjoncture sans source (croissance en volume
+                # × 0,90 sous un écart de production de −2 %, × 1,02 au-dessus
+                # de +2 %) est retiré (arbitrage du mainteneur du 22/11/2026) :
+                # la dépense de base ne dépend plus de l'écart de production.
 
                 self._spending_factors[category] = max(
                     self._spending_factors[category] * (1 + real_growth), 0.5
