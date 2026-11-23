@@ -125,8 +125,8 @@ Inflation statu quo effective ~ 1,5-1,6% (output gap legerement positif depuis l
 **Influences SUR l'inflation :**
 - Output gap en hausse -> Inflation en hausse
 - Chomage en baisse -> Inflation en hausse
-- TVA en hausse -> Inflation en hausse (effet one-shot, l'annee qui SUIT l'entree en vigueur : la macro de l'annee est calculee avant les mesures de l'annee)
-- Effort budgetaire en hausse -> Inflation en baisse
+- TVA en hausse -> Inflation en hausse : une seule règle, celle du pouvoir d'achat (1,0 d'une hausse, 0,5 d'une baisse, sans plafond), et la TVA n'est comptée qu'une fois : un saut du niveau des prix, l'année qui SUIT l'entrée en vigueur (la macro de l'année est calculée avant les mesures de l'année), sans prolongement les années suivantes ; dans les prix à la consommation, par le coin fiscal, l'année même (vague du moteur de novembre 2026 ; METHODOLOGIE, « TVA dans les prix »)
+- Effort budgetaire : aucun effet direct (terme retiré au lot 1, ci-dessus)
 
 **Influences DE l'inflation :**
 - Inflation -> Pouvoir d'achat en baisse
@@ -344,7 +344,8 @@ par le prix de leur consommation, par unité de consommation, base 100 en 2025
 RDB(t)  = part privée × PIB nominal(t)          (salaires privés, indépendants, patrimoine)
         + part publique × volume tendanciel(t) × déflateur(t)   (rémunérations publiques nettes)
         + euros des mesures de l'année           (prestations − impôts directs + ...)
-Prix(t) = déflateur(t) × (1 + TVA/accises répercutées / consommation)
+Prix(t) = [déflateur(t) / F(t)] × (1 + TVA/accises répercutées / consommation)
+          F(t) = part de la TVA dans le prix du PIB (colonne Part_TVA_Prix_PIB, 1 sans changement de TVA)
 PA(t)   = 100 × RDB réel(t) / RDB(2025) / UC(t)
 ```
 

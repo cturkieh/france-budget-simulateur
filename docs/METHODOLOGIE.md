@@ -1835,6 +1835,10 @@ statique dans les deux sens, monotonie, ancre DG Tresor).
 **Impacts :**
 - Gini : 0 (lot 4, périmètre INSEE : le niveau de vie est mesuré avant les prix ; jusqu'ici +0,005 pour +2 points, « OFCE 2024 » sans passage retrouvé)
 - PA (v0.6.8 : canal ménages en euros, § Indice de pouvoir d'achat) : par les prix, τ+ = 1,0 (hausse), τ− = 0,5 (baisse) ; la base du levier étant la consommation des ménages, toute la recette pèse sur elle (part 1,0)
+- Prix (vague du moteur de novembre 2026, arbitrages du mainteneur des 18 et 23/11/2026) : **une seule règle**,
+  la même que pour le pouvoir d'achat (1,0 d'une hausse, 0,5 d'une baisse, sans plafond), et la TVA n'est
+  **comptée qu'une fois**, dans le prix de la consommation comme dans le prix du PIB. Détail : § Inflation et
+  Courbe de Phillips, « TVA dans les prix ».
 
 ### Impot sur le Revenu (IR)
 
@@ -2579,23 +2583,17 @@ l'instrument (le signe dépend de l'instrument : § Méthode unique du Gini).
   assurance-vie, démembrement). L'infobulle du curseur le dit ; un réglage d'évitement sourcé reste à faire.
 - **Accises** : la part payée par les ménages est provisoire (part de la TVA, à sourcer pour les accises) ; les
   entreprises paient une partie des accises, mais la compétitivité est nulle, comme pour la TVA sur l'énergie.
-- **TVA à taux réduits** : elle passe par le coin de prix de l'indice des prix à la consommation ET, comme le
-  levier « TVA », par le passage dans les prix l'année qui suit chaque hausse (30 % de la hausse en points de
-  PIB, plafonné à 0,2 point) : à recette égale, même effet sur l'inflation que le taux normal (vérifié par test à
-  1e-12 point près). Comme c'est un montant qui admet les calendriers « une seule année » et « rampe », le passage
-  porte sur l'**incrément annuel positif** de sa recette : chaque marche d'une rampe passe, plafonnée à 0,2 point ;
-  quand une hausse antérieure est retirée (fin d'une hausse d'une seule année), le passage déjà fait est rendu au
-  prorata du retrait (passage négatif symétrique), si bien que le niveau des prix revient vers la référence ; une
-  baisse sous zéro ne passe pas (règle du taux normal). **Règle d'addition** avec le taux normal : seules les
-  hausses de l'année s'additionnent avant le plafond commun ; une baisse de l'un n'annule pas la hausse de l'autre.
-  Le levier « TVA » (taux normal), qui ne change qu'une fois, garde sa règle au bit. Les accises n'y passent pas,
-  comme le levier « TVA sur l'énergie ». **Corrigé avant publication**, deux fois : (1) revue adverse de la release
-  — la première version ne donnait ce canal qu'au taux normal ; à recette égale (15,3 Md€), l'inflation de l'année
-  suivante montait de 0,09 point avec le taux normal et baissait de 0,05 avec les taux réduits (0,35 point de dette
-  2032 d'écart) ; (2) contre-vérification — la correction faisait un seul passage, sur le niveau de l'année
-  d'origine et à la hausse seulement : une hausse d'une seule année laissait le niveau des prix relevé pour toujours
-  (dette 2032 −0,58 point contre −0,24 pour une recette exceptionnelle du même montant), une rampe ne passait que sa
-  première marche, et une baisse des taux réduits annulait la hausse du taux normal la même année.
+- **TVA à taux réduits** : elle suit la règle du levier « TVA » (§ Inflation et Courbe de Phillips, « TVA dans
+  les prix ») : 1,0 d'une hausse, 0,5 d'une baisse, sans plafond, comptée une fois dans le prix de la
+  consommation et une fois dans le prix du PIB. Comme c'est un montant qui admet les calendriers « une seule
+  année » et « rampe », elle est lue **en niveau** : chaque écart qui éloigne la recette de zéro passe dans les
+  prix au taux de son signe ; un retour vers zéro rend au prorata ce qui avait passé ; un passage de positif à
+  négatif (ou l'inverse) rend d'abord tout, puis fait passer le nouvel écart. Une hausse ou une baisse d'une seule
+  année ne laisse donc les prix ni plus hauts ni plus bas ensuite (à un écart du second ordre près, limite 28).
+  Les accises n'y passent pas, ni la TVA sur l'énergie (limite 28). *Historique* : jusqu'à la vague du moteur de
+  novembre 2026, la TVA passait dans les prix pour 30 % d'une hausse, au plus 0,2 point, et pas du tout pour une
+  baisse, règle sans source ; avant cela, deux corrections avant publication de la release E avaient donné ce canal
+  aux taux réduits et rendu les retours au prorata.
 - **Recette exceptionnelle** : comme tout prélèvement, elle freine la croissance l'année de la recette (l'année
   suivante jusqu'au lot 6, calendrier de l'impulsion), puis l'effet s'inverse. Elle s'applique une seule année (calendrier « annee », obligatoire ; refusée en mode historique).
 - **Cotisations salariales, mode montant** (v0.9.0) : un programme qui écrit sa baisse en milliards
@@ -2665,7 +2663,9 @@ l'instrument (le signe dépend de l'instrument : § Méthode unique du Gini).
   (0,4 + 2,0 + 1,6 = 4,0 Md€ net par point, même tableau). Aucun scénario publié ne bouge (taux normal à 20 % partout,
   `tva_ciblee` nul). Pour un visiteur (budget voté, mode cadre, 2032) : +1 point améliore le déficit de 0,21 point
   de PIB et baisse la dette de 0,55 point (mesure du moteur, vague de novembre 2026 ; 0,22 et 0,68 au lot 3,
-  0,43 et 1,32 avant le lot 3). Les coefficients par Md€ de `tva_ciblee` ne changent
+  0,43 et 1,32 avant le lot 3). <!-- À MESURER (temps 2) : ces deux chiffres changent avec la règle de la TVA dans
+  les prix (une seule règle 1,0 / 0,5, comptée une fois) ; garder l'historique « 0,21 et 0,55 avant la règle ». -->
+  Les coefficients par Md€ de `tva_ciblee` ne changent
   pas : leur recette de référence est figée (point suivant).
 - **TVA ciblée, coefficients par Md€** (lot 3) : l'effet sur la compétitivité (et sur le Gini, nul depuis le lot 4)
   d'un Md€ de `fiscalite_indirecte.tva_ciblee` est la règle de `tva_rate` pour +2 points rapportée à une recette de référence
@@ -3864,7 +3864,34 @@ potentiel total vaille 1,1 % à la dette de 2025 ; jusqu'en v0.6.6, elle frappai
 
 **Conjoncture observée (v0.6.9 — case VIDE)** : deux tables par année calendaire, identiques pour tous les scénarios (`constants.py`). `CHOCS_DEMANDE_OBSERVES` ajoute à la croissance (2) de l'année un choc de demande DÉJÀ CONSTATÉ par la statistique publique, après son calcul et avant tous ses lecteurs (PIB, Okun, recettes, écart de production (1), hystérèse du potentiel) : comme tout choc de demande, il ouvre un écart que la Phillips lit l'année suivante et que le rappel referme ensuite ; il n'est ni une impulsion budgétaire (aucun multiplicateur) ni un choc d'offre, et n'est pas écrêté par le filet de la croissance modélisée (c'est une donnée). `COIN_PRIX_CONSOMMATION`, cumulé en niveau, sépare le prix de la consommation des ménages du déflateur du PIB (termes de l'échange : prix importés) et n'entre que dans le prix de l'indice de pouvoir d'achat (§ Indice de pouvoir d'achat) ; déflateur, recettes, dépenses indexées et dette n'y voient rien. En v0.6.9 les deux tables sont vides : sorties identiques au bit. Leur remplissage, sourcé année par année, est une release distincte. Une année hors des années simulées, une clé non entière, une valeur non finie ou au-delà de ±0,03 lèvent une erreur à l'import et à chaque simulation : au-delà de 3 points, le choc n'est pas écrêté mais les filets du modèle qui le reçoit (croissance, chômage, inflation) mordent en silence — un choc de l'ampleur de 2020 n'est donc pas encodable tel quel ; même en deçà, un test vérifie qu'une valeur livrée ne fait mordre aucun filet de plus qu'à tables vides. Verrouillé par `tests/test_conjoncture_observee_v069.py`.
 
-**Pass-through TVA (v4.0)** : one-shot, applique l'annee qui SUIT l'entree en vigueur de la mesure — la macro de l'annee t est calculee AVANT les mesures de t, l'impact TVA transmis vient donc de t-1. Pas de re-pass-through les annees suivantes : la persistance passe par l'inertie (rho = 0,33 ; ce texte écrivait 0,5). **v0.6.7** : plus de seuil d'activation a 0,3 % du PIB de recettes de TVA — le pass-through (30 %, plafonne a 0,2 pt) vaut deja 0 en 0, le seuil le faisait naitre d'un coup a +0,09 pt (curseur TVA a 20,63 % : -0,30 pt de dette 2035, statu quo compris).
+**TVA dans les prix (vague du moteur de novembre 2026 ; arbitrages du mainteneur des 18 et 23/11/2026).**
+Une variation de TVA passe dans les prix selon **une seule règle**, celle du pouvoir d'achat : **1,0** d'une hausse,
+**0,5** d'une baisse, sans plafond (`engine/rdb.py`, `repercussion` ; sources : Benzarti, Carloni, Harju & Kosonen,
+*JPE* 128(12), 2020, « prices respond twice as much to VAT increases as to VAT decreases » ; Carbonnier, *JPubE*
+91(5-6), 2007 ; § Indice de pouvoir d'achat). Elle est **comptée une fois** :
+
+- **dans le prix du PIB** (donc le PIB en valeur, les recettes, la dépense indexée et le dénominateur de la dette) :
+  pour le taux normal, un seul passage, τ × recette / PIB de l'année précédente, l'année qui suit l'entrée en vigueur ;
+  pour les taux réduits, un montant lu en niveau (§ Recettes en Md€, « TVA à taux réduits »). Le passage est un saut
+  du niveau des prix, **sans prolongement** : la courbe de Phillips lit l'inflation de l'année précédente hors de sa
+  part de TVA, si bien que l'inertie ne reporte rien de la TVA sur les années suivantes. Source relue : Banque de
+  France, *Bulletin* n° 194 (2013), qui mesure « l'impact direct sur l'inflation », « Hors effets de second tour dus
+  aux ajustements macroéconomiques (impact sur la consommation ou sur la boucle prix-salaires par exemple) », et juge
+  ces effets « transitoires, d'une durée de quelques mois » ;
+- **dans le prix de la consommation des ménages**, par le coin fiscal de l'indice de pouvoir d'achat, l'année où la
+  mesure s'applique : la part de la TVA dans le prix du PIB (F, publiée dans la colonne `Part_TVA_Prix_PIB`) est
+  retirée du prix du PIB que lit le pouvoir d'achat (§ Indice de pouvoir d'achat).
+
+La TVA sur l'énergie et les accises ne passent jamais dans le prix du PIB (limite 28). **Limites déclarées** (détail :
+limite 28 de « Limites et Précautions ») : le passage a lieu l'année qui **suit** l'entrée en vigueur, parce que
+l'inflation de l'année est calculée avant les mesures de l'année (`engine/orchestrator.py`) ; il s'ajoute au **taux**
+d'inflation, pas au niveau des prix, d'où un écart du second ordre ; quand la borne [−0,3 % ; 3 %] mord l'année du
+passage, le reste du passage est perdu. Gardes : `tests/test_tva_comptee_une_fois.py`, `tests/test_tva_dans_les_prix.py`.
+*Historique* : jusqu'à la vague, 30 % d'une hausse passait dans le prix du PIB, au plus 0,2 point, rien pour une
+baisse, et l'inertie prolongeait le passage les années suivantes (la TVA entrait environ 1,5 fois dans le prix du
+PIB) ; en v0.6.7, un seuil d'activation à 0,3 % du PIB de recettes avait été retiré.
+<!-- À MESURER (temps 2) : effet de +1 et −1 point de taux normal sur le budget voté (prix à la consommation 2028,
+prix du PIB 2032, pouvoir d'achat 2032, dette 2032 et 2035), à écrire ici. -->
 
 **Ce que mesure la variable `inflation` — une variable pour trois roles (v4.1)** : le moteur n'a qu'une variable la ou l'economie en distingue trois — (i) le **deflateur du PIB**, denominateur du ratio de dette ; (ii) l'**IPC**, pour le pouvoir d'achat ; (iii) l'**indice d'indexation** des prestations. L'arbitrage retenu est de la caler sur le **deflateur**, parce que l'INSEE tranche explicitement (blog sept. 2022 : « les ressources publiques etant plus ou moins fonction du PIB en valeur plutot que de la seule consommation, c'est plutot le deflateur du PIB qui importe pour apprecier le taux d'emprunt reel des administrations publiques »), et parce que la dette est la sortie principale du site. L'indexation **legale** des pensions suit, elle, l'IPC hors tabac. **Biais residuel declare : -0,15 pt/an** sur les roles (ii) et (iii) — ecart deflateur/prix a la consommation mesure a -0,1/-0,2 pt en regime normal, jusqu'a -0,6/-0,8 pt en annee de choc energetique. **Ce biais n'est PAS conservateur — il FLATTE les chiffres publies** (correction du 26/08/2026 ; cette page ecrivait l'inverse). Il minore la depense indexee, donc il AMELIORE le deficit et la dette — la sortie principale du site — et il minore la perte de pouvoir d'achat affichee, donc il embellit cet indicateur aussi. Les deux effets vont dans le meme sens, et c'est le sens favorable ; « conservateur » designerait l'erreur qui joue contre soi. **Magnitude, mesuree par contre-epreuve** (depense primaire indexee sur l'IPC — l'indice que l'indexation legale suit — tout le reste identique) : deficit 2030 -6,40 -> -6,86, deficit 2035 -10,70 -> -11,95 ; dette 2030 129,65 -> 130,93, **dette 2035 159,35 -> 164,85, soit 5,5 points de PIB** (contre-epreuve mesuree le 26/08/2026 sur l'etat v0.6.1 ; l'ordre de grandeur — le seul message ici — est inchange par la passe v0.6.3, dont les valeurs étaient 129,35 / 158,85 / -10,68 ; v0.6.7, impulsions levier par levier : 129,91 / 160,69 / -10,99). Ce n'est pas un residu de second ordre. Il n'est pas corrige ici : tous les handlers consomment `inflation`, scinder en trois variables est un changement d'architecture instruit separement — ce qui est corrige, c'est ce qu'on en dit.
 
@@ -4482,6 +4509,43 @@ en silence et la simulation tournait en mode historique.
 
 > **Corrigé en v0.6.10 (contre-audit externe, V2-04)** : un NOM de paramètre que le levier ne lit pas (faute de frappe : `{"tva_rate": {"tauxx": 0.25}}`) était ignoré en silence — le levier appliquait son défaut et le résultat restait déclaré valide. Il est désormais rejeté en mode strict (422, avec les noms admis) ; en mode tolérant, il est ignoré, signalé dans `report.warnings` et invalide le résultat, le levier restant appliqué avec ses autres paramètres. Même traitement pour une clé admise mais masquée par un mode exclusif (`{"taxe_superprofits": {"intensite": 0.5, "taux": 0.05}}` : `taux` n'était pas appliqué, sans signal). Les noms admis et les modes exclusifs sont dérivés du code (`budget_simulator/engine/_noms_parametres.py`, généré), jamais d'une liste tenue à la main. Les 10 scénarios publiés n'utilisent aucun nom inconnu : leurs trajectoires sont identiques au bit.
 
+### Sorties publiées : montant par levier et part de la TVA (vague du moteur de novembre 2026, non publiée)
+
+Deux sorties s'ajoutent ; aucun calcul ne change (les deux tableaux de `simulate()` et `measure_impacts`, hors
+ces ajouts, sont identiques au bit sur les dix scénarios, dans les deux modes).
+
+**`par_levier` : le montant de chaque levier d'un groupe** (demande du mainteneur du 23/11/2026). Dans le
+dictionnaire d'un groupe de `measure_impacts` (une entrée par année), la clé `par_levier` donne, pour chaque
+paramètre du moteur réglé dans ce groupe, son effet net sur le solde, en Md€ de l'année : positif, le déficit
+baisse ; négatif, il monte. La somme des montants vaut l'effet du groupe, `recettes − depenses`, la même année (à
+1e-9 Md€ près, soit un euro ; écart mesuré sur les dix scénarios : 7e-15 Md€). Chaque montant est le terme que le
+calcul additionne déjà, écrit là où il est calculé ; pour une formule à plusieurs paramètres, la formule évaluée
+avec ce seul paramètre, la somme étant vérifiée à chaque appel (sinon le détail n'est pas publié et une erreur est
+tracée une fois). Les montants se comptent, comme le reste de `measure_impacts`, depuis les valeurs neutres du
+moteur : l'écart d'un programme à un autre se lit clé par clé, une clé absente d'une des deux réponses valant 0.
+Un montant est celui de **cette** simulation (revalorisation selon l'inflation simulée, par exemple). Groupes qui
+publient le détail : retraites, santé, chômage, fonction publique (effectifs, point d'indice), éducation, transition
+écologique, impôt sur le revenu, impôt sur les sociétés, CSG, impôt plancher sur le patrimoine, collectivités,
+immigration, dépenses publiques, prestations aux ménages, fiscalité indirecte, multinationales, opérations
+financières. **Ne publient pas de détail**, raison écrite dans le code (`GROUPES_SANS_DETAIL`,
+`engine/par_levier.py`) : la réforme de l'État (une seule intensité pour ses deux curseurs, aux rendements
+décroissants ; un seul montant, décision du mainteneur), la fiscalité du capital (assiette commune : chaque taux
+déplace la recette de l'autre, séparer demanderait une règle d'ordre inventée), l'allocation sociale unique
+(interrupteur et plafond d'une même réforme), le rabot uniforme (les exclusions changent l'assiette), les
+cotisations salariales (une mesure en deux unités exclusives), et tout groupe à un seul réglage (taux normal de
+TVA, défense, recherche publique, SMIC…). Sans clé propre, parce que leur effet est dans le montant du levier
+qu'ils modulent : la dégressivité du chômage, la progressivité de la CSG, l'évitement de l'impôt plancher, les
+élasticités et l'érosion des impôts à taux. **Plafonds** : sous le plafond de 5 % du PIB par mesure, un groupe à
+un seul côté (dépense ou recette) voit son détail raboté du même rapport que son total ; un groupe aux deux côtés
+dont un seul est raboté perd son détail (avis tracé une fois) ; aucun plafond ne mord sur les dix scénarios.
+**Limite** : sous un plafond qui mord, le détail de la santé suit le total, plus ses composantes. Gardes :
+`tests/test_par_levier.py`.
+
+**`Part_TVA_Prix_PIB` : la part de la TVA dans le prix du PIB.** Colonne du détail (second tableau de
+`simulate()`, `details` de l'API), juste après `Prix_Consommation`, arrondie à 6 décimales : F(t), 1 exactement
+chaque année sans changement de TVA. Elle permet de rejouer le prix à la consommation depuis les seules sorties
+publiques (§ Indice de pouvoir d'achat). Garde : `tests/test_pouvoir_achat_v068.py`.
+
 ### Indicateurs Macroeconomiques
 
 **Coefficient de Gini :**
@@ -4737,11 +4801,12 @@ dès la première année. La méthode unique (coefficients physiques et bornés)
 - **Formule exacte** :
 
   ```
-  RDB(t) = (RDB₂₀₂₅ − R_pub) × PIB_nominal(t) / PIB_nominal(2025)      revenus privés et de base
+  RDB(t) = (RDB₂₀₂₅ − R_pub) × [PIB_nominal(t) / F(t)] / PIB_nominal(2025)      revenus privés et de base
          + R_pub × (1 + v)^(t − 2025) × D(t)                           rémunérations publiques nettes
          + Σ_mesures [ prestations − prélèvements directs
                        + n × rémunérations publiques + salaires privés nets ]   (Md€ de l'année)
-  P(t)   = D(t) × (1 + Σ_mesures τ± × p_m × prélèvements indirects_m / C(t)) × K(t),   C(t) = (1 − s) × RDB_base(t)
+  P(t)   = [D(t) / F(t)] × (1 + Σ_mesures τ± × p_m × prélèvements indirects_m / C(t)) × K(t),   C(t) = (1 − s) × RDB_base(t)
+  F(t)   = F(t−1) × (1 + π(t)) / (1 + π(t) − part de la TVA dans π(t)),   F(2025) = 1
   K(t)   = Π_{2026 ≤ y ≤ t} (1 + COIN_PRIX_CONSOMMATION[y])   (v0.6.9 ; facteur 1 pour une année absente de la table)
   PA(t)  = 100 × [RDB(t) / RDB₂₀₂₅] / P(t) / (1 + γ)^(t − 2025)
   borne  = variation annuelle ± PA_VARIATION_ANNUELLE_MAX (filet, ne mord sur aucun scénario publié)
@@ -4751,6 +4816,17 @@ dès la première année. La méthode unique (coefficients physiques et bornés)
   rémunérations publiques ne relève que le PIB et le déflateur publiés ; il ne touche ni le revenu ni les prix
   à la consommation des ménages. Depuis les sorties publiées, D(t) = Déflateur × (PIB − coût) / PIB, où coût est
   la somme des canaux `remunerations_publiques` de l'année.
+
+  F(t), la part de la TVA dans le prix du PIB (2025 = 1, exactement 1 sans changement de TVA), est publiée dans la
+  colonne `Part_TVA_Prix_PIB` du détail : depuis les sorties publiées, P(t) = Déflateur × (PIB − coût) / PIB /
+  Part_TVA_Prix_PIB × (1 + Σ τ± × p_m × prélèvements indirects_m / C(t)) × K(t). Elle sert à ne compter la TVA
+  qu'une fois dans le prix de la consommation (vague du moteur de novembre 2026, arbitrage du mainteneur du
+  23/11/2026) : le prix du PIB porte déjà le passage de la TVA (§ Inflation et Courbe de Phillips, « TVA dans les
+  prix ») ; le pouvoir d'achat le retire, puis compte la TVA par son coin fiscal, l'année où la mesure s'applique.
+  Les revenus privés et de base sont lus au PIB hors part de la TVA ; la masse salariale publique de base garde
+  le prix complet, comme la dépense qui la paie. **Limites** : les prestations de base, comprises dans le bloc
+  privé, sont reçues au prix du PIB hors part de la TVA alors que la dépense qui les paie suit le prix complet ;
+  l'année du passage, F vaut 1 + passage / (1 + inflation hors TVA), à un écart du second ordre près (limite 28).
 
   | Symbole | Valeur | Source (vérifiée en ligne le 07/10/2026, pages HTML et résumés) |
   |---|---|---|
@@ -4764,8 +4840,12 @@ dès la première année. La méthode unique (coefficients physiques et bornés)
   | p_m (taxe carbone) | 64,6 % | recette totale de la composante carbone. Conseil général de l'économie, *Les outils de régulation économique du carbone*, § 5.6 : 5,3 Md€ payables par les ménages sur 8,2 Md€ (2019) |
   | τ+ / τ− | 1,0 / 0,5 | Benzarti, Carloni, Harju & Kosonen, JPE 128(12), 2020 : « prices respond twice as much to VAT increases as to VAT decreases » ; Carbonnier, JPubE 91(5-6), 2007 : baisses répercutées à 57 % et 77 % ; Benzarti & Carloni, AEJ:EP 11(1), 2019 : baisse de la restauration, consommateurs les moins bénéficiaires |
   | D(t) | déflateur du PIB du moteur | — |
+  | F(t) | 1 sans changement de TVA | part de la TVA dans le prix du PIB, colonne `Part_TVA_Prix_PIB` du détail (vague du moteur de novembre 2026) |
   | K(t) | 1 (table vide en v0.6.9) | écart cumulé prix de la consommation − prix du PIB constaté (termes de l'échange) ; paragraphe « Conjoncture observée » de la section Inflation et Courbe de Phillips |
   | v | 0,6 %/an | volume tendanciel de la masse salariale du statu quo du moteur (`spending_growth_rates`, « GVT + point d'indice ») |
+
+  <!-- À MESURER (temps 2) : ligne « p_m (TVA taux normal) », effet de +1 point sur l'indice 2032 (−0,65 / −0,53 /
+  −0,48) avec la TVA comptée une fois. -->
 
 - **Canaux par levier** (chaque handler émet la clé `menages`, `handlers/_types.canaux_menages`,
   en Md€ de l'année, écart au statu quo ; contrat verrouillé pour les 33 handlers) :
@@ -5098,9 +5178,10 @@ la règle est décrite ; la liste les rassemble.
 20. **Prix à la consommation et prix du PIB** : le moteur n'a qu'une variable d'inflation, calée sur le
     prix du PIB ; l'écart restant avec les prix à la consommation est déclaré, pas corrigé (§ « Ce que
     mesure la variable inflation » ; arbitrage du mainteneur du 18/11/2026).
-21. **TVA dans les prix** : la TVA passe dans les prix selon une règle sans source (30 % d'une hausse,
-    plafonnée à 0,2 point, rien pour une baisse), l'année qui suit son entrée en vigueur ; une règle
-    sourcée est à l'étude, pas encore retenue dans le moteur.
+21. **TVA dans les prix, calendrier** : la TVA passe dans le prix du PIB selon la règle sourcée du pouvoir
+    d'achat (1,0 d'une hausse, 0,5 d'une baisse), une fois, mais **l'année qui suit** son entrée en vigueur :
+    l'inflation de l'année est calculée avant les mesures de l'année. Le prix de la consommation, lui, la porte
+    l'année même (§ Inflation et Courbe de Phillips, « TVA dans les prix »). Les autres limites de la TVA : 28.
 22. **SMIC sans calendrier** : un programme qui monte son SMIC par étapes s'encode à sa valeur finale,
     dès le début (§ « Calendrier du point d'indice »).
 23. **Après 2030, la base ne prolonge que le voté** : elle est plus basse que les prévisions officielles
