@@ -17,14 +17,22 @@ Format du fichier (objet JSON ; toute clé inconnue est refusée) :
   ``id``      identifiant unique ;
   ``ligne``   ligne d'accueil (clé de ``BASES_LIGNES_2025``) ;
   ``mode``    - ``"hausses_sur_2025"`` : la loi fixe un montant total M_t en
-                euros courants dont le montant de 2025 est DÉJÀ dans la base de
-                la ligne ; S_t = M_t / I_t − M_2025 (le montant de 2025 est
-                obligatoire) ;
+                euros courants ; la composante ne compte que la HAUSSE votée
+                au-delà du montant de 2025 : S_t = M_t / I_t − M_2025 (le
+                montant de 2025 est obligatoire), d'où une masse de ligne
+                base × f × I_t + M_t − M_2025 × I_t. La base de la ligne n'est
+                pas comparée à M_2025 : elle peut en porter une partie seulement
+                (avant le découpage des lignes, ligne defense_equipement à 25 Md€
+                pour une loi militaire de 50,5 Md€ en 2025) ; elle garde son
+                propre rythme (``depense/rythmes.py``) : un rythme non nul
+                s'ajoute à la hausse votée (accepté ; une ligne qui doit suivre
+                la seule loi déclare un rythme 0) ;
               - ``"niveau_sous_masse"`` : la loi fixe le niveau M_t, en euros
                 courants, d'une sous-masse nommée de la ligne
                 (``SOUS_MASSES_2025`` de ``depense/lignes.py``, base B en Md€
                 de 2025) ; S_t = M_t / I_t − B × f_ligne,t (la ligne porte déjà
-                B × f × I_t) ; S nulle avant la première année votée ;
+                B × f × I_t) ; S nulle avant la première année votée ; une
+                seule trajectoire de niveau par sous-masse ;
   ``sous_masse``  nom de la sous-masse (mode ``niveau_sous_masse`` seulement) ;
   ``montants_md_eur_courants``  ``{"année": montant}``, années consécutives ;
   ``apres``   règle après la dernière année votée D :
@@ -39,7 +47,9 @@ Exemples (formules du plan de la vague du 23/11/2026, § 2.2) :
 - contribution à l'Union européenne : ligne ``autres``, mode
   ``niveau_sous_masse`` (``contribution_ue``), montants 2026 et 2027, après
   ``prix``.
-Plusieurs trajectoires d'une même ligne s'ajoutent.
+Plusieurs trajectoires d'une même ligne s'ajoutent. Toute clé JSON en double
+est refusée au chargement ; un volume de ligne (base × f + S) devenu négatif
+lève au calcul (``engine/expenditures.py``).
 """
 import functools
 import json
@@ -139,18 +149,34 @@ def _entree(brut, rang: int, defaut) -> TrajectoireVotee:
                             source=brut['source'], sous_masse=sous_masse)
 
 
+class _CleEnDouble(ValueError):
+    """Clé répétée dans un objet JSON (``json`` garde la dernière en silence)."""
+
+
+def _objet_sans_cle_en_double(paires):
+    objet = {}
+    for cle, valeur in paires:
+        if cle in objet:
+            raise _CleEnDouble(cle)
+        objet[cle] = valeur
+    return objet
+
+
 def lire_trajectoires(chemin) -> Tuple[TrajectoireVotee, ...]:
     """Trajectoires validées d'un fichier (sans cache). ``RuntimeError`` au
-    premier défaut : fichier absent ou illisible, clé inconnue ou manquante,
-    ligne, mode, sous-masse ou règle inconnus, années non consécutives,
-    montant non fini, identifiant en double."""
+    premier défaut : fichier absent ou illisible, clé JSON en double (à tout
+    niveau), clé inconnue ou manquante, ligne, mode, sous-masse ou règle
+    inconnus, années non consécutives, montant non fini, identifiant en double,
+    deux trajectoires de niveau pour une même sous-masse."""
     chemin = Path(chemin)
 
     def defaut(message):
         return RuntimeError(f"{chemin.name} : {message}")
 
     try:
-        contenu = json.loads(chemin.read_text(encoding='utf-8'))
+        contenu = json.loads(chemin.read_text(encoding='utf-8'), object_pairs_hook=_objet_sans_cle_en_double)
+    except _CleEnDouble as e:
+        raise defaut(f"clé JSON en double {e.args[0]!r} (la dernière l'emporterait en silence)") from e
     except FileNotFoundError as e:
         raise defaut("fichier introuvable") from e
     except OSError as e:
@@ -167,6 +193,11 @@ def lire_trajectoires(chemin) -> Tuple[TrajectoireVotee, ...]:
     noms = [e.id for e in entrees]
     if len(set(noms)) != len(noms):
         raise defaut(f"identifiants en double : {sorted(n for n in set(noms) if noms.count(n) > 1)}")
+    niveaux = [e.sous_masse for e in entrees if e.mode == 'niveau_sous_masse']
+    doubles = sorted(s for s in set(niveaux) if niveaux.count(s) > 1)
+    if doubles:
+        raise defaut(f"deux trajectoires de niveau pour une même sous-masse {doubles} : son niveau "
+                     f"serait fixé deux fois (une seule trajectoire, années consécutives)")
     return entrees
 
 

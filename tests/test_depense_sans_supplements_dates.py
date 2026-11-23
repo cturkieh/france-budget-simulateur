@@ -31,6 +31,9 @@ def rythme_de_l_annee(sim, ligne, year):
 
 def _un_pas(year):
     sim = BudgetSimulatorV45(periods=1)
+    # Rythmes organiques seuls : table des trajectoires votées vidée (un pas isolé après
+    # la dernière année votée lève, depense/trajectoires.py ; tests/test_depense_helpers_sans_loi.py).
+    sim._trajectoires_votees = ()
     sim._reset_state()
     sim.calculate_expenditures(3000.0, 0.015, 0.015, sim.base_params['chomage_base'], year, 0.0)
     return sim

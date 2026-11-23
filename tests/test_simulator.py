@@ -274,6 +274,9 @@ def test_calculate_expenditures(simulator):
     unemployment = 0.0806
     year = 10
     output_gap = -0.004
+    # Rythmes organiques seuls : table des trajectoires votées vidée (un pas isolé après
+    # la dernière année votée lève, depense/trajectoires.py ; tests/test_depense_helpers_sans_loi.py).
+    simulator._trajectoires_votees = ()
     spending = simulator.calculate_expenditures(gdp, inflation, inflation_prev, unemployment, year, output_gap)
     # Expenditures should be reasonable for Y10
     # Ratio dépenses/PIB calculé sur PIB courant (Fix 6), valeurs plus basses qu'avec PIB fixe

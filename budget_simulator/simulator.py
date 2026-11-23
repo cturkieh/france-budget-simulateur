@@ -963,8 +963,8 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         self.spending_categories_base = dict(self._spending_categories_base_initial)
         self._spending_factors = {cat: 1.0 for cat in self.spending_categories_base}
         self.depenses_primaires_precedentes = sum(self.spending_categories_base.values())
-        # Suppléments votés : composantes nulles en 2025 (la base de 2025 porte
-        # déjà le montant voté de 2025), mémoire des trajectoires vidée.
+        # Suppléments votés : composantes nulles en 2025 (elles ne comptent que
+        # ce qui est voté au-delà de 2025), mémoire des trajectoires vidée.
         self._composantes_votees = {cat: 0.0 for cat in self.spending_categories_base}
         self._etat_trajectoires = {}
 

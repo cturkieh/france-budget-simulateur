@@ -159,6 +159,9 @@ def test_calculate_expenditures_vieillissement(simulator):
     unemployment = 0.08
     year = 6
     output_gap = -0.01
+    # Rythmes organiques seuls : table des trajectoires votées vidée (un pas isolé après
+    # la dernière année votée lève, depense/trajectoires.py ; tests/test_depense_helpers_sans_loi.py).
+    simulator._trajectoires_votees = ()
     spending = simulator.calculate_expenditures(gdp, inflation, inflation_prev, unemployment, year, output_gap)
     # Spending should be reasonable for year 6
     # Ratio dépenses/PIB calculé sur PIB courant (Fix 6), valeurs plus basses qu'avec PIB fixe
