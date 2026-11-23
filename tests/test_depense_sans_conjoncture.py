@@ -13,6 +13,9 @@ from budget_simulator.simulator import BudgetSimulatorV45
 
 def _un_pas(output_gap, year=3):
     sim = BudgetSimulatorV45(periods=1)
+    # Rythmes organiques seuls : table des trajectoires votées vidée (un pas isolé après
+    # la dernière année votée lève, depense/trajectoires.py ; tests/test_depense_helpers_sans_loi.py).
+    sim._trajectoires_votees = ()
     sim._reset_state()
     depense = sim.calculate_expenditures(3000.0, 0.015, 0.015, 0.075, year, output_gap)
     return depense, dict(sim._spending_factors)

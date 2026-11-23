@@ -94,6 +94,9 @@ def test_inflation_continue_au_seuil(etat, cle):
 
 def _depenses(output_gap):
     s = BudgetSimulatorV45()
+    # Rythmes organiques seuls : table des trajectoires votées vidée (un pas isolé après
+    # la dernière année votée lève, depense/trajectoires.py ; tests/test_depense_helpers_sans_loi.py).
+    s._trajectoires_votees = ()
     s._reset_state()
     return s.calculate_expenditures(3000.0, 0.015, 0.015, 0.075, 3, output_gap)
 

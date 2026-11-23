@@ -250,3 +250,21 @@ def test_apres_la_derniere_annee_sans_etat_est_une_erreur(deux_lois):
 def test_valeurs_finies(deux_lois):
     _sim, rel = _derouler(deux_lois)
     assert all(math.isfinite(v) for r in rel for v in r['S'].values())
+
+
+@pytest.mark.parametrize('annee_debut', [None, 2028])
+def test_deux_simulations_de_la_meme_instance_sont_identiques(deux_lois, annee_debut):
+    """Re-simulation d'une instance sous une table non vide : identique au bit.
+    ``_reset_state`` remet les composantes votées à zéro et vide la mémoire des
+    trajectoires ; sans cette remise, la seconde simulation partirait des
+    composantes de 2035 (mutation M14 de la réfutation du 23/11/2026, qu'aucun
+    test ne voyait)."""
+    sim = BudgetSimulatorV45(periods=10, mesures={'defense': {'budget': 65}}, annee_debut=annee_debut)
+    sim._trajectoires_votees = deux_lois
+    premiere, details_1, _ = sim.simulate()
+    assert any(v != 0.0 for v in sim._composantes_votees.values()) and sim._etat_trajectoires
+    seconde, details_2, _ = sim.simulate()
+    assert premiere.equals(seconde) and details_1.equals(details_2)
+    sim._reset_state()
+    assert all(v == 0.0 for v in sim._composantes_votees.values())
+    assert sim._etat_trajectoires == {}

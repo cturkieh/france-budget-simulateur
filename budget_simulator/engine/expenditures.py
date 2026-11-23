@@ -159,7 +159,10 @@ class ExpendituresMixin:
                 self._spending_factors[category] = max(target_factor, 0.5)
             else:
                 # Rythme hors prix de l'année CIVILE simulée (ruptures datées,
-                # depense/rythmes.py) ; jamais de rythme par défaut.
+                # depense/rythmes.py) ; jamais de rythme par défaut. Seul le
+                # plancher des collectivités, plus bas, lit encore l'INDICE
+                # d'année (year >= 5, soit 2030 à la base 2025), comportement
+                # d'origine gardé tel quel (inerte au rythme de 0,8 %).
                 real_growth = rythme_de_l_annee(self.rythmes_depense[category], annee)
 
                 # AJUSTEMENTS SPÉCIFIQUES PAR CATÉGORIE. Les trois suppléments
@@ -218,10 +221,11 @@ class ExpendituresMixin:
         # comportement identique à l'avant-refonte où l'état — factors ×
         # déflateur — ignorait l'écrêtage). Un plafond sticky transformerait un
         # garde-fou ponctuel en consolidation permanente silencieuse (revue
-        # 2026-06-10). Plafonds inactifs sur les 9 scénarios livrés (ratio
-        # primaire max observé 58,2 %) ; s'ils mordent, le log ci-dessous le
-        # rend visible (le validateur aval ne peut pas le voir : il borne à
-        # 65 % un ratio que le plafond clampe à 60 %).
+        # 2026-06-10). Plafonds inactifs sur les dix scénarios publiés (ratio de
+        # base maximal mesuré le 23/11/2026, mode cadre : 58,3 %, Institut
+        # Montaigne ; une mesure datée, pas une garantie) ; s'ils mordent, le
+        # log ci-dessous le rend visible (le validateur aval ne peut pas le
+        # voir : il borne à 65 % un ratio que le plafond clampe à 60 %).
         self.depenses_primaires_precedentes = nominal_spending
 
         spending_ratio = nominal_spending / gdp if gdp > 0 else 0.55

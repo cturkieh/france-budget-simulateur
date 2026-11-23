@@ -6,14 +6,20 @@ scalaires ``spending_growth_rates`` en est dérivé (première rupture) pour ses
 lecteurs existants.
 """
 import math
+import re
+from pathlib import Path
 
 import pytest
 
+import budget_simulator
 from budget_simulator.depense import lignes, rythmes
 from budget_simulator.simulator import BudgetSimulatorV45
 
 
 def _facteur_apres_un_pas(sim, ligne, year):
+    # Rythmes organiques seuls : table des trajectoires votées vidée (un pas isolé après
+    # la dernière année votée lève, depense/trajectoires.py ; tests/test_depense_helpers_sans_loi.py).
+    sim._trajectoires_votees = ()
     sim._reset_state()
     sim.calculate_expenditures(3000.0, 0.015, 0.015, sim.base_params['chomage_base'], year, 0.0)
     return sim._spending_factors[ligne]
@@ -109,3 +115,43 @@ def test_dependance_2_1_sur_toute_la_periode():
     r = rythmes.RYTHMES_HORS_PRIX['dependance']
     assert len(r) == 1 and r[0][:2] == (2026, 0.021)
     assert (54.2 / 32.1) ** (1 / 25) - 1 == pytest.approx(0.021, abs=0.0005)
+
+
+# --- Lecteurs du scalaire spending_growth_rates (rythme de la PREMIÈRE rupture) ---
+# Garde ajoutée le 23/11/2026 après réfutation : un module qui lit
+# ``spending_growth_rates['ligne']`` ne voit que la première rupture de la ligne
+# (aujourd'hui : l'indice de la masse salariale publique de base de
+# l'orchestrateur, ``masse_salariale``). Poser une rupture datée sur une ligne
+# ainsi lue, sans traiter ce lecteur, désaccorderait ce lecteur et la dépense de
+# base sans bruit : la garde rougit.
+_LECTURE_SCALAIRE = re.compile(r"spending_growth_rates\s*(?:\[\s*|\.get\(\s*)['\"](\w+)['\"]")
+
+
+def _lignes_lues_en_scalaire(racine):
+    """{ligne: [fichier:ligne, ...]} des lectures du scalaire dans le code du moteur (commentaires exclus)."""
+    lues = {}
+    for chemin in sorted(Path(racine).rglob('*.py')):
+        for numero, texte in enumerate(chemin.read_text(encoding='utf-8').splitlines(), start=1):
+            for m in _LECTURE_SCALAIRE.finditer(texte.split('#')[0]):
+                lues.setdefault(m.group(1), []).append(f'{chemin.name}:{numero}')
+    return lues
+
+
+def _ruptures_datees_lues_en_scalaire(rythmes_des_lignes, lues):
+    return {ligne: (lues[ligne], [a for a, _t, _s in rythmes_des_lignes[ligne]])
+            for ligne in lues if ligne in rythmes_des_lignes and len(rythmes_des_lignes[ligne]) > 1}
+
+
+def test_aucune_rupture_datee_sur_une_ligne_lue_en_scalaire():
+    lues = _lignes_lues_en_scalaire(Path(budget_simulator.__file__).parent)
+    assert 'masse_salariale' in lues, lues       # la garde voit bien le lecteur de l'orchestrateur
+    defauts = _ruptures_datees_lues_en_scalaire(rythmes.RYTHMES_HORS_PRIX, lues)
+    assert not defauts, (f"rupture datée sur une ligne lue en scalaire (spending_growth_rates = première "
+                         f"rupture) : traiter d'abord ces lecteurs {defauts}")
+
+
+def test_la_garde_du_scalaire_rougit_sur_une_rupture_de_la_masse_salariale():
+    mal = dict(rythmes.RYTHMES_HORS_PRIX,
+               masse_salariale=((2026, 0.006, 'essai'), (2031, 0.003, 'essai')))
+    lues = _lignes_lues_en_scalaire(Path(budget_simulator.__file__).parent)
+    assert 'masse_salariale' in _ruptures_datees_lues_en_scalaire(mal, lues)
