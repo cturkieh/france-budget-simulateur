@@ -1049,6 +1049,15 @@ class GrowthMixin:
                     f"Y{year}: Effet d'offre potentiel = {self._potential_growth_bonus*100:+.3f}% "
                     f"(actifs: {', '.join(k for k, v in self._supply_bonus_by_key.items() if abs(v) > 0.00001)})")
 
+        except PibDeReferenceIndisponible:
+            # Défaut du moteur ou appel hors simulation (stock de base du canal
+            # recherche sans PIB de référence) : il remonte à l'appelant. Absorbé
+            # par la garde ci-dessous, il éteindrait tous les canaux d'offre de
+            # l'année et laisserait l'inventaire de la recherche à moitié mis à
+            # jour. Aucun chemin de simulate() ne le lève (le PIB de référence
+            # est simulé à la demande ; garde :
+            # tests/test_recherche_stock_suit_le_pib.py).
+            raise
         except Exception as e:
             # Garde défensif : inatteignable en run normal — un bloc non-dict
             # (null ou mal formé) est neutralisé par `valeur_brute`, une valeur

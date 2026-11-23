@@ -136,9 +136,25 @@ def test_une_annee_absente_de_la_reference_est_une_erreur_nommee():
         sim._stock_de_base_du_canal(BudgetSimulatorV45.SUPPLY_EFFECTS[CLE], 2027)
 
 
-def test_la_garde_de_l_offre_journalise_l_erreur(caplog):
+def test_l_erreur_de_reference_remonte_hors_de_la_garde_de_l_offre():
+    """La garde générale d'``update_potential_growth`` (``except Exception``, qui éteint tous les canaux d'offre de
+    l'année) ne l'absorbe pas : l'erreur remonte à l'appelant (correction A3 de la réfutation)."""
+    from budget_simulator.engine.growth import PibDeReferenceIndisponible
     sim = BudgetSimulatorV45(periods=10, mesures={CLE: {'budget': 20.0}})
-    with caplog.at_level('ERROR', logger='budget_simulator.engine.growth'):
+    with pytest.raises(PibDeReferenceIndisponible):
         sim.update_potential_growth(0.01, 1)
-    assert sim._potential_growth_bonus == 0.0
-    assert any(r.levelname == 'ERROR' and 'référence' in r.getMessage() for r in caplog.records), caplog.records
+
+
+CAS_SANS_ERREUR = ([(debut, 10, b) for debut in (None, 2027, 2028, 2029, 2030, 2031, 2032) for b in (0.0, 20.0, 37.0)]
+                   + [(debut, n, b) for debut in (None, 2028) for n in (5, 15) for b in (0.0, 20.0, 37.0)])
+
+
+@pytest.mark.parametrize('debut,periodes,budget', CAS_SANS_ERREUR)
+def test_aucune_simulation_ne_manque_de_reference(debut, periodes, budget, caplog):
+    """Tous les débuts de cadre et le mode historique, trois horizons, trois budgets de recherche : simulate() ne lève
+    pas et la garde de l'offre ne journalise aucune erreur."""
+    kw = {} if debut is None else {'annee_debut': debut}
+    with caplog.at_level('ERROR', logger='budget_simulator.engine.growth'):
+        df, _, _ = BudgetSimulatorV45(periods=periodes, mesures={CLE: {'budget': budget}}, **kw).simulate()
+    assert len(df) == periodes + 1
+    assert not [r for r in caplog.records if r.levelname == 'ERROR'], caplog.records
