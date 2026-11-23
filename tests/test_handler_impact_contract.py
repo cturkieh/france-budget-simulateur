@@ -26,6 +26,10 @@ from tests.snapshots.coverage_scenarios import annee_debut_mini, build_standalon
 # Clés agrégées LUES par le moteur macro (cf handlers/_types.py).
 CANONICAL_KEYS = frozenset({
     'depenses', 'recettes', 'menages', 'gini', 'competitivite', 'chomage',
+    # Règle unique de la paie publique (17/11/2026, engine/paie_publique.py) : coût des postes en volume,
+    # part de `depenses`, lu par flux_par_levier (valeur ajoutée au coefficient 1), par le retour direct et
+    # la correction des recettes organiques de l'orchestrateur, et réduit par les plafonds avec la dépense.
+    'emplois_publics',
 })
 
 # Clés de traçabilité / métadonnée émises par certains handlers, conservées

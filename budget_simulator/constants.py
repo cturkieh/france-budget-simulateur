@@ -1150,6 +1150,32 @@ PART_NETTE_DU_BRUT_AGENTS_PUBLICS = 0.80
 PART_NETTE_REMUNERATIONS_APU = (REMUNERATIONS_APU_BRUT_2025_MD_EUR
                                 / REMUNERATIONS_APU_2025_MD_EUR
                                 * PART_NETTE_DU_BRUT_AGENTS_PUBLICS)
+# === PAIE PUBLIQUE : RÈGLE UNIQUE (arbitrages du mainteneur du 17/11/2026) ===
+# Toute variation de paie publique (rémunérations des agents en place, postes créés ou supprimés) est au
+# coût employeur dans la dépense et suivie d'une seule façon (engine/paie_publique.py) : retour direct aux
+# recettes de l'année, demande des ménages sur le net, postes rangés selon le service qu'ils rendent.
+# Taux de retour : la part du coût employeur qui revient aux administrations l'année même (cotisations
+# des employeurs publics à des caisses publiques, retenues des agents), complément de la part nette
+# ci-dessus ; aucune nouvelle valeur.
+TAUX_RETOUR_PAIE_PUBLIQUE = 1.0 - PART_NETTE_REMUNERATIONS_APU   # ≈ 0,465
+# Part des postes de la fonction publique (curseur des effectifs, postes non remplacés de la réforme de
+# l'État) rendus dans un service INDIVIDUEL, comptée comme un prix (comme une hausse de salaire) ; le reste
+# compte en volume. Un poste d'un service individuel (éducation, santé : méthode « output » des comptes
+# nationaux, SEC 2010 § 10.29, p. 297 ; Insee, « Le partage volume-prix, base 2014 », p. 21) relève le PIB
+# en valeur sans en relever le volume ; un poste d'un service collectif (méthode des intrants, § 10.30,
+# p. 298 ; même note, tableau 40) compte en volume. Release d'équations : 0, tous les postes en volume.
+PART_SERVICES_INDIVIDUELS_FP = 0.0
+# Postes d'enseignants : un service individuel (même note de l'Insee, tableau 41, enseignement non
+# marchand, « Méthode Output » : les effectifs d'élèves servent d'indicateur de volume) ; tous en prix.
+PART_SERVICES_INDIVIDUELS_ENSEIGNANTS = 1.0
+# Coût d'un poste d'enseignant (euros, non indexé) et masse salariale sur laquelle se lit une
+# revalorisation des enseignants en points (Md€) : valeurs du handler de l'éducation, déplacées ici sans
+# changement pour que hausses et postes lisent la même source.
+COUT_POSTE_ENSEIGNANT_EUR = 65000
+BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR = 50.0
+# Taux de retour de la paie des enseignants, le même pour leurs hausses et leurs postes : release
+# d'équations, celui de toute la paie publique.
+TAUX_RETOUR_PAIE_ENSEIGNANTS = TAUX_RETOUR_PAIE_PUBLIQUE
 # HAUSSE DU SMIC : EFFETS POSTE PAR POSTE (lot SMIC, arbitrage du mainteneur du
 # 16/11/2026). Effets d'une hausse de 1 % du SMIC sur le solde des finances
 # publiques, en M€ de 2017, signe du SOLDE (+ = l'améliore) : groupe d'experts sur

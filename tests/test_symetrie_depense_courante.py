@@ -4,9 +4,12 @@ Convention du mainteneur (v0.6.7) : pas d'asymétrie de signe retenue — même 
 coefficient, en hausse comme en baisse. Elle valait pour les transferts, les impôts et
 l'investissement, pas pour la dépense courante, c'est-à-dire toute dépense qui n'est ni de
 l'investissement productif (``INVESTMENT_CORE_MEASURES``, part ``INVESTISSEMENT_PRODUCTIF_PARTIEL``)
-ni un levier de transfert (``TRANSFER_MEASURES``) : défense, dotations des collectivités, postes et
-point d'indice, réforme de l'État, crédits des ministères, santé, aide médicale de l'État et
-intégration, subventions…
+ni un levier de transfert (``TRANSFER_MEASURES``) : défense, dotations des collectivités, réforme de
+l'État, crédits des ministères, santé, aide médicale de l'État et intégration, subventions… Depuis la
+règle unique de la paie publique (arbitrages du mainteneur du 17/11/2026), les postes et le point
+d'indice de la fonction publique ne sont plus de la dépense courante : leur levier, dont toute la
+dépense est de la paie, forme la famille « paie publique », gardée par
+``tests/test_paie_publique_regle_unique.py`` (mêmes miroirs, choc qui suit la règle).
 
 - une BAISSE prenait ``MULT_COUPE_DEPENSES`` : 0,79 point de PIB à 4 ans par point de PIB ;
 - une HAUSSE prenait ``MULT_TRANSFERTS`` : la branche « expansion » de
@@ -58,6 +61,8 @@ REGISTRE = Path(__file__).resolve().parent.parent / 'policy_measures.json'
 
 def famille(levier):
     """Famille de multiplicateur d'une dépense du levier, et le test qui garde sa symétrie."""
+    if levier in paie_seule():
+        return 'paie publique'                # tests/test_paie_publique_regle_unique.py
     if levier in S.MESURES_HORS_DEMANDE_INTERIEURE:
         return 'hors demande intérieure'      # aucune impulsion (tests/test_release_e_w2.py, W2-15)
     if levier in FiscalMultipliers.MESURES_MULTIPLICATEUR_NET:
@@ -70,7 +75,7 @@ def famille(levier):
 
 
 FAMILLES_GARDEES = {'hors demande intérieure', 'coefficient propre', 'investissement', 'transferts',
-                    'dépense courante'}
+                    'dépense courante', 'paie publique'}
 
 
 def _domaines():
@@ -96,6 +101,15 @@ def balayage():
                 sim.simulate()
                 vus[levier] |= {(flux, sens) for (_a, m, flux, sens) in sim._fiscal_impulses if m == levier}
     return vus
+
+
+@lru_cache(maxsize=1)
+def paie_seule():
+    """Leviers dont toute la dépense est de la paie publique (règle unique, 17/11/2026) : ils stockent des
+    flux de paie (rémunérations, valeur ajoutée des postes en volume) et aucun flux de dépense."""
+    return frozenset(levier for levier, vus in balayage().items()
+                     if any(flux in ('remunerations', 'va_publique') for flux, _ in vus)
+                     and not any(flux in ('depenses', 'investissement') for flux, _ in vus))
 
 
 HAUSSES_COURANTES = tuple(sorted(levier for levier, vus in balayage().items()
@@ -205,22 +219,25 @@ def test_chaque_levier_de_depense_du_registre_est_range_dans_une_famille_gardee(
     """Tout levier de dépense du registre (cible « depenses » ou « mixte » de policy_measures.json)
     a un domaine de paramètres et est balayé ; tout levier qui stocke une impulsion de dépense est
     rangé dans une famille gardée par un test ; toute hausse de dépense courante atteignable est
-    sondée par le miroir ci-dessous. Non-vacuité : le balayage retrouve les huit leviers connus au
-    lot 5 (il peut en trouver d'autres : ils sont alors sondés d'office)."""
+    sondée par le miroir ci-dessous. Non-vacuité : le balayage retrouve sept des huit leviers connus au
+    lot 5 (il peut en trouver d'autres : ils sont alors sondés d'office) ; le huitième, la fonction
+    publique, dont toute la dépense est de la paie depuis la règle unique de la paie publique, est dans
+    la famille « paie publique » (ses miroirs : ``tests/test_paie_publique_regle_unique.py``)."""
     registre = json.loads(REGISTRE.read_text(encoding='utf-8'))['mesures']
     de_depense = {m['id'] for m in registre if m.get('cible') in ('depenses', 'mixte')}
     assert de_depense <= set(balayage()), sorted(de_depense - set(balayage()))
     avec_depense = {levier for levier, vus in balayage().items()
                     if any(flux in ('depenses', 'investissement') for flux, _ in vus)}
     assert avec_depense, 'NON_VACUITE : aucun levier de dépense balayé'
-    for levier in sorted(avec_depense | de_depense):
+    for levier in sorted(avec_depense | de_depense | paie_seule()):
         assert famille(levier) in FAMILLES_GARDEES, levier
         if famille(levier) == 'dépense courante' and ('depenses', 'expansion') in balayage()[levier]:
             assert levier in LEVIERS, levier
         if famille(levier) == 'transferts':
             assert levier in S.TRANSFER_MEASURES - FiscalMultipliers.MESURES_MULTIPLICATEUR_NET
-    assert {'defense', 'collectivites', 'fonction_publique', 'fonction_publique_reforme', 'immigration',
+    assert {'defense', 'collectivites', 'fonction_publique_reforme', 'immigration',
             'depenses_publiques', 'subventions_tge', 'sante'} <= set(HAUSSES_COURANTES), HAUSSES_COURANTES
+    assert famille('fonction_publique') == 'paie publique', famille('fonction_publique')
 
 
 # --- 2. Miroir dans le moteur complet ----------------------------------------------------------
@@ -524,7 +541,10 @@ def test_le_coefficient_n_entre_que_dans_les_hausses_de_depense_courante(monkeyp
     de l'État et l'aide médicale de l'État) : chaque appel est rejoué sur une table neuve, avec le
     coefficient de la hausse de dépense courante mis à 0. Les deux valeurs diffèrent si et
     seulement si l'appel est une hausse de dépense courante (ni investissement, ni transfert, ni
-    coefficient propre)."""
+    coefficient propre). Règle unique de la paie publique (17/11/2026) : la fonction publique n'y figure
+    plus parmi les hausses de dépense courante (ses postes et son point d'indice sont de la paie : la
+    demande au traitement des transferts, la production des postes en volume au coefficient 1, hors de
+    cette table) ; elle est sondée ici comme un appel de transfert."""
     mesures = {'defense': {'budget': 62}, 'collectivites': {'dotation': 110, 'investissement': 6},
                'depenses_publiques': {'credits_etat': 8, 'ondam': -3}, 'subventions_tge': {'montant': 30},
                'fonction_publique': {'effectifs': 60000, 'point_indice': 3},
@@ -558,7 +578,10 @@ def test_le_coefficient_n_entre_que_dans_les_hausses_de_depense_courante(monkeyp
     # Non-vacuité : hausses de dépense courante, et au moins une autre famille dans chaque sens.
     assert ('expansion', True, False, False, False) in familles
     assert {('expansion', False, True, False, False), ('consolidation', False, False, False, False)} <= familles
-    assert {'defense', 'fonction_publique', 'fonction_publique_reforme', 'immigration'} <= hausses_courantes
+    assert {'defense', 'fonction_publique_reforme', 'immigration'} <= hausses_courantes
+    assert 'fonction_publique' not in hausses_courantes
+    assert any(levier == 'fonction_publique' and compo.get('transferts') == 1.0
+               for _s, compo, _e, _a, levier in appels), 'non-vacuité : la paie de la fonction publique'
 
 
 @pytest.mark.parametrize('levier', COURANTS_DU_REGISTRE + ('depense_courante_synthetique',))

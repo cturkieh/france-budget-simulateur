@@ -15,14 +15,17 @@ Convention d'application :
   changement de paramètres par ``self._effet_ponctuel(<clé>, params, effet)``,
   en INCRÉMENT depuis v0.7.0.
 - Pouvoir d'achat (v0.6.8, arbitrage du mainteneur) : la dépense publique
-  (budget, recrutements, investissement, rénovation, recherche) n'a AUCUN
-  effet direct, elle passe par la croissance. Deux canaux ménages seulement :
-  la revalorisation des salaires des enseignants en place
-  (``remunerations_publiques``) et la taxe carbone (``prelevements_indirects``,
-  via les prix). Croissance (lot 5b, arbitrage du mainteneur du 16/11/2026) :
-  cette revalorisation, ce même montant, prend le traitement des transferts
-  (coefficient et profil), dans les deux sens ; le budget et les postes
-  d'enseignants restent au traitement de l'investissement productif. Les primes de rénovation sont des aides à l'investissement,
+  (budget, investissement, rénovation, recherche) n'a AUCUN effet direct, elle
+  passe par la croissance. Deux canaux ménages seulement : la paie des
+  enseignants (``remunerations_publiques``) et la taxe carbone
+  (``prelevements_indirects``, via les prix). Règle unique de la paie publique
+  (arbitrages du mainteneur du 17/11/2026, ``engine/paie_publique.py``) : la
+  revalorisation des enseignants en place et les postes d'enseignants (un
+  service individuel, compté comme un prix) sont émis au même canal, au coût
+  employeur ; leur part versée aux agents prend le traitement des transferts,
+  le reste revient aux administrations (taux de retour des enseignants, le
+  même pour les hausses et les postes) ; le budget de la mission reste au
+  traitement de l'investissement productif. Les primes de rénovation sont des aides à l'investissement,
   hors du RDB au sens de l'INSEE.
 - Effet ``recettes`` (transition_ecologique uniquement) : taxe carbone récurrente.
   Le retour fiscal propre de l'investissement (0 puis 5 puis 8 %) est retiré au
@@ -44,12 +47,15 @@ attribut/méthode d'instance de ``BudgetSimulatorV45``.
 from typing import TYPE_CHECKING, Dict, Tuple
 
 from ..constants import (
+    BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR,
+    COUT_POSTE_ENSEIGNANT_EUR,
     CARBONE_PRIX_REFERENCE_EUR_T,
     GINI_RENOVATION_PAR_MD_EUR,
     GINI_TAXE_CARBONE_PAR_EUR_TONNE,
     PART_MENAGES_COMPOSANTE_CARBONE,
 )
 from .._logging import _log_debug
+from ..engine.paie_publique import repartir_postes
 from .efficience import FP_EFFECTIFS_ANNEE_CIBLE, _fp_effectifs_annees_de_rampe, premiere_annee_de_mandat
 from ._phasing import _year_phasing
 from ._types import ImpactsDict, canaux_menages
@@ -99,7 +105,8 @@ class InvestissementsMixin(_MixinBase):
             postes = (teachers * _fp_effectifs_annees_de_rampe(year, premiere)
                       / (FP_EFFECTIFS_ANNEE_CIBLE - premiere + 1))
 
-        delta_spending = (budget - 65) + postes * 65000 / 1e9 + salaries * 0.01 * 50
+        cout_postes = postes * COUT_POSTE_ENSEIGNANT_EUR / 1e9
+        delta_spending = (budget - 65) + cout_postes + salaries * 0.01 * BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR
 
         if delta_spending == 0 and teachers == 0 and salaries == 0:
             return 0, 0, {}
@@ -108,11 +115,17 @@ class InvestissementsMixin(_MixinBase):
         years_elapsed = max(0, year - self._origine('education'))
 
         # === POUVOIR D'ACHAT (v0.6.8) ===
-        # Seule la revalorisation des enseignants en place est un revenu direct
-        # (canal ``remunerations_publiques``, au coût de l'année) ; budget et
-        # recrutements passent par la croissance. Ce montant est aussi la part
-        # que la croissance prend au traitement des transferts (lot 5b).
-        revalorisation_salaires = salaries * 0.01 * 50
+        # La revalorisation des enseignants en place est un revenu direct
+        # (canal ``remunerations_publiques``, au coût de l'année) ; le budget
+        # passe par la croissance. Ce montant est aussi la part que la croissance
+        # prend au traitement des transferts (lot 5b).
+        # Règle unique de la paie publique (engine/paie_publique.py, arbitrages
+        # du mainteneur du 17/11/2026) : un poste d'enseignant est un service
+        # individuel (méthode « output » de l'Insee pour l'éducation), compté
+        # comme un prix — au même canal qu'une revalorisation du même coût, au
+        # même taux de retour (TAUX_RETOUR_PAIE_ENSEIGNANTS).
+        revalorisation_salaires = salaries * 0.01 * BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR
+        prix_postes, volume_postes = repartir_postes('education', cout_postes)
 
         # === COMPÉTITIVITÉ : EFFET CAPITAL HUMAIN (PROGRESSIF LONG TERME) ===
         # Éducation = investissement dans le capital humain (effet différé 5-15 ans)
@@ -169,8 +182,10 @@ class InvestissementsMixin(_MixinBase):
             'depenses': delta_spending,
             'gini': gini,
             'competitivite': competitivite,
-            'menages': canaux_menages(remunerations_publiques=revalorisation_salaires),
+            'menages': canaux_menages(remunerations_publiques=revalorisation_salaires + prix_postes),
         }
+        if volume_postes:
+            impacts['emplois_publics'] = volume_postes
 
         _log_debug(self.debug_logs,
             f"Y{year}: Éducation - Budget {budget:.0f} Md€ (Δ{delta_budget:+.1f}), "

@@ -37,7 +37,7 @@ from budget_simulator import EntreeInvalide
 from budget_simulator.simulator import BudgetSimulatorV45
 
 from cadre_harness import (CAS, DROIT, DROIT_REAJUSTE, NOMS, PROGRAMME_MIXTE, atterrissage, droit_reajuste_courant,
-                           droit_sans_valeurs_datees, egalite_bit_a_bit, simuler)
+                           droit_sans_valeurs_datees, egalite_bit_a_bit, pib_interne, simuler, tracer_pib_interne)
 
 DEBUT = 2028
 REFERENCE = 'droit_en_vigueur'
@@ -267,8 +267,17 @@ def test_choc_hors_domaine_du_mecanisme_defaut_serveur():
 
 
 def test_colonne_ipc_en_mode_historique_egale_au_deflateur_sans_tva():
-    df = simuler(DROIT)[0]
-    assert (df['Inflation IPC %'] - df['Inflation %']).abs().max() < 1e-9
+    """Sans TVA, l'IPC suit le déflateur INTERNE. Règle unique de la paie publique (17/11/2026) : le droit en
+    vigueur porte une part de ses postes au canal des rémunérations publiques, donc un effet prix sur le
+    déflateur PUBLIÉ (lot 5d) qui n'entre pas dans l'IPC ; l'égalité porte sur le déflateur interne (PIB
+    nominal interne / PIB réel), et l'écart au publié est celui du lot 5d."""
+    sortie = simuler(DROIT, classe=tracer_pib_interne())
+    df, det = sortie[0].set_index('Année'), sortie[1].set_index('Année')
+    annees = list(df.index)
+    deflateur = {a: pib_interne(sortie, a) / det.at[a, 'PIB_Réel_Base2025'] for a in annees}
+    for a, b in zip(annees, annees[1:]):
+        interne = 100 * (deflateur[b] / deflateur[a] - 1)
+        assert abs(df.at[b, 'Inflation IPC %'] - interne) < 1e-9, (b, df.at[b, 'Inflation IPC %'], interne)
 
 
 def test_colonne_ipc_porte_le_coin_fiscal_de_la_tva():

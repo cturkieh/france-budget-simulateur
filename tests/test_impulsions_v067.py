@@ -254,13 +254,16 @@ def test_somme_des_impulsions_egale_au_niveau_publie_sans_retroaction(monkeypatc
     l'effort publié du budget de t (impacts du rapport rapportés au PIB nominal publié), chaque
     année et dans les deux modes : rien n'est perdu, rien n'est compté deux fois."""
     import budget_simulator.engine.orchestrator as orch
+    from cadre_harness import pib_interne, tracer_pib_interne
     from effets_directs import SansRetroactionKeynesienne
     monkeypatch.setattr(orch, 'round', lambda x, n=None: float(x), raising=False)
-    sim = SansRetroactionKeynesienne(periods=10, mesures={'fraude_fiscale': {'effort': 1.0}},
-                                     annee_debut=annee_debut)
-    df, _, rapport = sim.simulate()
+    sim = tracer_pib_interne(SansRetroactionKeynesienne)(periods=10, mesures={'fraude_fiscale': {'effort': 1.0}},
+                                                         annee_debut=annee_debut)
+    df, det, rapport = sim.simulate()
     impacts = rapport['measure_impacts_by_year']
-    pib = list(df['PIB'])
+    # PIB nominal INTERNE (règle unique de la paie publique : le droit en vigueur du mode cadre porte un effet prix
+    # sur le PIB publié, lot 5d ; l'effort se rapporte au PIB interne).
+    pib = [pib_interne((df, det, rapport, sim), int(a)) for a in df['Année']]
     non_nuls = 0
     for t in range(1, 11):
         cumul = sum(d for (an, m, _c, _s), (d, _k, _p) in sim._fiscal_impulses.items()

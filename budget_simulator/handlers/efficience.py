@@ -26,13 +26,16 @@ Mesures couvertes (5 handlers) :
   (v0.6.7 : 2027-2032 ; v0.7.0 : annee_debut-2032 pour un programme qui
   commence après 2027, cf. ``premiere_annee_de_mandat``) ; une
   réduction puise dans le vivier de départs partagé avec la réforme, au même
-  taux maximal de non-remplacement (67 %). Pouvoir d'achat (v0.6.8) : seul
-  le point d'indice est un revenu direct des agents (canal
-  ``remunerations_publiques``) ; les effectifs, dans les deux sens, passent
-  par la croissance (arbitrage du mainteneur). Croissance (lot 5b, arbitrage
-  du mainteneur du 16/11/2026) : le point d'indice, ce même montant, prend le
-  traitement des transferts (coefficient et profil), dans les deux sens ; les
-  effectifs restent de la dépense courante. ``int(...)`` sur
+  taux maximal de non-remplacement (67 %). Règle unique de la paie publique
+  (arbitrages du mainteneur du 17/11/2026, ``engine/paie_publique.py``) : le
+  point d'indice est un revenu direct des agents (canal
+  ``remunerations_publiques``) ; les postes, créés ou supprimés, se rangent
+  selon le service qu'ils rendent : la part des services individuels
+  (``PART_SERVICES_INDIVIDUELS_FP``) au même canal, comme une hausse de
+  salaire, le reste en volume (``emplois_publics``) ; la même règle vaut pour
+  les postes non remplacés de la réforme de l'État. Retour direct, demande sur
+  le salaire net (traitement des transferts) et production des postes en
+  volume au coefficient 1 : voir ce module du moteur. ``int(...)`` sur
   ``variation_effectifs`` au logging : le frontend JSON peut envoyer un
   float (25000.0) là où ``{:+d}`` exige un int — garde-fou Phase 0.8 à
   préserver tel quel.
@@ -43,8 +46,11 @@ Convention d'application :
 - Profil « EFFICIENCE » : récupérer de l'argent dû / optimiser l'interne
   ne crée pas de valeur économique → ``gini`` / ``competitivite`` et canaux
   ménages (``menages``) neutralisés à 0 pour fraude_fiscale, fraude_sociale,
-  fonction_publique_reforme, optimisation_dette. Seul ``fonction_publique``
-  porte un canal ménages (point d'indice, ``remunerations_publiques``, en
+  optimisation_dette ; ``fonction_publique_reforme`` n'émet au canal
+  ``remunerations_publiques`` que la part de ses postes non remplacés rendue
+  dans un service individuel (règle unique de la paie publique), nulle tant
+  que cette part l'est. ``fonction_publique`` porte un canal ménages (point
+  d'indice et part individuelle de ses postes, ``remunerations_publiques``, en
   niveau de l'année). Voir docs/METHODOLOGIE.md § "Lutte contre la Fraude"
   et § "Fonction Publique".
 - Garde précoce ``if <cible> == 0: return 0, 0, {}`` dans les 5 handlers
@@ -97,6 +103,7 @@ from ..constants import (
     fraude_budget_saturant_md_eur,
 )
 from .._logging import _log_debug
+from ..engine.paie_publique import repartir_postes
 from ._phasing import _year_phasing, asu_phasing
 from ._types import ImpactsDict, canaux_menages
 
@@ -457,6 +464,7 @@ class EfficienceMixin(_MixinBase):
         intensite_totale = fusion + digitalisation
 
         delta_spending = 0
+        economie_cumulee = 0.0
 
         # Montants calés en euros 2025 → euros de l'année (v0.6.7) : coûts,
         # pénalité et économies au même indice de prix des dépenses.
@@ -493,12 +501,19 @@ class EfficienceMixin(_MixinBase):
             _log_debug(self.debug_logs, f"Y{year}: Pénalité dégradation service: +{penalite:.1f} Md€")
 
         # EFFICIENCE : Optimisation administrative, pas d'impact économique réel → impacts macro = 0
+        # Règle unique de la paie publique (engine/paie_publique.py) : les postes non remplacés sont des
+        # postes en moins, rangés selon le service qu'ils rendent — la part des services individuels au
+        # canal des rémunérations (un prix, comme une baisse de salaire), le reste en volume
+        # (``emplois_publics``) ; les coûts de la réforme et la pénalité restent de la dépense courante.
+        prix_postes, volume_postes = repartir_postes('fonction_publique_reforme', -economie_cumulee)
         impacts = {
             'depenses': delta_spending,
             'gini': 0,  # Pas d'impact redistributif (optimisation interne)
-            'menages': canaux_menages(),  # Pas d'impact direct sur ménages
+            'menages': canaux_menages(remunerations_publiques=prix_postes),
             'competitivite': 0  # Gains productivité admin ≠ compétitivité entreprises
         }
+        if volume_postes:
+            impacts['emplois_publics'] = volume_postes
         return delta_spending, 0, impacts
 
     def _apply_fonction_publique(self, measure: Dict, params: Dict, year: int,
@@ -521,6 +536,7 @@ class EfficienceMixin(_MixinBase):
         cout_moyen_agent = COUT_MOYEN_AGENT_FP_EUR * self.indice_prix_depenses()
 
         delta_spending = 0
+        impact_effectifs = 0.0
 
         # 1. VARIATION EFFECTIFS
         # Coût/économie = postes réalisés de l'année × coût moyen agent.
@@ -589,9 +605,15 @@ class EfficienceMixin(_MixinBase):
         # ``remunerations_publiques`` au COÛT de l'année, dont l'indice ne
         # retient que la part nette (PART_NETTE_REMUNERATIONS_APU), compté UNE
         # fois (plus de coefficient en sus de la croissance : 0,003/point
-        # transmettait 158 % de ses euros). Les EFFECTIFS, créations comme
-        # suppressions, n'ont aucun effet direct : ils passent par la
-        # croissance, qui contient la production publique de ces agents.
+        # transmettait 158 % de ses euros).
+        # Règle unique de la paie publique (engine/paie_publique.py, arbitrages
+        # du mainteneur du 17/11/2026) : les EFFECTIFS, créations comme
+        # suppressions, se rangent selon le service que rendent ces postes — la
+        # part des services individuels au même canal (un prix, comme une hausse
+        # de salaire : même retour, même demande, même effet sur le pouvoir
+        # d'achat), le reste en volume (``emplois_publics`` : production publique
+        # au coefficient 1, puis par la croissance).
+        prix_postes, volume_postes = repartir_postes('fonction_publique', impact_effectifs)
 
         # Compétitivité : PAS D'IMPACT DIRECT
         # Lien masse salariale FP → compétitivité entreprises trop indirect
@@ -606,8 +628,10 @@ class EfficienceMixin(_MixinBase):
             'depenses': delta_spending,
             'gini': gini,
             'competitivite': competitivite,
-            'menages': canaux_menages(remunerations_publiques=impact_point_indice),
+            'menages': canaux_menages(remunerations_publiques=impact_point_indice + prix_postes),
         }
+        if volume_postes:
+            impacts['emplois_publics'] = volume_postes
 
         _log_debug(self.debug_logs,
             f"Y{year}: FP Total = {delta_spending:+.1f} Md€ (Compét: {competitivite:+.4f})")

@@ -62,7 +62,7 @@ _DROIT = json.loads((RACINE / 'budget_simulator' / 'data' / 'droit_en_vigueur.js
 
 sys.path.insert(0, str(RACINE / 'tests' / 'snapshots'))
 from run_scenarios_full import SCENARIOS as _SCENARIOS_PUBLIES  # noqa: E402
-from cadre_harness import bases_g1  # noqa: E402
+from cadre_harness import bases_g1, pib_interne, simuler as simuler_trace, tracer_pib_interne  # noqa: E402
 from effets_directs import SansRetroactionKeynesienne  # noqa: E402
 
 # Leviers du chantier (contrat § 1.1, colonne « Chantier » = W3).
@@ -1337,8 +1337,11 @@ def test_w3_11_au_maximum_simulation_sans_clip_ni_correction(annee_debut):
     (masse D613CE < 5 % du PIB, une part constante, contrat W3-11)."""
     assert C.COTIS_SAL_MASSE_2025_MD < 0.05 * C.PIB_BASE_2025_MD_EUR  # plafond par mesure, orchestrator.apply_measures
     haut = _max_cotis()
-    df, _, rapport = _simuler({COTIS: {'baisse_points': haut}}, annee_debut, pleine=True)
-    pib = dict(zip(df['Année'].astype(int), df['PIB']))
+    # PIB nominal INTERNE, celui que lit le handler (lot 5d : le PIB publié porte en plus l'effet prix des
+    # rémunérations publiques, que le droit en vigueur émet depuis la règle unique de la paie publique).
+    sortie = simuler_trace({COTIS: {'baisse_points': haut}}, classe=tracer_pib_interne(), annee_debut=annee_debut)
+    df, rapport = sortie[0], sortie[2]
+    pib = {int(an): pib_interne(sortie, int(an)) for an in df['Année']}
     assert rapport['valid'] is True, rapport['warnings']
     assert rapport['leviers_ecretes'] == []
     assert not any(COTIS in w and '5 %' in w for w in rapport['warnings']), rapport['warnings']

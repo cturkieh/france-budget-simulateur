@@ -130,12 +130,20 @@ def test_creations_de_postes_sans_effet_direct_sur_le_pouvoir_d_achat():
     """v0.6.8 (arbitrage du mainteneur) : les embauches publiques n'ont aucun
     effet DIRECT sur le pouvoir d'achat — elles passent par la croissance, qui
     contient la production publique de ces agents. Remplace le test v0.6.7
-    « l'incrément de la rampe × 0,001 / 40 000 postes »."""
+    « l'incrément de la rampe × 0,001 / 40 000 postes ». Règle unique de la paie
+    publique (arbitrages du mainteneur du 17/11/2026) : la part des postes rendue
+    dans un service individuel (``PART_SERVICES_INDIVIDUELS_FP``) est comptée comme
+    un prix, comme une hausse de salaire, au canal ``remunerations_publiques`` ; le
+    reste (en volume) et tous les autres canaux restent sans effet direct."""
+    from budget_simulator.constants import PART_SERVICES_INDIVIDUELS_FP
     fp = _fp({'fonction_publique': {'effectifs': 60_000, 'point_indice': 0}})
     assert any(imp.get('depenses', 0.0) > 0 for imp in fp.values())
     for annee, imp in fp.items():
         if imp:
-            assert set(imp['menages'].values()) == {0.0}, annee
+            canaux = dict(imp['menages'])
+            prix = canaux.pop('remunerations_publiques')
+            assert set(canaux.values()) == {0.0}, annee
+            assert prix == pytest.approx(PART_SERVICES_INDIVIDUELS_FP * imp['depenses'], rel=1e-12, abs=1e-12), annee
 
 
 def test_point_d_indice_canal_remunerations_publiques_en_niveau():

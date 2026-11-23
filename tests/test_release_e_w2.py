@@ -60,7 +60,8 @@ from budget_simulator.constants import HANDLER_FAILED_KEY
 from budget_simulator.handlers._types import CANAUX_MENAGES, canaux_menages
 from budget_simulator.simulator import BudgetSimulatorV45, FiscalMultipliers
 
-from cadre_harness import DROIT, DROIT_REAJUSTE, PROGRAMME_MIXTE, bases_g1, droit_sans_valeurs_datees, pleine_precision
+from cadre_harness import (DROIT, DROIT_REAJUSTE, PROGRAMME_MIXTE, bases_g1, droit_sans_valeurs_datees, pib_interne,
+                           pleine_precision, tracer_pib_interne)
 from effets_directs import SansRetroactionKeynesienne
 
 RACINE = Path(__file__).absolute().parent.parent
@@ -129,8 +130,8 @@ def _simuler_brut(mesures, annee_debut=None, strict=False, periods=PERIODES,
     ``classe`` : lot 6, ``SansRetroactionKeynesienne`` pour un banc d'effet direct."""
     with pleine_precision() as mp:
         mp.setenv('BUDGETLAB_STRICT', '1' if strict else '')
-        sim = classe(periods=periods, mesures=copy.deepcopy(mesures),
-                     annee_debut=annee_debut, **kwargs)
+        sim = tracer_pib_interne(classe)(periods=periods, mesures=copy.deepcopy(mesures),
+                                         annee_debut=annee_debut, **kwargs)
         df, det, rapport = sim.simulate()
     return df, det, rapport, sim
 
@@ -152,13 +153,25 @@ def _impacts(rapport):
 
 
 def _pib_interne(sortie, annee):
-    """PIB nominal INTERNE de l'année, reconstruit depuis les sorties publiées (lot 5d) : le PIB publié moins le coût
-    employeur de l'année des rémunérations publiques (somme des canaux ``remunerations_publiques`` des impacts
-    publiés). Sans rémunération, c'est le PIB publié, au bit."""
-    df, _, rapport = sortie[:3]
-    cout = sum(float((v.get('menages') or {}).get('remunerations_publiques', 0) or 0)
-               for m, v in _impacts(rapport)[annee].items() if m != 'Année' and isinstance(v, dict))
-    return float(df.set_index('Année').at[annee, 'PIB']) - cout
+    """PIB nominal INTERNE de l'année (lot 5d : le PIB publié porte en plus l'effet prix des rémunérations
+    publiques), lu dans le moteur (``cadre_harness.tracer_pib_interne``). Jusqu'à la règle unique de la paie
+    publique, il se reconstruisait depuis les impacts publiés (PIB publié moins les canaux
+    ``remunerations_publiques``) ; depuis, le droit en vigueur porte une part de ses postes à ce canal, et
+    ses impacts, sous le seuil de publication, ne sont pas toujours publiés."""
+    return pib_interne(sortie, annee)
+
+
+def _ratio_interne(sortie, annee):
+    """Dette / PIB nominal INTERNE de l'année : le ratio que lit le moteur (traînée de dette, prime de taux),
+    distinct du ratio publié, rapporté au PIB publié (lot 5d)."""
+    return float(sortie[0].set_index('Année').at[annee, 'Dette']) / _pib_interne(sortie, annee)
+
+
+def _inflation_interne(sortie, annee):
+    """Inflation du déflateur INTERNE de l'année, en points (PIB nominal interne / PIB réel)."""
+    det = sortie[1].set_index('Année')
+    deflateur = lambda a: _pib_interne(sortie, a) / float(det.at[a, 'PIB_Réel_Base2025'])
+    return 100 * (deflateur(annee) / deflateur(annee - 1) - 1)
 
 
 def _impact_applique(rapport, levier, annee):
@@ -1323,7 +1336,9 @@ def _residu_t_plus_1(annee_debut, x, valorisation_second_ordre=True):
         avec = _simuler_brut({'transferts_etranger': {'montant': x}}, annee_debut)
     r_ref, r_avec = ref[0].set_index('Année'), avec[0].set_index('Année')
     d_ref, d_avec = ref[1].set_index('Année'), avec[1].set_index('Année')
-    ratio_ref, ratio_avec = r_ref.at[t, 'Dette/PIB %'] / 100, r_avec.at[t, 'Dette/PIB %'] / 100
+    # Ratios au PIB INTERNE, ceux que lit la traînée de dette (lot 5d ; règle unique de la paie publique : le
+    # droit en vigueur porte un effet prix sur le PIB publié).
+    ratio_ref, ratio_avec = _ratio_interne(ref, t), _ratio_interne(avec, t)
     assert min(ratio_ref, ratio_avec) > C.DEBT_DRAG_SEUIL  # canal actif dans les deux
     canal_dette = C.DEBT_DRAG_COEFF * (ratio_avec - ratio_ref)
     valorisation = _effet_age0(avec[3], t + 1) - _effet_age0(ref[3], t + 1)
@@ -1416,11 +1431,14 @@ def test_w2_15_e_inflation_de_t_plus_1_inchangee(annee_debut, x):
     correction). Depuis le lot 1, l'inflation ne lit plus aucun effort : la
     propriété tient par construction et reste gardée."""
     t = _debut(annee_debut)
-    r_ref, d_ref = (s.set_index('Année') for s in _sim({}, annee_debut)[:2])
-    r, d = (s.set_index('Année') for s in _sim({'transferts_etranger': {'montant': x}}, annee_debut)[:2])
+    ref, avec = _sim({}, annee_debut), _sim({'transferts_etranger': {'montant': x}}, annee_debut)
+    d_ref, d = ref[1].set_index('Année'), avec[1].set_index('Année')
     assert d.at[t, 'Effort_Budgétaire %'] != d_ref.at[t, 'Effort_Budgétaire %'], 'NON_VACUITE'
-    assert abs(r.at[t + 1, 'Inflation %'] - r_ref.at[t + 1, 'Inflation %']) <= 1e-12, (
-        r.at[t + 1, 'Inflation %'] - r_ref.at[t + 1, 'Inflation %'])
+    # Inflation du déflateur INTERNE, celle que calcule le moteur : la publiée porte en plus l'effet prix des
+    # rémunérations publiques (lot 5d), que le droit en vigueur émet depuis la règle unique de la paie publique
+    # (part de ses postes rendue dans un service individuel), et dont le rapport au PIB interne bouge avec lui.
+    ecart = _inflation_interne(avec, t + 1) - _inflation_interne(ref, t + 1)
+    assert abs(ecart) <= 1e-12, ecart
 
 
 @pytest.mark.parametrize('annee_debut', list(MODES.values()), ids=list(MODES))
@@ -1441,7 +1459,7 @@ def test_w2_15_f_consolidation_severe_le_flux_n_agit_que_par_la_dette(annee_debu
     r_ref, r_avec = ref[0].set_index('Année'), avec[0].set_index('Année')
     d_avec = avec[1].set_index('Année')
     assert d_avec.at[t, 'Effort_Budgétaire %'] > 3.0, 'NON_VACUITE : effort total sous 3 % du PIB'
-    ratio_ref, ratio_avec = r_ref.at[t, 'Dette/PIB %'] / 100, r_avec.at[t, 'Dette/PIB %'] / 100
+    ratio_ref, ratio_avec = _ratio_interne(ref, t), _ratio_interne(avec, t)   # au PIB interne : voir (c)
     assert min(ratio_ref, ratio_avec) > C.DEBT_DRAG_SEUIL
     canal_dette = C.DEBT_DRAG_COEFF * (ratio_avec - ratio_ref)
     # Lot 6 : effet d'état sur la valorisation du budget de t+1 (voir _residu_t_plus_1).

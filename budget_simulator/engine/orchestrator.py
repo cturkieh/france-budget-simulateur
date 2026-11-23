@@ -118,6 +118,7 @@ from .cadre import (
 )
 from .growth import niveaux_du_budget
 from .growth import au_pib_publie
+from . import paie_publique
 from .rdb import borner_canaux, rdb_annee
 from ._param_domain import (
     EntreeInvalide,
@@ -196,7 +197,10 @@ def _borner_variation(valeur: float, borne: float) -> tuple[float, bool]:
 # 'depenses_investissement' : part d'investissement productif de la dépense d'un
 # levier à formule (INVESTISSEMENT_PRODUCTIF_PARTIEL, contre-vérification I2),
 # réduite avec la dépense par les plafonds.
-_BUDGET_KEYS = frozenset({'depenses', 'recettes', 'recettes_tva', 'depenses_investissement'})
+# 'emplois_publics' : coût des postes en volume d'un levier (règle unique de la
+# paie publique, engine/paie_publique.py), réduit avec la dépense dont il fait partie.
+_BUDGET_KEYS = frozenset({'depenses', 'recettes', 'recettes_tva', 'depenses_investissement',
+                          'emplois_publics'})
 _ABSENT = object()
 
 
@@ -701,6 +705,10 @@ class OrchestratorMixin:
                 # non-clip mais budget appliqué sur valeur clip → incohérence interne)
                 if 'depenses_investissement' in measure_impacts and clip_dep != measure_impacts['depenses']:
                     measure_impacts['depenses_investissement'] *= (
+                        clip_dep / measure_impacts['depenses'] if measure_impacts['depenses'] else 0.0)
+                # Même chose pour le coût des postes en volume (règle unique de la paie publique).
+                if 'emplois_publics' in measure_impacts and clip_dep != measure_impacts['depenses']:
+                    measure_impacts['emplois_publics'] *= (
                         clip_dep / measure_impacts['depenses'] if measure_impacts['depenses'] else 0.0)
                 measure_impacts['depenses'] = delta_spending
                 measure_impacts['recettes'] = delta_revenue
@@ -1275,6 +1283,21 @@ class OrchestratorMixin:
                 # Lot 5d : coût employeur de l'année des rémunérations publiques du lot 5b
                 # (même source que l'impulsion), pour le seul PIB PUBLIÉ (effet prix).
                 cout_remunerations = self._cout_remunerations_annee(impacts)
+                # Règle unique de la paie publique (engine/paie_publique.py) : le retour direct de
+                # l'année (cotisations des employeurs publics, retenues des agents) s'ajoute aux
+                # recettes des mesures, donc à l'effort que lit la prime de taux ; les recettes
+                # organiques ne prélèvent rien sur la production des postes en volume, qui est dans
+                # le PIB nominal du moteur : ρ × leur coût en est retiré (ρ = recettes organiques /
+                # PIB nominal de l'année), hors de l'effort. L'état de la récurrence des recettes
+                # (recettes_precedentes) n'est pas touché : il suit le PIB, postes compris, et garde
+                # ainsi le ratio ρ d'une année à l'autre. Sans paie publique : aucune opération.
+                retour_paie, postes_volume = paie_publique.retour_direct(impacts)
+                if postes_volume:
+                    correction = revenues_base / gdp_nominal * postes_volume
+                    revenues_base -= correction
+                    revenues_after -= correction
+                if retour_paie:
+                    revenues_after += retour_paie
                 if year in self._journal_atterrissage:
                     # Premier temps de l'atterrissage : effet des réajustements du
                     # droit en vigueur sur le solde, mesuré à l'état de l'année.

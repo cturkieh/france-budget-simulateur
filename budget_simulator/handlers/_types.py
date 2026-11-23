@@ -5,7 +5,10 @@
 
 Le moteur macro lit principalement les clés agrégées : ``depenses``,
 ``recettes``, ``menages`` (canaux ménages, v0.6.8 — cf. ``CANAUX_MENAGES``
-ci-dessous), ``gini``, ``competitivite``, ``chomage``.
+ci-dessous), ``gini``, ``competitivite``, ``chomage``, et ``emplois_publics``
+(règle unique de la paie publique, 17/11/2026 : coût employeur de l'année, en
+Md€ signés, des postes créés ou supprimés rendus dans un service collectif,
+comptés en volume ; une part de ``depenses``, cf. ``engine/paie_publique.py``).
 Convention de signe budgétaire : ``depenses`` négatif = économie (le solde
 s'améliore), ``recettes`` positif = gain fiscal — l'impact net sur le solde
 d'une mesure vaut ``recettes − depenses``.
@@ -53,13 +56,17 @@ ImpactsDict = Dict[str, float]
 #   handler selon sa base (constants.py § part de la fiscalité indirecte) ;
 # - ``prestations`` : prestations versées aux ménages (> 0 = hausse) ;
 # - ``remunerations_publiques`` : COÛT employeur des hausses de rémunération
-#   des agents en place (point d'indice, revalorisations) ; le moteur n'en
+#   des agents en place (point d'indice, revalorisations) et, depuis la règle
+#   unique de la paie publique (17/11/2026), des postes créés ou supprimés
+#   rendus dans un service individuel, comptés comme un prix ; le moteur n'en
 #   retient que la part nette (PART_NETTE_REMUNERATIONS_APU). Lu AUSSI par la
 #   croissance depuis le lot 5b : ce montant, pris dans la dépense du levier,
-#   forme un flux au traitement des transferts (engine/growth.py,
-#   flux_par_levier) — un handler qui l'émet change donc aussi la croissance ;
+#   forme un flux au traitement des transferts, sur sa part versée aux agents
+#   (engine/growth.py, flux_par_levier ; engine/paie_publique.py) — un handler
+#   qui l'émet change donc aussi la croissance et, par le retour direct, les
+#   recettes ;
 # - ``salaires_prives`` : salaires NETS privés imposés par la mesure (SMIC).
-# Tout le reste (impôts sur les entreprises, embauches publiques,
+# Tout le reste (impôts sur les entreprises, postes comptés en volume,
 # investissement, efficience) n'a AUCUN effet direct : il passe par la
 # croissance et l'emploi (arbitrage du mainteneur, v0.6.8). Chaque handler
 # émet la clé ``menages`` (``canaux_menages``), à zéro s'il n'en a pas.

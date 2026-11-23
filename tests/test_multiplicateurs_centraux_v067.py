@@ -17,7 +17,7 @@ import pytest
 
 from budget_simulator import constants
 from budget_simulator.constants import (CHEMIN_CIBLE_INVESTISSEMENT, MULT_CIBLE_NIVEAU_4ANS,
-                                        TAUX_PRELEVEMENTS_AUTOFINANCEMENT)
+                                        TAUX_PRELEVEMENTS_AUTOFINANCEMENT, TAUX_RETOUR_PAIE_PUBLIQUE)
 from budget_simulator.handlers._types import canaux_menages
 from budget_simulator.simulator import BudgetSimulatorV45
 
@@ -98,6 +98,11 @@ def test_niveau_a_4_ans_sur_la_valeur_centrale(mesures, famille):
     base, cas = mesures
     niveau_4 = _niveaux(base, cas[famille])[5]
     cible = MULT_CIBLE_NIVEAU_4ANS[famille]
+    if famille == 'remunerations_publiques':
+        # Règle unique de la paie publique (arbitrages du mainteneur du 17/11/2026) : la demande d'un euro de
+        # rémunération (coût employeur) porte sur la part versée aux agents, le reste revenant aux
+        # administrations l'année même ; la cible, celle des transferts, s'applique à cette part.
+        cible *= 1.0 - TAUX_RETOUR_PAIE_PUBLIQUE
     # Investissement : non retouché (1,41 vs 1,5). Transferts : recalés au lot 1 (release de
     # paramètres, 15/11/2026) une fois l'éviction retirée — le coefficient 0,71 compensait
     # l'éviction d'une relance 100 % transferts (0,672 sans elle, +3,4 %) : tolérance resserrée à

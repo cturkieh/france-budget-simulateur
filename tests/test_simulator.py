@@ -522,8 +522,12 @@ def test_apply_education(simulator):
     unemployment = 0.076
     delta_spending, delta_revenue, impacts = simulator._apply_education(measure, params, year, gdp, inflation, unemployment)
     # Base budget is 65 (PLF 2025), not 70
-    # delta_spending = (80 - 65) + 10000 * 65000/1e9 + 5 * 0.01 * 50 = 15 + 0.65 + 2.5 = 18.15
-    expected_spending = (80 - 65) + (10000 * 65000 / 1e9) + (5 * 0.01 * 50)
+    # delta_spending = (80 - 65) + 10000 × coût d'un poste + 5 % de la masse des enseignants. Règle unique de la paie
+    # publique (17/11/2026) : coût d'un poste et masse lus dans constants.py (source unique des hausses et des postes ;
+    # 50 Md€ à la release d'équations, coût complet CAS compris, environ 72,8 Md€, à la release de paramètres).
+    from budget_simulator.constants import BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR, COUT_POSTE_ENSEIGNANT_EUR
+    expected_spending = ((80 - 65) + (10000 * COUT_POSTE_ENSEIGNANT_EUR / 1e9)
+                         + (5 * 0.01 * BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR))
     assert abs(delta_spending - expected_spending) < 0.1, f"Expected ~{expected_spending:.2f} Md€, got {delta_spending:.1f}"
     assert delta_revenue == 0, "Pas de recettes pour education"
     assert 'depenses' in impacts

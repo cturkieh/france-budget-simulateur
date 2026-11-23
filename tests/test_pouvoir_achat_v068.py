@@ -33,6 +33,7 @@ from budget_simulator.constants import (
     REPERCUSSION_HAUSSE_FISCALITE_INDIRECTE,
     TAUX_EPARGNE_MENAGES_2025,
 )
+from budget_simulator.engine import paie_publique as paie_publique_module
 from budget_simulator.engine import rdb as rdb_module
 from budget_simulator.handlers._types import canaux_menages
 from budget_simulator.simulator import BudgetSimulatorV45
@@ -223,11 +224,24 @@ def test_impots_entreprises_sans_effet_direct(statu_quo, nom):
     {'transition_ecologique': {'investissement': 10, 'renovation': 5}},
 ])
 def test_depense_publique_sans_effet_direct(statu_quo, mesures):
-    """Arbitrage 2 : embauches, investissement, rénovation, recherche — aucun
-    effet direct, par la croissance seulement."""
-    sim, _ = _run(mesures)
-    assert all(d.effet_mesures == 0.0 for d in sim._rdb_trace.values())
-    assert sim._rdb_trace[AN1].indice == pytest.approx(statu_quo[AN1].indice, rel=1e-12)
+    """Arbitrage 2 : investissement, rénovation, recherche, budget de l'éducation, postes comptés en
+    volume — aucun effet direct, par la croissance seulement. Règle unique de la paie publique
+    (arbitrages du mainteneur du 17/11/2026) : un poste rendu dans un service individuel (tous les postes
+    d'enseignants, la part ``PART_SERVICES_INDIVIDUELS_FP`` des postes de la fonction publique) est compté
+    comme un prix, exactement comme une hausse de salaire : sa part au canal ``remunerations_publiques``
+    a l'effet direct d'une rémunération (part nette), et rien d'autre n'en a. En 2026, sans canal, indice
+    identique au statu quo."""
+    sim, impacts = _run(mesures)
+    for an, d in sim._rdb_trace.items():
+        canal = sum(float((v.get('menages') or {}).get('remunerations_publiques', 0) or 0)
+                    for k, v in impacts[an].items() if k != 'Année' and isinstance(v, dict))
+        assert d.effet_mesures == pytest.approx(PART_NETTE_REMUNERATIONS_APU * canal, rel=1e-12, abs=1e-12), an
+    if 'education' in mesures and mesures['education'].get('enseignants'):
+        assert any(d.effet_mesures > 0 for d in sim._rdb_trace.values()), 'non-vacuité : postes en prix'
+    if not any(k in mesures for k in ('education', 'fonction_publique')):
+        assert all(d.effet_mesures == 0.0 for d in sim._rdb_trace.values())
+    if sim._rdb_trace[AN1].effet_mesures == 0.0:
+        assert sim._rdb_trace[AN1].indice == pytest.approx(statu_quo[AN1].indice, rel=1e-12)
 
 
 def test_point_d_indice_compte_une_fois_a_sa_part_nette(statu_quo):
@@ -276,7 +290,9 @@ def test_formule_exacte_rejouee(monkeypatch):
     déflateur de la formule est le déflateur INTERNE ; le déflateur publié porte en plus
     l'effet prix des rémunérations publiques (ici la part « agents publics » du SMIC),
     qu'on retire depuis les sorties publiées : D = Déflateur × (PIB − coût) / PIB, coût =
-    Σ des canaux ``remunerations_publiques`` de l'année."""
+    Σ des canaux ``remunerations_publiques`` de l'année au coût employeur (règle unique de la paie
+    publique : la part « agents publics » du SMIC, lue au brut, y est portée au coût employeur,
+    ``facteur_cout_employeur``)."""
     import budget_simulator.engine.orchestrator as orch
     monkeypatch.setattr(orch, 'round', lambda x, n=None: float(x), raising=False)
     mesures = {'tva_rate': {'taux': 0.22}, 'retraites': {'indexation': 0.8},
@@ -285,11 +301,13 @@ def test_formule_exacte_rejouee(monkeypatch):
     df, det, rapport = sim.simulate()
     df, det = df.set_index('Année'), det.set_index('Année')
     for i, an in enumerate(range(2025, 2036)):
-        canaux = [v['menages'] for k, v in rapport['measure_impacts_by_year'][i].items()
-                  if k != 'Année' and 'menages' in v]
+        leviers = [(k, v['menages']) for k, v in rapport['measure_impacts_by_year'][i].items()
+                   if k != 'Année' and 'menages' in v]
+        canaux = [c for _k, c in leviers]
         effet = sum(rdb_module.effet_revenu_md_eur(c) for c in canaux)
         coin = sum(rdb_module.coin_indirect_md_eur(c) for c in canaux)
-        cout = sum(float(c.get('remunerations_publiques', 0) or 0) for c in canaux)
+        cout = sum(paie_publique_module.facteur_cout_employeur(k) * float(c.get('remunerations_publiques', 0) or 0)
+                   for k, c in leviers)
         deflateur_interne = det.loc[an, 'Déflateur'] * (df.loc[an, 'PIB'] - cout) / df.loc[an, 'PIB']
         rdb = det.loc[an, 'RDB_Ménages_Md€']
         base = rdb - effet

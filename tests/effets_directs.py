@@ -17,8 +17,9 @@ Ce que ce laboratoire rend, mesuré à la revue du lot 6 :
   euros (solde contre montants du levier, indépendance de deux leviers), qui ne dépendent pas de cet
   état.
 
-``SansRetroactionKeynesienne`` : multiplicateurs nuls (``get_multiplier`` rend 0) ; les impulsions
-sont stockées, aucune n'agit sur la croissance, cette année ni les suivantes. Tous les autres
+``SansRetroactionKeynesienne`` : multiplicateurs nuls (``get_multiplier`` rend 0, et coefficient nul pour
+la production des postes en volume de la règle unique de la paie publique) ; les impulsions sont stockées,
+aucune n'agit sur la croissance, cette année ni les suivantes. Tous les autres
 canaux sont intacts (effets directs sur l'emploi, passage de la TVA dans les prix, prime de taux,
 traînée de dette, offre). Les propriétés qui portent sur la rétroaction elle-même (signe du solde
 les années suivantes, etc.) restent vérifiées dans le moteur complet, par chaque banc.
@@ -30,3 +31,13 @@ class SansRetroactionKeynesienne(BudgetSimulatorV45):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.multipliers.get_multiplier = lambda *a, **k: 0.0
+
+    def _stocker_impulsions(self, year, eco_state, niveaux=None):
+        """Règle unique de la paie publique (17/11/2026) : la production des postes en volume est stockée
+        comme une impulsion au coefficient 1, hors de ``get_multiplier`` (identité comptable). Pour tenir
+        le contrat du laboratoire (« aucune impulsion n'agit sur la croissance »), son coefficient est mis
+        à 0 comme les autres ; l'impulsion reste stockée."""
+        super()._stocker_impulsions(year, eco_state, niveaux)
+        for cle, (delta, _k, profil) in list(self._fiscal_impulses.items()):
+            if cle[2] == 'va_publique':
+                self._fiscal_impulses[cle] = (delta, 0.0, profil)

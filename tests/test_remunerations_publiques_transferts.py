@@ -17,19 +17,28 @@ et les salaires publics) et QUEST (Roeger & in 't Veld 2010 : effet sur le PIB p
 fois celui d'un transfert, choc d'un an). Limite déclarée : Mésange décrit un effet différé, le profil
 des transferts du moteur ne l'est pas (profil repris par analogie, sans source).
 
+Règle unique de la paie publique (arbitrages du mainteneur du 17/11/2026, ``engine/paie_publique.py``) :
+le traitement des transferts ne porte plus que la part de la rémunération versée aux agents (le salaire
+net, 1 − ``part_hors_demande`` du levier) ; la part qui revient aux administrations l'année même
+(``taux_de_retour``) est un retour direct, ajouté aux recettes ; un poste rendu dans un service
+individuel est émis au même canal, un poste d'un service collectif compte en volume (clé
+``emplois_publics``, flux ``va_publique``). Le SMIC, lu au brut, n'a pas de retour (le tableau du Trésor
+consolide déjà) et sa demande porte sur le net du brut.
+
 Contrat verrouillé ici, dans le moteur complet :
 
-1. source unique : le montant porté par la famille des transferts est exactement celui que le levier
-   émet au canal ménages ``remunerations_publiques`` (coût de l'année), ni plus ni moins, et le reste
-   de sa dépense garde sa famille et son profil ; réciproquement, aucun flux de rémunération sans ce
-   canal. Les émetteurs sont DÉRIVÉS du registre des paramètres (chaque paramètre porté seul à chaque
-   borne de son domaine), pas d'une liste ;
+1. source unique : le flux de rémunération vaut exactement la part nette du canal ménages
+   ``remunerations_publiques`` (coût de l'année) et des postes en volume du levier, le flux de valeur
+   ajoutée le coût de ces postes, et le reste de sa dépense garde sa famille et son profil ;
+   réciproquement, aucun flux de rémunération sans canal ni postes. Les émetteurs sont DÉRIVÉS du
+   registre des paramètres (chaque paramètre porté seul à chaque borne de son domaine), pas d'une liste ;
 2. une hausse ou une baisse de rémunération a, sur toute la trajectoire macroéconomique (PIB, dette,
-   déficit, chômage, inflation, taux), le même effet qu'un transfert du même montant (coût employeur
-   brut), à 1e-9 près, pour chaque émetteur dérivé et un émetteur synthétique, dans les deux sens et dans
-   cinq états (banc historique, mode cadre 2028, dette haute, écarts de production négatif et positif),
-   avec une montée en charge sur trois ans : la règle vaut pour chaque impulsion, pas pour la seule
-   première ;
+   déficit, chômage, inflation, taux), le même effet qu'un transfert de la part versée aux agents, plus
+   une dépense sans effet de demande pour la part retenue au-delà du retour (SMIC seulement), à 1e-9
+   près ; les recettes et les dépenses totales en diffèrent du retour direct, exactement. Pour chaque
+   émetteur dérivé et un émetteur synthétique, dans les deux sens et dans cinq états (banc historique,
+   mode cadre 2028, dette haute, écarts de production négatif et positif), avec une montée en charge sur
+   trois ans : la règle vaut pour chaque impulsion, pas pour la seule première ;
 3. par les vrais curseurs (point d'indice ±2 %, revalorisation des enseignants ±5 %), hausse et baisse
    déplacent le PIB réel en miroir à 1 % près, de 1 à 6 ans, dans les deux modes ;
 4. plus d'exception : le SMIC, dont la part « agents publics » de la hausse restait dans un solde à
@@ -39,8 +48,8 @@ Contrat verrouillé ici, dans le moteur complet :
 5. sous le plafond de 10 % du PIB en mode « reduction », le canal et la dépense du levier sont réduits
    du même facteur : la source unique tient, et la part de la rémunération dans la dépense ne change pas.
 
-Ne change pas : effectifs (embauches, suppressions, postes d'enseignants), reste de chaque levier,
-effet d'offre, compétitivité, Gini, pouvoir d'achat. Aucune donnée du dépôt parent n'est lue.
+Ne change pas : reste de chaque levier, effet d'offre, compétitivité, Gini. Les postes sont gardés par
+``tests/test_paie_publique_regle_unique.py``. Aucune donnée du dépôt parent n'est lue.
 """
 from functools import lru_cache
 
@@ -48,6 +57,7 @@ import pytest
 
 from budget_simulator.constants import INTENSITE_DOMAINS, PARAM_DOMAINS
 from budget_simulator.engine import growth as growth_mod
+from budget_simulator.engine import paie_publique as PP
 from budget_simulator.engine.cadre import LEVIERS_REFUSES_EN_MODE_HISTORIQUE, charger_droit_en_vigueur
 from budget_simulator.handlers._types import canaux_menages
 from budget_simulator.simulator import BudgetSimulatorV45, FiscalMultipliers
@@ -65,6 +75,15 @@ JUMEAU_TRANSFERT = 'prestations_menages'   # levier de transfert, profil des tra
 def _remuneration(impact):
     canaux = impact.get('menages') if isinstance(impact, dict) else None
     return float((canaux or {}).get('remunerations_publiques', 0) or 0)
+
+
+def _emplois(impact):
+    return PP.postes_en_volume(impact)
+
+
+def _flux_de_remuneration(m, r, emp):
+    """Part versée aux agents de la paie du levier (règle unique de la paie publique)."""
+    return -((1.0 - PP.part_hors_demande(m)) * r + (1.0 - PP.taux_de_retour(m)) * emp)
 
 
 def _domaines():
@@ -130,10 +149,11 @@ PROGRAMMES = {
 @pytest.mark.parametrize('annee_debut', [None, 2028])
 @pytest.mark.parametrize('nom', list(PROGRAMMES))
 def test_source_unique_le_montant_reclasse_est_celui_du_canal_menages(monkeypatch, nom, annee_debut):
-    """Chaque année, pour chaque levier : le flux de rémunération vaut exactement −(canal
-    ``remunerations_publiques``) et le flux de dépense le reste (dépense − investissement −
-    rémunération) ; sans ce canal, aucun flux de rémunération ; un levier à coefficient propre garde
-    tout dans son solde.
+    """Chaque année, pour chaque levier : le flux de rémunération vaut exactement la part versée aux
+    agents du canal ``remunerations_publiques`` et des postes en volume (règle unique de la paie
+    publique), le flux de valeur ajoutée −(postes en volume), et le flux de dépense le reste (dépense −
+    investissement − rémunération − postes en volume, résidu d'arrondi remis à 0) ; sans canal ni postes,
+    aucun flux de rémunération ; un levier à coefficient propre garde tout dans son solde.
 
     Portée : c'est un DÉTECTEUR DE CHANGEMENT de la formule de ``flux_par_levier`` (il en recopie la
     règle), pas une propriété. Il ne vérifie pas que le canal fait partie de la dépense du levier : un
@@ -154,24 +174,30 @@ def test_source_unique_le_montant_reclasse_est_celui_du_canal_menages(monkeypatc
         for m, imp in impacts.items():
             if not isinstance(imp, dict):
                 continue
-            r = _remuneration(imp)
-            if m in NETS or not r:
-                assert m not in cles, m
+            r, emp = _remuneration(imp), _emplois(imp)
+            if m in NETS or not (r or emp):
+                assert m not in cles and (m, 'va_publique') not in f, m
                 continue
             vus.add(m)
             dep = float(imp.get('depenses', 0) or 0)
             inv = float(imp.get('depenses_investissement', 0) or 0)
-            assert f[(m, 'remunerations')] == -r, (m, f[(m, 'remunerations')], r)
-            assert f[(m, 'depenses')] == -(dep - inv - r), m
-        assert cles <= {m for m, imp in impacts.items() if _remuneration(imp) and m not in NETS}
+            assert f[(m, 'remunerations')] == _flux_de_remuneration(m, r, emp), (m, f[(m, 'remunerations')], r)
+            reste = dep - inv - r - emp
+            if abs(reste) <= 1e-9 * max(1.0, abs(dep)):
+                reste = 0.0
+            assert f[(m, 'depenses')] == -reste, m
+            assert f.get((m, 'va_publique'), 0.0) == -emp, m
+        assert cles <= {m for m, imp in impacts.items() if (_remuneration(imp) or _emplois(imp)) and m not in NETS}
     assert {'fonction_publique', 'education'} <= vus, vus
 
 
 @pytest.mark.parametrize('annee_debut', [None, 2028])
 def test_remuneration_au_traitement_des_transferts_le_reste_dans_sa_famille(annee_debut):
     """Impulsions stockées : un flux de rémunération porte le coefficient et le profil des transferts ;
-    le reste de la dépense de l'éducation garde ceux de l'investissement, celui de la fonction publique
-    ceux de la dépense courante (profil des impôts)."""
+    le reste de la dépense de l'éducation (son budget) garde ceux de l'investissement. Règle unique de la
+    paie publique : la dépense de la fonction publique n'est plus que de la paie (point d'indice et
+    postes) ; ses postes en volume forment un flux de valeur ajoutée au coefficient 1 et au profil (1,),
+    et elle ne stocke plus de flux de dépense courante."""
     etats = {}
 
     class _Etats(BudgetSimulatorV45):
@@ -187,6 +213,10 @@ def test_remuneration_au_traitement_des_transferts_le_reste_dans_sa_famille(anne
                                    S.DECAY_PROFILE_TAXES)}
     vus = set()
     for (annee, m, flux, sens), (_delta, k, profil) in sim._fiscal_impulses.items():
+        if flux == 'va_publique':
+            assert (k, profil) == (PP.COEFFICIENT_VA_PUBLIQUE, PP.PROFIL_VA_PUBLIQUE) == (1.0, (1.0,)), (annee, m)
+            vus.add((m, flux))
+            continue
         if flux == 'remunerations':
             compo, attendu = familles['remunerations']
         elif flux == 'depenses' and m in reste:
@@ -197,7 +227,8 @@ def test_remuneration_au_traitement_des_transferts_le_reste_dans_sa_famille(anne
         assert profil == attendu, (annee, m, flux, sens)
         assert k == abs(FiscalMultipliers().get_multiplier(sens, compo, etats[annee], annee, m)), (annee, m, flux)
     assert {('education', 'remunerations'), ('fonction_publique', 'remunerations'),
-            ('education', 'depenses'), ('fonction_publique', 'depenses')} <= vus, vus
+            ('education', 'depenses'), ('fonction_publique', 'va_publique')} <= vus, vus
+    assert ('fonction_publique', 'depenses') not in vus, vus
 
 
 # --- 2. Même effet qu'un transfert du même montant, sur toute la trajectoire ---------------------
@@ -214,12 +245,17 @@ COLONNES = {0: ('Dette/PIB %', 'Déficit/PIB %', 'Croissance %', 'Chômage %', '
             1: ('PIB_Réel_Base2025', 'Output_Gap %', 'Taux_Intérêt %', 'Recettes_Totales', 'Intérêts_Dette')}
 
 
-def _injecte(etat, levier, x0, remuneration):
+HORS_DEMANDE = 'transferts_etranger'   # flux vers un agent non résident : aucune impulsion (release E)
+
+
+def _injecte(etat, levier, x0, remuneration, chocs=None):
     """Choc durable de x0 × PIB sur la dépense de ``levier`` dès le premier budget de l'état, en montée
     en charge sur trois ans (un tiers, deux tiers, puis le tout) : plusieurs impulsions successives, pas
     une seule ; s'il est une rémunération, le même montant est émis au canal ménages
-    ``remunerations_publiques``."""
+    ``remunerations_publiques``. ``chocs`` : [(levier, part)] à la place de ``levier``, chacun recevant
+    sa part du choc (jumeau d'une rémunération). Le choc de l'année est gardé dans ``_x`` du simulateur."""
     e = ETATS[etat]
+    chocs = chocs or [(levier, 1.0)]
 
     class _Banc(BudgetSimulatorV45):
         def _reset_state(self):
@@ -231,16 +267,18 @@ def _injecte(etat, levier, x0, remuneration):
             sp, rv, imp = super().apply_measures(year, spending, revenues, gdp, inflation, unemployment)
             if year >= e['debut']:
                 x = x0 * gdp * min(1.0, (year - e['debut'] + 1) / 3)   # montée en charge sur 3 ans
+                self.__dict__.setdefault('_x', {})[year] = x
                 imp = dict(imp)
-                bloc = dict(imp.get(levier) or {})
-                bloc['depenses'] = float(bloc.get('depenses', 0) or 0) + x
-                bloc['recettes'] = float(bloc.get('recettes', 0) or 0)
-                if remuneration:
-                    canaux = dict(bloc.get('menages') or canaux_menages())
-                    canaux['remunerations_publiques'] = canaux.get('remunerations_publiques', 0.0) + x
-                    bloc['menages'] = canaux
-                imp[levier] = bloc
-                sp += x
+                for cible, part in chocs:
+                    bloc = dict(imp.get(cible) or {})
+                    bloc['depenses'] = float(bloc.get('depenses', 0) or 0) + part * x
+                    bloc['recettes'] = float(bloc.get('recettes', 0) or 0)
+                    if remuneration:
+                        canaux = dict(bloc.get('menages') or canaux_menages())
+                        canaux['remunerations_publiques'] = canaux.get('remunerations_publiques', 0.0) + part * x
+                        bloc['menages'] = canaux
+                    imp[cible] = bloc
+                    sp += part * x
             return sp, rv, imp
 
     sim = _Banc(periods=PERIODES, mesures={}, annee_debut=e['annee_debut'])
@@ -249,9 +287,14 @@ def _injecte(etat, levier, x0, remuneration):
     # Le lot 5d ajoute au PIB PUBLIÉ le coût d'une rémunération (effet prix), pas d'un transfert :
     # l'équivalence porte sur l'effet de demande, l'effet prix est retiré des deux côtés (il est
     # verrouillé par test_effet_prix_remunerations.py).
+    # Pleine précision (arrondis de l'orchestrateur retirés, règle unique de la paie publique) : l'écart de
+    # recettes au jumeau est comparé au retour direct exact, que l'arrondi des sorties au dixième de Md€
+    # masquerait.
+    import budget_simulator.engine.orchestrator as orch
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(BudgetSimulatorV45, '_cout_remunerations_annee', lambda self, impacts: 0.0)
-        return sim.simulate()
+        mp.setattr(orch, 'round', lambda x, n=None: float(x), raising=False)
+        return sim.simulate() + (sim.__dict__.get('_x', {}),)
 
 
 @pytest.fixture(scope='module')
@@ -265,21 +308,45 @@ def jumeaux():
     return run
 
 
+def _jumeau_de_la_paie(levier, etat, signe):
+    """Jumeau d'une rémunération du levier (règle unique de la paie publique) : un transfert de la part
+    versée aux agents (1 − part hors demande), plus une dépense sans effet de demande pour la part retenue
+    au-delà du retour direct (part hors demande − taux de retour : le SMIC seul, lu au brut)."""
+    nette = 1.0 - PP.part_hors_demande(levier)
+    retenue = PP.part_hors_demande(levier) - PP.taux_de_retour(levier)
+    chocs = [(JUMEAU_TRANSFERT, nette)] + ([(HORS_DEMANDE, retenue)] if retenue else [])
+    return _injecte(etat, None, 0.01 * signe, remuneration=False, chocs=chocs)
+
+
 @pytest.mark.parametrize('signe', [+1, -1])
 @pytest.mark.parametrize('etat', list(ETATS))
 @pytest.mark.parametrize('levier', EMETTEURS)
-def test_meme_effet_qu_un_transfert_du_meme_montant(jumeaux, levier, etat, signe):
+def test_meme_effet_qu_un_transfert_du_meme_montant(levier, etat, signe):
     """±1 point de PIB de rémunération publique (dépense et canal ménages), en montée en charge sur
-    trois ans : toute la trajectoire macroéconomique est celle d'un transfert du même montant, à 1e-9
-    près (en points pour les taux, en relatif pour les montants). Rouge avant le lot 5b : le point
-    d'indice suivait la dépense courante, la revalorisation des enseignants l'investissement. La
-    montée en charge fait rougir une règle limitée à la première impulsion de chaque levier."""
+    trois ans. Règle unique de la paie publique (17/11/2026) : le « même montant » est la part versée aux
+    agents. Toute la trajectoire macroéconomique (PIB, dette, déficit, chômage, inflation, taux, écart de
+    production, intérêts) est celle d'un transfert de cette part, plus, pour le SMIC lu au brut, une
+    dépense sans effet de demande pour les retenues des agents, à 1e-9 près (en points pour les taux, en
+    relatif pour les montants) ; les recettes totales et les dépenses totales en diffèrent, chaque année,
+    du retour direct exactement (taux de retour du levier × le choc). Rouge avant le lot 5b : le point
+    d'indice suivait la dépense courante, la revalorisation des enseignants l'investissement ; rouge
+    avant la règle unique : la demande portait sur tout le coût employeur, sans retour. La montée en
+    charge fait rougir une règle limitée à la première impulsion de chaque levier."""
     assert levier not in NETS
-    a, b = _injecte(etat, levier, 0.01 * signe, remuneration=True), jumeaux(etat, signe)
+    a, b = _injecte(etat, levier, 0.01 * signe, remuneration=True), _jumeau_de_la_paie(levier, etat, signe)
     for table, colonnes in COLONNES.items():
         for col in colonnes:
+            if col == 'Recettes_Totales':
+                continue
             for i, (x, y) in enumerate(zip(a[table][col].values, b[table][col].values)):
                 assert x == pytest.approx(y, rel=1e-12, abs=1e-9), (levier, etat, signe, col, i, x, y)
+    chocs = a[3]
+    assert chocs
+    for i, annee in enumerate(a[1]['Année'].values):
+        retour = PP.taux_de_retour(levier) * chocs.get(int(annee), 0.0)
+        for col in ('Recettes_Totales', 'Dépenses_Totales'):
+            assert a[1][col].values[i] - b[1][col].values[i] == pytest.approx(retour, rel=1e-9, abs=1e-9), (
+                levier, etat, signe, col, annee)
 
 
 def test_l_equivalence_n_est_pas_vide(jumeaux):
@@ -352,7 +419,8 @@ def _flux_vus(monkeypatch, mode):
 
 def test_plafond_en_mode_reduction_la_source_unique_tient(monkeypatch):
     """Mode « reduction » du plafond de 10 % du PIB, sur un programme qui le dépasse : chaque année, le
-    flux de rémunération vaut −(canal) dans les impacts réduits, et la part de la rémunération dans la
+    flux de rémunération vaut la part versée aux agents du canal et des postes en volume dans les impacts
+    réduits (règle unique de la paie publique), et la part de la rémunération dans la
     dépense du levier est celle du mode sans réduction (canal et dépense réduits du même facteur)."""
     reduits = _flux_vus(monkeypatch, 'reduction')
     entiers = _flux_vus(monkeypatch, 'avertissement')
@@ -365,7 +433,7 @@ def test_plafond_en_mode_reduction_la_source_unique_tient(monkeypatch):
                 continue
             vus += 1
             reduites += abs(r_r) < abs(r_e)
-            assert f_r[(m, 'remunerations')] == -r_r, m
+            assert f_r[(m, 'remunerations')] == _flux_de_remuneration(m, r_r, _emplois(imp_r.get(m))), m
             part_r = r_r / float(imp_r[m]['depenses'])
             part_e = r_e / float(imp_e[m]['depenses'])
             assert part_r == pytest.approx(part_e, rel=1e-12), (m, part_r, part_e)

@@ -227,6 +227,33 @@ def rapport_g1(rapport: dict, levier: str) -> dict:
     return out
 
 
+def tracer_pib_interne(classe=BudgetSimulatorV45):
+    """Sous-classe de ``classe`` qui garde le PIB nominal INTERNE de chaque année (passe définitive ; la passe
+    hors effet propre tourne sur une copie de l'état et ses écritures sont effacées), dans
+    ``_pib_interne_trace``. Règle unique de la paie publique (17/11/2026) : le droit en vigueur porte une part
+    de ses postes au canal des rémunérations publiques, donc un effet prix sur le PIB PUBLIÉ (lot 5d), alors
+    que ses impacts, sous le seuil de publication de 0,1 Md€, ne sont pas toujours publiés : le PIB interne
+    ne se reconstruit plus depuis les impacts publiés, il se lit dans le moteur."""
+    class _PibInterne(classe):
+        def _demande_de_l_annee(self, year, *a, **k):
+            demande = super()._demande_de_l_annee(year, *a, **k)
+            self.__dict__.setdefault('_pib_interne_trace', {})[year] = float(demande.gdp_nominal)
+            return demande
+    _PibInterne.__name__ = f'{classe.__name__}PibInterne'
+    return _PibInterne
+
+
+def pib_interne(sortie, annee):
+    """PIB nominal interne de ``annee`` d'une sortie (df, det, rapport, sim) simulée avec
+    ``tracer_pib_interne`` ; l'année de base, sans mesure, est le PIB publié."""
+    df, sim = sortie[0], sortie[3]
+    trace = sim.__dict__.get('_pib_interne_trace')
+    assert trace, 'simulation sans trace du PIB interne (tracer_pib_interne)'
+    if annee in trace:
+        return trace[annee]
+    return float(df.set_index('Année').at[annee, 'PIB'])
+
+
 def simuler(mesures, periods=10, strict=False, classe=BudgetSimulatorV45, **kwargs):
     """(df, det, rapport, sim) pleine précision. ``kwargs`` : annee_debut, rampe.
     ``classe`` : simulateur à employer (lot 6 : ``effets_directs.SansRetroactionKeynesienne``

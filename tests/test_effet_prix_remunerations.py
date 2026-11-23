@@ -36,6 +36,7 @@ from pathlib import Path
 import pytest
 
 import budget_simulator.engine.orchestrator as orch
+from budget_simulator.engine.paie_publique import facteur_cout_employeur, part_services_individuels
 from budget_simulator.simulator import BudgetSimulatorV45, FiscalMultipliers
 
 S = BudgetSimulatorV45
@@ -66,16 +67,25 @@ INCHANGEES = {0: ('Croissance %', 'Inflation IPC %', 'Déficit', 'Dette', 'Chôm
 
 class _Canal(BudgetSimulatorV45):
     """Somme, année par année, du canal ``remunerations_publiques`` de tous les leviers (SMIC compris), dans les
-    impacts réellement appliqués (après plafonds)."""
+    impacts réellement appliqués (après plafonds), au coût employeur : règle unique de la paie publique
+    (17/11/2026), la part « agents publics » du SMIC, lue au brut, est portée au coût employeur
+    (``facteur_cout_employeur`` : 370,0 / 247,6) ; les autres leviers émettent déjà un coût employeur."""
 
     def apply_measures(self, year, spending, revenues, gdp, inflation, unemployment):
         sp, rv, imp = super().apply_measures(year, spending, revenues, gdp, inflation, unemployment)
-        total = 0.0
+        total, postes_en_prix = 0.0, 0.0
         for m, bloc in imp.items():
             canaux = bloc.get('menages') if isinstance(bloc, dict) else None
             if isinstance(canaux, dict):
-                total += float(canaux.get('remunerations_publiques', 0) or 0)
+                total += facteur_cout_employeur(m) * float(canaux.get('remunerations_publiques', 0) or 0)
+            # Part en prix des postes de la fonction publique (règle unique de la paie publique), déduite de leur
+            # part en volume : volume × s / (1 − s).
+            volume = float(bloc.get('emplois_publics', 0) or 0) if isinstance(bloc, dict) else 0.0
+            if volume and m in ('fonction_publique', 'fonction_publique_reforme'):
+                s = part_services_individuels(m)
+                postes_en_prix += volume * s / (1.0 - s)
         self.__dict__.setdefault('_canal', {})[year] = total
+        self.__dict__.setdefault('_postes_en_prix', {})[year] = postes_en_prix
         return sp, rv, imp
 
 
@@ -87,12 +97,18 @@ def _run(mesures, annee_debut, sans_effet_prix=False):
             mp.setattr(S, '_cout_remunerations_annee', lambda self, impacts: 0.0)
         sim = _Canal(periods=10, mesures=mesures, annee_debut=annee_debut)
         df, detail, _ = sim.simulate()
-        return df.set_index('Année'), detail.set_index('Année'), sim.__dict__.get('_canal', {})
+        df, detail = df.set_index('Année'), detail.set_index('Année')
+        canal = sim.__dict__.get('_canal', {})
+        _POSTES_EN_PRIX[(repr(mesures), annee_debut, sans_effet_prix)] = sim.__dict__.get('_postes_en_prix', {})
+        return df, detail, canal
     finally:
         mp.undo()
 
 
 CAS = [(nom, debut) for nom in list(PROGRAMMES) + list(SANS_REMUNERATION) for debut in (None, 2028)]
+
+
+_POSTES_EN_PRIX = {}
 
 
 def _mesures(nom):
@@ -128,7 +144,8 @@ def test_identite_publiee_pib_egal_pib_reel_fois_deflateur(runs, nom, debut):
 @pytest.mark.parametrize('nom', list(PROGRAMMES))
 def test_le_pib_publie_porte_chaque_annee_le_cout_employeur_de_l_annee(runs, nom, debut):
     """Chaque année : PIB publié − PIB interne = somme des canaux de rémunération de tous les leviers, SMIC
-    compris (coût de l'année, en niveau), à la précision machine ; les effectifs n'y entrent pas."""
+    compris (coût employeur de l'année, en niveau), à la précision machine ; les postes n'y entrent que
+    pour leur part rendue dans un service individuel, émise au canal (règle unique de la paie publique)."""
     avec, _, canal = runs(nom, debut)
     sans, _, _ = runs(nom, debut, sans_effet_prix=True)
     assert any(canal.values()), 'non-vacuité : le programme émet des rémunérations'
@@ -163,11 +180,21 @@ def test_tout_le_reste_est_identique_au_bit(runs, nom, debut):
 @pytest.mark.parametrize('nom, debut', [(n, d) for n in SANS_REMUNERATION for d in (None, 2028)])
 def test_sans_remuneration_tout_est_identique_au_bit(runs, nom, debut):
     """Sans rémunération publique, le coût est nul et toutes les colonnes publiées sont celles de l'état
-    sans effet prix, au bit."""
+    sans effet prix, au bit. Règle unique de la paie publique (17/11/2026) : en mode cadre, le droit en vigueur
+    porte une part de ses postes au canal (un prix) ; le programme n'en ajoute aucune (le canal est, chaque
+    année, la seule part en prix de ces postes), et l'écart à l'état sans effet prix est alors exactement celui
+    du lot 5d ; sans aucun canal, l'identité au bit tient sur toutes les colonnes."""
     avec, d_avec, canal = runs(nom, debut)
     sans, d_sans, _ = runs(nom, debut, sans_effet_prix=True)
-    assert not any(canal.values())
-    assert avec.equals(sans) and d_avec.equals(d_sans), nom
+    prix_postes = _POSTES_EN_PRIX[(repr(_mesures(nom)), debut, False)]
+    for an, montant in canal.items():
+        assert montant == pytest.approx(prix_postes.get(an, 0.0), rel=1e-12, abs=1e-12), (nom, an)
+    if not any(canal.values()):
+        assert avec.equals(sans) and d_avec.equals(d_sans), nom
+    else:
+        assert debut is not None, 'en mode historique, aucun droit en vigueur ne porte de canal'
+        for an in avec.index:
+            assert avec.at[an, 'PIB'] - sans.at[an, 'PIB'] == pytest.approx(canal.get(an, 0.0), rel=1e-9, abs=1e-9)
 
 
 @pytest.mark.parametrize('debut', [None, 2028])
@@ -179,12 +206,16 @@ def test_hausse_et_baisse_en_miroir_sur_le_pib_publie(debut):
     l'année » (test précédent)."""
     ecarts = {}
     for signe in (+1, -1):
-        avec, _, _ = _run({'fonction_publique': {'point_indice': 2.0 * signe}}, debut)
-        sans, _, _ = _run({'fonction_publique': {'point_indice': 2.0 * signe}}, debut, sans_effet_prix=True)
-        ecarts[signe] = (avec['PIB'] - sans['PIB']).values
+        mesures = {'fonction_publique': {'point_indice': 2.0 * signe}}
+        avec, _, _ = _run(mesures, debut)
+        sans, _, _ = _run(mesures, debut, sans_effet_prix=True)
+        # Règle unique de la paie publique : en mode cadre, la part en prix des postes du droit en vigueur (même
+        # signe dans les deux programmes) est retirée ; le miroir porte sur le point d'indice.
+        prix_postes = _POSTES_EN_PRIX[(repr(mesures), debut, False)]
+        ecarts[signe] = (avec['PIB'] - sans['PIB']).values - [prix_postes.get(an, 0.0) for an in avec.index]
     assert any(ecarts[+1])
     for h, b in zip(ecarts[+1], ecarts[-1]):
-        if h or b:
+        if abs(h) > 1e-9 or abs(b) > 1e-9:   # au-dessous : arrondi du retrait des postes du droit en vigueur
             assert h > 0 > b, (h, b)
             assert abs(h / -b - 1) < 1e-2, (h, b)
 
@@ -192,9 +223,9 @@ def test_hausse_et_baisse_en_miroir_sur_le_pib_publie(debut):
 @pytest.mark.parametrize('debut', [None, 2028])
 def test_le_smic_seul_releve_le_pib_publie_de_sa_part_agents_publics(runs, debut):
     """La part « agents publics » de la hausse du SMIC est une hausse de rémunération à effectifs constants :
-    elle reçoit l'effet prix comme les autres (identité comptable), alors que sa demande reste dans le solde
-    du SMIC, au coefficient propre (lot 5b). Le PIB publié est relevé du montant du canal, chaque année ;
-    toutes les colonnes internes restent identiques au bit."""
+    elle reçoit l'effet prix comme les autres (identité comptable). Règle unique de la paie publique : ce
+    montant est lu au brut, et le PIB publié est relevé de son coût employeur (brut × 370,0 / 247,6),
+    chaque année ; toutes les colonnes internes restent identiques au bit."""
     avec, d_avec, canal = runs('smic', debut)
     sans, d_sans, _ = runs('smic', debut, sans_effet_prix=True)
     assert any(canal.values()), 'non-vacuité : le SMIC émet une part « agents publics »'

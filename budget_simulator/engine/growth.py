@@ -139,6 +139,14 @@ from ..constants import (
 )
 from ._regimes import au_dessus, en_dessous
 from ._param_domain import ValeurNonNumerique, validate_param_domains, valeur_brute
+from .paie_publique import (
+    COEFFICIENT_VA_PUBLIQUE,
+    PROFIL_VA_PUBLIQUE,
+    facteur_cout_employeur,
+    part_hors_demande,
+    postes_en_volume,
+    taux_de_retour,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -187,10 +195,23 @@ def flux_par_levier(impacts: Dict, mesures_nettes: frozenset, *,
     ménages ``remunerations_publiques`` (point d'indice, revalorisation des
     enseignants en place ; coût de l'année, le MÊME montant que celui du pouvoir
     d'achat) forme un flux distinct ``(levier, 'remunerations')`` = −part, pris au
-    traitement des transferts ; le reste de la dépense (effectifs, budget, postes)
+    traitement des transferts ; le reste de la dépense (budget, autres crédits)
     reste dans ``(levier, 'depenses')``, avec sa famille. Sans ce canal, rien ne
     change. Un levier à coefficient propre garde tout dans son solde ; le SMIC n'en
     est plus un depuis le lot SMIC : sa paie publique suit cette règle.
+
+    Règle unique de la paie publique (arbitrages du mainteneur du 17/11/2026,
+    ``engine/paie_publique.py``) : ce flux ne porte que la part du montant qui
+    devient un revenu des agents, 1 − ``part_hors_demande`` (le salaire net ; la
+    part qui revient aux administrations est un retour direct, ajouté aux recettes
+    par l'orchestrateur). Les postes en volume (clé d'impact ``emplois_publics``,
+    coût employeur des postes d'un service collectif) sortent aussi de la dépense
+    du levier : leur salaire net s'ajoute au flux ``(levier, 'remunerations')``
+    (1 − ``taux_de_retour``) et leur production forme un flux distinct
+    ``(levier, 'va_publique')`` = −coût, au coefficient 1. Quand toute la dépense du
+    levier est ainsi reclassée, le résidu d'arrondi de ``(levier, 'depenses')``
+    (de l'ordre de 1e-16) est remis à 0 : sans quoi le levier garderait un flux de
+    dépense courante vide.
 
     Prestations en espèces hors des leviers de transfert (lot 5e, même mécanique) :
     la part de la dépense qu'un levier émet au canal ménages ``prestations``
@@ -220,10 +241,17 @@ def flux_par_levier(impacts: Dict, mesures_nettes: frozenset, *,
                       if (isinstance(canaux, dict)
                           and m_id not in leviers_de_transfert
                           and m_id not in prestations_non_reclassees) else 0.0)
-            if rem or presta:
-                flux[(m_id, 'depenses')] = -(dep - inv - rem - presta)
-                if rem:
-                    flux[(m_id, 'remunerations')] = -rem
+            emplois = postes_en_volume(m_impact)
+            if rem or presta or emplois:
+                reste = dep - inv - rem - presta - emplois
+                if (rem or emplois) and abs(reste) <= 1e-9 * max(1.0, abs(dep)):
+                    reste = 0.0   # résidu d'arrondi d'une dépense de paie entièrement reclassée
+                flux[(m_id, 'depenses')] = -reste
+                if rem or emplois:
+                    flux[(m_id, 'remunerations')] = -((1.0 - part_hors_demande(m_id)) * rem
+                                                      + (1.0 - taux_de_retour(m_id)) * emplois)
+                if emplois:
+                    flux[(m_id, 'va_publique')] = -emplois
                 if presta:
                     flux[(m_id, 'prestations')] = -presta
                 if inv:
@@ -255,12 +283,17 @@ def cout_employeur_des_remunerations(impacts: Dict) -> float:
     « agents publics » de la hausse du SMIC comprise. L'effet prix est une identité comptable
     (production non marchande évaluée à ses coûts) : il ne dépend pas du coefficient par lequel la
     croissance prend le levier — l'exception du SMIC ne vaut que pour la demande (lot 5b). Lu par
-    l'effet prix sur le PIB publié (lot 5d, ``au_pib_publie``)."""
+    l'effet prix sur le PIB publié (lot 5d, ``au_pib_publie``). Règle unique de la paie publique
+    (``engine/paie_publique.py``) : le canal porte aussi les postes rendus dans un service individuel,
+    comptés comme un prix ; la part « agents publics » du SMIC, lue au brut, est portée au coût
+    employeur (``facteur_cout_employeur``)."""
     total = 0.0
-    for impact in impacts.values():
+    for levier, impact in impacts.items():
         canaux = impact.get('menages') if isinstance(impact, dict) else None
         if isinstance(canaux, dict):
-            total += float(canaux.get('remunerations_publiques', 0) or 0)
+            remuneration = float(canaux.get('remunerations_publiques', 0) or 0)
+            if remuneration:
+                total += facteur_cout_employeur(levier) * remuneration
     return total
 
 
@@ -441,7 +474,9 @@ class GrowthMixin:
         Granularité : chaque levier est multiplié FLUX PAR FLUX (recettes au
         canal fiscal, dépenses au canal investissement ou transferts/générique,
         rémunérations publiques à effectifs constants au traitement des
-        transferts depuis le lot 5b),
+        transferts depuis le lot 5b ; production des postes en volume au
+        coefficient 1, hors de la table des multiplicateurs, depuis la règle
+        unique de la paie publique),
         sans quoi la même compensation se reproduirait à l'intérieur d'un levier
         à deux flux. Exception : les leviers dont le coefficient est calibré sur
         l'effet NET (``FiscalMultipliers.MESURES_MULTIPLICATEUR_NET``) sont
@@ -497,6 +532,14 @@ class GrowthMixin:
                 if delta == 0.0:
                     continue
                 sens = 'consolidation' if debut + fin > 0 else 'expansion'
+                if canal == 'va_publique':
+                    # Production des postes en volume (règle unique de la paie publique,
+                    # engine/paie_publique.py) : identité comptable, coefficient 1 sans
+                    # multiplicateur ni facteur conjoncturel, saut de niveau l'année du
+                    # changement d'effectif ; l'éviction passe par le rappel vers le potentiel.
+                    self._fiscal_impulses[(year, m_id, canal, sens)] = (
+                        delta, COEFFICIENT_VA_PUBLIQUE, PROFIL_VA_PUBLIQUE)
+                    continue
                 profil = self._get_decay_profile(m_id)
                 if canal == 'depenses':
                     # 'transferts' (v0.6.7, lot 3b) : une COUPE de transfert prend le
