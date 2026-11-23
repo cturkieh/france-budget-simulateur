@@ -1,15 +1,15 @@
 {
- "_lisezmoi": "Pouvoir d'achat 2029 (mode historique) de chaque scénario publié, FIGÉ PAR REVUE HUMAINE : garde-fou de tests/test_political_scenarios_2027.py (tolérance ±1,5 pt), indépendant du golden master. Jamais régénéré automatiquement : après un recalibrage ou un ré-encodage volontaire, reporter ici les valeurs auditées (commit identifiable). Dernière mise à jour : 16/11/2026, relecture par le mainteneur des valeurs publiées de la pile des corrections du moteur (équations des lots 1 à 6, SMIC, croissance sans écrêtage, encodages du site du lot 3), reportées à la main sur arbitrage du mainteneur ; écarts au CHANGELOG. Précédente : release de paramètres P (moteur v0.8.1, 12/11/2026), les dix encodages suivant leurs sources, puis deux encodages mis à jour par la relecture du même jour, quatre par la contre-relecture qui l'a suivie et quatre par les objectifs de dépense en part du PIB ou du RNB comptés pour tous.",
+ "_lisezmoi": "Pouvoir d'achat 2029 (mode historique) de chaque scénario publié, FIGÉ PAR REVUE HUMAINE : garde-fou de tests/test_political_scenarios_2027.py (tolérance ±1,5 pt), indépendant du golden master. Jamais régénéré automatiquement : après un recalibrage ou un ré-encodage volontaire, reporter ici les valeurs auditées (commit identifiable). Dernière mise à jour : 23/11/2026, vague du moteur (décisions du 17 au 23/11/2026 : paie publique, inflation, retours fiscaux, base qui ne prolonge que le voté, paramètres de la base, défense et contribution européenne, découpage des lignes, rythmes), valeurs de la tête d'intégration reportées à la main, chaque écart attribué à un lot (notes du lot L11 de la vague, PHOTOS-A-REGENERER.md et attribution_tableaux.md) ; à relire par le mainteneur au jour de la publication. Précédente : 16/11/2026, relecture par le mainteneur des valeurs publiées de la pile des corrections du moteur (équations des lots 1 à 6, SMIC, croissance sans écrêtage, encodages du site du lot 3), reportées à la main sur arbitrage du mainteneur ; écarts au CHANGELOG. Avant : release de paramètres P (moteur v0.8.1, 12/11/2026), les dix encodages suivant leurs sources, puis deux encodages mis à jour par la relecture du même jour, quatre par la contre-relecture qui l'a suivie et quatre par les objectifs de dépense en part du PIB ou du RNB comptés pour tous.",
  "valeurs": {
-  "plf_2026": 102.8,
-  "rn_2027": 104.5,
-  "lfi_2027": 109.0,
-  "renaissance_2027": 101.3,
-  "horizons_2027": 102.2,
-  "lr_2027": 98.7,
-  "ps_2027": 105.5,
-  "ecologistes_2027": 103.0,
-  "im_rabot_2029": 96.8,
-  "nouvelle_energie_2027": 111.5
+  "plf_2026": 102.0,
+  "rn_2027": 103.7,
+  "lfi_2027": 107.9,
+  "renaissance_2027": 100.5,
+  "horizons_2027": 101.5,
+  "lr_2027": 97.7,
+  "ps_2027": 104.8,
+  "ecologistes_2027": 101.9,
+  "im_rabot_2029": 96.2,
+  "nouvelle_energie_2027": 109.1
  }
 }
