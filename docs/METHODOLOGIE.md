@@ -811,7 +811,7 @@ Depenses(t) = Depenses(t-1) x (1 + g_vol) x (1 + pi_idx)
 ```
 
 - `g_vol` : croissance en VOLUME — moyenne des taux reels par categorie (rythme de l'année civile, plus deux règles propres encore en place : la transition écologique et le minimum des collectivités ; depuis la vague de novembre 2026, plus de supplément daté ni de facteur de conjoncture), ponderee par les parts courantes de chaque categorie, plus les composantes votées
-- `pi_idx` : indexation mixte des prix — **54%** de la depense suit l'inflation **PASSEE** (pensions et prestations revalorisees sur l'inflation N-1 ; constante `INDEXATION_DEPENSES_INFLATION_PASSEE`), **46%** suit le deflateur **contemporain**. Le partage 54 / 46 est une **calibration** : la fiche FIPECO longtemps citée ici (« L'impact de l'inflation sur le déficit public », 08/04/2026, § B.1) compte environ 500 Md€ de prestations sociales indexées, de droit ou de fait, soit environ 30 % de la dépense primaire, et ne le fonde donc pas (citation retirée comme fondement, arbitrage du mainteneur du 21/11/2026). Voir « Salaires publics et prix » ci-dessous
+- `pi_idx` : indexation mixte des prix — **54%** de la depense suit l'inflation **PASSEE** (pensions et prestations revalorisees sur l'inflation N-1 ; constante `INDEXATION_DEPENSES_INFLATION_PASSEE`), **46%** suit le deflateur **contemporain**. Le partage 54 / 46 est une **calibration** : la fiche FIPECO longtemps citée ici (« L'impact de l'inflation sur le déficit public », 08/04/2026, § B.1) compte environ 500 Md€ de prestations sociales indexées, de droit ou de fait, soit environ 30 % de la dépense primaire, et ne le fonde donc pas (citation retirée comme fondement, arbitrage du mainteneur du 21/11/2026). Les pensions de base suivent cette règle commune, pas encore celle de la loi (prix à la consommation de l'année passée, revalorisation au 1er janvier) : limite 26 de « Limites et Précautions ». Voir « Salaires publics et prix » ci-dessous
 
 Le chainage sur le niveau de l'annee precedente supprime PAR CONSTRUCTION l'ancien regime special 2026 (« bridging year » a formule fermee + taux d'amorcage exogene, dont le niveau etait jete au passage a l'annee 2). C'est la pratique institutionnelle standard (CBO/OBR/DG Tresor) : l'annee 1 se distingue par ses donnees, jamais par sa mecanique. Garde-fou de la croissance reelle des depenses primaires du statu quo : voir « Garde-fou de la dépense de base » dans « Ce que la base contient » ci-dessus (fourchette de la mission jusqu'en 2030, photo ensuite ; jusqu'à la vague de novembre 2026, la fourchette valait pour chaque année).
 
@@ -5043,8 +5043,11 @@ inchangee », la trajectoire est insoutenable.
 - **Fatas & Summers 2018** : couts permanents des consolidations de 2010-2011 (regression lineaire, en crise) ; meme remarque
 - **Bom & Ligthart 2014** : Elasticite output du capital public (stock model)
 - **Kramarz & Philippon 2001** : Effets du salaire minimum sur l'emploi
-- **Herndon, Ash & Pollin 2014** : Critique Reinhart-Rogoff (seuil 90%)
-- **Auerbach & Gorodnichenko 2012** : Multiplicateurs en recession vs expansion
+- **Herndon, Ash & Pollin 2014** : Critique Reinhart-Rogoff (seuil 90%) ; citée jusqu'au 23/11/2026 pour la traînée de dette, retirée
+- **Heimberger 2023** (*Journal of Economic Surveys* 37(4), p. 1061-1089) : méta-analyse dette et croissance, effet nul non rejeté après correction du biais de publication ; **Kumar & Woo 2010** (FMI WP/10/174) ; **Pescatori, Sandri & Simon 2014** (FMI) ; **Sever 2025** (FMI WP/25/36) : sources du retrait de la traînée de dette (23/11/2026)
+- **Auerbach & Gorodnichenko 2012** : Multiplicateurs en recession vs expansion ; **Ramey & Zubairy 2018** (*Journal of Political Economy* 126(2), p. 850-901) : aucun écart selon la conjoncture ; les deux fondent le retrait des facteurs de conjoncture des multiplicateurs (23/11/2026)
+- **Jones & Summers 2020** (NBER WP 27863) : délai de 6,5 ans entre la dépense de recherche et la productivité, moyenne de toute la recherche américaine ; **Fieldhouse & Mertens 2025** (NBER WP 33780) ; **SIES 2022** (note d'information 22.15) : part de la recherche fondamentale dans la recherche des administrations
+- **Banque de France 2013** (*Bulletin* n° 194) : impact direct de la TVA sur les prix, hors effets de second tour ; **Benzarti, Carloni, Harju & Kosonen 2020** (*JPE* 128(12)) : répercussion deux fois plus forte à la hausse qu'à la baisse
 - **Romer & Romer 2010** : Multiplicateurs fiscaux (tax)
 - **Guajardo, Leigh & Pescatori 2014** : Critique effet confiance Alesina
 - **Alesina, Favero & Giavazzi 2015** (*J. International Economics* 96) et **FMI, WEO oct. 2010 ch. 3** : composition des consolidations (attenuation « confiance » retiree en v0.6.7)
@@ -5192,6 +5195,74 @@ la règle est décrite ; la liste les rassemble.
     pas comptées en face.
 25. **Assiettes en attente** : le rabot uniforme coupe encore l'ancien découpage, la désindexation des
     aides sociales lit encore 90 Md€ sans source ; ce sont des questions ouvertes, pas des choix.
+
+**Limites déclarées par les décisions des 23 et 24/11/2026 (vague du moteur, non publiée).**
+
+26. **Revalorisation des pensions : pas encore selon la loi.** La loi revalorise les pensions des régimes de
+    base au 1er janvier sur les prix à la consommation hors tabac de l'année passée (code de la sécurité
+    sociale, articles L161-25 et L161-23-1). Le moteur revalorise toute la dépense, pensions comprises, par la
+    même règle : 0,54 × prix de l'an passé + 0,46 × prix de l'année, les prix étant ceux du PIB (§ « Assemblage
+    des dépenses »). La règle de la loi sera reprise après la promulgation de la loi de financement de la
+    sécurité sociale pour 2027 (décision du 23/11/2026 : le taux de 2027 dépend d'un vote en cours). Ordre de
+    grandeur, mesuré sur un état du moteur où elle n'est pas codée (vérification du 23/11/2026, chemin de calcul
+    indépendant, pensions dont la loi fixe la revalorisation, environ 302 Md€ en 2025) : la règle de la loi
+    relèverait la dette 2032 d'environ 0,4 à 0,5 point pour les dix scénarios (budget voté : +0,47 en 2032,
+    +0,79 en 2035), surtout parce que les prix à la consommation de 2026 (2,3 %) dépassent le prix du PIB (1,5 %) ;
+    le levier de gel des pensions devrait alors annuler ces mêmes taux. Ce n'est pas une mesure du moteur
+    publié.
+27. **Sujets reportés** (choix du mainteneur du 23/11/2026, « Reporter ») : le calendrier du SMIC (limite 22) ;
+    la taille des curseurs « Fusion des agences » et « Numérique », dont le maximum n'a pas de source (aucun
+    programme publié ne les utilise) ; le compte des départs de fonctionnaires non remplacés (le moteur compte
+    157 000 départs à la retraite par an et au plus deux sur trois non remplacés ; compter toutes les sorties
+    changerait la taille de ces deux curseurs, traité avec eux) ; quatre petits réglages (prélèvement social sur
+    les allocations chômage, dette lue pour le taux d'emprunt, règle d'effet sur l'activité de la fraude et de
+    la gestion de la dette, deux bornes jamais atteintes). Les trois premiers ne changent aucun des dix
+    programmes publiés ; parmi les petits réglages, le prélèvement sur le chômage déplacerait la dette 2032 de
+    0,03 point au plus et la dette lue pour le taux de 0,2 point au plus (mesures sur un état antérieur du
+    moteur), la règle de la fraude n'est pas mesurée.
+28. **TVA, ce qui reste** : (a) les recettes et la dépense indexée suivent toutes deux le prix du PIB, qui
+    porte le passage de la TVA : en comptabilité nationale, la TVA répercutée relève le PIB aux prix du marché
+    sans relever les revenus des facteurs ; le moteur fait donc monter les autres recettes, et la dépense
+    indexée d'autant, si bien que l'effet net sur la dette est petit (de l'ordre de 0,1 point en 2032 pour un
+    point de taux normal, mesuré sur un état intermédiaire de la vague) ; (b) les prestations sont payées par une dépense
+    indexée sur le prix complet, mais comptées dans le revenu des ménages au prix du PIB hors part de la TVA :
+    l'État paie une revalorisation que les ménages ne reçoivent pas en entier ; (c) la TVA sur l'énergie, une
+    TVA, ne passe jamais dans le prix du PIB (comptée une fois dans le prix de la consommation, zéro fois dans
+    le PIB en valeur) : la faire passer demande de savoir quelle part de sa recette est un impôt net, son
+    assiette (120 Md€, électricité et gaz, entreprises comprises) n'étant pas sourcée ; aucun des dix
+    programmes ne la touche ; (d) **second ordre** : le passage s'ajoute au taux d'inflation de l'année, pas au
+    niveau des prix ; la part de la TVA dans le prix du PIB vaut 1 + passage / (1 + inflation hors TVA) l'année
+    du passage, et une hausse puis son retour la laissent à environ 1 − passage² (mesuré : −2,0e-5 pour 15 Md€
+    de TVA à taux réduits une seule année, −5,1e-6 pour −15 Md€), constante ensuite ; l'effet sur la dette est
+    estimé de l'ordre de 0,003 point (non mesuré) ; l'exactitude demanderait d'écrire le passage en niveau et
+    de décider du sort de la borne ; (e) **borne** : quand la borne [−0,3 % ; 3 %] de l'inflation mord l'année
+    du passage, la part de la TVA est ce qu'elle laisse passer, et le reste du passage est perdu (cas construit
+    pour la faire mordre : 0,347 point perdu sur 1,450) ; aucun programme publié ne l'atteint, même avec la TVA
+    aux extrêmes de ses curseurs.
+29. **Garde générale de l'effet d'offre** : pour les canaux d'offre autres que la recherche (capital public de
+    l'État et des collectivités, rénovation, éducation), une erreur de calcul éteint encore l'effet d'offre de
+    l'année et laisse une trace d'erreur, au lieu d'arrêter la simulation (décision du 23/11/2026 : inchangée).
+    La recherche, elle, lève une erreur nommée (limite 33).
+30. **Nettoyage non fait** : le facteur × 0,95 des multiplicateurs au-delà de 110 % de dette (`high_debt`) et
+    le régime de taux plancher (ZLB), tous deux inertes dans le domaine publié, restent dans le code ; les
+    retirer change des sorties au bit (de très peu), ce qui demande une décision à part.
+31. **Dette et croissance** : aucun lien direct n'est modélisé (traînée de dette retirée le 23/11/2026, faute de
+    coefficient établi dans les sources) ; si la dette freine vraiment la croissance, le moteur avantage, dans
+    la mesure de cet effet, les programmes qui la font monter (§ Inflation et Courbe de Phillips, « Dette et
+    croissance »).
+32. **Multiplicateurs sans conjoncture** : le même effet en haut et en bas du cycle, la littérature étant
+    partagée (Auerbach & Gorodnichenko 2012 contre Ramey & Zubairy 2018 ; § Régimes conjoncturels).
+33. **Recherche publique** : la productivité suit la dépense de 6,5 ans, moyenne de toute la recherche
+    américaine, alors que la recherche des administrations françaises est pour moitié fondamentale, plus
+    lente (un délai plus long serait défendable ; au contrat du site, il ne change pas la dette 2032) ; le stock
+    de référence suit le PIB en valeur, la ligne d'investissement les prix seuls ; en mode historique, la
+    référence est le statu quo de ce mode (§ Croissance Potentielle Supply-Side, encadré « Recherche publique
+    depuis la vague de novembre 2026 »).
+34. **Croissance potentielle** : la source donne 2027 à 2029 ; 2026 garde le tendanciel d'entrée (1,1 %), et
+    les années après 2029 prolongent 1,0 % comme le fait la mission.
+35. **Prime de taux** : seul le plafond de la remise (40 pb) vient d'une source (mission IGF, encadré 4) ; la
+    pénalité de 60 pb, la pente de 20 pb par point d'effort et son amplification par la dette sont des choix du
+    moteur (§ Taux d'Intérêt).
 
 ---
 
