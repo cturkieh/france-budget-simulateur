@@ -23,6 +23,7 @@ from types import MappingProxyType
 from ..constants import (
     CHARGES_INTERET_MD_EUR,
     CHOMAGE_DEPENSE_BASELINE_MD,
+    CONTRIBUTION_UE_2025_MD,
     DEPENSES_BASE_MD_EUR,
     MASSE_RETRAITES_2025_MD_EUR,
 )
@@ -64,3 +65,14 @@ AUTRES_2025 = math.fsum([DEPENSES_BASE_MD_EUR, -CHARGES_INTERET_MD_EUR,
                          *(-montant for montant in LIGNES_IDENTIFIEES_2025.values())])
 
 BASES_LIGNES_2025 = MappingProxyType({**LIGNES_IDENTIFIEES_2025, 'autres': AUTRES_2025})
+
+# Sous-masses déclarées : parties NOMMÉES d'une ligne, (ligne, montant de 2025 en
+# Md€), comprises dans la base de leur ligne (jamais ajoutées en plus). Une
+# trajectoire votée en mode « niveau d'une sous-masse » (depense/trajectoires.py)
+# fixe le niveau de l'une d'elles ; le reste de la ligne suit son rythme.
+SOUS_MASSES_2025 = MappingProxyType({
+    # Contribution de la France au budget de l'Union européenne, comprise dans
+    # « autres » (Eurostat, opération D76 des administrations publiques,
+    # constants.py, CONTRIBUTION_UE_2025_MD).
+    'contribution_ue': ('autres', CONTRIBUTION_UE_2025_MD),
+})

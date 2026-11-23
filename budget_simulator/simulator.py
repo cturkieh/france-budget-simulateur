@@ -49,6 +49,7 @@ from .engine._param_domain import leviers_presents
 from .engine.cadre import reference_du_profil
 from .depense.lignes import BASES_LIGNES_2025
 from .depense.rythmes import copie_des_rythmes, rythmes_premiere_periode
+from .depense.trajectoires import trajectoires_en_vigueur
 
 logger = logging.getLogger(__name__)
 
@@ -686,6 +687,15 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         self.rythmes_depense = copie_des_rythmes()
         self.spending_growth_rates = rythmes_premiere_periode(self.rythmes_depense)
 
+        # Suppléments votés (budget_simulator/data/trajectoires_votees.json,
+        # depense/trajectoires.py) : composante votée de chaque ligne (volume,
+        # Md€ de 2025), DANS la chaîne des lignes (engine/expenditures.py), et
+        # mémoire de chaque trajectoire après sa dernière année votée. Les deux
+        # états repartent à zéro avec la simulation (_reset_state).
+        self._trajectoires_votees = trajectoires_en_vigueur()
+        self._composantes_votees = {cat: 0.0 for cat in self.spending_categories_base}
+        self._etat_trajectoires = {}
+
         self.public_service = {
             'effectifs': 5500000,
             'departs_annuels': 275000,
@@ -939,6 +949,10 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         self.spending_categories_base = dict(self._spending_categories_base_initial)
         self._spending_factors = {cat: 1.0 for cat in self.spending_categories_base}
         self.depenses_primaires_precedentes = sum(self.spending_categories_base.values())
+        # Suppléments votés : composantes nulles en 2025 (la base de 2025 porte
+        # déjà le montant voté de 2025), mémoire des trajectoires vidée.
+        self._composantes_votees = {cat: 0.0 for cat in self.spending_categories_base}
+        self._etat_trajectoires = {}
 
         # --- Attributs créés dynamiquement pendant la simulation ---
         if hasattr(self, '_chomage_params_prev'):
