@@ -1163,19 +1163,44 @@ TAUX_RETOUR_PAIE_PUBLIQUE = 1.0 - PART_NETTE_REMUNERATIONS_APU   # ≈ 0,465
 # compte en volume. Un poste d'un service individuel (éducation, santé : méthode « output » des comptes
 # nationaux, SEC 2010 § 10.29, p. 297 ; Insee, « Le partage volume-prix, base 2014 », p. 21) relève le PIB
 # en valeur sans en relever le volume ; un poste d'un service collectif (méthode des intrants, § 10.30,
-# p. 298 ; même note, tableau 40) compte en volume. Release d'équations : 0, tous les postes en volume.
-PART_SERVICES_INDIVIDUELS_FP = 0.0
+# p. 298 ; même note, tableau 40) compte en volume.
+# Valeur (release de paramètres) : effectifs physiques au 31/12/2023, DGAFP, Rapport annuel sur l'état de la
+# fonction publique, édition 2025 (relu le 17/11/2026) : ministère de l'Éducation nationale, hors
+# établissements publics, 1 105,1 milliers (p. 16, figure 4) ; hôpitaux, Ehpad hospitaliers compris,
+# 1 110,2 milliers (p. 20) ; toute la fonction publique 5 803,9 milliers (p. 14, figure 2). DÉDUCTION : la
+# part croise ces effectifs avec la méthode de l'Insee (aucune source ne la publie) ; lecture stricte, ce que
+# l'Insee mesure à coup sûr par la méthode « output » ; pondérée par les effectifs, pas par les salaires.
+# Lecture large (éducation avec ses établissements publics, toute la fonction publique hospitalière, filières
+# sociale et médico-sociale de la territoriale) : 0,518, borne haute déclarée dans la METHODOLOGIE.
+PART_SERVICES_INDIVIDUELS_FP = (1105.1 + 1110.2) / 5803.9   # ≈ 0,382
 # Postes d'enseignants : un service individuel (même note de l'Insee, tableau 41, enseignement non
 # marchand, « Méthode Output » : les effectifs d'élèves servent d'indicateur de volume) ; tous en prix.
 PART_SERVICES_INDIVIDUELS_ENSEIGNANTS = 1.0
-# Coût d'un poste d'enseignant (euros, non indexé) et masse salariale sur laquelle se lit une
-# revalorisation des enseignants en points (Md€) : valeurs du handler de l'éducation, déplacées ici sans
+# Coût d'un poste d'enseignant (euros, non indexé), valeur du handler de l'éducation, déplacée ici sans
 # changement pour que hausses et postes lisent la même source.
 COUT_POSTE_ENSEIGNANT_EUR = 65000
-BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR = 50.0
-# Taux de retour de la paie des enseignants, le même pour leurs hausses et leurs postes : release
-# d'équations, celui de toute la paie publique.
-TAUX_RETOUR_PAIE_ENSEIGNANTS = TAUX_RETOUR_PAIE_PUBLIQUE
+# Masse des enseignants au COÛT COMPLET (release de paramètres), sur laquelle se lit une revalorisation en
+# points : cotisation de l'État au compte d'affectation spéciale « Pensions » (CAS) comprise, comme dans les
+# comptes nationaux (Insee, « Dépenses et recettes des comptes publics », billet du 24/10/2025 : la
+# comptabilité budgétaire de l'État « intègre dans le coût du travail des fonctionnaires une cotisation
+# sociale employeur »). Titre 2 du projet de loi de finances pour 2026, mission « Enseignement scolaire »,
+# programmes 140, 141 et 139, colonne PLF 2026 (projet annuel de performances, p. 49, 102 et 212, relus le
+# 17/11/2026), en M€ : total hors CAS, contribution au CAS (taux de 82,3 % pour les civils, p. 50 et 103),
+# rémunérations d'activité, autres cotisations.
+_ENSEIGNANTS_T2_HORS_CAS = 17642.473505 + 26309.533786 + 7901.521123        # 51 853,5
+_ENSEIGNANTS_T2_CAS = 10211.500624 + 13336.950442 + 72.599556               # 23 621,1
+_ENSEIGNANTS_T2_ACTIVITE = 15106.218311 + 22425.488663 + 5750.482025        # 43 282,2
+_ENSEIGNANTS_T2_AUTRES_COTISATIONS = 2320.883772 + 3543.969846 + 2044.189126  # 7 909,0
+# DÉDUCTION : les 50 Md€ du handler sont une masse hors CAS (51,9 Md€ hors CAS pour ces trois programmes) ;
+# portés au coût complet : 50 × (hors CAS + CAS) / hors CAS ≈ 72,8 Md€.
+BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR = (50.0 * (_ENSEIGNANTS_T2_HORS_CAS + _ENSEIGNANTS_T2_CAS)
+                                         / _ENSEIGNANTS_T2_HORS_CAS)
+# Taux de retour de la paie des enseignants, le même pour leurs hausses et leurs postes (DÉDUCTION, même
+# source) : cotisations des employeurs (autres cotisations + CAS) et retenues des agents sur leurs
+# rémunérations d'activité (1 − PART_NETTE_DU_BRUT_AGENTS_PUBLICS), rapportées au coût complet : ≈ 0,5325.
+TAUX_RETOUR_PAIE_ENSEIGNANTS = ((_ENSEIGNANTS_T2_AUTRES_COTISATIONS + _ENSEIGNANTS_T2_CAS
+                                 + (1.0 - PART_NETTE_DU_BRUT_AGENTS_PUBLICS) * _ENSEIGNANTS_T2_ACTIVITE)
+                                / (_ENSEIGNANTS_T2_HORS_CAS + _ENSEIGNANTS_T2_CAS))
 # HAUSSE DU SMIC : EFFETS POSTE PAR POSTE (lot SMIC, arbitrage du mainteneur du
 # 16/11/2026). Effets d'une hausse de 1 % du SMIC sur le solde des finances
 # publiques, en M€ de 2017, signe du SOLDE (+ = l'améliore) : groupe d'experts sur
