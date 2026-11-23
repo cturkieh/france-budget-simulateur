@@ -38,7 +38,7 @@ Ces blocs sont interconnectes par des boucles de retroaction qui capturent les e
 
 **Nouveaute v3.1** : Le DECAY_PROFILE est desormais **differencie** en 3 profils (TAXES, TRANSFERS, INVEST) melanges selon la composition des mesures. La croissance potentielle beneficie d'un nouveau mecanisme **supply-side** dynamique par canal (recherche, transition ecologique, education) avec delais, depreciation et rendements decroissants.
 
-**Nouveaute v4.0 (refonte « assemblage temporel », juin 2026)** : les flux budgetaires sont calcules par des recurrences chainees uniques appliquees des l'annee 1 (plus de regime special 2026), les recettes suivent le PIB nominal contemporain avec une elasticite unitaire, la courbe de Phillips converge reellement vers son point fixe, et la boucle annuelle est reordonnee. **Nouveaute v4.1 (aout 2026)** : la courbe de Phillips est ANCREE (le terme d'output gap passe dans l'ancrage, le parametre du code devient directement la pente de moyen terme 0,20) et son point fixe est recale sur le deflateur du PIB a 1,6%.
+**Nouveaute v4.0 (refonte « assemblage temporel », juin 2026)** : les flux budgetaires sont calcules par des recurrences chainees uniques appliquees des l'annee 1 (plus de regime special 2026), les recettes suivent le PIB nominal contemporain avec une elasticite unitaire, la courbe de Phillips converge reellement vers son point fixe, et la boucle annuelle est reordonnee. **Nouveaute v4.1 (aout 2026)** : la courbe de Phillips est ANCREE (le terme d'output gap passe dans l'ancrage, le parametre du code devient directement la pente de moyen terme, 0,20 en aout 2026, 0,33 depuis la mise a jour de novembre 2026, Trésor-Éco n° 233) et son point fixe est recale sur le deflateur du PIB a 1,6%.
 
 **Sequence annuelle de calcul (v4.0 ; calendrier de l'impulsion corrige au lot 6, v0.9.0) :**
 ```
@@ -101,7 +101,7 @@ Le gap est DANS l'ancrage : pour un gap constant, le point fixe vaut exactement 
 
 
 - **Inertie** : 50% de l'inflation precedente (anticipations, indexation). Parametre de VITESSE seulement depuis la v4.1 : il ne deplace plus le niveau du regime etabli
-- **Output gap** : **pente de moyen terme 0,20** x (Production - Potentiel), a l'interieur de l'ancrage
+- **Output gap** : **pente de moyen terme 0,33** x (Production - Potentiel), a l'interieur de l'ancrage (estimation France de la DG Trésor, Trésor-Éco n° 233, 2018)
   - Output gap > 0 (surchauffe) -> Inflation en hausse
   - Output gap < 0 (sous-utilisation) -> Inflation en baisse
   - **A declarer** : 0,20 est un choix de calibration ENCADRE (BdF *Rue de la Banque* n° 56 ~0,40 ; BCE WP n° 3133 ~0,065), PAS une estimation France — il n'en existe aucune sur l'output gap
@@ -953,7 +953,7 @@ Avec une dette a 115,7% du PIB, la France fait face a un trilemme impossible :
 7. **Retour fiscal transition** : RETIRE au lot 2 (16/11/2026) — double compte avec l'elasticite des recettes au PIB, references sans ce chiffre
 8. **Contraintes europeennes** : Deficit < 3%, dette < 60%
 9. **Assemblage temporel (v4.0)** : recurrences chainees uniques des l'annee 1 (depenses : g_vol + indexation mixte 54/46 ; recettes : elasticite 1,0 au PIB nominal contemporain), boucle annuelle macro -> PIB -> chomage -> flux -> mesures, Phillips en point fixe avec garde-fou BCE a 2,0%
-10. **Phillips ancree (v4.1)** : `(1-rho) x (pi* + 0,20 x gap) + rho x pi(t-1)`, point fixe 1,6% cale sur le deflateur du PIB, gap initial de -0,7% (RAA 2026 / HCFP)
+10. **Phillips ancree (v4.1)** : `(1-rho) x (pi* + 0,33 x gap) + rho x pi(t-1)`, point fixe 1,6% cale sur le deflateur du PIB, gap initial de -0,7% (RAA 2026 / HCFP)
 11. **Inégalités** : une seule règle, coefficient × milliards d'euros, coefficients tirés de l'INSEE et bornés par l'arithmétique ; base 0,302 (INSEE, 2024) ; ce qui sort du revenu disponible ne compte pas
 
 ### Validation
@@ -966,7 +966,7 @@ Le simulateur a ete calibre avec l'assistance d'un agent economiste expert. Les 
 - Dette 2035 : 151,32% PIB en statu quo NU ; 151,49% pour le scenario de reference. Deficit 2035 : -9,06% / -9,04%
 - Croissance potentielle : 1,1% de potentiel TOTAL (sentier de la mission IGF 07/2026), soit un tendanciel de 1,2285 % net de la traînee de la dette heritee (v0.6.7) ; extensible avec investissement soutenu
 - Chomage NAIRU : ~7,5%
-- Inflation : point fixe 1,6% (`INFLATION_STRUCTURELLE`, deflateur du PIB), pente de moyen terme 0,20 (`PHILLIPS_PENTE_MT`), gap initial de -0,7% (`OUTPUT_GAP_INITIAL`), effective statu quo ~1,2-1,5% ; cible BCE 2,0% = garde-fou de surchauffe
+- Inflation : point fixe 1,6% (`INFLATION_STRUCTURELLE`, deflateur du PIB), pente de moyen terme 0,33 (`PHILLIPS_PENTE_MT`), gap initial de -0,7% (`OUTPUT_GAP_INITIAL`), effective statu quo ~1,2-1,5% ; cible BCE 2,0% = garde-fou de surchauffe
 
 Ces proprietes du statu quo sont verifiees en continu par `tests/test_baseline_properties.py` (croissance reelle des depenses chaque annee, absence de marche du ratio primaire, elasticite apparente 1,00 +/- 0,02, jump-off INSEE, non-regression des deltas mesure-vs-baseline).
 
