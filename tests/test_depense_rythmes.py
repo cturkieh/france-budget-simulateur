@@ -99,3 +99,13 @@ def test_sante_1_9_sur_toute_la_periode():
     prix compris, moins 1,58 % de prix (hypothèses de la mission)."""
     r = rythmes.RYTHMES_HORS_PRIX['sante']
     assert len(r) == 1 and r[0][:2] == (2026, 0.019)
+
+
+def test_dependance_2_1_sur_toute_la_periode():
+    """Arbitrage du mainteneur du 21/11/2026 : dépendance à 2,1 % hors prix, une seule
+    rupture. Calcul de France Budget sur le HCSP (document de travail, aide à
+    l'autonomie des personnes âgées 32,1 Md€ en 2025 -> 54,2 Md€ de 2025 en 2050,
+    « augmentation de 69 %, hors inflation ») : (54,2 / 32,1) ** (1 / 25) − 1 ≈ 2,1 %."""
+    r = rythmes.RYTHMES_HORS_PRIX['dependance']
+    assert len(r) == 1 and r[0][:2] == (2026, 0.021)
+    assert (54.2 / 32.1) ** (1 / 25) - 1 == pytest.approx(0.021, abs=0.0005)

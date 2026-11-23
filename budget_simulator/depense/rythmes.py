@@ -46,8 +46,12 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                "arrondi à 1,9 % ; aucune source ne décrit de rupture après 2030"),),
     'chomage': ((PREMIERE_ANNEE_SIMULEE, -0.003,
                  "Stable, réforme assurance chômage compense (jamais lu : le facteur suit le taux de chômage)"),),
-    'dependance': ((PREMIERE_ANNEE_SIMULEE, 0.025,
-                    "Baby-boomers 85+ d'ici 2030, plan autonomie"),),
+    'dependance': ((PREMIERE_ANNEE_SIMULEE, 0.021,
+                    "Arbitrage du mainteneur du 21/11/2026, calcul de France Budget : HCSP, « Finances "
+                    "publiques à l'horizon 2050 », document de travail n° 2026-01 (09/2026), p. 48 — aide à "
+                    "l'autonomie des personnes âgées 32,1 Md€ (2025) → 54,2 Md€ de 2025 (2050), « augmentation "
+                    "de 69 %, hors inflation » ; (54,2 / 32,1)^(1/25) − 1 ≈ 2,1 %/an. Limites : moyenne "
+                    "2025-2050 ; périmètre personnes âgées seulement (poste du moteur APA + AAH)"),),
     'minima_sociaux': ((PREMIERE_ANNEE_SIMULEE, 0.007,
                         "Indexation inflation pleine + montée prime activité (ex-0.005)"),),
     'masse_salariale': ((PREMIERE_ANNEE_SIMULEE, 0.006,
