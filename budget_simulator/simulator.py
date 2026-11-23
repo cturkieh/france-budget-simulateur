@@ -532,6 +532,20 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
                     total += float(part)
         return total
 
+    def masse_organique_nominale(self, ligne: str, base_2025: float) -> float:
+        """Masse en euros de l'année d'une ASSIETTE de ``base_2025`` (Md€ de 2025)
+        qui suit la ligne de dépense ``ligne`` sur son seul chemin ORGANIQUE :
+        base × facteur organique de la ligne (son rythme) × indice de prix des
+        dépenses de l'année, SANS la composante votée de la ligne
+        (``depense/trajectoires.py`` : un montant fixé par une loi n'entre dans
+        l'assiette d'aucun levier). Lue par les leviers qui lisent une ligne,
+        après ``calculate_expenditures`` de l'année. Même ordre d'opérations que
+        ``masse_categorie_nominale`` (niveau chaîné ÷ Σ des volumes des lignes) :
+        avec la base de la ligne et une composante votée nulle, identique au bit
+        à la masse de la ligne."""
+        return (base_2025 * self._spending_factors[ligne] * self.depenses_primaires_precedentes
+                / self._volume_des_lignes())
+
     def references_d_offre_des_parts_investies(self, measure_id: str,
                                                annee: int) -> Optional[Dict[str, float]]:
         """Référence de l'effet d'offre des paramètres de ``PARTS_INVESTIES`` d'un

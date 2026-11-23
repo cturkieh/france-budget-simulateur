@@ -23,10 +23,12 @@ Sources principales :
   résistances, traduirait une logique d’austérité sans cap plutôt qu’une
   stratégie cohérente de redressement ».
 
-Le mixin accède à ``self.spending_categories_base``, ``self._spending_factors``
-et ``self.debug_logs`` — tous attributs d'instance de ``BudgetSimulatorV45``.
+Le mixin lit ses lignes par UN adaptateur, ``assiettes_rabot_en_attente``
+(chemin organique des lignes, sans composante votée), et accède à
+``self._spending_factors`` et ``self.debug_logs`` — attributs d'instance de
+``BudgetSimulatorV45``.
 """
-from typing import TYPE_CHECKING, Dict, Tuple
+from typing import TYPE_CHECKING, Dict, Mapping, Tuple
 
 from ..constants import (
     AAH_2025_MD_EUR,
@@ -67,6 +69,25 @@ _CATEGORIES_ESPECES = ('retraites', 'chomage', 'minima_sociaux')
 class MontaigneMixin(_MixinBase):
     """Handlers Section 6bis — Scénarios Institut Montaigne."""
 
+    def assiettes_rabot_en_attente(self) -> Tuple[Dict[str, float], Mapping[str, float]]:
+        """Lignes que coupe le rabot : ``(assiettes de l'année, bases de 2025)``.
+
+        ADAPTATEUR EN ATTENTE de l'arbitrage du mainteneur sur l'assiette du
+        rabot (question Q2 du plan de la vague du moteur du 23/11/2026 :
+        couper les lignes du nouveau découpage, ou garder l'ancien) ; un seul
+        commit le retire quand la question est tranchée. Assiette de chaque
+        ligne : base de 2025 × facteur ORGANIQUE de la ligne × indice de prix
+        des dépenses de l'année (``masse_organique_nominale``), SANS sa
+        composante votée : un montant fixé par une loi (programmation
+        militaire, contribution à l'Union européenne, ``depense/trajectoires.py``)
+        n'entre pas dans l'assiette du rabot, comme dans la vue « facteur
+        organique » du banc qui a chiffré la base B18. Les bases de 2025
+        servent au Gini du rabot (montant d'année pleine). Lignes : celles de
+        la dépense de base, dans leur ordre (les sommes en virgule flottante
+        en dépendent au dernier chiffre près)."""
+        bases = self.spending_categories_base
+        return {c: self.masse_organique_nominale(c, b) for c, b in bases.items()}, bases
+
     def _apply_rabot_uniforme(self, measure: Dict, params: Dict, year: int, gdp: float, inflation: float, unemployment: float) -> Tuple[float, float, ImpactsDict]:
         """Rabot budgétaire uniforme - Scénario 1 Institut Montaigne.
 
@@ -96,13 +117,14 @@ class MontaigneMixin(_MixinBase):
         phasing = _year_phasing(years_elapsed, _RABOT_PHASING)
 
         # ===== CALCUL DES ÉCONOMIES PAR CATÉGORIE =====
-        # Assiette en EUROS DE L'ANNÉE (lot 3) : masse nominale de chaque catégorie
-        # (base 2025 × facteur de volume × indice de prix des dépenses,
-        # masse_categorie_nominale), la méthode de la note (annexe 4, p. 141 :
-        # « tendanciel en volume ajusté par le déflateur du PIB », euros de 2029).
+        # Assiette en EUROS DE L'ANNÉE (lot 3) : masse de chaque catégorie sur son
+        # chemin organique (base 2025 × facteur de volume × indice de prix des
+        # dépenses, adaptateur ``assiettes_rabot_en_attente`` : sans composante
+        # votée), la méthode de la note (annexe 4, p. 141 : « tendanciel en volume
+        # ajusté par le déflateur du PIB », euros de 2029).
         # Jusqu'au lot 3, l'assiette était en volume (euros 2025) : un rabot de 8 %
         # ne valait qu'environ 7,4 % des dépenses de l'année en 2032.
-        masses = {c: self.masse_categorie_nominale(c) for c in self.spending_categories_base}
+        masses, base_2025 = self.assiettes_rabot_en_attente()
 
         # Postes incompressibles de la note (242 Md€ en 2029, p. 79-82) :
         # - service de la dette (107 Md€) : hors des catégories du moteur ;
@@ -175,8 +197,8 @@ class MontaigneMixin(_MixinBase):
         # la défense au-delà de l'équipement), lue sur les assiettes de 2025
         # (contribution à l'UE de 2025 retirée de « autres » si elle est exclue)
         # et le PIB de 2025 — montant de l'année source, hors croissance, comme le
-        # reste de la règle ; part coupée 1 sans exclusion ou à part nulle.
-        base_2025 = self.spending_categories_base
+        # reste de la règle ; part coupée 1 sans exclusion ou à part nulle. Bases de
+        # 2025 : celles de l'adaptateur (``assiettes_rabot_en_attente``).
         assiettes_2025 = dict(base_2025)
         if exclure_ue:
             assiettes_2025['autres'] = base_2025['autres'] - min(base_2025['autres'], CONTRIBUTION_UE_2025_MD)

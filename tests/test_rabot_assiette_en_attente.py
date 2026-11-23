@@ -1,0 +1,125 @@
+"""Rabot uniforme : assiette « en attente » (adaptateur unique ``assiettes_rabot_en_attente``).
+
+En attendant l'arbitrage du mainteneur sur l'assiette du rabot (question Q2 du plan de la vague du moteur du
+23/11/2026 : couper les lignes du nouveau découpage, ou garder l'ancien), le rabot lit ses lignes par UN adaptateur :
+base de la ligne × facteur ORGANIQUE de la ligne (son rythme) × indice de prix des dépenses de l'année, SANS la
+composante votée de la ligne (``depense/trajectoires.py`` : loi de programmation militaire, contribution à l'Union
+européenne). C'est la vue « facteur organique » du banc qui a chiffré la base B18 (``b18._vue``) : un montant fixé
+par une loi n'entre pas dans l'assiette d'un rabot, et la défense comme la contribution européenne exclues le sont
+sur leur seul chemin organique.
+
+Les trajectoires de ces tests sont chargées d'un fichier TEMPORAIRE (le fichier livré peut être vide).
+"""
+import json
+
+import pytest
+
+from budget_simulator.constants import CONTRIBUTION_UE_2025_MD, MONTAIGNE_DEFENSE_PART_PIB
+from budget_simulator.depense import trajectoires as T
+from budget_simulator.simulator import BudgetSimulatorV45
+
+# Formules de la loi de programmation militaire (loi n° 2026-791, art. 3) et de la contribution à l'UE (loi
+# n° 2026-103, art. 143 ; annexe du projet de loi de finances pour 2027), comme tests/test_depense_trajectoires.py ;
+# plus une trajectoire SYNTHÉTIQUE sur une ligne jamais exclue du rabot (les investissements), pour que l'effet ne
+# se cache derrière aucune exclusion.
+DEFENSE = {
+    'id': 'defense_essai', 'ligne': 'defense_equipement', 'mode': 'hausses_sur_2025',
+    'montants_md_eur_courants': {'2025': 50.5, '2026': 57.1, '2027': 63.3, '2028': 69.5, '2029': 72.6,
+                                 '2030': 75.7},
+    'apres': 'volume_stable', 'source': 'essai : loi n° 2026-791, art. 3',
+}
+CONTRIBUTION_UE = {
+    'id': 'ue_essai', 'ligne': 'autres', 'mode': 'niveau_sous_masse', 'sous_masse': 'contribution_ue',
+    'montants_md_eur_courants': {'2026': 28.44, '2027': 30.9}, 'apres': 'prix',
+    'source': 'essai : loi n° 2026-103, art. 143 ; annexe du projet de loi de finances pour 2027',
+}
+INVESTISSEMENTS = {
+    'id': 'investissements_essai', 'ligne': 'investissements', 'mode': 'hausses_sur_2025',
+    'montants_md_eur_courants': {'2025': 10.0, '2026': 14.0, '2027': 18.0}, 'apres': 'volume_stable',
+    'source': 'essai synthétique (aucune loi)',
+}
+TAUX = 0.08
+
+
+@pytest.fixture(scope='module')
+def trois_lois(tmp_path_factory):
+    chemin = tmp_path_factory.mktemp('traj') / 'trajectoires.json'
+    chemin.write_text(json.dumps({'description': 'essai', 'remplacement': 'essai',
+                                  'trajectoires': [DEFENSE, CONTRIBUTION_UE, INVESTISSEMENTS]},
+                                 ensure_ascii=False), encoding='utf-8')
+    return T.lire_trajectoires(chemin)
+
+
+def _releve(params, trajectoires=None):
+    """Simulation (mode historique) avec un rabot ; relevé de chaque année où il coupe : coupe et Gini du
+    handler, masses ORGANIQUES des lignes (base × f × indice), composantes votées, PIB et phasage."""
+    sim = BudgetSimulatorV45(periods=10, mesures={'rabot_uniforme': dict(params)})
+    if trajectoires is not None:
+        sim._trajectoires_votees = trajectoires
+    releve = {}
+    original = sim._apply_rabot_uniforme
+
+    def espion(measure, p, year, gdp, inflation, unemployment):
+        out = original(measure, p, year, gdp, inflation, unemployment)
+        if out[2]:
+            indice = sim.indice_prix_depenses()
+            releve[year] = {
+                'coupe': out[2]['rabot_details']['total_coupe'], 'gini': out[2]['gini'],
+                'phasing': out[2]['rabot_details']['phasing'], 'gdp': gdp, 'indice': indice,
+                'f': dict(sim._spending_factors), 'S': dict(sim._composantes_votees),
+                'organique': {c: b * sim._spending_factors[c] * indice
+                              for c, b in sim.spending_categories_base.items()},
+                'masses': {c: sim.masse_categorie_nominale(c) for c in sim.spending_categories_base}}
+        return out
+
+    sim.measure_handlers['rabot_uniforme'] = espion
+    sim._apply_rabot_uniforme = espion
+    sim.simulate()
+    return releve
+
+
+def test_avec_la_table_vide_l_adaptateur_redonne_la_masse_de_chaque_ligne():
+    """Table de trajectoires vide (fichier livré) : l'assiette de l'adaptateur est, au bit, la masse de la ligne
+    (``masse_categorie_nominale``) ; la coupe ne change donc pas."""
+    sim = BudgetSimulatorV45(periods=3, mesures={})
+    sim.simulate()
+    assert all(s == 0.0 for s in sim._composantes_votees.values())
+    assiettes, _bases = sim.assiettes_rabot_en_attente()
+    assert list(assiettes) == list(sim.spending_categories_base)
+    for c, m in assiettes.items():
+        assert m == sim.masse_categorie_nominale(c), c
+
+
+@pytest.mark.parametrize('annee', [2027, 2029, 2032, 2035])
+def test_sans_exclusion_la_coupe_porte_sur_le_seul_chemin_organique(trois_lois, annee):
+    """Sans exclusion : coupe = taux × phasage × Σ (base × f × indice), la composante votée hors de l'assiette."""
+    rel = _releve({'taux_reduction': TAUX, 'exclure_defense': 0, 'exclure_ue': 0}, trois_lois)[annee]
+    votee = sum(s for s in rel['S'].values()) * rel['indice']
+    assert votee > 5.0, votee                     # l'état porte bien des montants votés cette année
+    organique = sum(rel['organique'].values())
+    assert sum(rel['masses'].values()) == pytest.approx(organique + votee, rel=1e-12)
+    assert rel['coupe'] == pytest.approx(TAUX * rel['phasing'] * organique, rel=1e-12)
+
+
+@pytest.mark.parametrize('annee', [2027, 2029, 2032, 2035])
+def test_defense_et_contribution_europeenne_exclues_sur_leur_chemin_organique(trois_lois, annee):
+    """Avec les exclusions de l'Institut Montaigne : la défense exclue (2,7 % du PIB, dont la ligne d'équipement
+    entière) et la contribution à l'UE retirée de « autres » se lisent sur le chemin organique ; ni la loi de
+    programmation militaire ni la contribution votée ne déplacent la coupe."""
+    rel = _releve({'taux_reduction': TAUX, 'exclure_defense': 1, 'exclure_ue': 1}, trois_lois)[annee]
+    a = dict(rel['organique'])
+    a['autres'] -= min(a['autres'], CONTRIBUTION_UE_2025_MD * rel['f']['autres'] * rel['indice'])
+    surplus = max(0.0, MONTAIGNE_DEFENSE_PART_PIB * rel['gdp'] - a['defense_equipement'])
+    hors_defense = sum(v for c, v in a.items() if c != 'defense_equipement')
+    attendu = hors_defense * (1.0 - surplus / hors_defense) * TAUX * rel['phasing']
+    assert rel['coupe'] == pytest.approx(attendu, rel=1e-12)
+
+
+def test_le_gini_du_rabot_ne_lit_que_les_bases_de_2025(trois_lois):
+    """Le Gini du rabot porte sur les bases de 2025 (montant d'année pleine que fixe le taux) : les trajectoires
+    votées ne le changent pas."""
+    params = {'taux_reduction': TAUX, 'exclure_defense': 1, 'exclure_ue': 1}
+    sans, avec = _releve(params), _releve(params, trois_lois)
+    assert set(sans) == set(avec)
+    for annee in sans:
+        assert avec[annee]['gini'] == sans[annee]['gini'], annee
