@@ -17,7 +17,9 @@ gardée telle quelle, jamais lue par la dépense de base.
 
 Valeurs de la version 0.9.1, déplacées sans changement depuis ``simulator.py``
 avec leurs justifications d'origine (aucune source primaire relue pour ce
-déplacement), dans l'ordre de la version 0.9.1.
+déplacement), dans l'ordre de la version 0.9.1. Exceptions, chacune avec sa
+source sur sa rupture : retraites, santé et dépendance (arbitrages du mainteneur
+de novembre 2026).
 """
 import math
 from types import MappingProxyType
@@ -31,7 +33,11 @@ RYTHMES_HORS_PRIX = MappingProxyType({
     'retraites': ((PREMIERE_ANNEE_SIMULEE, 0.016,
                    "v0.6.0 : mission IGF 07/2026, Tableau — dépenses retraites 354→401 Md€ 2026-2030 "
                    "(+13 % nominal ≈ +1,6 %/an réel, hyp. COR : retraités +0,5 %/an, pension moyenne "
-                   "+0,5 %/an réel)"),),
+                   "+0,5 %/an réel)"),
+                  (2031, 0.009,
+                   "Arbitrage du mainteneur du 19/11/2026 : COR, rapport annuel de juin 2026, Tableau 2.1 "
+                   "p. 70 — dépenses de retraite +0,9 %/an en euros constants sur 2030-2045 (scénario de "
+                   "référence) ; moyenne de la sous-période, pas un rythme propre à 2031-2035")),
     'sante': ((PREMIERE_ANNEE_SIMULEE, 0.020,
                "ONDAM tendanciel haut, réel ~+2% (ex-0.018, re-pente tendanciel)"),),
     'chomage': ((PREMIERE_ANNEE_SIMULEE, -0.003,

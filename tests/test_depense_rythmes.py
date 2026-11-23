@@ -78,3 +78,15 @@ def test_une_ligne_sans_rythme_est_refusee():
     mal = {k: v for k, v in rythmes.RYTHMES_HORS_PRIX.items() if k != 'sante'}
     with pytest.raises(ValueError):
         rythmes._verifier(mal)
+
+
+def test_retraites_1_6_jusqu_en_2030_puis_0_9():
+    """Arbitrage du mainteneur du 19/11/2026 : retraites au rythme de la mission
+    (1,6 % hors prix) jusqu'en 2030, puis au rythme du COR (rapport annuel de juin
+    2026, Tableau 2.1 : +0,9 % par an en euros constants sur 2030-2045) à partir
+    de 2031."""
+    r = rythmes.RYTHMES_HORS_PRIX['retraites']
+    assert [a for a, _t, _s in r] == [2026, 2031]
+    assert rythmes.rythme_de_l_annee(r, 2030) == 0.016
+    assert rythmes.rythme_de_l_annee(r, 2031) == 0.009
+    assert rythmes.rythme_de_l_annee(r, 2035) == 0.009
