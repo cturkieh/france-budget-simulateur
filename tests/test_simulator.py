@@ -523,12 +523,21 @@ def test_apply_education(simulator):
     delta_spending, delta_revenue, impacts = simulator._apply_education(measure, params, year, gdp, inflation, unemployment)
     # Base budget is 65 (PLF 2025), not 70
     # delta_spending = (80 - 65) + 10000 × coût d'un poste + 5 % de la masse des enseignants. Règle unique de la paie
-    # publique (17/11/2026) : coût d'un poste et masse lus dans constants.py (source unique des hausses et des postes ;
-    # 50 Md€ à la release d'équations, coût complet CAS compris, environ 72,8 Md€, à la release de paramètres).
+    # publique (17/11/2026) : coût d'un poste et masse lus dans constants.py (source unique des hausses et des postes).
+    # Les deux valeurs sont FIGÉES ici (réfutation de la mise en œuvre, mineur m1, mutation « un poste à 50 000 € ») :
+    # lire les constantes seulement laisserait passer tout changement de valeur.
+    #  - coût d'un poste : 65 000 € (valeur du handler de l'éducation, déplacée sans changement) ;
+    #  - masse des enseignants au coût complet, CAS compris : 50 × (hors CAS + CAS) / hors CAS, titre 2 du PLF 2026,
+    #    programmes 140, 141 et 139 (51 853,5 M€ hors CAS ; 23 621,1 M€ de contribution au CAS) ≈ 72,7767 Md€.
     from budget_simulator.constants import BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR, COUT_POSTE_ENSEIGNANT_EUR
-    expected_spending = ((80 - 65) + (10000 * COUT_POSTE_ENSEIGNANT_EUR / 1e9)
-                         + (5 * 0.01 * BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR))
-    assert abs(delta_spending - expected_spending) < 0.1, f"Expected ~{expected_spending:.2f} Md€, got {delta_spending:.1f}"
+    assert COUT_POSTE_ENSEIGNANT_EUR == 65000, COUT_POSTE_ENSEIGNANT_EUR
+    assert abs(BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR - 72.7767) < 1e-4, BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR
+    cout_postes = 10000 * 65000 / 1e9                      # 0,65 Md€
+    revalorisation = 5 * 0.01 * 72.7767052161              # 3,6388 Md€
+    expected_spending = (80 - 65) + cout_postes + revalorisation
+    assert abs(delta_spending - expected_spending) < 1e-9, f"Expected {expected_spending:.6f} Md€, got {delta_spending:.6f}"
+    # Postes d'enseignants et revalorisation : tout au canal des rémunérations publiques (service individuel).
+    assert abs(impacts['menages']['remunerations_publiques'] - (cout_postes + revalorisation)) < 1e-9, impacts['menages']
     assert delta_revenue == 0, "Pas de recettes pour education"
     assert 'depenses' in impacts
 
