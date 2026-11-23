@@ -427,7 +427,16 @@ def test_l_ecart_de_chomage_n_entre_plus_dans_l_inflation():
 def test_les_regimes_ne_vivent_plus_que_dans_les_multiplicateurs():
     """engine/inflation.py ne lit plus aucun poids de régime ; ``poids_expansion``
     reste lu par les multiplicateurs (``simulator.FiscalMultipliers``, × 0,85 en
-    expansion : réglage technique instruit à part, non touché)."""
+    expansion : réglage technique instruit à part, non touché).
+
+    Re-déclaré le 24/11/2026 : le réglage technique est tranché, les régimes de
+    récession et de surchauffe des multiplicateurs sont retirés (décision du
+    mainteneur du 23/11/2026, e4b8921), leurs poids avec eux
+    (``engine/_regimes.py``). Ni l'inflation ni les multiplicateurs ne lisent
+    plus ``poids_expansion`` ni ``poids_recession`` ; le seul régime qui reste vit
+    dans les multiplicateurs : la borne zéro des taux, à transition continue
+    (``en_dessous``)."""
+    import budget_simulator.engine._regimes as regimes_mod
     import ast
     import budget_simulator.simulator as simulator_mod
     poids = {'au_dessus', 'en_dessous', 'poids_expansion', 'poids_recession'}
@@ -444,7 +453,9 @@ def test_les_regimes_ne_vivent_plus_que_dans_les_multiplicateurs():
                 lus.add('_regimes')
         return lus
     assert not (_noms_lus(inflation_mod) & (poids | {'_regimes'})), _noms_lus(inflation_mod) & poids
-    assert 'poids_expansion' in _noms_lus(simulator_mod)
+    assert not (_noms_lus(simulator_mod) & {'poids_expansion', 'poids_recession'})
+    assert not hasattr(regimes_mod, 'poids_expansion') and not hasattr(regimes_mod, 'poids_recession')
+    assert 'en_dessous' in _noms_lus(simulator_mod)
 
 
 # --- Vague du moteur (23/11/2026) : plus de règle monétaire ---------------

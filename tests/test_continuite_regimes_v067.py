@@ -192,18 +192,26 @@ def test_ancien_plein_regime_du_plancher_suit_la_courbe_seule():
 # --- 2. La transition garde les deux régimes et la valeur médiane -------------
 
 def test_plateaux_identiques_au_bit_et_mediane_au_seuil():
+    """Re-déclaré le 24/11/2026 : les régimes « récession » (× 1,15) et « surchauffe » (× 0,85) des
+    multiplicateurs sont retirés ensemble (décision du mainteneur du 23/11/2026, e4b8921 ; leur absence est
+    gardée par tests/test_multiplicateurs_sans_conjoncture.py). Même exigence sur le régime qui reste, la borne
+    zéro des taux (× 1,3 sous 2 % de taux, transition continue autour d'un écart de production de −2 %) ; les
+    anciens plateaux sont désormais le régime normal exact."""
     from budget_simulator.constants import REGIME_DEMI_LARGEUR_ECART
     fm = FiscalMultipliers()
+    assert set(fm.adjustments) == {'high_debt'}, fm.adjustments
     base = _mult(output_gap=0.0)
     h = REGIME_DEMI_LARGEUR_ECART
-    # Hors zone : régime normal exact ; au-delà : plein régime exact (×1,15).
-    assert _mult(output_gap=-0.02 + h) == base
-    assert _mult(output_gap=-0.02 - h) == base * fm.adjustments['recession']
-    assert _mult(output_gap=-0.06) == base * fm.adjustments['recession']
+    # Anciens plateaux de récession et de surchauffe : régime normal, au bit.
+    assert _mult(output_gap=-0.02 - h) == _mult(output_gap=-0.06) == base
+    assert _mult('expansion', output_gap=0.06, unemployment_gap=-0.03) == _mult('expansion')
+    # Borne zéro des taux (taux de 1 %) : hors zone, régime normal exact ; au-delà, plein régime exact (× 1,3).
+    zlb = 1.3
+    assert _mult(output_gap=-0.02 + h, interest_rate=0.01) == base
+    assert _mult(output_gap=-0.02 - h, interest_rate=0.01) == base * zlb
+    assert _mult(output_gap=-0.06, interest_rate=0.01) == base * zlb
     # Au seuil historique : la moitié du chemin (A&G : poids 0,5).
-    assert _mult(output_gap=-0.02) == pytest.approx(base * (1 + fm.adjustments['recession']) / 2, rel=1e-12)
-    assert _mult('expansion', output_gap=0.06, unemployment_gap=-0.03) == pytest.approx(
-        _mult('expansion') * fm.adjustments['expansion'], rel=1e-12)
+    assert _mult(output_gap=-0.02, interest_rate=0.01) == pytest.approx(base * (1 + zlb) / 2, rel=1e-12)
 
 
 def test_demi_largeurs_declarees():

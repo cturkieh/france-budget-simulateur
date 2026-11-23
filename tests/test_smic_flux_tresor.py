@@ -153,14 +153,19 @@ def test_le_smic_n_a_plus_de_coefficient_propre():
 
 def test_fraude_fiscale_garde_son_coefficient_propre_au_bit():
     """La fraude fiscale reste multipliée sur son solde, à −0,40 × ajustement conjoncturel (× 0,95 au-delà
-    de 110 % de dette), quelle que soit la composition."""
+    de 110 % de dette), quelle que soit la composition.
+
+    Re-déclaré le 24/11/2026 : l'ajustement conjoncturel (× 1,15 en récession, × 0,85 en surchauffe) est retiré
+    pour tous les multiplicateurs, fraude fiscale comprise (décision du mainteneur du 23/11/2026, e4b8921) : −0,40
+    exactement, en récession comme à l'équilibre, × 0,95 au-delà de 110 % de dette seulement."""
     fm = FiscalMultipliers()
+    assert not hasattr(fm, '_facteur_conjoncturel')
     for sens in ('consolidation', 'expansion'):
         for composition in ({'depenses': 0.0, 'recettes': 1.0, 'investissement': 0.0},
                             {'depenses': 1.0, 'recettes': 0.0, 'investissement': 1.0}):
             for etat in ({'output_gap': 0.0, 'unemployment_gap': 0.0, 'debt_ratio': 1.15, 'interest_rate': 0.02},
                          {'output_gap': -0.03, 'unemployment_gap': 0.02, 'debt_ratio': 0.9, 'interest_rate': 0.02}):
-                attendu = -0.40 * fm._facteur_conjoncturel(etat)
+                attendu = -0.40
                 if etat['debt_ratio'] > 1.10:
                     attendu *= fm.adjustments['high_debt']
                 assert fm.get_multiplier(sens, composition, etat, 2030, 'fraude_fiscale') == attendu

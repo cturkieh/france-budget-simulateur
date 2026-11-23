@@ -6,6 +6,19 @@ from budget_simulator import BudgetSimulatorV45, FiscalMultipliers, EconomicVali
 
 # Fixtures 'simulator' and 'multipliers' are defined in conftest.py
 
+
+def _jumeau(sim):
+    """Second simulateur dans le même état d'entrée que la fixture ``simulator`` (paramètres figés, PIB, recettes,
+    tendanciel d'entrée, impacts de l'année) : témoin d'une même clôture ou d'une même croissance (24/11/2026)."""
+    autre = BudgetSimulatorV45(periods=sim.periods)
+    autre.base_params = dict(sim.base_params)
+    autre.pib_nominal = sim.pib_nominal
+    autre.recettes_precedentes = sim.recettes_precedentes
+    autre._pre_simulate_croissance_potentielle = sim._pre_simulate_croissance_potentielle
+    autre._last_impacts = dict(getattr(sim, '_last_impacts', None) or {})
+    autre.debug_logs = []
+    return autre
+
 def test_get_multiplier_consolidation(multipliers):
     economic_state = {
         'output_gap': -0.02,
@@ -24,8 +37,11 @@ def test_get_multiplier_consolidation(multipliers):
     # pas < −0,02 », aucun ajustement) ; ZLB (taux 1 % < 2 %) même poids 0,5 →
     # ×(1 + 0,3 × 0,5) = ×1,15. high_debt (1,2 > 1,10) : ×0,95.
     # v0.6.7 : coefficients recalibrés « centraux » (constants.MULT_*).
+    # Re-déclaré le 24/11/2026 : facteurs de conjoncture retirés (décision du mainteneur
+    # du 23/11/2026, e4b8921) — plus de ×1,075 au seuil de récession ; restent la borne
+    # zéro des taux (×1,15 au seuil) et la dette élevée (×0,95).
     from budget_simulator.constants import MULT_COUPE_DEPENSES, MULT_HAUSSE_IMPOTS
-    expected = -(0.7 * MULT_HAUSSE_IMPOTS + 0.3 * MULT_COUPE_DEPENSES) * 1.075 * 0.95 * 1.15
+    expected = -(0.7 * MULT_HAUSSE_IMPOTS + 0.3 * MULT_COUPE_DEPENSES) * 0.95 * 1.15
     assert abs(multiplier - expected) < 1e-9, f"Expected ~{expected:.3f}, got {multiplier:.2f}"
 
 def test_get_multiplier_expansion(multipliers):
@@ -44,8 +60,11 @@ def test_get_multiplier_expansion(multipliers):
     # min(0,55 ; 0,55) = 0,55 → ×(1 − 0,15 × 0,55) = ×0,9175 (avant : marche,
     # ×0,85 plein dès 2,0001 %).
     # No Ricardo-Barro (debt < 1.10)
+    # Re-déclaré le 24/11/2026 : facteurs de conjoncture retirés (décision du mainteneur
+    # du 23/11/2026, e4b8921) — l'état de surchauffe ne réduit plus le multiplicateur
+    # (×0,9175 jusque-là) : la moyenne pondérée des coefficients, exactement.
     from budget_simulator.constants import MULT_BAISSE_IMPOTS, MULT_INVESTISSEMENT
-    expected = ((0.6 / 0.8) * MULT_INVESTISSEMENT + (0.2 / 0.8) * MULT_BAISSE_IMPOTS) * (1 - 0.15 * 0.55)
+    expected = (0.6 / 0.8) * MULT_INVESTISSEMENT + (0.2 / 0.8) * MULT_BAISSE_IMPOTS
     assert abs(multiplier - expected) < 1e-9, f"Expected {expected:.2f}, got {multiplier:.2f}"
 
 def test_calculate_growth_austerity(simulator):
@@ -73,13 +92,14 @@ def test_calculate_growth_austerity(simulator):
     # de 3,4 % du PIB n'agit plus que par les impulsions.
     # v0.6.7 B3 : la traînée de dette est DANS le potentiel total (offre), et la
     # croissance corrige 20 % de l'output gap de t−1 (rappel, +0,2 × 1,5 %).
+    # Re-déclaré le 24/11/2026 (décisions du mainteneur du 23/11/2026) : traînée de dette
+    # retirée (7dd4976), le potentiel total ne lit plus la dette (tendanciel seul ici, sans
+    # offre) ; facteurs de conjoncture retirés (e4b8921), plus de ×(1 + 0,15 × 0,25) dans la
+    # zone de transition du régime de récession.
     pot = simulator.croissance_potentielle_totale()
-    assert pot == simulator.base_params['croissance_potentielle'] - 0.005 * (1.156 - 0.9)
+    assert pot == simulator.base_params['croissance_potentielle']
     from budget_simulator.constants import MULT_COUPE_DEPENSES, MULT_HAUSSE_IMPOTS
-    # v0.6.7 (lot 3b) : gap −1,5 % est dans la zone de transition du régime
-    # récession (−3 % → −1 %) : poids 0,25 → ×(1 + 0,15 × 0,25).
-    keynes = (-0.95 * (MULT_COUPE_DEPENSES * 0.61 + MULT_HAUSSE_IMPOTS * 0.39) * 0.034 * 0.90
-              * (1 + 0.15 * 0.25))
+    keynes = -0.95 * (MULT_COUPE_DEPENSES * 0.61 + MULT_HAUSSE_IMPOTS * 0.39) * 0.034 * 0.90
     expected = pot + 0.2 * 0.015 + keynes
     assert abs(growth - expected) < 1e-12, f"{growth:.6f} vs {expected:.6f}"
     assert any("[IMPULSION]" in s and "consolidation" in s for s in simulator.debug_logs), \
@@ -243,6 +263,7 @@ def test_calculate_growth_significant_recession(simulator):
     }
     # v0.6.7 : plus de bruit tiré (l'ancien patch à −1 pt n'a plus d'objet) ;
     # mesuré −3,5 %, le plancher du clip de croissance.
+    autre = _jumeau(simulator)
     growth = simulator.calculate_growth(year=1, economic_state=economic_state)
 
     # Note 2026-05-07 : après triple-audit DG Trésor / COR / Bozio-Wasmer (commit c510c22),
@@ -252,8 +273,14 @@ def test_calculate_growth_significant_recession(simulator):
     # Seuil -0.015 : conservateur vs valeur observée (-0.018), au-delà du potentiel (+0.01) =
     # delta de 2.5pt minimum vs baseline → exclut une régression où les chocs disparaissent.
     assert growth < -0.015, f"Récession significative attendue, got {growth:.4f}"
-    assert any("Debt drag" in s for s in simulator.debug_logs), \
-        "Debt drag activé (debt_ratio 2.0 > 0.9)"
+    # Re-déclaré le 24/11/2026 : traînée de dette retirée (décision du mainteneur du
+    # 23/11/2026, 7dd4976) — à 200 % de dette, aucun frein de dette sur la croissance
+    # (mesuré −2,79 % ici, la consolidation seule), aucun journal.
+    assert not any("Debt drag" in s for s in simulator.debug_logs), \
+        "Traînée de dette retirée le 23/11/2026 : aucun journal attendu"
+    # À 190 % comme à 200 % de dette, même croissance au bit : au-delà de 110 %, la dette ne
+    # joue plus que par le facteur « dette élevée » des multiplicateurs (× 0,95, le même).
+    assert growth == autre.calculate_growth(year=1, economic_state={**economic_state, 'debt_ratio': 1.9})
     assert not any("Cicatrice" in s for s in simulator.debug_logs), \
         "Cicatrice d'austérité retirée au lot 1 : aucun journal attendu"
 
@@ -363,10 +390,17 @@ def test_update_potential_growth_hysteresis_negative(simulator):
     """Hystérèse négative : récession profonde déprécie le potentiel (Blanchard-Summers 1986).
 
     Test isolé pour ne pas mélanger avec le bonus supply (qui accumule dans _supply_years).
+
+    Re-déclaré le 24/11/2026 : depuis le potentiel de la prévision année par année
+    (décision du mainteneur du 23/11/2026, 5688698), la clôture de 2026 donne aussi au
+    tendanciel la marche vers 2027 (+0,1 point) : il peut monter malgré l'hystérèse. La
+    dépréciation se lit donc contre la MÊME clôture sans récession (croissance égale au
+    potentiel), qui reçoit la même marche.
     """
-    old_potential = simulator.base_params['croissance_potentielle']
+    temoin = _jumeau(simulator)
+    temoin.update_potential_growth(growth=temoin.croissance_potentielle_totale(), year=1)
     simulator.update_potential_growth(growth=-0.025, year=1)
-    assert simulator.base_params['croissance_potentielle'] < old_potential, \
+    assert simulator.base_params['croissance_potentielle'] < temoin.base_params['croissance_potentielle'], \
         "Hystérèse négative appliquée (croissance < -0.020)"
     assert any("Hystérèse négative" in s for s in simulator.debug_logs), \
         "Log hystérèse négative présent"
@@ -451,8 +485,11 @@ def test_calculate_growth_zlb(simulator):
     # Lot 6 (release de paramètres) : premier terme du profil d'investissement lu dans le moteur (0,45
     # jusque-là, calé depuis sur le tableau du FMI) au lieu d'être recopié.
     p_inv0 = simulator.DECAY_PROFILE_INVEST[0]
-    keynes = 1.15 * 1.3 * (MULT_INVESTISSEMENT * 0.004 * p_inv0 + MULT_BAISSE_IMPOTS * 0.006 * 0.90)
-    # v0.6.7 B3 : traînée de dette dans le potentiel total, rappel +0,2 × 3 %.
+    # Re-déclaré le 24/11/2026 : facteurs de conjoncture retirés (décision du mainteneur du
+    # 23/11/2026, e4b8921) — plus de ×1,15 de récession ; reste la borne zéro des taux (×1,3).
+    keynes = 1.3 * (MULT_INVESTISSEMENT * 0.004 * p_inv0 + MULT_BAISSE_IMPOTS * 0.006 * 0.90)
+    # v0.6.7 B3 : traînée de dette dans le potentiel total (retirée le 23/11/2026, 7dd4976),
+    # rappel +0,2 × 3 %.
     exact = simulator.croissance_potentielle_totale() + 0.2 * 0.03 + keynes
     assert abs(growth - exact) < 1e-12, f"{growth:.6f} vs {exact:.6f}"
     # Historique (weighted blend v0.6.6, conservé pour lecture) :

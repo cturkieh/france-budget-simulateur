@@ -79,13 +79,27 @@ def test_consolidation_mixte_sans_attenuation(sim):
 
 def test_regime_recession_amplifie_les_deux_sens(sim):
     """La modulation par le régime (seule non-linéarité documentée, Gechert &
-    Rannenberg 2018) s'applique identiquement aux hausses et aux coupes."""
+    Rannenberg 2018) s'applique identiquement aux hausses et aux coupes.
+
+    Re-déclaré le 24/11/2026 : le régime de récession (× 1,15) est retiré avec
+    celui de surchauffe (décision du mainteneur du 23/11/2026, e4b8921 ; garde
+    de l'absence : tests/test_multiplicateurs_sans_conjoncture.py). La symétrie
+    reste exigée en récession, sans amplification : hausse et coupe de même
+    multiplicateur, celui de l'état neutre. Le régime qui reste, la borne zéro
+    des taux (× 1,3 sous 2 % de taux), s'applique lui aussi identiquement aux
+    deux sens."""
+    from budget_simulator.constants import MULT_INVESTISSEMENT
     etat_recession = dict(ETAT_NEUTRE, output_gap=-0.03)
     h = sim.multipliers.get_multiplier('expansion', COMPO_INVEST, etat_recession, 3, 'education')
     c = sim.multipliers.get_multiplier('consolidation', COMPO_INVEST, etat_recession, 3, 'education')
     assert c == pytest.approx(-h, abs=1e-9)
-    from budget_simulator.constants import MULT_INVESTISSEMENT
-    assert abs(h) == pytest.approx(MULT_INVESTISSEMENT * 0.95 * 1.15, abs=1e-9)
+    assert abs(h) == pytest.approx(MULT_INVESTISSEMENT * 0.95, abs=1e-9)
+    assert h == sim.multipliers.get_multiplier('expansion', COMPO_INVEST, ETAT_NEUTRE, 3, 'education')
+    etat_zlb = dict(etat_recession, interest_rate=0.01)
+    hz = sim.multipliers.get_multiplier('expansion', COMPO_INVEST, etat_zlb, 3, 'education')
+    cz = sim.multipliers.get_multiplier('consolidation', COMPO_INVEST, etat_zlb, 3, 'education')
+    assert cz == pytest.approx(-hz, abs=1e-9)
+    assert abs(hz) == pytest.approx(MULT_INVESTISSEMENT * 0.95 * 1.3, abs=1e-9)
 
 
 # === P0-C · Effet d'offre symétrique (Bom & Ligthart 2014 : élasticité de

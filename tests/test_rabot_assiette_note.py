@@ -75,10 +75,14 @@ def test_part_reelle_de_l_ancienne_assiette_publiee_liee_a_la_mesure():
     7,38. Elle reste vérifiée telle qu'écrite. La part sur le moteur courant est une PHOTO : 7,456, l'indice
     de prix des dépenses de 2032 baissant le long de la vague (pente de Phillips 0,33 : 7,52 ; écart de
     départ +0,2 % : 7,45 ; loi militaire et contribution européenne dans la base : 7,46 ; rythmes hors
-    prix : 7,456) ; à une décimale, 7,5 depuis la loi militaire."""
+    prix : 7,456) ; à une décimale, 7,5 depuis la loi militaire.
+
+    Photo re-mesurée le 24/11/2026 sur la tête 9a504d6 : 7,4499 (7,456 → 7,450 au retrait des facteurs de
+    conjoncture des multiplicateurs, décision du mainteneur du 23/11/2026, e4b8921, attribution étape par
+    étape de la vague ; la même valeur, 7,44994, aux têtes 3d86ef6 et 9a504d6). Simulation sans bloc retraites : à remesurer après le lot « âge de la retraite »."""
     from pathlib import Path
     _, ctx = _coupes({'rabot_uniforme': {'taux_reduction': 0.08, 'exclure_defense': 0, 'exclure_ue': 0}})
-    assert 8 / ctx[2032]['indice_prix'] == pytest.approx(7.456, abs=5e-4)
+    assert 8 / ctx[2032]['indice_prix'] == pytest.approx(7.4499, abs=5e-4)
     historique = '7,4'   # valeur publiée à la v0.9.0 (moteur de la v0.9.1 : 7,38)
     # Documents du MOTEUR : `resolve()` suit le lien `tests` du dépôt du site jusqu'au moteur ; `absolute()` lirait
     # le CHANGELOG du site, qui n'est pas celui-ci.

@@ -169,11 +169,24 @@ def test_la_garde_n_est_pas_vide(pleine_precision, monkeypatch):
 
     23/11/2026 (lot L11) : scénario synthétique recalé sur le seuil après l'écart de
     production de départ +0,2 % (voir le commentaire de ``SCENARIO_SYNTHETIQUE``) ; la
-    marche réinjectée et le seuil de 0,1 point sont inchangés."""
+    marche réinjectée et le seuil de 0,1 point sont inchangés.
+
+    Re-déclaré le 24/11/2026 : le régime de récession des multiplicateurs et son poids
+    ``poids_recession`` sont retirés (décision du mainteneur du 23/11/2026, e4b8921) ; la
+    contre-épreuve ne peut plus remplacer ce poids. La même marche (× 1,15 dès gap < −2 %
+    ou écart de chômage > 2 pts) est réinjectée à la sortie de
+    ``FiscalMultipliers.get_multiplier``, là où le poids agissait ; seuil de 0,1 point
+    inchangé (marche vue à 3,58 points sur la tête 9a504d6 : décote, investissement des
+    collectivités)."""
     assert not [s for s in _sauts_synthetiques() if abs(s['saut_dette_2035']) > EPSILON_PT]
-    import budget_simulator.simulator as sim_mod
-    monkeypatch.setattr(sim_mod, 'poids_recession',
-                        lambda g, u: 1.0 if (g < SEUIL_DE_LA_MARCHE or u > 0.02) else 0.0)
+    from budget_simulator.simulator import FiscalMultipliers
+    vrai = FiscalMultipliers.get_multiplier
+
+    def avec_la_marche(self, effort_type, composition, economic_state, year, measure_id=None):
+        m = vrai(self, effort_type, composition, economic_state, year, measure_id)
+        g, u = economic_state.get('output_gap', 0), economic_state.get('unemployment_gap', 0)
+        return m * (1.15 if (g < SEUIL_DE_LA_MARCHE or u > 0.02) else 1.0)
+    monkeypatch.setattr(FiscalMultipliers, 'get_multiplier', avec_la_marche)
     sauts = _sauts_synthetiques()
     assert max((abs(s['saut_dette_2035']) for s in sauts), default=0.0) > 0.1, (
         f"contre-épreuve vacante ; sauts {sauts} ; écart de production de 2026 (%) aux bornes "
