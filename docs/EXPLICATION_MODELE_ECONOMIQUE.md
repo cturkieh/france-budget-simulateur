@@ -234,7 +234,7 @@ Depenses(t) = Depenses(t-1) x (1 + g_vol) x (1 + pi_idx)
 
 La recurrence s'applique des l'annee 1 : plus de regime special 2026 (« bridging year ») ni de taux d'amorcage exogene (pratique CBO/OBR/DG Tresor : l'annee 1 se distingue par ses donnees, jamais par sa mecanique).
 
-**Ce que la base contient (vague du moteur de novembre 2026, non publiee).** Une depense votee est gardee pour sa duree votee ; un programme s'applique en difference avec le vote ; apres la duree votee, ce qui suit est une hypothese du simulateur. Pour prolonger ce qui n'est pas vote, trois familles : les droits ouverts (retraites, soins, allocations) suivent une prevision officielle a droit constant ; les enveloppes (investissements, credits, dotations) suivent les prix seuls ; les salaires suivent l'anciennete, les embauches et les hausses decidees. Dans le moteur : treize lignes, sommes de cases des comptes nationaux (montants de 2025 deduits des comptes de 2024 : limite), dont une ligne nouvelle « handicap, invalidite, arrets maladie » ; la ligne « collectivites » supprimee (les dotations passent d'une administration a une autre) ; les salaires des hopitaux comptes dans la sante, ceux des militaires dans la defense, les autres dans les salaires publics (0,3 % hors prix, COR) ; retraites 1,6 % hors prix jusqu'en 2030 puis 0,9 %, sante et handicap 1,9 %, personnes agees 2,1 %, aides sociales 0,7 %, enveloppes (investissements, education hors salaires, environnement, aides aux entreprises, autres) 0 % ; la loi de programmation militaire n° 2026-791 jusqu'en 2030 (volume stable ensuite, hypothese) et la contribution europeenne (28,44 Md€ votes en 2026, 30,9 prevus en 2027, puis les prix) dans la base ; curseur defense lu en ecart a la loi (58 Md€ = suivre la loi) ; supplements dates, facteur de conjoncture et regle de la transition retires ; effort de sante vote fige ; gel des pensions sur les pensions fixees par la loi (301,8 Md€). En attente d'une decision : assiettes du rabot uniforme et de la desindexation des aides sociales. Limite generale : apres 2030, la base ne prolonge que le vote, plus bas que les previsions officielles qui anticipent des besoins non votes. Tableau complet et sources : METHODOLOGIE, § « Ce que la base contient ».
+**Ce que la base contient (vague du moteur de novembre 2026, non publiee).** Une depense votee est gardee pour sa duree votee ; un programme s'applique en difference avec le vote ; apres la duree votee, ce qui suit est une hypothese du simulateur. Pour prolonger ce qui n'est pas vote, trois familles : les droits ouverts (retraites, soins, allocations) suivent une prevision officielle a droit constant ; les enveloppes (investissements, credits, dotations) suivent les prix seuls ; les salaires suivent l'anciennete, les embauches et les hausses decidees. Dans le moteur : treize lignes, sommes de cases des comptes nationaux (montants de 2025 deduits des comptes de 2024 : limite), dont une ligne nouvelle « handicap, invalidite, arrets maladie » ; la ligne « collectivites » supprimee (les dotations passent d'une administration a une autre) ; les salaires des hopitaux comptes dans la sante, ceux des militaires dans la defense, les autres dans les salaires publics (0,3 % hors prix, COR) ; retraites 1,6 % hors prix jusqu'en 2030 puis 0,9 %, sante et handicap 1,9 %, personnes agees 2,1 %, aides sociales 0,7 %, enveloppes (investissements, education hors salaires, environnement, aides aux entreprises, autres) 0 % ; la loi de programmation militaire n° 2026-791 jusqu'en 2030 (2026 à l'exécuté, 57,8 Md€ ; volume stable ensuite, hypothese), la contribution europeenne (28,44 Md€ votes en 2026, 30,9 prevus en 2027, puis les prix) et la loi de programmation de la recherche n° 2020-1674 jusqu'en 2030 (lue comme le texte, 2026 au budget voté, en dépense seulement ; volume stable ensuite) dans la base ; curseurs defense et recherche publique lus en ecart au vote (58 Md€ = suivre la loi militaire ; 10 = suivre la loi de la recherche) ; supplements dates, facteur de conjoncture et regle de la transition retires ; effort de sante vote fige ; gel des pensions sur les pensions fixees par la loi (301,8 Md€). En attente d'une decision : assiettes du rabot uniforme et de la desindexation des aides sociales. Limite generale : apres 2030, la base ne prolonge que le vote, plus bas que les previsions officielles qui anticipent des besoins non votes. Tableau complet et sources : METHODOLOGIE, § « Ce que la base contient ».
 
 **Taux de croissance reels par categorie (historique, v3.0 ; remplace par le tableau de METHODOLOGIE) :**
 
@@ -714,8 +714,8 @@ Les mecanismes suivants ont ete retires car sans base empirique suffisante :
 
 **Sources** : Bom & Ligthart 2014 (élasticité du PIB au capital public), INSEE comptes de patrimoine 2025
 (stock), FMI 2015 (efficience), Fieldhouse & Mertens 2024 (R&D publique), DG Trésor ThreeME 2026
-(rénovation), Fieldhouse & Mertens 2024 (calendrier de la recherche), OCDE 2001 et Khan & Luintel 2006
-(dépréciation de la recherche), FMI 2015/2020 (délais et dépréciations des autres canaux).
+(rénovation), Insee, comptes de patrimoine 2025 (stock et usure de la recherche), Jones & Summers 2020 (délai de
+la recherche), FMI 2015/2020 (délais et dépréciations des autres canaux).
 
 **Mecanisme** : Les depenses d'investissement productif augmentent la croissance potentielle de maniere
 dynamique, avec des parametres differencies par canal. **v0.8.0** : la pente est dérivée d'une élasticité
@@ -724,7 +724,7 @@ croissance potentielle de ε × Δ / K par an.
 
 | Canal | Pente : bonus par Md€/an d'écart au défaut | Délai | Dépréciation/an | Source de la pente |
 |---|---|---|---|---|
-| **Recherche publique** | +0,032 pt par Md€ ajouté à la réserve de connaissances pour les petits montants, un peu moins ensuite ; hors du plafond | aucun : effet l'année qui suit la dépense (lot 2) | 15 % par an de la réserve | Fieldhouse & Mertens 2024 (0,06) ; stock de R&D des APU ≈ 187 Md€ (inventaire permanent, INSEE 2025) |
+| **Recherche publique** | +0,045 pt par Md€ ajouté à la réserve de connaissances en 2025 pour les petits montants, un peu moins ensuite et à mesure que le PIB grandit ; hors du plafond | 6,5 ans entre la dépense et la productivité | 20 % par an de la réserve | Fieldhouse & Mertens 2024 (0,06) ; Insee : réserve de recherche des administrations de 133,81 Md€ fin 2025 ; Jones & Summers 2020 (délai) |
 | **Transition écologique (investissement)** | +0,005 pt | 3 ans | 5 % | Bom & Ligthart 2014 (0,106) ; FMI 2015 (efficience 87 %) ; INSEE 2025 (1 855 Md€ hors terrains) |
 | **Transition écologique (rénovation)** | **0** | 2 ans | 3 % | DG Trésor, Trésor-Éco n° 394 (2026), ThreeME : effet de demande seul |
 | **Éducation** | +0,0025 pt | 15 ans (hors horizon) | 5 % | convention v3.1 (moitié du capital public) |
@@ -745,25 +745,35 @@ précédent, sans plafond fixe ; c'est la règle que l'étude de la Réserve fé
 Une baisse du budget pèse plus qu'une hausse du même montant : à long terme, 45 % de plus pour la plus forte baisse
 possible (10 Md€ par an), 4 % de plus pour 1 Md€. Deux variantes (effet deux ans après la dépense ; 30 % d'une
 hausse absorbés par les salaires des chercheurs) sont mesurées dans METHODOLOGIE, en sensibilité seulement.
+<!-- À MESURER (temps 2) : asymétrie coupe / hausse (45 % et 4 %) avec la réserve de l'Insee (133,81 Md€, usure
+20 %) et le stock de référence qui suit le PIB. -->
 
-**Recherche publique (lot 2, arbitrage du mainteneur du 15/11/2026)** : le moteur compte les connaissances que
-la recherche accumule. Chaque année, 15 % de ce qui a été accumulé se périme, et l'argent dépensé en plus dans
-l'année s'y ajoute. Le gain de croissance de l'année suivante dépend de ce qui a été ajouté à cette réserve : 0,032
-point par milliard d'euros pour les premiers milliards, un peu moins ensuite (voir « Plafond » ci-dessus). Conséquences : l'effet commence l'année qui suit la dépense (avant : seulement après
-cinq ans, donc rien pendant le mandat pour un programme qui commence en 2028) ; une dépense faite une seule année
-donne un gain qui s'estompe ensuite ; une baisse du budget retire ce qu'une hausse du même montant ajoute. Source :
-l'étude de la Réserve fédérale de Dallas dont vient déjà le chiffre de l'effet (Fieldhouse & Mertens). Ses
-auteurs supposent que la productivité suit cette réserve sans attendre, puis jugent cette hypothèse raisonnable
-au vu de leurs résultats : ce n'est pas un délai mesuré, les données sont américaines, et aucune étude française
-n'a été trouvée. Détail : METHODOLOGIE, encadré « Recherche publique en forme stock ».
+**Recherche publique (lot 2, 15/11/2026 ; vague du moteur, 23/11/2026)** : le moteur compte les connaissances que
+la recherche accumule, une réserve que l'Insee publie : 133,81 Md€ pour les administrations fin 2025. Chaque année,
+20 % de ce qui a été accumulé s'use (chiffre de l'Insee), et l'argent dépensé en plus s'y ajoute. Sans programme,
+la réserve suit le PIB en valeur du budget voté : sa part dans le PIB est stable depuis 2010. Le gain de croissance
+dépend de ce qu'un programme ajoute à cette réserve : 0,045 point par milliard d'euros en 2025 pour les premiers
+milliards, un peu moins ensuite. **L'argent dépensé améliore la productivité 6,5 ans plus tard** (arbitrage du
+mainteneur du 23/11/2026) : c'est le délai « middle-of-the-road » de Jones & Summers (2020), qui est la moyenne de
+toute la recherche américaine (développement de produits 3 ans, recherche appliquée 6 ans, recherche fondamentale
+20 ans). La recherche des administrations françaises étant pour moitié de la recherche fondamentale (ministère de la
+Recherche, 2022), un délai plus long serait défendable : c'est une limite déclarée. Une dépense faite une seule année
+donne un gain 6 et 7 ans plus tard, qui s'estompe ensuite ; une baisse du budget retire, au même délai, ce qu'une
+hausse du même montant ajoute. Détail : METHODOLOGIE, encadré « Recherche publique depuis la vague de novembre 2026 ».
 
-**Une hausse de recherche se rembourse dans le moteur avant la fin du mandat.** 5 Md€ de plus par an, à partir de
-2028, font baisser la dette en 2032 de 1,35 point de PIB et de 10,3 Md€, et améliorent le solde de 8,3 Md€ : la
-croissance supplémentaire rapporte plus d'impôts que la dépense ne coûte. C'est ce que dit l'étude dont vient le
-chiffre de l'effet, qui trouve même un rendement plus élevé que celui du moteur. Mais l'étude est américaine, son
-calendrier est une hypothèse jugée raisonnable et non une mesure, et le plus gros programme publié ajoute environ
-un tiers de la réserve de connaissances en cinq ans, bien au-delà des hausses que l'étude observe. Détail et
-chiffres : METHODOLOGIE.
+**La loi de programmation de la recherche est dans la base** (arbitrage du mainteneur du 23/11/2026) : la loi de
+2020 a voté des hausses de crédits jusqu'en 2030 ; le simulateur les compte dans la dépense « si rien ne change »,
+lues comme le texte, 2026 au budget voté. Le curseur « recherche publique » se lit en écart à ce voté : à 10, un
+programme suit la loi ; chaque milliard au-dessus s'y ajoute. Seul cet écart passe par le calcul du délai : l'effet
+de la loi elle-même est déjà dans la réserve de référence. Détail : METHODOLOGIE, « Ce que la base contient ».
+
+**Pendant le mandat, une hausse de recherche agit comme une dépense.** Pour un programme qui commence en 2028, le
+premier gain de productivité arrive en 2034 : jusqu'en 2032, la hausse coûte et soutient l'activité comme une
+dépense, sans encore relever la productivité. Jusqu'au 23/11/2026, le moteur faisait jouer l'effet dès l'année qui
+suivait la dépense, si bien qu'une hausse « se remboursait » avant la fin du mandat ; ce n'est plus le cas. Mais
+l'étude dont vient la force de l'effet est américaine, son calendrier est une hypothèse, et le plus gros programme
+publié ajoute une part de la réserve bien au-delà des hausses que l'étude observe. Détail et chiffres : METHODOLOGIE.
+<!-- À MESURER (temps 2) : effet de 5 Md€ de plus par an sur la dette 2032 et 2035, à écrire ici. -->
 
 **Investissement : une part de l'effet est comptée deux fois.** L'effet sur l'activité d'un euro investi est réglé
 sur une mesure du FMI qui comprend déjà le surcroît de capacité de production ; le moteur y ajoute son propre effet
@@ -771,7 +781,7 @@ de long terme. Résultat : quatre ans après le début, un euro investi chaque a
 donne un peu plus d'activité que la mesure du FMI (environ 1,7 € au lieu de 1,5 €). C'est la raison pour laquelle
 le plafond de ces canaux est conservé ; la correction demande un réglage d'ensemble, qui reste à faire.
 
-**Depreciation progressive** (autres canaux) : Si les depenses sont reduites par rapport au niveau par defaut, le bonus acquis ne disparait pas instantanement. Il se deprecie graduellement au taux propre a chaque canal. La recherche publique (15%/an) se deprecie plus vite que la renovation (3%/an), refletant la peremption plus rapide du capital connaissance vs le capital physique.
+**Depreciation progressive** (autres canaux) : Si les depenses sont reduites par rapport au niveau par defaut, le bonus acquis ne disparait pas instantanement. Il se deprecie graduellement au taux propre a chaque canal. La recherche publique (20 %/an, Insee) se deprecie plus vite que la renovation (3%/an), refletant la peremption plus rapide du capital connaissance vs le capital physique.
 
 **Bugs corriges (v3.1)** :
 - **Bug abs()** : Les coupes budgetaires (valeurs negatives) etaient prises en valeur absolue et traitees comme des investissements. Corrige : seules les depenses positives au-dessus du defaut generent un bonus.

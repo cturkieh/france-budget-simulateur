@@ -530,8 +530,8 @@ Toutes les lignes suivent en plus les prix (indexation mixte, § « Assemblage d
   en 2031.
 - **Composante votée** : une dépense votée en euros pour des années précises entre dans la base à côté du
   rythme de sa ligne, sans toucher à ce rythme (`budget_simulator/data/trajectoires_votees.json`,
-  remplaçable sans code). Deux y sont : la loi de programmation militaire et la contribution à l'Union
-  européenne (ci-dessous).
+  remplaçable sans code). Trois y sont : la loi de programmation militaire, la contribution à l'Union
+  européenne et la loi de programmation de la recherche (ci-dessous).
 - **Nouveau découpage des lignes** (ci-dessous) et **effort de santé voté figé** (§ Santé, « Effort voté
   figé »).
 
@@ -573,6 +573,56 @@ relance…) ne réduisent pas la contribution dans le moteur : l'annexe le dit, 
 sont pas retracés dans les comptes des administrations publiques (sauf exceptions […]). La comptabilité
 nationale considère que ces opérations sont réalisées pour le compte des institutions européennes ».
 
+**La loi de programmation de la recherche dans la base** (arbitrages du mainteneur du 23/11/2026). La base
+suit la loi n° 2020-1674 du 24 décembre 2020 de programmation de la recherche pour les années 2021 à 2030,
+article 2, lue comme le texte : le montant d'une année est la somme des crédits de paiement de deux
+programmes et de l'incidence de la loi sur un troisième.
+
+- Programme 172 (« Recherches scientifiques et technologiques pluridisciplinaires ») : 6 941 119 469 € de la
+  loi de finances pour 2020 (état B), plus l'écart que la loi fixe pour l'année (2 193, 2 499, 2 805 et
+  3 110 M€ de 2027 à 2030). C'est le calcul du Sénat pour 2026 (8 757 M€ = 6 941 + 1 816 ; rapport général sur
+  le projet de loi de finances pour 2026, « Recherche et enseignement supérieur »).
+- Programme 193 (« Recherche spatiale ») : la cible de la loi pour 2026 imprimée par le même rapport,
+  1 938 M€, plus l'écart de l'année, moins celui de 2026 (169 M€) : 1 970, 2 001, 2 032 et 2 063 M€ de 2027 à
+  2030. Le rapport annexé à la loi précise que cette programmation se lit « déduction faite du remboursement
+  de la dette française auprès de l'Agence spatiale européenne ».
+- Programme 150 (« Formations supérieures et recherche universitaire ») : l'incidence de la loi pour l'année
+  (911, 1 175, 1 438 et 1 701 M€ de 2027 à 2030).
+
+Montants en euros courants : 10,69 Md€ en 2025 (votés : loi de finances pour 2025, état B, et incidence de
+2025), 10,83 en 2026, 12,02 en 2027, 12,62 en 2028, 13,22 en 2029, 13,82 en 2030. **2026 est pris au voté**
+(loi n° 2026-103 de finances pour 2026, état B, plus l'incidence de 2026 à la valeur de la loi, 820 M€) : la
+loi de finances de l'année prime sur la loi de programmation pour cette année-là. Raison : l'année 2026 est
+calée sur le solde observé (§ « L'atterrissage 2026 »), et l'écart entre un montant de 2026 et ce solde
+devient une recette **permanente** ; un montant de 2026 plus haut que le voté se retrouverait donc en recettes
+chaque année. Cette règle vaut pour toute trajectoire votée, défense comprise. Comme pour la loi militaire,
+seules les hausses sur 2025 s'ajoutent à la ligne qui accueille la loi, l'investissement (qui porte la
+recherche immobilisée des administrations) ; après 2030, dernière année de la loi, le volume reste stable
+(hypothèse du simulateur).
+
+**La loi entre dans la dépense seulement.** Son effet sur la productivité est déjà dans le point de départ :
+le stock de recherche de référence du moteur suit le PIB en valeur du budget voté, loi comprise (§ « Croissance
+Potentielle Supply-Side », recherche publique). Compter aussi la loi dans le stock ajouté par un programme
+compterait deux fois la même croissance de la recherche et donnerait un effet d'offre au budget voté lui-même.
+Le calcul de l'effet de la recherche (délai de 6,5 ans) ne porte donc que sur l'**écart au voté**.
+
+**Le curseur « recherche publique » se lit en écart au voté.** À 10, sa valeur par défaut, un programme suit
+la trajectoire votée, loi comprise, et n'ajoute rien. Chaque milliard au-dessus s'ajoute à cette trajectoire,
+chaque année, et entre au stock de recherche ; chaque milliard en dessous s'en retranche. Un programme qui écrit
+un budget de recherche est donc lu en plus de la loi.
+
+**Limites** : montants votés, pas exécutés (les mouvements de fin de gestion de 2026 sur les programmes 172 et
+193 ne sont pas lus) ; pour le programme 193, la base implicite du Sénat (1 769 M€) et le remboursement à
+l'Agence spatiale européenne qu'il chiffrait pour 2020 (277 M€) laissent 24 M€ d'écart non expliqué ;
+l'incidence sur le programme 150 n'est pas observée en 2026 (valeur de la loi) ; les budgets de 2025 et de 2026
+sont sous la trajectoire, si bien que la ligne revient à la cible de la loi dès 2027 : +1,19 Md€ entre 2026 et
+2027, dont 0,50 de marche de la loi et 0,69 de rattrapage de l'écart de 2026 à la cible. Les programmes qui
+écrivent un budget de recherche s'ajoutent désormais à la loi : savoir si chacun l'entend en plus de la loi
+ou loi comprise est à vérifier dans ses sources (point ouvert). Garde : `tests/test_loi_programmation_recherche.py`.
+
+<!-- À MESURER (temps 2) : effet de la loi sur la dette 2032 et 2035 des dix scénarios (attendu de l'ordre de
++0,35 à +0,39 point en 2032, part du rattrapage de 2027 environ 37 %), à écrire ici. -->
+
 **Le découpage des lignes** (arbitrages du mainteneur des 22 et 23/11/2026). Chaque ligne est une somme
 de cases du tableau croisé « fonction × nature » des comptes nationaux de l'Insee, chaque case dans une
 seule ligne (calcul de France Budget, règles et cases citées ligne par ligne dans
@@ -594,7 +644,7 @@ paient ou investissent. Rythme = croissance par an hors prix.
 | Salaires publics hors santé et armées | rémunérations de l'État, des collectivités et des autres administrations, hors hôpitaux et militaires | 276,4 | 0,3 % | Calcul de France Budget sur le tableur des hypothèses du COR (juin 2026, salaire moyen par tête des agents de l'État, scénario de productivité de 0,7 %) : 0,00 / 0,00 / 0,05 / 0,23 / 0,41 / 0,60 / 0,78 % hors prix de 2026 à 2032, moyenne 0,30 % ; rythme constant, aucune embauche nouvelle supposée | salaires |
 | Éducation hors salaires | achats des écoles et universités, bourses, cantines, transports aidés | 33,6 | 0 % | Règle des enveloppes : aucun texte voté au-delà de l'année, les prix seuls (l'ancien 0,5 % n'avait pas de source) | enveloppe |
 | Défense | achats et équipement des armées, **salaires militaires** compris | 55,3 | 0 % hors de la loi, plus la loi n° 2026-791 | Loi de programmation militaire (ci-dessus) ; volume stable après 2030 (hypothèse) | voté |
-| Investissements | routes, bâtiments, équipements, recherche immobilisée, hors armées | 125,9 | 0 % | Règle des enveloppes ; pour la mission (p. 8), les dépenses de France 2030 sont « supposées s'éteindre progressivement » : l'ancien 1 % (« France 2030 ») était contredit | enveloppe |
+| Investissements | routes, bâtiments, équipements, recherche immobilisée, hors armées | 125,9 | 0 % hors de la loi de programmation de la recherche, plus cette loi jusqu'en 2030 | Règle des enveloppes ; pour la mission (p. 8), les dépenses de France 2030 sont « supposées s'éteindre progressivement » : l'ancien 1 % (« France 2030 ») était contredit ; loi n° 2020-1674 (ci-dessus), volume stable après 2030 (hypothèse) | enveloppe, et voté |
 | Aides aux entreprises | subventions et aides à l'investissement des entreprises | 78,2 | 0 % | Règle des enveloppes (déjà 0 % dans la v0.9.1) | enveloppe |
 | Environnement | déchets, eaux usées, pollution, nature, hors salaires et investissement (les aides à la rénovation sont ailleurs) | 16,3 | 0 % | Règle des enveloppes (l'ancien 2,5 % et sa règle × 1,5 / × 0,5 n'avaient pas de source) | enveloppe |
 | Autres | le reste (fonctionnement courant, petits transferts), dont la contribution à l'Union européenne | 146,7 (calculé) | 0 % hors contribution européenne ; la contribution au voté puis aux prix | Règle des enveloppes (arbitrage du 23/11/2026) ; contribution : ci-dessus | enveloppe, et voté |
@@ -3856,7 +3906,7 @@ potentiel total vaille 1,1 % à la dette de 2025 ; jusqu'en v0.6.6, elle frappai
 | Cicatrice austerite | **RETIRÉE (lot 1, 15/11/2026)** — était : −0,10 × (effort − 3 % du PIB) aux seules consolidations, plafond −0,3 pt/an | Citée jusqu'à v0.8.1 comme « DeLong & Summers 2012 » : à tort. DeLong & Summers (BPEA 2012) et Fatás & Summers (NBER WP 22374, 2016) décrivent un effet de niveau sur le potentiel, proportionnel à l'impulsion, propre aux économies déprimées à la borne zéro ; ni seuil, ni plafond, ni sens unique. Encadré ci-dessus |
 | ~~Confiance Alesina~~ | **SUPPRIME** : bonus de croissance retire en v0.6.0 ; attenuation ÷1,10 des coupes retiree en v0.6.7 (§ Multiplicateurs) | Alesina 2010, conteste IMF 2012 |
 | Crowding-out (éviction) | **RETIRÉE (lot 1, 15/11/2026 ; arbitrage du mainteneur du 21/10/2026, « option C »)** — était : intensité × effort si effort < 0 et dette > 100 % ; intensité 0,002 (relance 100 % investissement productif) à 0,008 (0 %) | Aucune source publiée. Reste le ×0,95 des multiplicateurs au-delà de 110 % : inerte dans le domaine publié, où la dette lue dépasse toujours ce seuil ; aucune réduction des multiplicateurs liée au niveau de dette n'y est modélisée — encadré ci-dessous |
-| Boost potentiel supply-side (v3.1, échelle en v0.8.0, lot 2) | Recherche publique : stock, forme logarithmique, effet l'année qui suit la dépense, hors plafond (lot 2). Autres canaux : linéaires dans le flux (élasticité / stock), délais et dépréciation différenciés, leur somme saturée vers ±0,20 pt | Bom & Ligthart 2014 ; INSEE comptes de patrimoine 2025 ; FMI 2015 ; Fieldhouse & Mertens 2024 (élasticité et calendrier de la recherche) ; OCDE 2001 et Khan & Luintel 2006 (dépréciation de la recherche) ; DG Trésor ThreeME 2026 |
+| Boost potentiel supply-side (v3.1, échelle en v0.8.0, lot 2, vague de novembre 2026) | Recherche publique : stock, forme logarithmique, hors plafond (lot 2) ; stock et usure de l'Insee, stock de référence qui suit le PIB en valeur, productivité 6,5 ans après la dépense (23/11/2026). Autres canaux : linéaires dans le flux (élasticité / stock), délais et dépréciation différenciés, leur somme saturée vers ±0,20 pt | Bom & Ligthart 2014 ; INSEE comptes de patrimoine 2025 ; FMI 2015 ; Fieldhouse & Mertens 2024 (élasticité de la recherche) ; Insee, comptes de patrimoine 2025, tableaux 8.204 et 8.214 (stock et usure de la recherche) ; Jones & Summers 2020 (délai) ; DG Trésor ThreeME 2026 |
 | Retour fiscal transition | **RETIRÉ (lot 2, 16/11/2026)** — était : 0 % Y1-2, 5 % Y3-4, 8 % Y5+ | Double compte avec l'élasticité des recettes au PIB ; références citées (« OECD 2021 », « Cour des comptes 2023 ») sans ce chiffre ou introuvables ; § Investissements verts |
 
 **Éviction (« crowding-out ») — RETIRÉE (lot 1 des corrections d'équations, 15/11/2026, v0.9.0).** Arbitrage du
@@ -3922,7 +3972,7 @@ des transferts recalé » du § Multiplicateurs).
 
 | Canal | Pente : bonus par Md€/an d'écart au défaut | Délai | Dépréciation/an | Source de la pente |
 |---|---|---|---|---|
-| **Recherche publique** | forme logarithmique du stock : 0,06 × variation du logarithme du stock (187 Md€ au départ), soit ≈ +0,032 pt par Md€ ajouté pour les petits montants ; hors du plafond (lot 2) | aucun : forme stock, effet l'année qui suit la dépense (lot 2) | 15 % (stock) | Fieldhouse & Mertens 2024 (élasticité de la R&D civile 0,06) ; stock = 28 Md€/an de R&D des APU / 15 % (INSEE 2025, inventaire permanent) |
+| **Recherche publique** | forme logarithmique du stock : 0,06 × variation de ln(1 + A / K), A le stock ajouté par le programme, K le stock de référence (133,81 Md€ fin 2025, puis au rythme du PIB en valeur de référence), soit ≈ +0,045 pt par Md€ ajouté au stock en 2025 pour les petits montants ; hors du plafond (lot 2) | 6,5 ans entre la dépense et la productivité (Jones & Summers 2020) | 20 % (stock, Insee) | Fieldhouse & Mertens 2024 (élasticité de la R&D civile 0,06) ; Insee, comptes de patrimoine 2025, tableaux 8.204 et 8.214 (stock et usure) |
 | **Transition écologique (investissement)** | +0,005 pt (= 0,106 × 0,87 / 1 855 Md€) | 3 ans | 5 % | Bom & Ligthart 2014 (0,106) ; FMI 2015 (efficience 87 %) ; INSEE, comptes de patrimoine 2025 (actifs non financiers des APU hors terrains) |
 | **Transition écologique (rénovation)** | **0** (aucun effet d'offre) | 2 ans | 3 % | DG Trésor, Trésor-Éco n° 394 (07/2026), ThreeME : +50 % de subvention → PIB +2,2 pt à 1 an, −0,36 à 10 ans, −0,04 à long terme (effet de demande seul) |
 | **Éducation** | +0,0025 pt (moitié du capital public, convention v3.1) | 15 ans (hors horizon) | 5 % | littérature capital humain (délai) ; pente sans source propre, inerte sur l'horizon |
@@ -3973,8 +4023,8 @@ Public Investment More Efficient » : écart d'efficience de 13 % dans les écon
 PIB à 4 ans (demande et offre) de FMI WEO oct. 2014 ch. 3 / Abiad, Furceri & Topalova 2016 (*J. of
 Macroeconomics* 50). R&D publique : Fieldhouse & Mertens (Dallas Fed WP 2305, rév. 11/2024 ; *AER* 2026),
 élasticité de production du capital de R&D public ≈ 0,11 au total, 0,06 pour la R&D non militaire (retenu : le
-levier est la recherche civile) ; stock de R&D des APU dérivé par inventaire permanent (28 Md€/an, INSEE 2025,
-15 %/an) ≈ 187 Md€ — aucune statistique publiée du stock trouvée, dérivation déclarée. Constantes :
+levier est la recherche civile) ; stock net de R&D des APU publié par l'Insee, 133,81 Md€ fin 2025, usure de 20 %
+par an (encadré « Recherche publique depuis la vague de novembre 2026 » ci-dessous). Constantes :
 `constants.py`, bloc « RELEASE E — W6 ».
 
 **Rendements décroissants** : pour la recherche, par sa forme logarithmique (lot 2, encadré ci-dessous). Pour les
@@ -4006,7 +4056,8 @@ attente, passe dédiée) :
   sur les canaux en flux : la recherche en est sortie, avec sa forme logarithmique. Les en retirer aussi, sans
   leur donner de forme stock, rendrait leur effet de niveau illimité (une contribution linéaire qui ne s'use
   pas) : point ouvert, lié à leur forme stock. Les délais des autres canaux (3, 2 et 15 ans) ne sont pas
-  ré-audités ; la recherche, en forme stock depuis le lot 2, n'a plus de délai propre.
+  ré-audités ; la recherche, en forme stock depuis le lot 2, a depuis le 23/11/2026 un délai de 6,5 ans entre la
+  dépense et la productivité (encadré ci-dessous).
 - **Demande et offre, pour les leviers d'investissement : un effet total par euro au-dessus de la cible
   publiée.** Le coefficient de la famille investissement est calé sur un effet TOTAL mesuré par le FMI (WEO
   d'octobre 2014, ch. 3 : +1,5 % de PIB quatre ans après une hausse d'un point de PIB d'investissement public),
@@ -4023,9 +4074,77 @@ attente, passe dédiée) :
 asymptotiquement par leur somme. La recherche s'y ajoute, hors plafond, depuis le lot 2 : le potentiel total
 n'a plus de borne fixe.
 
-**Délai et mandat** : en mode cadre (programme dès 2028, chiffres publiés en 2032), le canal R&D agit dès 2029
-(forme stock, lot 2 ; jusque-là, délai de 5 ans : pas avant 2033) et le capital public (délai 3 ans) en 2031 et
-2032 seulement.
+**Délai et mandat** : en mode cadre (programme dès 2028, chiffres publiés en 2032), le canal R&D agit à partir de
+2034, 6,5 ans après la première dépense (du lot 2 au 23/11/2026 : dès 2029, l'année qui suivait la dépense ; avant le
+lot 2 : pas avant 2033), donc après le mandat ; le capital public (délai 3 ans) agit en 2031 et 2032 seulement.
+
+> **Recherche publique depuis la vague de novembre 2026** (arbitrages du mainteneur du 23/11/2026). La forme
+> logarithmique du lot 2 reste ; quatre choses changent.
+>
+> 1. **Stock et usure de l'Insee.** Le stock de recherche des administrations publiques vaut 133,81 Md€ fin 2025
+>    (Insee, comptes nationaux annuels, base 2020, « Comptes de patrimoine en 2025 », publié le 30/07/2026, tableau
+>    8.204, ligne N1171N « Recherche et développement (net) »). Il s'use de 20 % par an : consommation de capital
+>    fixe de 2025 rapportée au stock d'ouverture, même publication, tableau 8.214, ligne N1171 : 26,17 / 130,50 (19,9
+>    à 20,4 % chaque année de 2019 à 2025). Ces deux nombres remplacent un stock que le moteur calculait lui-même
+>    (28 Md€ par an divisés par 15 % d'usure, environ 187 Md€), alors que l'Insee publie le stock
+>    (`CAPITAL_RD_PUBLIC_MD_EUR`, `DEPRECIATION_RD_PUBLIQUE`).
+> 2. **Le stock de référence suit le PIB en valeur.** Le stock de référence d'une année vaut 133,81 Md€ × PIB en
+>    valeur de l'année / PIB de 2025 : sa part dans le PIB est stable depuis 2010 (4,42 à 4,55 % chaque année hors
+>    2020-2021 ; Eurostat, `nama_10_nfa_bs`). Le PIB lu est celui du programme vide du même mode, simulé à part (en
+>    mode cadre, le budget voté) : le même pour tous les programmes, si bien que la même dépense de recherche
+>    rapporte la même chose quel que soit le reste du programme. Cette simulation n'est lancée que si le programme
+>    déplace le stock de recherche dans l'horizon.
+> 3. **La productivité suit la dépense de 6,5 ans** (`DELAI_EFFET_RD_PUBLIQUE_ANNEES`). Source : Jones & Summers,
+>    « A Calculation of the Social Returns to Innovation », NBER WP 27863 (2020), p. 13-14 : « Aggregating across the
+>    different types of research, a middle-of-the-road delay estimate may be 6.5 years, and a conservative estimate
+>    would be 10 years ». Le stock de fin d'année sert la productivité de l'année suivante : la dépense d'une année
+>    entre au stock pour moitié 5 ans plus tard et pour moitié 6 ans plus tard. Une dépense d'une seule année donne
+>    donc un gain 6 et 7 ans plus tard (6,5 en moyenne), qui s'use ensuite au rythme du stock ; une coupe ôte, au même
+>    délai, ce qu'une hausse ajoute. **Ce que vaut ce chiffre** : la moyenne, pondérée par la dépense, de **toute** la
+>    recherche américaine (Jones & Summers, note 9, p. 14 : développement de produits, 62,5 % de la dépense, 3 ans ;
+>    recherche appliquée, 20 %, 6 ans ; recherche fondamentale, 17 %, 20 ans ; en version prudente, 10 ans). Même
+>    page : « For basic research, the delays are naturally longer » (Adams 1990 : 20 ans). Or les administrations
+>    françaises consacrent 51 % de leur recherche à la recherche fondamentale (« Le secteur des administrations
+>    consacre 51 % de sa DIRD à la recherche fondamentale », ministère de l'Enseignement supérieur et de la Recherche,
+>    SIES, note d'information 22.15, décembre 2022, données 2020) : **un délai plus long serait défendable pour ce
+>    levier**. Le moteur retient le chiffre que la source imprime comme « middle-of-the-road », entre les études
+>    propres à la recherche publique (productivité et stock de la même année chez Fieldhouse & Mertens ; montée
+>    linéaire sur 8 ans au FMI, *Fiscal Monitor* d'avril 2024, ch. 2, annexe 2.5) et les 20 ans de la recherche
+>    fondamentale. D'autres études trouvent un effet nul (van Elk et al., CPB DP 313, 2015) ou négatif sur la
+>    productivité en France (Soete, Verspagen & Ziesemer, UNU-MERIT WP 2020-014). Fieldhouse & Mertens écrivent de
+>    leur propre hypothèse (productivité et stock de la même année) qu'elle est « not necessarily realistic. That
+>    said, Appendix Figure E.1 of Fieldhouse and Mertens (2024) shows that the Cobb-Douglas functional form seems
+>    reasonable in this context » (NBER WP 33780, 2025, p. 15) ; le délai retenu vient de Jones & Summers, pas de
+>    cette remarque.
+> 4. **La loi de programmation de la recherche est dans la base, en dépense seulement** (§ « Ce que la base
+>    contient ») : son effet sur la productivité passe par le stock de référence, qui suit le PIB du budget voté, loi
+>    comprise. Le calcul du délai ne porte que sur l'écart du curseur au voté.
+>
+> **Conséquence au contrat du site** (mode cadre, programme dès 2028, chiffres publiés en 2032) : le premier gain de
+> productivité arrive en 2034. Jusqu'en 2032, une hausse de la recherche n'agit que comme une dépense (activité et
+> coût), et tout délai de 6,5 ans ou plus donne la même dette 2032. **La phrase de l'encadré du lot 2 ci-dessous,
+> « une hausse de la recherche publique se rembourse dans le moteur avant la fin du mandat », ne vaut plus.**
+> Rendement du moteur, par an et par euro de stock entré : 0,06 × PIB de 2025 / stock de 2025 = 0,06 × 2 991 /
+> 133,81 ≈ 1,34 € de PIB, le même chaque année puisque le stock suit le PIB, contre 1,71 € dans l'étude de
+> Fieldhouse & Mertens (tableau 2 ; intervalle 1,07 à 2,22). Pour les petits montants : +0,045 point de croissance
+> potentielle par Md€ ajouté au stock en 2025, puis en raison inverse du PIB en valeur.
+>
+> **Limites** (limite 33 de « Limites et Précautions ») : (i) le délai de 6,5 ans, ci-dessus ; (ii) le stock de
+> référence suit le PIB en valeur, alors que la ligne d'investissement de la dépense de base, qui porte la recherche
+> immobilisée, suit les prix seuls (plus la loi de programmation jusqu'en 2030) : les deux ne grandissent pas au même
+> rythme ; (iii) en mode historique, la référence est le statu quo de ce mode, sans droit en vigueur, dont le PIB
+> dépasse de 0,6 à 1,1 % celui du budget voté du mode cadre (mesuré) ; le site n'utilise que le mode cadre ; (iv) le
+> stock et le délai sont ceux de **toute** la recherche des administrations, pas de la seule recherche fondamentale.
+> Une erreur dans le calcul de la référence ou du canal de la recherche arrête la simulation avec une erreur nommée,
+> au lieu d'éteindre en silence les effets d'offre de tous les programmes (la garde générale reste pour les autres
+> canaux : limite 29). Gardes : `tests/test_recherche_publique_insee.py`, `tests/test_recherche_stock_suit_le_pib.py`,
+> `tests/test_recherche_delai.py`, `tests/test_recherche_pannes.py`, `tests/test_loi_programmation_recherche.py`.
+> <!-- À MESURER (temps 2) : effet de ces quatre changements sur les programmes qui relèvent la recherche (dette 2032
+> et 2035), levier 10 → 37 seul, et dette 2035 avec 10 ans au lieu de 6,5 (mesuré le 23/11 : +0,38 à +0,78). -->
+>
+> Les deux encadrés du lot 2 qui suivent décrivent la forme stock et la forme logarithmique telles qu'elles ont été
+> posées le 16/11/2026 : la forme reste ; le stock calculé de 187 Md€, l'usure de 15 %, l'effet l'année qui suit la
+> dépense et les chiffres qu'ils mesurent sont remplacés par l'encadré ci-dessus.
 
 > **Recherche publique en forme stock (lot 2, 16/11/2026, v0.9.0 ; arbitrage du mainteneur du 15/11/2026).**
 > Jusqu'ici, le bonus de la recherche suivait la dépense de l'année, et seulement après cinq années consécutives
@@ -4955,9 +5074,12 @@ la règle est décrite ; la liste les rassemble.
     Budget ; les enveloppes sont à 0 % hors prix par règle ; les aides sociales gardent une valeur héritée
     rapprochée de la mission ; les montants de 2025 sont déduits des comptes de 2024 (tableau des lignes
     et ses limites).
-15. **Autres lois de programmation** : les lois votées autres que la loi militaire (outre-mer à Mayotte,
-    soins palliatifs, intérieur et justice, mobilités) ne sont pas dans la base : leurs montants par
-    année n'ont pas été relus (arbitrage du mainteneur du 23/11/2026).
+15. **Autres lois de programmation** : la loi militaire et la loi de programmation de la recherche sont dans
+    la base ; les autres lois votées (outre-mer à Mayotte, soins palliatifs, intérieur et justice, mobilités)
+    n'y sont pas : leurs montants par année n'ont pas été relus (arbitrage du mainteneur du 23/11/2026). La loi
+    de la recherche est prise au voté, pas à l'exécuté, avec 24 M€ non expliqués sur le programme 193 et un
+    retour à la cible de la loi dès 2027 (+1,19 Md€ entre 2026 et 2027, dont 0,69 de rattrapage) (§ « Ce que la
+    base contient »).
 16. **Effort de santé voté** : le montant figé est celui que calcule le moteur la première année, pas
     un montant lu dans la loi de financement de la sécurité sociale pour 2026 (§ Santé, « Effort voté
     figé »).
