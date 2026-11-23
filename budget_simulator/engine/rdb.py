@@ -8,7 +8,7 @@ par le prix de leur consommation, rapporté au nombre d'unités de consommation
 
     RDB_t = (RDB_2025 − R_pub) × PIB_t / PIB_2025     revenus privés et de base
           + R_pub × M_t                               rémunérations publiques nettes
-          + Σ_mesures [prestations − prélèvements directs
+          + Σ_mesures [(1 − τ_m) × prestations − prélèvements directs
                        + n × rémunérations publiques + salaires privés nets]
     P_t   = D_t × (1 + Σ_mesures τ± × indirects_ménages / C_t) × K_t
     PA_t  = 100 × (RDB_t / RDB_2025) / P_t / (1 + γ_UC)^(t − 2025)
@@ -29,6 +29,10 @@ par le prix de leur consommation, rapporté au nombre d'unités de consommation
   ``handlers/_types.CANAUX_MENAGES``), en euros de l'année, écart au statu
   quo. Indice de NIVEAU : l'année t ne lit que les montants de t (aucune
   composition d'une année sur l'autre, aucune atténuation calendaire).
+- ``τ_m`` : prélèvements sociaux (CSG, CRDS, Casa) sur les prestations en
+  espèces de la mesure (arbitrage du mainteneur du 18/11/2026,
+  ``engine/prelevements_prestations.py``) : une prestation est comptée NETTE,
+  comme une rémunération publique l'est à sa part nette ; jusque-là, brute.
 - ``P_t`` : déflateur du moteur ``D_t`` × coin fiscal indirect. ``τ+`` = 1,0 pour
   une hausse, ``τ−`` = 0,5 pour une baisse (Benzarti et al. 2020), appliqué au
   signe de CHAQUE mesure ; ``C_t`` = (1 − taux d'épargne) × RDB de base. Le
@@ -58,6 +62,7 @@ from ..constants import (
     REPERCUSSION_HAUSSE_FISCALITE_INDIRECTE,
     TAUX_EPARGNE_MENAGES_2025,
 )
+from .prelevements_prestations import canaux_nets
 
 # Rémunérations publiques NETTES perçues par les ménages en 2025 (Md€).
 REMUNERATIONS_PUBLIQUES_NETTES_2025_MD_EUR = (PART_NETTE_REMUNERATIONS_APU
@@ -113,10 +118,13 @@ def borner_canaux(canaux: Mapping[str, float], facteur_depenses: float,
 
 
 def canaux_des_mesures(impacts: Mapping[str, object]) -> Iterable[Mapping[str, float]]:
-    """Canaux ``menages`` émis par les mesures de l'année (les autres : aucun)."""
-    for donnees in impacts.values():
+    """Canaux ``menages`` émis par les mesures de l'année (les autres : aucun), les prestations comptées
+    NETTES de leur CSG, de leur CRDS et de leur Casa (arbitrage du mainteneur du 18/11/2026,
+    ``engine/prelevements_prestations.py``), comme les rémunérations publiques le sont à leur part nette.
+    Jusque-là, le canal comptait la prestation brute."""
+    for levier, donnees in impacts.items():
         if isinstance(donnees, dict) and isinstance(donnees.get('menages'), dict):
-            yield donnees['menages']
+            yield canaux_nets(levier, donnees)
 
 
 def indice_pouvoir_achat(rdb: float, prix: float, annees: int) -> float:

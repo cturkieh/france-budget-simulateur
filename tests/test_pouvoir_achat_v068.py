@@ -292,8 +292,11 @@ def test_formule_exacte_rejouee(monkeypatch):
     qu'on retire depuis les sorties publiées : D = Déflateur × (PIB − coût) / PIB, coût =
     Σ des canaux ``remunerations_publiques`` de l'année au coût employeur (règle unique de la paie
     publique : la part « agents publics » du SMIC, lue au brut, y est portée au coût employeur,
-    ``facteur_cout_employeur``)."""
+    ``facteur_cout_employeur``). Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur du
+    18/11/2026) : les prestations des canaux comptent nettes de leurs prélèvements sociaux
+    (``prelevements_prestations.canaux_nets`` : pensions et baisse de prestations du SMIC)."""
     import budget_simulator.engine.orchestrator as orch
+    from budget_simulator.engine.prelevements_prestations import canaux_nets
     monkeypatch.setattr(orch, 'round', lambda x, n=None: float(x), raising=False)
     mesures = {'tva_rate': {'taux': 0.22}, 'retraites': {'indexation': 0.8},
                'impot_revenu': {'taux_superieur': 0.50}, 'smic': {'montant_brut': 1900}}
@@ -301,7 +304,7 @@ def test_formule_exacte_rejouee(monkeypatch):
     df, det, rapport = sim.simulate()
     df, det = df.set_index('Année'), det.set_index('Année')
     for i, an in enumerate(range(2025, 2036)):
-        leviers = [(k, v['menages']) for k, v in rapport['measure_impacts_by_year'][i].items()
+        leviers = [(k, canaux_nets(k, v)) for k, v in rapport['measure_impacts_by_year'][i].items()
                    if k != 'Année' and 'menages' in v]
         canaux = [c for _k, c in leviers]
         effet = sum(rdb_module.effet_revenu_md_eur(c) for c in canaux)
@@ -485,7 +488,9 @@ def test_retraites_deux_sens(statu_quo, params, signe):
     levier, chaque année (identité), de signe attendu dans les deux sens ;
     l'année où le canal s'ouvre, l'écart d'indice au statu quo est −Δ€/RDB
     (le revenu d'activité des seniors maintenus en emploi passe par la
-    croissance, laguée)."""
+    croissance, laguée). Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur
+    du 18/11/2026) : le revenu disponible compte la pension NETTE de sa CSG,
+    (1 − C.TAUX_PRELEVEMENTS_PENSIONS) × la dépense."""
     sim, impacts = _run({'retraites': params})
     actives = [an for an, i in impacts.items()
                if abs(i.get('retraites', {}).get('depenses', 0.0)) > 1e-9]
@@ -493,7 +498,8 @@ def test_retraites_deux_sens(statu_quo, params, signe):
     for an in actives:
         i = impacts[an]['retraites']
         assert i['menages']['prestations'] == pytest.approx(i['depenses'], rel=1e-12), an
-        assert sim._rdb_trace[an].effet_mesures == pytest.approx(i['depenses'], rel=1e-12), an
+        assert sim._rdb_trace[an].effet_mesures == pytest.approx(
+            (1.0 - C.TAUX_PRELEVEMENTS_PENSIONS) * i['depenses'], rel=1e-12), an
         assert signe * i['menages']['prestations'] > 0, an
 
 
@@ -550,7 +556,11 @@ def test_rabot_details_coupes(taux):
     attendu = -sum(masses[c] * part for c, part in _PART_ESPECES_ATTENDUE.items()) * part_coupee * taux * phasing_2026
     assert canal == pytest.approx(attendu, rel=1e-12)
     assert canal < 0
-    assert sim._rdb_trace[AN1].effet_mesures == pytest.approx(canal, rel=1e-12)
+    # Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur du 18/11/2026) : le revenu disponible
+    # compte la coupe NETTE de ses prélèvements sociaux, au taux composé que déclare le rabot.
+    taux = rapport['measure_impacts_by_year'][1]['rabot_uniforme']['taux_prelevements_prestations']
+    assert 0.0 < taux < C.TAUX_PRELEVEMENTS_PENSIONS
+    assert sim._rdb_trace[AN1].effet_mesures == pytest.approx((1.0 - taux) * canal, rel=1e-12)
 
 
 def _rabot_direct(base_sante=None, base_dependance=None):

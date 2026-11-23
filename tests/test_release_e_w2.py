@@ -704,17 +704,24 @@ def test_w2_2_g5_signe_et_monotonie_sur_tout_le_domaine(levier, param, annee_deb
     dans le laboratoire des effets directs (multiplicateurs nuls,
     tests/effets_directs.py) ; dans le moteur complet, où l'impulsion agit dès
     l'année d'entrée, l'effet est du signe de −x, plus petit en valeur absolue
-    (retour de l'année), et reste strictement décroissant en x."""
+    (retour de l'année), et reste strictement décroissant en x.
+    Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur du 18/11/2026) : une
+    prestation en espèces rend l'année même ses prélèvements sociaux (CSG, CRDS,
+    Casa ; engine/prelevements_prestations.py) : l'effet direct vaut −x + τ × x, τ
+    déclaré par le levier (solidarité, pensions) ; −x pour un levier sans prestation."""
+    from budget_simulator.engine.prelevements_prestations import retour_du_levier
     debut = _debut(annee_debut)
     ref = _solde_primaire(_sim({}, annee_debut)[1], debut)
     ref_labo = _solde_primaire(_simuler_brut({}, annee_debut, classe=SansRetroactionKeynesienne)[1], debut)
     effets = []
     for x in _grille(levier, param):
         _, det, rapport, _ = _sim({levier: {param: x}}, annee_debut)
-        assert _impact_applique(rapport, levier, debut)['depenses'] == x
+        impact = _impact_applique(rapport, levier, debut)
+        assert impact['depenses'] == x
         _, det_labo, _, _ = _simuler_brut({levier: {param: x}}, annee_debut,
                                           classe=SansRetroactionKeynesienne)
-        assert _solde_primaire(det_labo, debut) - ref_labo == pytest.approx(-x, abs=1e-9), x
+        assert _solde_primaire(det_labo, debut) - ref_labo == pytest.approx(
+            -x + retour_du_levier(levier, impact), abs=1e-9), x
         effet = _solde_primaire(det, debut) - ref
         assert effet * x < 0 and abs(effet) <= abs(x) + 1e-9, (x, effet)
         effets.append(effet)

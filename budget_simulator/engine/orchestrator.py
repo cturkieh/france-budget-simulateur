@@ -119,6 +119,7 @@ from .cadre import (
 from .growth import niveaux_du_budget
 from .growth import au_pib_publie
 from . import paie_publique
+from . import prelevements_prestations
 from .rdb import borner_canaux, rdb_annee
 from ._param_domain import (
     EntreeInvalide,
@@ -1283,6 +1284,15 @@ class OrchestratorMixin:
                 # Lot 5d : coût employeur de l'année des rémunérations publiques du lot 5b
                 # (même source que l'impulsion), pour le seul PIB PUBLIÉ (effet prix).
                 cout_remunerations = self._cout_remunerations_annee(impacts)
+                # Prélèvements sociaux sur les prestations en espèces (arbitrage du mainteneur du
+                # 18/11/2026, engine/prelevements_prestations.py) : la CSG, la CRDS et la Casa que
+                # porte une prestation versée en plus (en moins) reviennent aux administrations l'année
+                # même ; elles s'ajoutent aux recettes des mesures, donc à l'effort que lit la prime de
+                # taux, comme le retour de la paie publique ci-dessous. Sans prestation en espèces :
+                # aucune opération.
+                retour_prestations = prelevements_prestations.retour_direct(impacts)
+                if retour_prestations:
+                    revenues_after += retour_prestations
                 # Règle unique de la paie publique (engine/paie_publique.py) : le retour direct de
                 # l'année (cotisations des employeurs publics, retenues des agents) s'ajoute aux
                 # recettes des mesures, donc à l'effort que lit la prime de taux ; les recettes

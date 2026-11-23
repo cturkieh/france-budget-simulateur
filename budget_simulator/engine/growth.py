@@ -147,6 +147,7 @@ from .paie_publique import (
     postes_en_volume,
     taux_de_retour,
 )
+from .prelevements_prestations import retour_du_levier
 
 logger = logging.getLogger(__name__)
 
@@ -222,6 +223,14 @@ def flux_par_levier(impacts: Dict, mesures_nettes: frozenset, *,
     qui porte une prestation EN NATURE, en attente d'un arbitrage). Les deux
     ensembles sont OBLIGATOIRES (arguments nommés sans valeur par défaut) : un
     appelant qui les oublierait désactiverait la règle en silence.
+
+    Prélèvements sociaux sur les prestations en espèces (arbitrage du mainteneur du
+    18/11/2026, ``engine/prelevements_prestations.py``) : la demande des ménages porte
+    sur la prestation NETTE de sa CSG, de sa CRDS et de sa Casa. Le retour τ ×
+    prestation (rendu aux recettes de l'année par l'orchestrateur) sort du flux qui
+    porte la prestation : ``(levier, 'prestations')`` s'il est reclassé, sinon la
+    dépense du levier (levier de transfert) ou son solde (coefficient propre). Sans
+    prestation, ou à taux nul, rien ne change.
     """
     flux: Dict[Tuple[str, str], float] = {}
     for m_id, m_impact in impacts.items():
@@ -261,6 +270,10 @@ def flux_par_levier(impacts: Dict, mesures_nettes: frozenset, *,
                 flux[(m_id, 'investissement')] = -inv
             else:
                 flux[(m_id, 'depenses')] = -dep
+        retour = retour_du_levier(m_id, m_impact)
+        if retour:
+            cle = next(c for c in ((m_id, 'prestations'), (m_id, 'depenses'), (m_id, 'solde')) if c in flux)
+            flux[cle] += retour   # flux = effort : −prestation devient −(1 − τ) × prestation
     return flux
 
 
