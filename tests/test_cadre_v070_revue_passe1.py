@@ -139,7 +139,8 @@ def test_m5_cibles_null_publient_none():
 def test_m5_reajustements_mesures_meme_sans_cible_de_solde():
     with atterrissage({2026: {}}, reajustements={2026: {'defense': {'budget': 58}}}):
         d = _decomposition(simuler(DROIT, annee_debut=DEBUT)[2])
-    assert d['deficit']['reajustements_md_eur'] == pytest.approx(-1.0, abs=1e-9)
+    # Défense du droit en vigueur 57,3 → 58 : +0,7 Md€ de dépense (jusqu'au 23/11/2026 : 57 → 58, −1,0).
+    assert d['deficit']['reajustements_md_eur'] == pytest.approx(-0.7, abs=1e-9)
     assert d['deficit']['residuel_md_eur'] is None and d['deficit']['ecart_md_eur'] is None
 
 
@@ -436,7 +437,7 @@ def test_l14_caches_proteges_par_copie():
     a.annees[2026].reajustements['defense']['budget'] = 999
     a.annees[2026].cibles['croissance'] = None
     a.annees.clear()
-    assert cadre.charger_droit_en_vigueur().mesures['defense']['budget'] == 57
+    assert cadre.charger_droit_en_vigueur().mesures['defense']['budget'] == 57.3   # valeur livrée (23/11/2026 : 57 → 57,3)
     assert 'sante' in cadre.charger_droit_en_vigueur().mesures
     a2 = cadre.charger_atterrissage()
     assert a2.annees[2026].reajustements['defense']['budget'] == 58

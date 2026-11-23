@@ -142,11 +142,13 @@ def test_e_identiques_pour_tous_et_decomposition_publiee(sorties):
 
 def test_e_reajustements_premier_temps_mesures_levier_par_levier(sorties):
     """Premier temps : effet des trois réajustements sur le solde 2026, mesuré à
-    l'état de l'année. Défense +1 Md€ de dépense ; surtaxe IS −0,5 Md€ de
-    recettes ; franchises 120 % : 0,4 × (1 − 0,10) × 0,93 = 0,3348 Md€ de moindre
-    dépense (handler santé). Le résidu forcé est mesuré APRÈS eux."""
+    l'état de l'année. Défense +0,7 Md€ de dépense (droit en vigueur 57,3 → 58 : les
+    crédits ouverts en fin de gestion, projet de loi n° 3434 ; jusqu'au 23/11/2026,
+    57 → 58, +1) ; surtaxe IS −0,5 Md€ de recettes ; franchises 120 % : 0,4 × (1 −
+    0,10) × 0,93 = 0,3348 Md€ de moindre dépense (handler santé). Le résidu forcé est
+    mesuré APRÈS eux : −0,865 Md€ en tout."""
     d = _bloc(sorties[REFERENCE][2])['annees']['2026']['decomposition']
-    assert d['deficit']['reajustements_md_eur'] == pytest.approx(-1.0 - 0.5 + 0.4 * 0.9 * 0.93, abs=2e-3)
+    assert d['deficit']['reajustements_md_eur'] == pytest.approx(-0.7 - 0.5 + 0.4 * 0.9 * 0.93, abs=2e-3)
     assert d['croissance']['choc_pt'] == pytest.approx(0.4 - d['croissance']['modele_pct'], abs=1e-4)
 
 
@@ -225,13 +227,13 @@ def test_deflateur_source_impose_si_donne():
 
 
 def test_reajustements_du_droit_en_vigueur_deux_temps():
-    """Premier temps : un levier réel réajusté (défense 57 → 58) entre dans le
+    """Premier temps : un levier réel réajusté (défense 57,3 → 58) entre dans le
     droit en vigueur à partir de 2026 et le suit (droit constant 2027) ; un
     programme qui ne touche pas au levier en hérite ; le RÉSIDU est mesuré après
     lui. Second temps : le résidu forcé. Les cibles restent exactes."""
     with atterrissage({2026: CIBLES_2026}, reajustements={2026: {'defense': {'budget': 58}}}):
         # v0.7.2 (présent = imposé) : « ne touche pas au levier » = le levier est
-        # ABSENT du programme ; poser défense 57 (le voté) l'imposerait.
+        # ABSENT du programme ; poser défense 57,3 (le voté) l'imposerait.
         sans_defense = {k: v for k, v in copy.deepcopy(DROIT).items() if k != 'defense'}
         df, _, rapport, sim = simuler(sans_defense, annee_debut=DEBUT)
         _, _, rapport_def, sim_def = simuler(dict(copy.deepcopy(DROIT), defense={'budget': 45}),
@@ -244,9 +246,9 @@ def test_reajustements_du_droit_en_vigueur_deux_temps():
     imp = {y['Année']: y for y in rapport['measure_impacts_by_year']}
     assert all('defense' not in imp[an] for an in range(2026, 2036))
     d = _bloc(rapport)['annees']['2026']['decomposition']
-    # La décomposition du réajustement de 2026 ne dépend pas du pivot : voté 57 → −1, réajusté 58 → 0 (avant :
-    # 7 et 8) ; +1 Md€ de dépense, −1 Md€ de solde.
-    assert d['deficit']['reajustements_md_eur'] == pytest.approx(-1.0, abs=1e-9)
+    # La décomposition du réajustement de 2026 ne dépend pas du pivot : voté 57,3 → −0,7, réajusté 58 → 0 ;
+    # +0,7 Md€ de dépense (crédits ouverts en fin de gestion), −0,7 Md€ de solde (jusqu'au 23/11/2026 : 57, −1).
+    assert d['deficit']['reajustements_md_eur'] == pytest.approx(-0.7, abs=1e-9)
     assert d['deficit']['ecart_md_eur'] == pytest.approx(d['deficit']['reajustements_md_eur']
                                                        + d['deficit']['residuel_md_eur'])
     assert df.set_index('Année').at[2026, 'Déficit/PIB %'] == pytest.approx(-5.5, abs=1e-12)

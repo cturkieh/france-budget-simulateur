@@ -10,7 +10,7 @@
         "is_exceptionnel_tge": {"montant": 6.8}
       },
       "sources_reajustements": {
-        "defense.budget": "Crédits de la loi de programmation militaire exécutés à 58 Md€ en 2026 (HCFP, avis HCFP-2026-6 du 02/11/2026, tableau 2 : 57 → 58) ; projet de loi de finances de fin de gestion n° 3434 (04/11/2026) : +0,7 Md€ de crédits de paiement pour l'accélération de l'effort de défense.",
+        "defense.budget": "58 = suivre la trajectoire votée (data/trajectoires_votees.json), qui porte en 2026 l'exécuté : 57,1 Md€ de la loi n° 2026-791 + 0,7 Md€ de crédits de paiement ouverts sur la mission « Défense » par le projet de loi de finances de fin de gestion n° 3434 (04/11/2026 ; exposé des motifs et état B : 700 000 000 €), soit 57,8 Md€. Réajustement de +0,7 Md€ par rapport au droit en vigueur (57,3 sur l'échelle « budget − 58 » du curseur, data/droit_en_vigueur.json). L'avis HCFP-2026-6 du 02/11/2026 (tableau 2) arrondit à l'unité : 57 → 58 Md€.",
         "sante.franchise_participation_taux": "Hausse des plafonds des franchises médicales et participations forfaitaires décidée en 2026, environ 0,3 Md€ de moindre dépense (HCFP, avis HCFP-2026-5 § 83 et HCFP-2026-6 § 49) ; 120 % est la valeur du curseur qui reproduit ce montant (0,33 Md€).",
         "is_exceptionnel_tge.montant": "Rendement de la contribution exceptionnelle sur les bénéfices des grandes entreprises révisé de −0,5 Md€ en comptabilité nationale (HCFP, avis HCFP-2026-6 § 33c, http://www.hcfp.fr/sites/default/files/2026-11/Avis%20HCFP-2026-6%20-%20PLFG%202026.pdf), sur une base votée de 7,3 Md€."
       },

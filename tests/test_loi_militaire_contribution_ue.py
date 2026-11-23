@@ -235,3 +235,18 @@ def test_defense_2026_a_l_execute_puis_la_loi(deroule):
     assert abs(EXECUTE_2026 - 57.8) <= 1e-12
     assert abs(perimetre_loi[2026] - EXECUTE_2026) <= 1e-9, (nom, perimetre_loi[2026])
     assert abs(perimetre_loi[2027] - LOI[2027]) <= 1e-9, (nom, perimetre_loi[2027])
+
+
+def test_le_droit_en_vigueur_porte_la_loi_de_finances_initiale_sur_l_echelle_du_curseur():
+    """Défense de 2026, trois fichiers, une seule lecture (arbitrage du mainteneur du 23/11/2026, suite de la lecture
+    B) : la trajectoire porte l'exécuté (57,8 = 57,1 de la loi + 0,7 du projet de loi de finances de fin de gestion
+    n° 3434) ; le droit en vigueur NON réajusté porte la loi de finances initiale, 57,1, sur l'échelle « budget − 58 »
+    du curseur : 57,1 − 57,8 + 58 = 57,3 ; le réajustement de l'atterrissage (58, le pivot) ajoute donc exactement les
+    0,7 Md€ de fin de gestion."""
+    trajectoire = next(tr for tr in T.trajectoires_en_vigueur() if tr.ligne == 'defense_equipement')
+    assert abs(dict(trajectoire.montants)[2026] - EXECUTE_2026) <= 1e-12
+    droit = cadre.charger_droit_en_vigueur().mesures['defense']['budget']
+    assert abs(droit - (LOI[2026] - EXECUTE_2026 + PIVOT_LOI)) <= 1e-9, droit
+    reajuste = cadre.charger_atterrissage().annees[2026].reajustements['defense']['budget']
+    assert reajuste == PIVOT_LOI
+    assert abs((reajuste - droit) - OUVERTURE_FIN_DE_GESTION_2026) <= 1e-9

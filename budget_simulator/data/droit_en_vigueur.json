@@ -4,6 +4,9 @@
   "source": "Encodage du scénario « Budget 2026 (voté) » (identifiant plf_2026) : docs/SCENARIOS_POLITIQUES.md, bloc scenario:plf_2026 ; mesures votées non encodées : même document, tableau « Mesure votée (LF / LFSS 2026) »",
   "date": "2026-11-07",
   "remplacement": "Fichier de données, remplaçable sans code le jour où une loi de finances pour 2027 est promulguée. Le scénario « Budget 2026 voté, réajusté sur l'exécution 2026 » de l'application doit rester égal à ces mesures réajustées par l'atterrissage observé (atterrissage_observe.json) ; garde : tests/test_cadre_v070_mesures_annee.py.",
+  "sources_mesures": {
+    "defense.budget": "57,3 = 57,1 Md€, le voté de 2026 de la loi n° 2026-791 du 16 août 2026 actualisant la programmation militaire (art. 3 : crédits de paiement de la mission « Défense »), exprimés sur l'échelle « budget − 58 » du curseur (policy_measures.json), dont 58 suit la trajectoire votée (data/trajectoires_votees.json) ; celle-ci porte en 2026 l'exécuté, 57,8 = 57,1 + 0,7 Md€ de crédits de paiement ouverts par le projet de loi de finances de fin de gestion n° 3434 (04/11/2026, état B) : 57,1 − 57,8 + 58 = 57,3. Le réajustement de l'atterrissage (58, data/atterrissage_observe.json) ajoute ces 0,7 Md€. Arbitrage du mainteneur du 23/11/2026."
+  },
   "mesures": {
     "retraites": {
       "indexation": 1.0,
@@ -99,7 +102,7 @@
       "integration": 0.8
     },
     "defense": {
-      "budget": 57
+      "budget": 57.3
     },
     "fraude_sociale": {
       "effort": 0.1
