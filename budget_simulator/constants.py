@@ -3448,14 +3448,26 @@ TAUX_IS_REFERENCE_BENEFICES = _defaut_du_registre('impot_societes', 'taux')
 #   Appropriations Shocks », Dallas Fed WP 2305 (rév. 11/2024 ; AER 116(11), 2026) :
 #   élasticité de production du capital de R&D public ≈ 0,11 (total), soit 0,06
 #   pour la R&D NON militaire (note 2 ; +1 % de capital R&D → PGF +0,2 % à long
-#   terme dans la projection de base ; rendements 140-210 %). Les « 8-15 ans » de
-#   l'étude séparent un VOTE de crédits de l'effet significatif, pas une dépense
-#   de l'effet : leur équation structurelle (6) relie la productivité au stock
-#   sans délai propre, calendrier vérifié dans leur annexe E.1. D'où la forme
-#   stock du canal, effet l'année qui suit la dépense (lot 2, arbitrage du
-#   mainteneur du 15/11/2026 ; engine/growth.py, _contribution_du_stock).
-#   Retenu : 0,06 (R&D civile — le levier est « recherche fondamentale : CNRS,
-#   CEA, universités » ; borne prudente de la fourchette 0,06-0,20).
+#   terme dans la projection de base ; rendements 140-210 %). Forme stock du
+#   canal (lot 2, arbitrage du mainteneur du 15/11/2026 ; engine/growth.py,
+#   _contribution_du_stock). Retenu : 0,06 (R&D civile — le levier est
+#   « recherche fondamentale : CNRS, CEA, universités » ; borne prudente de la
+#   fourchette 0,06-0,20).
+#   Délai (DELAI_EFFET_RD_PUBLIQUE_ANNEES, arbitrage du mainteneur du 23/11/2026) :
+#   la productivité suit la dépense de 6,5 ans. Jones & Summers, « A Calculation
+#   of the Social Returns to Innovation », NBER WP 27863 (2020), p. 13-14 : « A
+#   simple approach to potential delays assumes that R&D investments borne today
+#   increase productivity permanently starting D years in the future » ;
+#   « Aggregating across the different types of research, a middle-of-the-road
+#   delay estimate may be 6.5 years, and a conservative estimate would be 10
+#   years ». Fieldhouse & Mertens, « The Social Returns to Public R&D », NBER WP
+#   33780 (2025), sur leur propre relation productivité-stock de la même année :
+#   « not necessarily realistic ». Limite : les études vont d'un effet immédiat
+#   (Fieldhouse & Mertens 2024 ; FMI, Fiscal Monitor 04/2024, ch. 2, annexe 2.5 :
+#   montée linéaire sur 8 ans) à un effet nul (van Elk et al., CPB DP 313, 2015 ;
+#   Soete, Verspagen & Ziesemer, UNU-MERIT WP 2020-014, effet négatif sur la
+#   productivité en France) ; le moteur retient la force de l'effet de Fieldhouse
+#   & Mertens et le délai central de Jones & Summers.
 #   K_RD : stock net de R&D des administrations publiques (S13) fin 2025,
 #   133,81 Md€ : Insee, comptes nationaux annuels (base 2020), « Comptes de
 #   patrimoine en 2025 », publié le 30/07/2026, tableau 8.204, ligne N1171N
@@ -3505,6 +3517,7 @@ ELASTICITE_PIB_CAPITAL_PUBLIC = 0.106      # Bom & Ligthart 2014, moyenne des 57
 EFFICIENCE_INVESTISSEMENT_PUBLIC = 0.87     # 1 − 0,13 : écart d'efficience des économies avancées (FMI 2015)
 CAPITAL_PUBLIC_PRODUCTIF_MD_EUR = 2945 * (1 - 0.37)  # ≈ 1 855 Md€ : actifs non financiers APU hors terrains (INSEE 2025 via FIPECO)
 ELASTICITE_PIB_CAPITAL_RD_PUBLIC = 0.06    # Fieldhouse & Mertens, R&D civile (note 2)
+DELAI_EFFET_RD_PUBLIQUE_ANNEES = 6.5       # Jones & Summers 2020 (NBER WP 27863, p. 14) : années entre la dépense et la productivité
 DEPRECIATION_RD_PUBLIQUE = 26.17 / 130.50  # Insee, tableau 8.214, N1171 : consommation de capital fixe 2025 / stock d'ouverture (≈ 20,05 %)
 CAPITAL_RD_PUBLIC_MD_EUR = 133.81          # Insee, tableau 8.204, N1171N : stock net de R&D des APU fin 2025, Md€
 OFFRE_PENTE_CAPITAL_PUBLIC = (ELASTICITE_PIB_CAPITAL_PUBLIC * EFFICIENCE_INVESTISSEMENT_PUBLIC

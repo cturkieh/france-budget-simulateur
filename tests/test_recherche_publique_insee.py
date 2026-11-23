@@ -34,13 +34,14 @@ def test_le_canal_lit_le_stock_l_usure_et_l_elasticite_inchangee():
     assert cfg['stock'] == C.CAPITAL_RD_PUBLIC_MD_EUR
     assert cfg['deprec'] == C.DEPRECIATION_RD_PUBLIQUE
     assert cfg['elasticite'] == C.ELASTICITE_PIB_CAPITAL_RD_PUBLIC == 0.06
-    assert cfg['delay'] == 0
+    assert cfg['delay'] == C.DELAI_EFFET_RD_PUBLIQUE_ANNEES - 1   # délai de 6,5 ans (arbitrage du 23/11/2026, soir)
 
 
 def test_en_simulation_le_canal_calcule_avec_le_stock_de_l_insee():
-    """Simulation complète (mode historique, 20 Md€ de recherche, soit 10 au-dessus du défaut dès 2026) : la
-    contribution de 2026 vaut ε × ln(1 + 10 / K_2026), K_2026 = 133,81 × PIB de référence de 2026 / PIB de 2025. Un
-    calcul qui garderait un autre stock en dur (186,7) en s'écartant de la constante rougit ici."""
+    """Simulation complète (mode historique, 20 Md€ de recherche, soit 10 au-dessus du défaut dès 2026) : la première
+    contribution, en 2031 (la moitié de la dépense de 2026 entre au stock 5 ans après), vaut ε × ln(1 + 5 / K_2031),
+    K_2031 = 133,81 × PIB de référence de 2031 / PIB de 2025. Un calcul qui garderait un autre stock en dur (186,7) en
+    s'écartant de la constante rougit ici."""
     import math
 
     class _Releve(BudgetSimulatorV45):
@@ -50,6 +51,7 @@ def test_en_simulation_le_canal_calcule_avec_le_stock_de_l_insee():
 
     sim = _Releve(periods=10, mesures={'recherche_publique': {'budget': 20.0}})
     sim.simulate()
-    k_2026 = 133.81 * sim._pib_reference[2026] / sim.base_params['pib_base']
-    attendu = 0.06 * math.log1p(10.0 / k_2026)
-    assert sim.__dict__['_contributions'][0] == pytest.approx(attendu, rel=1e-12)
+    k_2031 = 133.81 * sim._pib_reference[2031] / sim.base_params['pib_base']
+    attendu = 0.06 * math.log1p(5.0 / k_2031)
+    assert sim.__dict__['_contributions'][:5] == [0.0] * 5
+    assert sim.__dict__['_contributions'][5] == pytest.approx(attendu, rel=1e-12)

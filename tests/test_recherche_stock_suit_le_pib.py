@@ -52,8 +52,13 @@ class _Releve(BudgetSimulatorV45):
 MODES = {'cadre_2028': {'annee_debut': 2028}, 'cadre_2031': {'annee_debut': 2031}, 'historique': {}}
 
 
+# Quinze ans : depuis le délai de 6,5 ans (tests/test_recherche_delai.py), un programme qui commence en 2031 ne
+# déplace le stock qu'à partir de 2036.
+PERIODES = 15
+
+
 def _simuler(mesures, mode):
-    sim = _Releve(periods=10, mesures=mesures, **MODES[mode])
+    sim = _Releve(periods=PERIODES, mesures=mesures, **MODES[mode])
     sim.simulate()
     return sim
 
@@ -72,7 +77,7 @@ def test_contribution_annuelle_avec_un_stock_de_base_qui_suit_le_pib_de_referenc
     part = cfg['stock'] / sim.base_params['pib_base']
     pib = _pib_de_reference(mode)
     canal = sim.__dict__['_canal']
-    assert [a for a, _, _ in canal] == list(range(2026, 2036))
+    assert [a for a, _, _ in canal] == list(range(2026, 2026 + PERIODES))
     avant = 0.0
     for annee, stock, contribution in canal:
         attendu = cfg['elasticite'] * (math.log1p(stock / (part * pib[annee]))
@@ -101,7 +106,7 @@ def test_meme_depense_de_recherche_meme_contribution_quel_que_soit_le_reste_du_p
 def test_la_reference_est_refaite_a_chaque_simulation():
     """Deux simulate() successifs du même objet, le second dans un autre mode : la référence lue est celle du second
     mode (jamais la référence gardée de la simulation précédente)."""
-    sim = BudgetSimulatorV45(periods=10, mesures={CLE: {'budget': 20.0}}, annee_debut=2031)
+    sim = BudgetSimulatorV45(periods=PERIODES, mesures={CLE: {'budget': 20.0}}, annee_debut=2031)
     sim.simulate()
     cadre_2031 = dict(sim._pib_reference)
     sim.annee_debut = None
@@ -155,7 +160,8 @@ def test_l_erreur_de_reference_remonte_hors_de_la_garde_de_l_offre():
     from budget_simulator.engine.growth import PibDeReferenceIndisponible
     sim = BudgetSimulatorV45(periods=10, mesures={CLE: {'budget': 20.0}})
     with pytest.raises(PibDeReferenceIndisponible):
-        sim.update_potential_growth(0.01, 1)
+        for annee in range(1, 8):   # le stock ne bouge qu'au bout du délai d'entrée (6,5 − 1 ans)
+            sim.update_potential_growth(0.01, annee)
 
 
 CAS_SANS_ERREUR = ([(debut, 10, b) for debut in (None, 2027, 2028, 2029, 2030, 2031, 2032) for b in (0.0, 20.0, 37.0)]

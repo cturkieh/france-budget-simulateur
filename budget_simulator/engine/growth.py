@@ -122,6 +122,7 @@ from ..constants import (
     CAPITAL_RD_PUBLIC_MD_EUR,
     CROISSANCE_FILET_MAX,
     CROISSANCE_FILET_MIN,
+    DELAI_EFFET_RD_PUBLIQUE_ANNEES,
     DEPRECIATION_RD_PUBLIQUE,
     ELASTICITE_PIB_CAPITAL_RD_PUBLIC,
     HYSTERESE_POTENTIEL_ECART_BAS,
@@ -776,15 +777,17 @@ class GrowthMixin:
     # de base de 2025 CAPITAL_RD_PUBLIC_MD_EUR (il suit ensuite le PIB en valeur,
     # ``_stock_de_base_du_canal``) et dépréciation DEPRECIATION_RD_PUBLIQUE : les
     # deux de l'Insee (comptes de patrimoine 2025, constants.py). ``delay`` y
-    # est le décalage entre la dépense et
-    # son entrée au stock : 0, l'effet commençant l'année qui suit la dépense
-    # (le bonus posé en fin d'année est consommé l'année suivante).
+    # est le décalage, en années, réel, entre la dépense et son entrée au stock :
+    # le délai de 6,5 ans entre la dépense et la productivité
+    # (DELAI_EFFET_RD_PUBLIQUE_ANNEES), moins un an, car le stock de fin d'année
+    # t sert la productivité de t + 1 (le bonus posé en fin d'année est consommé
+    # l'année suivante) ; décalage non entier : _entree_au_stock.
     # Investissement des collectivités (revue adverse de la release E) : capital
     # public comme l'investissement de l'État, même pente, délai et
     # dépréciation ; canal distinct (un paramètre n'alimente qu'un canal), dont
     # la contribution s'ajoute avant la saturation commune.
     SUPPLY_EFFECTS = {
-        'recherche_publique':    {'forme': 'stock', 'elasticite': ELASTICITE_PIB_CAPITAL_RD_PUBLIC, 'stock': CAPITAL_RD_PUBLIC_MD_EUR, 'delay': 0, 'deprec': DEPRECIATION_RD_PUBLIQUE, 'param': 'budget', 'measure_id': 'recherche_publique'},
+        'recherche_publique':    {'forme': 'stock', 'elasticite': ELASTICITE_PIB_CAPITAL_RD_PUBLIC, 'stock': CAPITAL_RD_PUBLIC_MD_EUR, 'delay': DELAI_EFFET_RD_PUBLIQUE_ANNEES - 1, 'deprec': DEPRECIATION_RD_PUBLIQUE, 'param': 'budget', 'measure_id': 'recherche_publique'},
         'transition_invest':     {'pente': OFFRE_PENTE_CAPITAL_PUBLIC,  'delay': 3,  'deprec': 0.05, 'param': 'investissement',  'measure_id': 'transition_ecologique'},
         'transition_renovation': {'pente': OFFRE_PENTE_RENOVATION,      'delay': 2,  'deprec': 0.03, 'param': 'renovation',      'measure_id': 'transition_ecologique'},
         'education':             {'pente': OFFRE_PENTE_EDUCATION,       'delay': 15, 'deprec': 0.05, 'param': 'budget',          'measure_id': 'education'},
@@ -835,45 +838,62 @@ class GrowthMixin:
                 f"{sorted(reference)}) — stock de base du canal {cfg.get('measure_id')}")
         return cfg['stock'] * pib / self.base_params['pib_base']
 
+    @staticmethod
+    def _entree_au_stock(flux: list, decalage: float) -> float:
+        """Dépense qui entre au stock cette année, ``decalage`` années (réel ≥ 0)
+        après avoir été dépensée ; ``flux`` : écarts de dépense de chaque année
+        simulée, le dernier pour l'année en cours. Décalage non entier : partage
+        linéaire entre les deux années entières qui l'encadrent,
+        ``(1 − f) × Δ_{t−n} + f × Δ_{t−n−1}``, n = ⌊décalage⌋, f = décalage − n
+        (5,5 ans : moitié de la dépense 5 ans après, moitié 6 ans après) ;
+        entier : ``Δ_{t−n}`` exactement. Avant la première année simulée, aucune
+        dépense."""
+        n = math.floor(decalage)
+        f = decalage - n
+
+        def depense(retard: int) -> float:
+            return flux[-1 - retard] if len(flux) > retard else 0.0
+
+        return depense(n) if f == 0 else (1 - f) * depense(n) + f * depense(n + 1)
+
     def _contribution_du_stock(self, key: str, cfg: Dict, delta: float, annee: int) -> float:
         """Contribution d'un canal en forme STOCK (lot 2 ; recherche publique),
         à la clôture de l'année civile ``annee``.
 
         Inventaire permanent de l'écart de dépense au défaut, en Md€ :
-        ``A_t = (1 − δ) × A_{t−1} + Δ_{t−L}`` (A = 0 avant le programme, L =
-        ``cfg['delay']``), puis contribution à la croissance potentielle de
+        ``A_t = (1 − δ) × A_{t−1} + entrée_t``, entrée_t la dépense de L ans plus
+        tôt (L = ``cfg['delay']``, réel : ``_entree_au_stock`` ; recherche :
+        6,5 − 1 = 5,5, soit 0,5 × Δ_{t−5} + 0,5 × Δ_{t−6}, la productivité suivant
+        la dépense de 6,5 ans, constants.py, DELAI_EFFET_RD_PUBLIQUE_ANNEES ; A = 0
+        avant le programme), puis contribution à la croissance potentielle de
         l'année suivante ``ε × [ln(1 + A_t / K_t) − ln(1 + A_{t−1} / K_{t−1})]``
         (ε = ``cfg['elasticite']``, K_t le stock de base de l'année, qui suit le
         PIB en valeur de référence : ``_stock_de_base_du_canal``) : la
-        productivité suit le STOCK, sans délai propre, à élasticité constante
+        productivité suit le STOCK, à élasticité constante
         (lot 2, arbitrage du mainteneur du 16/11/2026 : la forme que la même
         étude donne pour calibrer un modèle, p. PDF 31 ; rendements décroissants
         doux ; une coupe pèse plus qu'une hausse du même montant, d'autant plus
         que le stock ajouté est grand devant le stock de base ; aucun plafond
-        fixe). Conséquence déclarée (METHODOLOGIE) : une hausse de recherche se
-        rembourse avant la fin du mandat ; rendement du moteur ε × PIB_ref_t /
-        K_t, en € de PIB de référence par an et par euro de stock : ε × PIB_2025
-        / K_2025 ≈ 1,34 chaque année, contre 1,71 dans l'étude.
-        C'est l'équation structurelle de Fieldhouse &
-        Mertens (Dallas Fed WP 2305, rév. 11/2024, éq. (6) : Δtfp_t = ϕ Δk_t,
-        k_t log du stock de R&D publique), dont le moteur tire déjà l'élasticité ;
-        les auteurs posent ce calendrier puis le vérifient sur leurs réponses
-        estimées (annexe E.1 : « the timing assumptions implied by the structural
-        equation appear reasonable ») — une hypothèse vérifiée, pas un délai
-        mesuré, sur données américaines ; aucune source française trouvée. Les
-        « 8 à 15 ans » de la même étude séparent un VOTE de crédits de l'effet
-        significatif : ils comprennent le passage des crédits à la dépense, que le
-        levier du moteur, une dépense, a déjà franchi. Stock de départ et
+        fixe). Rendement du moteur ε × PIB_ref_t / K_t, en € de PIB de référence
+        par an et par euro de stock entré : ε × PIB_2025 / K_2025 ≈ 1,34 chaque
+        année, contre 1,71 dans l'étude. C'est l'équation structurelle de
+        Fieldhouse & Mertens (Dallas Fed WP 2305, rév. 11/2024, éq. (6) : Δtfp_t =
+        ϕ Δk_t, k_t log du stock de R&D publique), dont le moteur tire
+        l'élasticité ; son calendrier (productivité et stock de la même année),
+        « not necessarily realistic » selon les mêmes auteurs (NBER WP 33780,
+        2025), est remplacé par le délai central de Jones & Summers (NBER WP 27863,
+        2020) : 6,5 ans entre la dépense et la productivité (constants.py, sources
+        et limite). Stock de départ et
         dépréciation de l'Insee (comptes de patrimoine 2025, tableaux 8.204 et
         8.214, ligne R&D des APU) : 133,81 Md€ fin 2025, 26,17 / 130,50 ≈ 20 %/an
         (consommation de capital fixe de 2025 sur le stock d'ouverture).
         Symétrique : une coupe ôte du stock ce
-        qu'une hausse y ajoute ; une dépense d'une seule année donne un gain
-        temporaire, qui s'efface au rythme de la dépréciation."""
+        qu'une hausse y ajoute, au même délai ; une dépense d'une seule année
+        donne un gain temporaire, 6 et 7 ans plus tard (6,5 en moyenne), qui
+        s'efface ensuite au rythme de la dépréciation."""
         flux = self._supply_flux.setdefault(key, [])
         flux.append(delta)
-        decalage = cfg['delay']
-        entree = flux[-1 - decalage] if len(flux) > decalage else 0.0
+        entree = self._entree_au_stock(flux, cfg['delay'])
         avant = self._supply_stock.get(key, 0.0)
         apres = (1 - cfg['deprec']) * avant + entree
         self._supply_stock[key] = apres
