@@ -532,6 +532,28 @@ def test_les_postes_d_enseignants_sont_des_services_individuels():
     assert parts and all(volume == 0.0 and prix > 0 for prix, volume in parts), parts
 
 
+# Part des services individuels de la fonction publique, FIGÉE (réfutation de la mise en œuvre, mineur m2 :
+# une part de 0,518 ou de 0,5 laissait toute la suite verte, le test précédent lisant la constante). Effectifs
+# physiques au 31/12/2023, DGAFP, Rapport annuel sur l'état de la fonction publique, édition 2025 :
+# (1 105,1 + 1 110,2) / 5 803,9 milliers ≈ 0,38169 (lecture stricte ; 0,518 = borne haute déclarée).
+PART_SERVICES_INDIVIDUELS_FP_ATTENDUE = 0.38169
+
+
+def test_la_part_des_services_individuels_de_la_fonction_publique_est_figee():
+    """La constante vaut 0,382 (lecture stricte de la DGAFP), et c'est elle que suivent, au bit, les postes
+    du curseur des effectifs et les postes non remplacés de la réforme de l'État."""
+    _regle()
+    assert C.PART_SERVICES_INDIVIDUELS_FP == pytest.approx(PART_SERVICES_INDIVIDUELS_FP_ATTENDUE, abs=1e-5)
+    vus = 0
+    for levier, mesures in (('fonction_publique', {'fonction_publique': {'effectifs': 60000}}),
+                            ('fonction_publique_reforme', {'fonction_publique_reforme': {'digitalisation': 80}})):
+        for prix, volume in _parts_des_postes(levier, mesures):
+            assert prix / (prix + volume) == pytest.approx(PART_SERVICES_INDIVIDUELS_FP_ATTENDUE, abs=1e-5), (
+                levier, prix, volume)
+            vus += 1
+    assert vus >= 8
+
+
 # --- 5. Un taux de retour par levier ------------------------------------------------------------
 
 @pytest.mark.parametrize('levier', sorted(NATURES))
@@ -565,6 +587,32 @@ def test_taux_de_retour_de_la_paie_publique_sans_nouvelle_valeur():
     """Le taux commun est le complément de la part nette déjà en place (aucune nouvelle valeur)."""
     assert C.TAUX_RETOUR_PAIE_PUBLIQUE == 1.0 - C.PART_NETTE_REMUNERATIONS_APU
     assert 0.0 < C.TAUX_RETOUR_PAIE_ENSEIGNANTS < 1.0
+
+
+def test_aucun_levier_a_coefficient_propre_n_emet_de_paie_publique():
+    """Piège latent (réfutation de la mise en œuvre, mineur m8) : ``retour_direct`` compte le retour de tout
+    levier qui émet de la paie publique, alors que ``flux_par_levier`` garde tout le solde d'un levier à
+    coefficient propre (``MESURES_MULTIPLICATEUR_NET``) sans en séparer la paie. Un tel levier qui en
+    émettrait verrait sa paie comptée deux fois (retour aux recettes, coût employeur entier dans son solde).
+    Aujourd'hui inatteignable ; la garde le maintient : chaque levier à coefficient propre, chacun de ses
+    paramètres porté seul à chaque borne de son domaine, n'émet ni rémunération publique ni poste en
+    volume, l'année où il agit."""
+    from budget_simulator.engine.cadre import LEVIERS_REFUSES_EN_MODE_HISTORIQUE
+    domaines = SYM._domaines()
+    assert NETS, 'non-vacuité : au moins un levier à coefficient propre'
+    for levier in sorted(NETS):
+        assert levier in domaines, f'{levier} : aucun domaine au registre, garde vide'
+        debut = 2028 if levier in LEVIERS_REFUSES_EN_MODE_HISTORIQUE else None
+        actifs = 0
+        for param, bornes in domaines[levier].items():
+            for valeur in bornes:
+                for annee, impacts in _impacts_annuels({levier: {param: valeur}}, annee_debut=debut, periods=10):
+                    imp = impacts.get(levier)
+                    if not isinstance(imp, dict) or not (imp.get('depenses') or imp.get('recettes')):
+                        continue
+                    actifs += 1
+                    assert _remuneration(imp) == 0.0 and _emplois(imp) == 0.0, (levier, param, valeur, annee, imp)
+        assert actifs, f'{levier} : aucun impact réel sur le balayage, garde vide'
 
 
 # --- 6. SMIC lu au brut ----------------------------------------------------------------------------
