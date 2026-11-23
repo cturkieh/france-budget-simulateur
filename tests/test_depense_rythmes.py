@@ -90,3 +90,12 @@ def test_retraites_1_6_jusqu_en_2030_puis_0_9():
     assert rythmes.rythme_de_l_annee(r, 2030) == 0.016
     assert rythmes.rythme_de_l_annee(r, 2031) == 0.009
     assert rythmes.rythme_de_l_annee(r, 2035) == 0.009
+
+
+def test_sante_1_9_sur_toute_la_periode():
+    """Arbitrage du mainteneur du 20/11/2026 : santé à 1,9 % hors prix, une seule
+    rupture (aucune source ne décrit de rupture après 2030). Calcul de France
+    Budget : Ondam 273 -> 313 Md€ de 2026 à 2030 (mission, Tableau 4), 3,5 % par an
+    prix compris, moins 1,58 % de prix (hypothèses de la mission)."""
+    r = rythmes.RYTHMES_HORS_PRIX['sante']
+    assert len(r) == 1 and r[0][:2] == (2026, 0.019)

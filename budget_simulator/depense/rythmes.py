@@ -38,8 +38,12 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                    "Arbitrage du mainteneur du 19/11/2026 : COR, rapport annuel de juin 2026, Tableau 2.1 "
                    "p. 70 — dépenses de retraite +0,9 %/an en euros constants sur 2030-2045 (scénario de "
                    "référence) ; moyenne de la sous-période, pas un rythme propre à 2031-2035")),
-    'sante': ((PREMIERE_ANNEE_SIMULEE, 0.020,
-               "ONDAM tendanciel haut, réel ~+2% (ex-0.018, re-pente tendanciel)"),),
+    'sante': ((PREMIERE_ANNEE_SIMULEE, 0.019,
+               "Arbitrage du mainteneur du 20/11/2026, calcul de France Budget (écrit nulle part) : mission "
+               "sur la transparence des finances publiques (07/2026), Tableau 4 p. 13, Ondam 273 → 313 Md€ "
+               "de 2026 à 2030, soit ≈ 3,5 %/an prix compris, moins ≈ 1,58 %/an de prix (hypothèses de la "
+               "mission : 2,7 %/an en valeur, croissance potentielle 1,2 / 1,2 / 1,0 / 1,0 %) = 1,87 %, "
+               "arrondi à 1,9 % ; aucune source ne décrit de rupture après 2030"),),
     'chomage': ((PREMIERE_ANNEE_SIMULEE, -0.003,
                  "Stable, réforme assurance chômage compense (jamais lu : le facteur suit le taux de chômage)"),),
     'dependance': ((PREMIERE_ANNEE_SIMULEE, 0.025,
