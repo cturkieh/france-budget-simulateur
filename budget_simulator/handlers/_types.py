@@ -146,8 +146,14 @@ class _SimulatorState(Protocol):
     def _effet_ponctuel(self, cle: str, params: Dict, effet: Callable) -> Any:
         ...
 
-    # Assiette nominale des désindexations (v0.6.7, engine/expenditures.py).
+    # Masse nominale d'une ligne, composante votée comprise (v0.6.7,
+    # engine/expenditures.py).
     def masse_categorie_nominale(self, categorie: str) -> float:
+        ...
+
+    # Assiette d'un levier qui lit une ligne : base × facteur organique × indice
+    # de prix, sans composante votée (simulator.py ; rabot, gel, désindexation).
+    def masse_organique_nominale(self, ligne: str, base_2025: float) -> float:
         ...
 
     # Indice de prix des dépenses : coût d'un agent FP en euros de l'année (v0.6.7).
