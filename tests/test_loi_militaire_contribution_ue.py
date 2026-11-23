@@ -118,3 +118,22 @@ def test_la_defense_de_base_suit_la_loi(deroule):
 def test_le_plafond_de_60_pourcent_du_pib_ne_mord_pas(deroule):
     nom, _sim, lignes = deroule
     assert max(r['niveau'] / r['pib'] for r in lignes) < 0.60, nom
+
+
+def test_la_table_livree_porte_la_loi_militaire_et_la_contribution_ue():
+    par_ligne = {(t.ligne, t.mode, t.apres, t.sous_masse) for t in T.trajectoires_en_vigueur()}
+    assert par_ligne == {('defense_equipement', 'hausses_sur_2025', 'volume_stable', None),
+                         ('autres', 'niveau_sous_masse', 'prix', 'contribution_ue')}
+    assert SOUS_MASSES_2025['contribution_ue'] == ('autres', CONTRIBUTION_UE_2025_MD)
+
+
+def test_contribution_ue_votee_puis_les_prix(deroule):
+    """Sous-masse de « autres » = 22,983 × f_autres × I + S_autres × I : 28,44 en 2026, 30,9 en 2027, puis
+    30,9 × I_t / I_2027 (2032 compris)."""
+    nom, _sim, lignes = deroule
+    i2027 = next(r['I'] for r in lignes if r['annee'] == 2027)
+    for r in lignes:
+        a, I = r['annee'], r['I']
+        sous_masse = (CONTRIBUTION_UE_2025_MD * r['f']['autres'] + r['S']['autres']) * I
+        attendu = UE_VOTEE[a] if a in UE_VOTEE else UE_VOTEE[2027] * I / i2027
+        assert abs(sous_masse - attendu) <= 1e-9, (nom, a, sous_masse, attendu)
