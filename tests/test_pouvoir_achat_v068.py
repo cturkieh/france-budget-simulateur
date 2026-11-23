@@ -154,7 +154,11 @@ def test_aucun_levier_ne_transmet_plus_que_ses_euros(statu_quo, nom):
 # pas de transfert est une part de sa dépense, lue par la croissance (flux au
 # traitement des transferts) ; posé sans euro budgétaire sur un tel levier, il
 # créerait deux flux opposés. Sur un levier de transfert, seul l'indice le lit.
-_PORTEUR = {'prestations': ('prestations_menages', {'solidarite': 1.0})}
+# Re-déclaré le 23/11/2026 (lot L2, correctif après réfutation) : un levier de transfert dont la prestation est
+# EXONÉRÉE de prélèvements sociaux (ASU : nature déclarée, taux 0, engine/prelevements_prestations.py), pour que
+# seul l'indice le lise encore ; un levier à composition (prestations aux ménages) doit déclarer le montant de son
+# retour, et un levier sans nature déclarée qui émet une prestation est un levier en échec.
+_PORTEUR = {'prestations': ('asu', {'asu_activation': 1})}
 _PORTEUR_PAR_DEFAUT = ('impot_revenu', {'taux_superieur': 0.5})
 
 
@@ -439,13 +443,16 @@ def test_constats_1_2_masse_publique_de_base_insensible_aux_mesures(statu_quo, m
 
 def test_constat_5_canal_sans_contrepartie_budgetaire_plafonne(monkeypatch):
     """Réfuteur v0.6.8, constat 5 : un canal ménages sans dépense ni recette
-    échappait au plafond de 5 % du PIB par mesure. Il est borné, avec l'avis."""
-    sim = BudgetSimulatorV45(periods=2, mesures={'impot_revenu': {'taux_superieur': 0.5}})
+    échappait au plafond de 5 % du PIB par mesure. Il est borné, avec l'avis.
+    Re-déclaré le 23/11/2026 (lot L2, correctif après réfutation) : porté par l'ASU (prestation exonérée de
+    prélèvements sociaux, nature déclarée) et non plus par l'impôt sur le revenu, levier sans nature déclarée
+    pour une prestation, désormais en échec s'il en émet une (engine/prelevements_prestations.py)."""
+    sim = BudgetSimulatorV45(periods=2, mesures={'asu': {'asu_activation': 1}})
 
     def _sans_budget(measure, params, year, gdp, inflation, unemployment):
         return 0.0, 0.0, {'menages': canaux_menages(prestations=1.0e6)}
 
-    monkeypatch.setitem(sim.measure_handlers, 'impot_revenu', _sans_budget)
+    monkeypatch.setitem(sim.measure_handlers, 'asu', _sans_budget)
     df, _, rapport = sim.simulate()
     pib_2026 = df.set_index('Année').loc[2026, 'PIB']
     assert sim._rdb_trace[2026].effet_mesures == pytest.approx(0.05 * pib_2026, rel=1e-3)
@@ -562,10 +569,11 @@ def test_rabot_details_coupes(taux):
     assert canal == pytest.approx(attendu, rel=1e-12)
     assert canal < 0
     # Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur du 18/11/2026) : le revenu disponible
-    # compte la coupe NETTE de ses prélèvements sociaux, au taux composé que déclare le rabot.
-    taux = rapport['measure_impacts_by_year'][1]['rabot_uniforme']['taux_prelevements_prestations']
-    assert 0.0 < taux < C.TAUX_PRELEVEMENTS_PENSIONS
-    assert sim._rdb_trace[AN1].effet_mesures == pytest.approx((1.0 - taux) * canal, rel=1e-12)
+    # compte la coupe NETTE de ses prélèvements sociaux, dont le rabot déclare le montant (Md€ ; correctif
+    # du même jour après réfutation : un montant, plus un taux composé).
+    retour = rapport['measure_impacts_by_year'][1]['rabot_uniforme']['prelevements_sur_prestations']
+    assert C.TAUX_PRELEVEMENTS_PENSIONS * canal < retour < 0.0
+    assert sim._rdb_trace[AN1].effet_mesures == pytest.approx(canal - retour, rel=1e-12)
 
 
 def _rabot_direct(base_sante=None, base_dependance=None):

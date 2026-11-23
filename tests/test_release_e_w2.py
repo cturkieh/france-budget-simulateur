@@ -707,8 +707,9 @@ def test_w2_2_g5_signe_et_monotonie_sur_tout_le_domaine(levier, param, annee_deb
     (retour de l'année), et reste strictement décroissant en x.
     Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur du 18/11/2026) : une
     prestation en espèces rend l'année même ses prélèvements sociaux (CSG, CRDS,
-    Casa ; engine/prelevements_prestations.py) : l'effet direct vaut −x + τ × x, τ
-    déclaré par le levier (solidarité, pensions) ; −x pour un levier sans prestation."""
+    Casa ; engine/prelevements_prestations.py) : l'effet direct vaut −x + retour, le
+    levier déclarant le montant de son retour (solidarité, pensions : τ × x) ; −x pour
+    un levier sans prestation."""
     from budget_simulator.engine.prelevements_prestations import retour_du_levier
     debut = _debut(annee_debut)
     ref = _solde_primaire(_sim({}, annee_debut)[1], debut)

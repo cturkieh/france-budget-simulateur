@@ -6,28 +6,38 @@ l'année même. Jusqu'ici, le moteur comptait la prestation brute partout (recet
 alors qu'il compte une rémunération publique à sa part nette. Même mécanique que la règle unique de la paie
 publique (``engine/paie_publique.py``) :
 
-1. **Retour direct** (``retour_direct``) : τ × la prestation s'ajoute aux recettes des mesures de l'année
-   (orchestrateur), donc à l'effort que lit la prime de taux ;
+1. **Retour direct** (``retour_direct``) : le retour R de la prestation s'ajoute aux recettes des mesures de
+   l'année (orchestrateur), donc à l'effort que lit la prime de taux ;
 2. **Demande des ménages sur le net** : le flux qui porte la prestation (traitement des transferts,
-   ``engine/growth.py``, ``flux_par_levier``) n'en garde que (1 − τ) ;
-3. **Revenu disponible sur le net** : le canal ménages ``prestations`` est compté à (1 − τ) dans l'indice de
-   pouvoir d'achat (``engine/rdb.py``, ``canaux_des_mesures``).
+   ``engine/growth.py``, ``flux_par_levier``) n'en garde que la part nette, prestation − R ;
+3. **Revenu disponible sur le net** : le canal ménages ``prestations`` est compté à prestation − R dans l'indice
+   de pouvoir d'achat (``engine/rdb.py``, ``canaux_des_mesures``).
 
 Taux par nature de prestation (``taux_par_nature`` ; valeurs, sources et limites : ``constants.py``, bloc
 « PRÉLÈVEMENTS SOCIAUX SUR LES PRESTATIONS ») : pensions au taux effectif moyen observé, chômage 0 faute de
 source, solidarité à la CRDS de ses aides au logement et prestations familiales, exonérées 0 (RSA, AAH,
-prestations en nature). Taux d'un levier (``taux_du_levier``) : celui de sa nature (``NATURE_DES_PRESTATIONS``) ;
-un levier dont les prestations mêlent plusieurs natures (``LEVIERS_A_COMPOSITION``) déclare dans son impact le
-taux composé de l'année (clé ``CLE_TAUX``, calculé par ``taux_compose``), de sorte que τ × prestation = Σ τ_n ×
-montant_n. Un émetteur non déclaré compterait 0 : ``tests/test_retour_prelevements_prestations.py`` dérive les
-émetteurs du canal du registre des paramètres et rougit s'il en manque un.
+prestations en nature). Retour d'un levier (``retour_du_levier``) : τ de sa nature (``NATURE_DES_PRESTATIONS``) ×
+sa prestation ; un levier dont les prestations mêlent plusieurs natures (``LEVIERS_A_COMPOSITION``) déclare dans
+son impact le MONTANT du retour de l'année (clé ``CLE_MONTANT``, en Md€ signés, calculé par
+``montant_compose`` : Σ τ_n × montant_n). Un montant, jamais un taux composé : linéaire dans les montants de
+chaque nature, il reste continu quand ces montants se croisent (solidarité +10, pensions −10 : prestation nulle,
+retour non nul) et se combine exactement, clé par clé, entre les mondes du mode cadre (``engine/cadre.py``,
+``combiner_impacts`` : a + (b − c)) ; il est réduit par les plafonds de 5 % et de 10 % du PIB comme la dépense
+qui le porte (correctif du 23/11/2026, après réfutation : le taux composé, mis à 0 quand les montants
+s'annulaient, sautait de 0,09 point de dette 2035 pour 1 M€ près de zéro).
+
+Un émetteur non déclaré — un levier qui émet une prestation sans nature déclarée, ou un levier à composition
+sans son montant — est un levier EN ÉCHEC en production de simulation (``verifier_declaration``, appelé par
+l'orchestrateur à la sortie du handler : ERROR, ``HANDLER_FAILED_KEY``, rapport invalide ; ``ExceptionGroup`` en
+``BUDGETLAB_STRICT``) ; ``tests/test_retour_prelevements_prestations.py`` dérive en plus les émetteurs du registre.
+Les fonctions de calcul (``retour_du_levier`` et les suivantes), elles, comptent 0 pour un impact non déclaré :
+elles servent aussi aux bancs de tests qui injectent une prestation après le handler.
 
 Ce que la règle ne fait pas (limites déclarées dans la METHODOLOGIE) : un seul taux par nature, le taux moyen
 d'aujourd'hui valant pour un euro marginal (ni seuils de revenu fiscal ni foyers) ; taux figés sur tout
 l'horizon ; le Gini n'est pas touché (ses coefficients par Md€ restent sur les montants bruts) ; l'impôt sur le
 revenu des pensions et des allocations n'est pas compté ; le retour n'entre pas dans la recette publiée du levier
-(il est compté avec les mesures de l'année, comme le retour de la paie publique) ; un levier à composition dont
-les montants s'annulent (Σ montant_n = 0) ne rend rien.
+(il est compté avec les mesures de l'année, comme le retour de la paie publique).
 
 Toutes les fonctions lisent les constantes au moment de l'appel (``constants`` comme module) : une seule source
 pour chaque taux, que les handlers et le moteur partagent.
@@ -52,11 +62,13 @@ NATURE_DES_PRESTATIONS: Mapping[str, str] = {
     'sante': EXONEREE,                  # franchises et participations : prestation EN NATURE (SEC 2010 D.632)
 }
 
-# Leviers dont les prestations mêlent plusieurs natures : ils déclarent le taux composé de l'année dans leur
-# impact (``CLE_TAUX``) — prestations aux ménages (solidarité et pensions, en montant), rabot uniforme (pensions,
-# chômage, minima sociaux, AAH).
+# Leviers dont les prestations mêlent plusieurs natures : ils déclarent le montant du retour de l'année dans leur
+# impact (``CLE_MONTANT``) — prestations aux ménages (solidarité et pensions, en montant), rabot uniforme
+# (pensions, chômage, minima sociaux, AAH).
 LEVIERS_A_COMPOSITION = frozenset({'prestations_menages', 'rabot_uniforme'})
-CLE_TAUX = 'taux_prelevements_prestations'
+# Clé d'impact : prélèvements sociaux de l'année sur les prestations du levier, en Md€ signés (+ = recette en
+# plus). Publiée avec les impacts du levier (``measure_impacts`` de l'API).
+CLE_MONTANT = 'prelevements_sur_prestations'
 
 # Nature des catégories de dépense en espèces coupées par le rabot uniforme (handlers/montaigne.py,
 # ``_CATEGORIES_ESPECES``) ; l'AAH, part en espèces de « dépendance », est exonérée.
@@ -73,16 +85,15 @@ def taux_par_nature() -> Dict[str, float]:
             SOLIDARITE: _C.TAUX_PRELEVEMENTS_SOLIDARITE, EXONEREE: _C.TAUX_PRELEVEMENTS_EXONEREES}
 
 
-def taux_compose(montants: Iterable[Tuple[str, float]]) -> float:
-    """Taux d'un ensemble de prestations de natures différentes, ``(nature, montant)`` en Md€ signés :
-    Σ τ_n × montant_n / Σ montant_n, de sorte que ce taux × Σ montant_n = Σ τ_n × montant_n ; 0 si les
-    montants s'annulent."""
+def montant_compose(montants: Iterable[Tuple[str, float]]) -> float:
+    """Retour d'un ensemble de prestations de natures différentes, ``(nature, montant)`` en Md€ signés (+ pour une
+    hausse) : Σ τ_n × montant_n, en Md€ signés. Linéaire : continu en chaque montant, nul seulement si chaque
+    nature l'est (ou est exonérée)."""
     taux = taux_par_nature()
-    total, pondere = 0.0, 0.0
+    total = 0.0
     for nature, montant in montants:
-        total += montant
-        pondere += taux[nature] * montant
-    return pondere / total if total else 0.0
+        total += taux[nature] * montant
+    return total
 
 
 def prestations_en_especes(impact) -> float:
@@ -93,26 +104,25 @@ def prestations_en_especes(impact) -> float:
     return float(canaux.get('prestations', 0) or 0)
 
 
-def taux_du_levier(levier: str, impact) -> float:
-    """Taux des prélèvements sur les prestations du levier : celui qu'il déclare (levier à composition), sinon
-    celui de sa nature ; 0 pour un levier non déclaré."""
-    if isinstance(impact, dict) and CLE_TAUX in impact:
-        return float(impact[CLE_TAUX])
+def taux_de_la_nature(levier: str) -> float:
+    """Taux des prélèvements sur les prestations d'un levier à nature déclarée ; 0 pour un levier non déclaré."""
     nature = NATURE_DES_PRESTATIONS.get(levier)
     return taux_par_nature()[nature] if nature is not None else 0.0
 
 
 def retour_du_levier(levier: str, impact) -> float:
-    """Prélèvements de l'année sur les prestations du levier (Md€, signé) : τ × prestation ; 0,0 sans
-    prestation."""
+    """Prélèvements de l'année sur les prestations du levier (Md€, signé) : le montant qu'il déclare (levier à
+    composition), sinon τ de sa nature × sa prestation ; 0,0 sans l'un ni l'autre."""
+    if isinstance(impact, dict) and CLE_MONTANT in impact:
+        return float(impact[CLE_MONTANT])
     prestation = prestations_en_especes(impact)
     if not prestation:
         return 0.0
-    return taux_du_levier(levier, impact) * prestation
+    return taux_de_la_nature(levier) * prestation
 
 
 def retour_direct(impacts: Mapping[str, object]) -> float:
-    """Retour direct de l'année aux recettes (Md€, signé) : Σ des leviers, τ × prestation. Nul, au bit, pour un
+    """Retour direct de l'année aux recettes (Md€, signé) : Σ des retours des leviers. Nul, au bit, pour un
     budget sans prestation en espèces."""
     total = 0.0
     for levier, impact in impacts.items():
@@ -123,10 +133,27 @@ def retour_direct(impacts: Mapping[str, object]) -> float:
 
 
 def canaux_nets(levier: str, impact) -> Mapping[str, float]:
-    """Canaux ménages du levier, prestations comptées nettes de leurs prélèvements : (1 − τ) × prestation (le
-    dict du levier tel quel sans prestation)."""
+    """Canaux ménages du levier, prestations comptées nettes de leurs prélèvements : prestation − retour (le dict
+    du levier tel quel sans retour). Identité : prestation brute = retour + prestation nette."""
     canaux = impact['menages']
-    prestation = prestations_en_especes(impact)
-    if not prestation:
+    retour = retour_du_levier(levier, impact)
+    if not retour:
         return canaux
-    return dict(canaux, prestations=(1.0 - taux_du_levier(levier, impact)) * prestation)
+    return dict(canaux, prestations=prestations_en_especes(impact) - retour)
+
+
+def verifier_declaration(levier: str, impact) -> None:
+    """Échec bruyant d'un émetteur non déclaré (appelé par l'orchestrateur sur la sortie de chaque handler) :
+    une prestation en espèces non nulle exige une nature déclarée (``NATURE_DES_PRESTATIONS``) ou, pour un levier
+    à composition, le montant de son retour (``CLE_MONTANT``). ``RuntimeError`` sinon."""
+    if not prestations_en_especes(impact):
+        return
+    if levier in LEVIERS_A_COMPOSITION:
+        if CLE_MONTANT not in impact:
+            raise RuntimeError(
+                f"levier à composition {levier} sans le montant de ses prélèvements sur prestations "
+                f"(clé {CLE_MONTANT!r}, engine/prelevements_prestations.py)")
+    elif levier not in NATURE_DES_PRESTATIONS:
+        raise RuntimeError(
+            f"levier {levier} : prestation en espèces sans nature déclarée pour ses prélèvements sociaux "
+            f"(NATURE_DES_PRESTATIONS, engine/prelevements_prestations.py)")

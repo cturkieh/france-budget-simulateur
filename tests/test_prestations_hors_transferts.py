@@ -104,7 +104,7 @@ def test_source_unique_le_montant_reclasse_est_celui_du_canal_menages(monkeypatc
     dépense le reste ; aucun flux de prestations pour un levier de transfert, à coefficient propre ou exclu.
     Comme au lot 5b, c'est un détecteur de changement de la formule de ``flux_par_levier``.
     Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur du 18/11/2026) : le flux de prestations est
-    NET des prélèvements sociaux de la coupe, −(canal) + τ × (canal), τ déclaré par le rabot
+    NET des prélèvements sociaux de la coupe, −(canal) + retour, retour dont le rabot déclare le montant
     (``engine/prelevements_prestations.py``) ; le flux de dépense est inchangé."""
     from budget_simulator.engine.prelevements_prestations import retour_du_levier
     appels = []
