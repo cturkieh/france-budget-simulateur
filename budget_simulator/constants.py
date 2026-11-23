@@ -1421,12 +1421,33 @@ CONTRIBUTION_UE_2025_MD = 22.983
 # ×2 constatée le 2026-08-04 (code 16/4 vs doc et tooltips 8/2) est le mode de
 # défaillance que ce verrou bloque désormais.
 # --- Référence d'âge = CALENDRIER LÉGAL, pas une valeur figée (v0.6.1, I3) ---
-# La LFSS 2026 suspend l'âge d'ouverture des droits (AOD) à 62 ans et 9 mois à
-# compter du 1er septembre 2026 et JUSQU'AU 1er JANVIER 2028 SEULEMENT ; la
-# montée en charge de la réforme 2023 (+3 mois par génération) reprend ensuite
-# jusqu'à 64 ans. Sources : service-public.gouv.fr, « Suspension de la réforme
-# des retraites : qui est concerné » ; OFCE, billet du 29/01/2026,
-# https://www.ofce.sciences-po.fr/blog2024/fr/2026/20260129_MD/
+# La loi fixe l'âge d'ouverture des droits (AOD) par GÉNÉRATION, pas par année :
+# loi n° 2025-1403 du 30/12/2025 (LFSS 2026), art. 105, I, 1°, qui réécrit
+# l'article L. 161-17-2 du code de la sécurité sociale (« 1968 » remplacé par
+# « 1969 » pour l'âge de 64 ans ; « Soixante-deux ans et neuf mois, pour les
+# assurés nés entre le 1er janvier 1963 et le 31 mars 1965 ; […] Soixante-trois
+# ans, pour les assurés nés entre le 1er avril et le 31 décembre 1965 ; […] » ),
+# pour les pensions prenant effet à compter du 1er septembre 2026 ; même table
+# dans la circulaire Cnav 2026-07 du 05/03/2026 (« L'âge cible de 64 ans
+# s'applique à compter de la génération 1969 (au lieu de 1968) ») et sur
+# service-public.gouv.fr (actualité A18825 du 27/02/2026).
+# (premier mois de naissance (année, mois), âge légal en années) ; la dernière
+# ligne vaut pour toutes les générations suivantes.
+RETRAITES_AOD_PAR_GENERATION = (
+    ((1963, 1), 62.75),   # du 1er janvier 1963 au 31 mars 1965 : 62 ans et 9 mois
+    ((1965, 4), 63.0),    # du 1er avril au 31 décembre 1965 : 63 ans
+    ((1966, 1), 63.25),   # 1966 : 63 ans et 3 mois
+    ((1967, 1), 63.5),    # 1967 : 63 ans et 6 mois
+    ((1968, 1), 63.75),   # 1968 : 63 ans et 9 mois
+    ((1969, 1), 64.0),    # à partir de 1969 : 64 ans
+)
+# Passage de la génération à l'année civile, CONVENTION DÉCLARÉE (la loi n'en
+# donne aucune) : l'âge de l'année est celui de la dernière génération qui
+# atteint son âge légal au plus tard le 31 décembre de l'année. Toutes les
+# conventions raisonnables donnent 63,0 en 2028, 63,25 en 2029, 63,75 en 2032
+# et 64,0 dès 2033 (la génération 1969 atteint 64 ans en janvier 2033) ; celle-ci
+# donne en plus 63,5 en 2030 et 63,75 en 2031, en quarts d'année exacts (une
+# moyenne pondérée par mois d'entrée donnerait 63,42 et 63,58).
 #
 # Pourquoi une FONCTION et pas une constante : la baseline du moteur est calée
 # sur le tendanciel de la mission IGF de juillet 2026, dont les hypothèses
@@ -1436,24 +1457,50 @@ CONTRIBUTION_UE_2025_MD = 22.983
 # crédité d'une économie que la loi produit déjà (double comptage pur), et un
 # programme à 60 ans était chiffré sur 2,75 années alors que l'écart au droit
 # en vigueur à horizon 2032 est de 4,0 années.
-RETRAITES_REF_AGE_ANS = 62.75            # AOD gelé 2026-2027 : 62 ans 9 mois (LFSS 2026)
-RETRAITES_REF_AGE_CIBLE_ANS = 64.0       # cible de la réforme 2023, atteinte en 2032
-RETRAITES_REF_AGE_DERNIERE_ANNEE_GEL = 2027  # suspension jusqu'au 01/01/2028
-RETRAITES_REF_AGE_PAS_ANNUEL_ANS = 0.25  # +3 mois par génération (réforme 2023)
+RETRAITES_REF_AGE_ANS = RETRAITES_AOD_PAR_GENERATION[0][1]         # 62 ans et 9 mois (2026-2027)
+RETRAITES_REF_AGE_CIBLE_ANS = RETRAITES_AOD_PAR_GENERATION[-1][1]  # 64 ans (génération 1969)
 RETRAITES_REF_DUREE_ANS = 42.5           # référence 2025 : 170 trimestres
+
+
+def _calendrier_aod_par_annee(table) -> dict[int, float]:
+    """Âge légal de chaque année civile où une génération de ``table`` atteint
+    son âge (règle déclarée ci-dessus), calculé mois de naissance par mois de
+    naissance, en mois entiers : aucune valeur annuelle n'est saisie."""
+    debuts = [annee * 12 + mois - 1 for (annee, mois), _ in table]
+    ages_mois = [round(age * 12) for _, age in table]
+    par_annee: dict[int, float] = {}
+    # Chaque génération de la table, et la première de la dernière ligne (au-delà,
+    # l'âge ne change plus).
+    for i, debut in enumerate(debuts):
+        fin = debuts[i + 1] if i + 1 < len(debuts) else debut + 1
+        for naissance in range(debut, fin):
+            atteint = naissance + ages_mois[i]
+            # Naissances croissantes, âges non décroissants : la dernière écrite
+            # pour une année est celle de la dernière génération qui l'atteint.
+            par_annee[atteint // 12] = table[i][1]
+    return par_annee
+
+
+_RETRAITES_AOD_PAR_ANNEE = _calendrier_aod_par_annee(RETRAITES_AOD_PAR_GENERATION)
+# Première année civile où l'âge légal vaut la cible (2033) : au-delà, la
+# référence est plate. Dérivée de la table, jamais saisie.
+RETRAITES_REF_AGE_ANNEE_CIBLE = min(a for a, age in _RETRAITES_AOD_PAR_ANNEE.items()
+                                    if age == RETRAITES_REF_AGE_CIBLE_ANS)
 
 
 def retraites_ref_age_ans(year: int) -> float:
     """Âge légal d'ouverture des droits applicable l'année civile ``year``.
 
-    62,75 ans jusqu'en 2027 (gel LFSS 2026), puis +0,25 an par an jusqu'à
-    64,0 ans en 2032, plafonné ensuite. Bornée des deux côtés : aucun
-    millésime hors de l'horizon publié ne peut faire dériver la référence.
+    62,75 ans jusqu'en 2027, 63,0 en 2028, 63,25 en 2029, 63,5 en 2030, 63,75 en
+    2031 et 2032, 64,0 dès 2033 (table de la loi par génération et règle de
+    passage à l'année ci-dessus). Bornée des deux côtés : avant la première année
+    de la table, le premier âge ; après la dernière, la cible.
     """
-    if year <= RETRAITES_REF_AGE_DERNIERE_ANNEE_GEL:
+    if year in _RETRAITES_AOD_PAR_ANNEE:
+        return _RETRAITES_AOD_PAR_ANNEE[year]
+    if year < min(_RETRAITES_AOD_PAR_ANNEE):
         return RETRAITES_REF_AGE_ANS
-    montee = RETRAITES_REF_AGE_PAS_ANNUEL_ANS * (year - RETRAITES_REF_AGE_DERNIERE_ANNEE_GEL)
-    return min(RETRAITES_REF_AGE_CIBLE_ANS, RETRAITES_REF_AGE_ANS + montee)
+    return RETRAITES_REF_AGE_CIBLE_ANS
 
 
 # --- Barème d'âge v0.6.1 : PLAT et SYMÉTRIQUE, 6,0 Md€ par année d'âge ---

@@ -79,7 +79,6 @@ from budget_simulator.constants import (
     RESORPTION_CHOMAGE_SENIORS,
     RETRAITES_COEFF_AGE_MD_EUR,
     RETRAITES_PART_COTISATIONS_PO,
-    RETRAITES_REF_AGE_ANS,
     retraites_ref_age_ans,
 )
 from budget_simulator.simulator import BudgetSimulatorV45
@@ -236,17 +235,19 @@ def test_p7_increment_de_croissance_jamais_au_dessus_de_015_pt():
 #: DÉRIVÉE, pas saisie : c'est la conséquence chiffrée de la convention
 #: « un écart qui s'ouvre progressivement est daté une seule fois » (cf.
 #: docstring de ``_seniors``). Sur un âge FIXE, l'écart au droit en vigueur
-#: s'élargit jusqu'en 2032 pendant que la montée en charge court déjà : les
+#: change jusqu'en 2033 pendant que la montée en charge court déjà : les
 #: deux rampes se multiplient, donc l'incrément par année d'AOD dépasse
 #: mécaniquement celui d'un échelon (0,120 pt). Maximum mesuré sur TOUT le
-#: domaine UI [60 ; 67] au pas de 0,25 : 0,177 pt, atteint pour l'âge dont
-#: l'écart s'ouvre le plus tard (62,75, ouverture en 2028). La borne est posée
-#: à 0,20 pt = 0,177 arrondi au dixième supérieur — assez serrée pour mordre
-#: si la superposition s'aggravait, assez large pour ne pas figer un chiffre
-#: d'arrondi. Elle NE dit PAS que 0,20 pt est plausible en soi : elle dit que
-#: le canal ne peut pas produire davantage sous la convention déclarée.
+#: domaine UI [60 ; 67] au pas de 0,25 : 0,185 pt, atteint à 63,25 ans, dont
+#: l'écart change de signe (+0,25 en 2028, nul en 2029, −0,75 dès 2033) et se
+#: normalise donc sur une petite amplitude (0,177 pt à 62,75 ans quand la loi
+#: atteignait 64 ans dès 2032). La borne est posée à 0,20 pt — assez serrée
+#: pour mordre si la superposition s'aggravait, assez large pour ne pas figer un
+#: chiffre d'arrondi. Elle NE dit PAS que 0,20 pt est plausible en soi : elle
+#: dit que le canal ne peut pas produire davantage sous la convention déclarée.
 P7_RAMPE_BORNE_PT = 0.20
-P7_RAMPE_MESURE_PT = 0.177
+P7_RAMPE_MESURE_PT = 0.185
+P7_RAMPE_AGE_DU_PIRE = 63.25
 
 
 def test_p7_forme_scenario_increment_borne_sur_tout_le_domaine():
@@ -291,9 +292,9 @@ def test_p7_forme_scenario_increment_borne_sur_tout_le_domaine():
     assert pire[0] * 100 < P7_RAMPE_BORNE_PT, (
         f"âge {pire[1]} : incrément {pire[0] * 100:.3f} pt par année d'AOD "
         f"> borne {P7_RAMPE_BORNE_PT} pt")
-    # Le pire cas est structurel : c'est l'âge dont l'écart s'ouvre le PLUS
-    # TARD (superposition maximale des deux rampes), donc la valeur gelée.
-    assert pire[1] == pytest.approx(RETRAITES_REF_AGE_ANS)
+    # Le pire cas est structurel : l'âge dont l'écart au calendrier légal change
+    # de signe, normalisé sur la plus petite amplitude.
+    assert pire[1] == pytest.approx(P7_RAMPE_AGE_DU_PIRE)
     assert pire[0] * 100 == pytest.approx(P7_RAMPE_MESURE_PT, abs=5e-3)
 
 
@@ -339,12 +340,15 @@ def _paires_miroirs(ecarts=(0.25, 1.0, 2.25)):
     calendrier légal. On écarte donc ces couples ici — ils sont traités par
     ``test_ancrage_distinct_n_est_pas_une_asymetrie`` — et le filtre S'AUDITE
     LUI-MÊME : il n'a le droit d'écarter QUE le programme posé sur l'âge gelé,
-    et doit laisser au moins huit couples par écart. Sans cette double garde,
-    un futur bug d'ancrage viderait le test au lieu de le faire rougir."""
+    et exactement autant de couples que d'années où le bras bas tombe sur
+    l'âge gelé (deux pour un écart d'un an : l'âge légal vaut 63,75 en 2031 ET
+    en 2032). Sans cette double garde, un futur bug d'ancrage viderait le test
+    au lieu de le faire rougir."""
     gel = retraites_ref_age_ans(POLICY_START_YEAR)
     couples = []
     for ecart in ecarts:
         retenus = 0
+        sur_le_gel = sum(1 for year in ANNEES if retraites_ref_age_ans(year) - ecart == gel)
         for year in ANNEES:
             haut, bas = _mesures_ecart(ecart, year), _mesures_ecart(-ecart, year)
             if (_seniors.retraites_annee_debut_ecart_age(haut)
@@ -355,7 +359,7 @@ def _paires_miroirs(ecarts=(0.25, 1.0, 2.25)):
                 continue
             couples.append((haut, bas, year))
             retenus += 1
-        assert retenus >= len(ANNEES) - 1, (
+        assert sur_le_gel <= 2 and retenus == len(ANNEES) - sur_le_gel, (
             f"écart {ecart} : {retenus} couples retenus sur {len(ANNEES)} — le "
             "filtre d'ancrage vide le test au lieu de le faire rougir")
     return couples

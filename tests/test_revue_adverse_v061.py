@@ -2,7 +2,7 @@
 
 L'item I3 a changé la SIGNIFICATION de la valeur 62,75 : la référence d'âge
 n'est plus un scalaire figé mais le calendrier légal (62,75 ans en 2026-2027,
-puis +3 mois par génération jusqu'à 64,0 ans en 2032). Poser 62,75 sur tout
+puis +3 mois par génération jusqu'à 64,0 ans en 2033). Poser 62,75 sur tout
 l'horizon ne décrit donc plus « je ne touche à rien » mais « je suspends la
 réforme DÉFINITIVEMENT » — une mesure, facturée jusqu'à 6,78 Md€/an de pensions
 à partir de 2032.
@@ -36,7 +36,7 @@ from budget_simulator.constants import POLICY_START_YEAR, RETRAITES_REF_AGE_ANS
 from budget_simulator.simulator import BudgetSimulatorV45
 
 # Fenêtre de vérification : l'horizon publié (10 ans) plus une décennie, pour
-# couvrir le plateau du calendrier légal (2032) et au-delà.
+# couvrir le plateau du calendrier légal (2033) et au-delà.
 _MILLESIMES = tuple(range(POLICY_START_YEAR, POLICY_START_YEAR + 20))
 
 _RACINE = pathlib.Path(__file__).resolve().parent.parent
@@ -213,6 +213,7 @@ def test_le_tooltip_public_du_levier_dage_suit_les_constantes():
     from budget_simulator.constants import (
         FUITE_SOCIALE_RESIDUELLE,
         RETRAITES_COEFF_AGE_MD_EUR,
+        RETRAITES_REF_AGE_ANNEE_CIBLE,
         RETRAITES_REF_AGE_CIBLE_ANS,
     )
 
@@ -225,7 +226,10 @@ def test_le_tooltip_public_du_levier_dage_suit_les_constantes():
         f"le tooltip ne publie pas le barème brut {brut} Md€/an : {corps[-400:]}")
     assert f"{net} Md€/an" in corps, (
         f"le tooltip ne publie pas le barème net de la fuite sociale ({net}) : {corps[-400:]}")
-    assert f"{cible} ans en 2032" in corps, "le tooltip ne publie pas la cible du calendrier légal"
+    # Année lue dans le moteur (64 ans atteints en 2033, génération 1969) : un
+    # texte qui écrit encore « en 2032 » rougit ici.
+    assert f"{cible} ans en {RETRAITES_REF_AGE_ANNEE_CIBLE}" in corps, (
+        "le tooltip ne publie pas la cible du calendrier légal et son année")
     # Sources primaires du barème (dossier §A) — jamais « COR 2024 », qui ne
     # porte pas cette valeur.
     assert 'DG Trésor' in corps and 'Cour des comptes' in corps, \

@@ -4,7 +4,7 @@ Mesures couvertes (6 handlers) :
 - ``retraites`` : âge de départ, durée de cotisation (réf. 42,5 ans) et
   indexation des pensions. Barème d'âge PLAT et SYMÉTRIQUE à 6,0 Md€/an par
   année d'écart au DROIT EN VIGUEUR de l'année (calendrier légal post-LFSS
-  2026 : 62,75 ans jusqu'en 2027, puis +3 mois par an jusqu'à 64,0 en 2032),
+  2026 : 62,75 ans jusqu'en 2027, puis 63 à 63,75 de 2028 à 2032, 64,0 dès 2033),
   net de 9,6 % de fuite sociale résiduelle, montée en charge 5 ans (cohortes
   COR). Gini/PA modulés selon la mortalité différentielle et la
   désindexation. Le « -16 Md€/an » de la v0.5.1 et le barème à deux segments
@@ -70,7 +70,7 @@ Convention d'application :
   EXCEPTION, et elle est structurelle : le canal d'ÂGE des retraites ne
   passe pas par ``_effet_ponctuel`` mais par l'horloge du CHOC
   (``_seniors.retraites_annee_debut_ecart_age_handler``). Sa référence est
-  le CALENDRIER LÉGAL, mobile jusqu'en 2032 : l'horloge du run y plaçait
+  le CALENDRIER LÉGAL, mobile jusqu'en 2033 : l'horloge du run y plaçait
   l'effet plein sur un écart encore nul pour tout programme s'écartant
   après 2026 (cf. le détail dans ``_apply_retraites``).
 - Pouvoir d'achat (v0.6.8) : chaque handler émet ses montants par canal
@@ -425,7 +425,7 @@ class DepensesMixin(_MixinBase):
             return 0, 0, {}
         # Écart au DROIT EN VIGUEUR de l'année simulée (calendrier légal
         # post-LFSS 2026 : 62,75 ans gelés jusqu'en 2027, puis +3 mois par
-        # génération jusqu'à 64 ans en 2032). La référence n'est plus figée à
+        # génération jusqu'à 64 ans en 2033). La référence n'est plus figée à
         # 62,75 : la reprise de la montée en charge est DÉJÀ dans la baseline
         # (mission IGF 07/2026), donc la chiffrer une seconde fois serait du
         # double comptage — dans les deux sens (cf. constants.py § référence
@@ -444,7 +444,7 @@ class DepensesMixin(_MixinBase):
         # canal d'âge lit l'horloge du CHOC, qui est déjà stable d'une année
         # sur l'autre par construction — l'ancienne clé ne servait qu'à
         # empêcher le déclencheur ponctuel de re-déclencher chaque année sous
-        # l'effet du calendrier légal 2028-2032.
+        # l'effet du calendrier légal 2028-2033.
         indexation = params.get('indexation', 1.0)
         duration = params.get('duree_cotisation', RETRAITES_REF_DUREE_ANS)
         # Montee en charge cohortes 5 ans (COR 2024). Formules SYMETRIQUES
@@ -539,7 +539,7 @@ class DepensesMixin(_MixinBase):
         # Gini du canal d'ÂGE — plein effet l'année où la mesure OUVRE SON
         # ÉCART, puis RETRAITES_GINI_RESIDU_FLUX (flux annuel des nouvelles
         # cohortes de retraités). Horloge du CHOC : sa référence est le
-        # CALENDRIER LÉGAL, mobile jusqu'en 2032 (I3) ; `gini_age` dérive de
+        # CALENDRIER LÉGAL, mobile jusqu'en 2033 (I3) ; `gini_age` dérive de
         # l'écart de l'ANNÉE, donc un programme figeant l'âge à 62,75 a un
         # `gini_age` RIGOUREUSEMENT NUL en 2026-2027 ; l'horloge du run y
         # servait les 100 % sur zéro (clôture de la revue adverse, lot 7). →

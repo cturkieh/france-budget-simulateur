@@ -164,16 +164,47 @@ def test_statu_quo_neutre_sur_tous_les_millesimes(year):
 
 
 def test_calendrier_legal_post_lfss_2026():
-    """AOD gelé à 62 ans 9 mois jusqu'au 1er janvier 2028, puis reprise de la
-    montée en charge de la réforme 2023 (+3 mois par génération) jusqu'à
-    64 ans, atteints en 2032 (LFSS 2026 ; OFCE, billet du 29/01/2026)."""
-    assert retraites_ref_age_ans(2026) == pytest.approx(RETRAITES_REF_AGE_ANS)
-    assert retraites_ref_age_ans(2027) == pytest.approx(RETRAITES_REF_AGE_ANS)
-    assert retraites_ref_age_ans(2028) == pytest.approx(63.00)
-    assert retraites_ref_age_ans(2029) == pytest.approx(63.25)
-    assert retraites_ref_age_ans(2030) == pytest.approx(63.50)
-    assert retraites_ref_age_ans(2031) == pytest.approx(63.75)
-    assert retraites_ref_age_ans(2032) == pytest.approx(RETRAITES_REF_AGE_CIBLE_ANS)
+    """Âge légal de l'année civile, lu dans la loi n° 2025-1403 (art. 105) :
+    64 ans ne vaut qu'à partir de la génération 1969, qui l'atteint en janvier
+    2033 ; la génération 1968 (63 ans et 9 mois) atteint le sien d'octobre 2031
+    à septembre 2032, d'où 63,75 en 2031 ET en 2032. Valeurs EXACTES (quarts
+    d'année) : la recherche de l'ouverture de l'écart compare à zéro sans
+    tolérance (``_seniors._premiere_annee_ecart_non_nul``). Un pas régulier de
+    +3 mois par an depuis 2028 donnerait 64,0 dès 2032 : un trimestre trop tôt,
+    quelle que soit la convention de passage de la génération à l'année."""
+    attendu = {2026: RETRAITES_REF_AGE_ANS, 2027: RETRAITES_REF_AGE_ANS, 2028: 63.00, 2029: 63.25,
+               2030: 63.50, 2031: 63.75, 2032: 63.75, 2033: RETRAITES_REF_AGE_CIBLE_ANS,
+               2040: RETRAITES_REF_AGE_CIBLE_ANS}
+    assert {a: retraites_ref_age_ans(a) for a in attendu} == attendu
+
+
+def test_calendrier_legal_derive_de_la_table_par_generation():
+    """Le calendrier annuel n'est pas saisi : il se déduit de la table de la loi
+    par génération (``RETRAITES_AOD_PAR_GENERATION``) et d'une seule règle
+    déclarée, l'âge de la dernière génération qui atteint son âge légal au plus
+    tard le 31 décembre de l'année. Recalcul indépendant ici, mois par mois."""
+    from budget_simulator.constants import RETRAITES_AOD_PAR_GENERATION
+
+    def age_de_naissance(annee, mois):
+        age = None
+        for (a, m), valeur in RETRAITES_AOD_PAR_GENERATION:
+            if (annee, mois) >= (a, m):
+                age = valeur
+        return age
+
+    for annee_civile in range(2026, 2041):
+        derniere = None
+        for annee in range(1963, 1975):
+            for mois in range(1, 13):
+                age = age_de_naissance(annee, mois)
+                atteint = (annee * 12 + mois - 1) + round(age * 12)
+                if atteint <= annee_civile * 12 + 11:
+                    derniere = age
+        assert retraites_ref_age_ans(annee_civile) == derniere, annee_civile
+    # La table elle-même : celle de l'article 105 (et de la circulaire Cnav 2026-07).
+    assert RETRAITES_AOD_PAR_GENERATION == (
+        ((1963, 1), 62.75), ((1965, 4), 63.0), ((1966, 1), 63.25),
+        ((1967, 1), 63.5), ((1968, 1), 63.75), ((1969, 1), 64.0))
 
 
 def test_calendrier_legal_monotone_et_plafonne():
@@ -188,9 +219,10 @@ def test_calendrier_legal_monotone_et_plafonne():
 def test_maintien_a_64_ans_ne_rapporte_plus_rien_une_fois_le_calendrier_atteint():
     """Un programme « je maintiens 64 ans » n'est plus crédité d'une économie
     que la loi produit déjà : positif tant que le calendrier n'y est pas
-    (accélération réelle), nul à partir de 2032."""
+    (accélération réelle, 2032 compris), nul à partir de 2033."""
     assert _delta_age(RETRAITES_REF_AGE_CIBLE_ANS, POLICY_START_YEAR) < 0
-    for year in range(2032, DERNIERE_ANNEE + 1):
+    assert _delta_age(RETRAITES_REF_AGE_CIBLE_ANS, 2032) < 0
+    for year in range(2033, DERNIERE_ANNEE + 1):
         assert _delta_age(RETRAITES_REF_AGE_CIBLE_ANS, year) == pytest.approx(0.0, abs=1e-9)
 
 

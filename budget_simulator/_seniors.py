@@ -9,7 +9,7 @@ une mesure d'âge agit sur QUATRE canaux (moindres dépenses de pension et
 fuite sociale côté handler ; offre de travail → PIB et bosse de chômage côté
 moteur). Les quatre partent du MÊME écart au droit en vigueur, lequel est
 lui-même mobile (la référence légale monte de 62,75 ans en 2026-2027 à
-64,0 ans en 2032, cf. ``constants.retraites_ref_age_ans``). Si chaque canal
+64,0 ans en 2033, cf. ``constants.retraites_ref_age_ans``). Si chaque canal
 recalculait son écart, un recalibrage du calendrier légal n'en atteindrait
 qu'une partie — et le simulateur chiffrerait une réforme avec deux âges de
 référence différents selon le canal.
@@ -35,7 +35,7 @@ du lot 3 n'avait ré-ancré que les profils macro, ce qui faisait entrer les mê
 générations à 100 % pour les moindres pensions et à 60 % pour l'offre de travail
 la même année (≈4,3 Md€ imputés en avance de phase sur 2028-2031 pour un écart
 s'ouvrant en 2028). Depuis l'item I3 la référence légale monte de 62,75 ans
-(2026-2027) à 64,0 ans (2032), donc un programme qui pose l'âge à 62,75 a un
+(2026-2027) à 64,0 ans (2033), donc un programme qui pose l'âge à 62,75 a un
 écart RIGOUREUSEMENT NUL en 2026-2027 et ne diverge du droit en vigueur qu'à
 partir de 2028. Indexer sur ``year - POLICY_START_YEAR`` lui appliquait alors
 la bosse de chômage en pleine phase de RÉSORPTION et un niveau de PIB déjà
@@ -61,7 +61,6 @@ au-delà de dix ans est donc conservateur CONTRE les programmes de report
 d'âge, et il faut le dire plutôt que d'extrapoler des points que le COR ne
 publie pas.
 """
-import math
 from typing import Callable, Dict
 
 from .constants import (
@@ -71,10 +70,7 @@ from .constants import (
     PHASING_CHOMAGE_SENIORS,
     PHASING_OFFRE_SENIORS,
     POLICY_START_YEAR,
-    RETRAITES_REF_AGE_ANS,
-    RETRAITES_REF_AGE_CIBLE_ANS,
-    RETRAITES_REF_AGE_DERNIERE_ANNEE_GEL,
-    RETRAITES_REF_AGE_PAS_ANNUEL_ANS,
+    RETRAITES_REF_AGE_ANNEE_CIBLE,
     retraites_ref_age_ans,
 )
 from .handlers._phasing import _year_phasing
@@ -89,14 +85,11 @@ __all__ = [
 ]
 
 # Première année où la référence légale atteint sa cible et cesse de bouger
-# (2032 avec le calendrier en vigueur). DÉRIVÉE des constantes du calendrier,
-# jamais saisie : elle borne la recherche de l'année d'ouverture de l'écart.
-# Au-delà, ``retraites_ref_age_ans`` est plate, donc l'écart d'un programme à
-# âge constant l'est aussi — un écart nul jusque-là est nul pour toujours.
-_ANNEE_PLATEAU_REF_AGE = RETRAITES_REF_AGE_DERNIERE_ANNEE_GEL + math.ceil(
-    (RETRAITES_REF_AGE_CIBLE_ANS - RETRAITES_REF_AGE_ANS)
-    / RETRAITES_REF_AGE_PAS_ANNUEL_ANS
-)
+# (2033). DÉRIVÉE de la table de la loi par génération, jamais saisie : elle
+# borne la recherche de l'année d'ouverture de l'écart. Au-delà,
+# ``retraites_ref_age_ans`` est plate, donc l'écart d'un programme à âge
+# constant l'est aussi — un écart nul jusque-là est nul pour toujours.
+_ANNEE_PLATEAU_REF_AGE = RETRAITES_REF_AGE_ANNEE_CIBLE
 
 
 def retraites_ecart_age_ans(params: Dict, year: int) -> float:

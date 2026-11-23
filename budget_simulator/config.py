@@ -25,7 +25,7 @@ def load_default_values():
         # Âge de départ : AUCUNE clé — et c'est le seul encodage neutre.
         # Le handler compare l'âge posé à l'âge légal de CHAQUE année simulée
         # (calendrier post-LFSS 2026 : 62,75 ans gelés jusqu'en 2027, puis
-        # +3 mois par génération jusqu'à 64,0 ans en 2032, cf.
+        # +3 mois par génération jusqu'à 64,0 ans en 2033, cf.
         # constants.retraites_ref_age_ans). Aucun SCALAIRE ne peut donc décrire
         # « je ne touche à rien » sur tout l'horizon : 62,75 figé devient une
         # mesure dès 2028 — la suspension définitive de la réforme, mesurée à
