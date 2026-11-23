@@ -2,8 +2,10 @@
 
 Méthode couverte :
 - ``calculate_inflation`` : inflation de l'année à partir de l'état
-  économique (output gap, unemployment gap, impact TVA), avec rappel de
-  politique monétaire BCE. Déterministe (bruit tiré retiré en v0.6.7).
+  économique (output gap, impact TVA), bornée à [−0,3 % ; 3 %].
+  Déterministe (bruit tiré retiré en v0.6.7). Ni règle monétaire, ni
+  régimes « déflation » et « tensions » (retirés le 23/11/2026 : voir
+  « RETIRÉ » ci-dessous) ; l'écart de chômage n'y est plus lu.
   La politique budgétaire n'y entre que par l'écart de production et par
   le passage de la TVA dans les prix (terme d'effort retiré, lot 1 :
   voir « RETIRÉ » ci-dessous).
@@ -131,6 +133,52 @@ Aucune non-linéarité en L inversé n'est introduite : elle est sourcée mais
 asymétrique par construction (plate en bas, raide en haut), ce qui en fait
 une décision de neutralité et non un réglage.
 
+--------------------------------------------------------------------------
+RETIRÉ (vague du moteur, 23/11/2026) : règle monétaire ``rappel_bce``
+--------------------------------------------------------------------------
+Arbitrage du mainteneur du 18/11/2026. Jusqu'à v0.9.1, l'inflation de
+l'année passait, après la courbe et la TVA, par une règle monétaire
+propre au moteur : au-dessus de 2 % (``BCE_CIBLE_INFLATION``), rappel à
+0,5 π + 0,5 × 2 % ; autour de 0,8 % (``BCE_PLANCHER_ACCOMMODANT``,
+transition ±0,3 point), tirage vers 0,7 π + 0,3 π*. Ni les poids ni les
+seuils n'avaient de source. La règle faisait réagir la BCE à l'inflation
+FRANÇAISE, par les prix : or la règle de taux de FR-BDF (Banque de France,
+WP 736, tableau 3.1.1, p. 23) porte sur l'inflation de la zone euro, et le
+modèle pose que « France does not influence the euro area » (p. 12) ; la
+France pèse 191,08 ‰ de l'IPCH de la zone euro en 2025 (Eurostat,
+``prc_hicp_cow``). Mesuré le 18/11/2026 sur le moteur d'alors (deux
+mesures indépendantes, concordantes) : la règle se déclenchait pour trois
+des dix programmes publiés, le plancher pour LR et l'Institut Montaigne
+(elle relevait leurs prix, donc leur PIB nominal, dénominateur de la
+dette), le rappel de surchauffe pour Nouvelle Énergie ; son retrait
+déplace des rangs de dette 2032. Retirée sans remplacement : l'inflation
+reste ancrée à sa tendance π* par la courbe elle-même. Ce qui RESTE : la borne [−0,3 % ; 3 %] en fin
+de calcul, réglage technique distinct, instruit à part. Gardes :
+``tests/test_phillips_v061.py`` (au-dessus de 2 % et autour de 0,8 %,
+l'inflation est la courbe seule ; aucun lecteur de la règle).
+
+--------------------------------------------------------------------------
+RETIRÉS (vague du moteur, 23/11/2026) : régimes « déflation » et « tensions »
+--------------------------------------------------------------------------
+Arbitrage du mainteneur du 18/11/2026, les deux ensemble. Jusqu'à v0.9.1,
+la courbe était multipliée par 0,80 en « déflation » (écart de production
+< −2,5 % ET écart de chômage > +1 point) et par 1,08, plafonnée à 3 %, en
+« tensions » (écart > +2 % ET écart de chômage < −1 point), à transition
+continue (``engine/_regimes.py``, v0.6.7). Facteurs et seuils sans source,
+et contraires à la forme déclarée ci-dessus (Phillips en écart de
+production seul : l'écart de chômage n'y entrait que par ces régimes).
+Il reste la courbe linéaire : la DG Trésor (Trésor-Éco n° 233, 2018) teste
+une pente différente sous −1,5 point d'écart, rejette ce résultat comme
+fragile et conclut qu'« une équation linéaire est pertinente ». Mesuré le
+18/11/2026 sur le moteur d'alors (deux mesures concordantes) : quatre
+programmes touchés, la déflation pour LR et l'Institut Montaigne, les
+tensions pour Nouvelle Énergie et LFI ; aucun rang de dette déplacé. Ce
+qui RESTE : ``poids_expansion`` et ``poids_recession`` dans les
+multiplicateurs (``simulator.FiscalMultipliers``), réglages techniques
+instruits à part. Gardes : ``tests/test_phillips_v061.py`` (linéarité de
+la fonction complète sur une grille qui traverse les anciens seuils ;
+écart de chômage sans effet au bit ; aucun poids de régime lu ici).
+
 État partagé ``self.inflation_precedente`` :
 - Lu en entrée (terme d'inertie ``inflation_inertia *
   inflation_precedente``) puis réécrit par la DERNIÈRE instruction de
@@ -158,13 +206,9 @@ from typing import Dict
 import numpy as np
 
 from .._logging import _log_debug
-from ._regimes import au_dessus, en_dessous, poids_expansion
 from ..constants import (
-    BCE_CIBLE_INFLATION,
-    BCE_PLANCHER_ACCOMMODANT,
     INFLATION_STRUCTURELLE,
     PHILLIPS_PENTE_MT,
-    REGIME_DEMI_LARGEUR_INFLATION,
 )
 
 
@@ -179,63 +223,12 @@ def point_fixe_phillips_ancree(output_gap: float) -> float:
     return INFLATION_STRUCTURELLE + PHILLIPS_PENTE_MT * output_gap
 
 
-def rappel_bce(inflation: float) -> float:
-    """Règle monétaire du moteur — garde-fou, PAS thermostat de convergence.
-
-    Extraite en fonction pure en v0.6.1 (comportement inchangé) pour que
-    son inertie soit MESURABLE : un point fixe tenu par un clip ne serait
-    pas un point fixe du modèle. En v0.6.0 le plancher accommodant se
-    déclenchait dès l'année 1 du statu quo (0,725 % pré-garde → 0,95 %
-    publiée) et soutenait donc artificiellement la calibration ; depuis le
-    recalage Phillips (I12-I15) les deux branches sont inertes en statu quo,
-    ce que verrouille ``tests/test_phillips_v061.py``.
-
-    À DÉCLARER, car ce n'est vrai qu'en statu quo. Décomptes mesurés sur les
-    neuf scénarios publiés, dix années chacun :
-
-        plancher accommodant     v0.6.0        v0.6.1
-        les 7 programmes          1 à 2 fois    0 fois
-        im_competitivite_2029     5 fois        0 fois
-        im_rabot_2029            10 fois        8 fois
-
-    Autrement dit, la v0.6.0 faisait porter à un clip une partie de la
-    désinflation de TOUS les scénarios, et la TOTALITÉ de celle du plus
-    austère. Ce n'est plus le cas que pour ``im_rabot_2029``, dont l'output
-    gap est assez négatif pour que la courbe descende légitimement sous le
-    seuil — c'est le rôle d'un garde-fou. La conséquence de neutralité est
-    dite dans METHODOLOGIE.md § « ce que la version déplace, EN AGRÉGÉ » :
-    le clip soutenait la croissance nominale des programmes de consolidation,
-    donc leur dénominateur de dette.
-
-    Les deux poids de mélange restent des paramètres de la RÈGLE MONÉTAIRE
-    (vitesse de rappel), pas de la courbe de Phillips : hors périmètre du
-    lot 8, inchangés.
-    """
-    if inflation > BCE_CIBLE_INFLATION:
-        # Rappel de SURCHAUFFE (refonte 2026-06) : seuil = cible BCE, pour
-        # qu'il CONTIENNE l'inflation au-dessus de la cible au lieu de servir
-        # de thermostat permanent (l'ancien couple attracteur 3 % / seuil
-        # 2,3 % stabilisait à 2,33 % à perpétuité).
-        return 0.50 * inflation + 0.50 * BCE_CIBLE_INFLATION
-    # Plancher accommodant : tiré vers la TENDANCIELLE (et non plus 2 %, qui
-    # contredisait le point fixe du régime). À transition CONTINUE depuis la
-    # v0.6.7 (lot 3b, engine/_regimes.py, ±0,3 pt autour de 0,8 %) : c'était une
-    # marche qui faisait REMONTER l'inflation de 0,80 à 1,04 % au franchissement
-    # (curseur rabot de « Budget 2026 (voté) » : −0,66 pt de dette 2035 pour un
-    # millionième de taux). Plein régime (π ≤ 0,5 %) inchangé au bit.
-    w = en_dessous(inflation, BCE_PLANCHER_ACCOMMODANT, REGIME_DEMI_LARGEUR_INFLATION)
-    if w > 0:
-        return (1 - w) * inflation + w * (0.70 * inflation + 0.30 * INFLATION_STRUCTURELLE)
-    return inflation
-
-
 class InflationMixin:
     """Bloc moteur — Inflation (courbe de Phillips ancrée)."""
 
     def calculate_inflation(self, year: int, economic_state: Dict) -> float:
-        """Courbe de Phillips ancrée + ajustements + règle monétaire."""
+        """Courbe de Phillips ancrée + passage de la TVA, bornée (ni règle monétaire ni régimes)."""
         output_gap = economic_state['output_gap']
-        unemployment_gap = economic_state['unemployment_gap']
         tva_impact = economic_state.get('tva_impact', 0)
 
         # Phillips ANCRÉE (forme output_gap uniquement, évite le double-comptage
@@ -258,19 +251,9 @@ class InflationMixin:
             inertia * self.inflation_precedente
         )
 
-        # Régimes déflation (×0,80 : gap < −2,5 % ET écart de chômage > 1 pt) et
-        # tensions (×1,08 plafonné à 3 % : gap > 2 % ET écart < −1 pt), à
-        # transition CONTINUE (v0.6.7, engine/_regimes.py) : la réponse est la
-        # moyenne des deux régimes pondérée par w. C'étaient des marches (LFI :
-        # jusqu'à +0,55 pt de dette 2035 pour un SMIC déplacé d'un millionième).
-        w_deflation = min(en_dessous(output_gap, -0.025), au_dessus(unemployment_gap, 0.01))
-        w_tensions = poids_expansion(output_gap, unemployment_gap)
-        if w_deflation > 0:
-            inflation *= 1 + (0.80 - 1) * w_deflation
-            _log_debug(self.debug_logs, f"Y{year}: Pressions déflationnistes (poids {w_deflation:.2f})")
-        if w_tensions > 0:
-            inflation = (1 - w_tensions) * inflation + w_tensions * min(inflation * 1.08, 0.030)
-            _log_debug(self.debug_logs, f"Y{year}: Tensions inflationnistes (poids {w_tensions:.2f})")
+        # Ni régime « déflation » ni régime « tensions » : retirés (vague du
+        # moteur, 23/11/2026, docstring du module, « RETIRÉS ») ; la courbe
+        # reste linéaire et l'écart de chômage n'est pas lu.
 
         # Pass-through TVA — gate temporel UNIQUE (l'orchestrateur transmet la
         # valeur sans condition d'année). Depuis la refonte 2026-06, l'inflation
@@ -322,14 +305,8 @@ class InflationMixin:
                                         f"{retrait*100:+.3f}%")
         self._passage_tva_reduite = (recette_md, effet_passe)
 
-        # Règle monétaire — source unique dans `rappel_bce` (fonction pure).
-        # En statu quo v0.6.1, aucune des deux branches ne se déclenche : la
-        # calibration est portée par le modèle, pas par un clip.
-        avant_bce = inflation
-        inflation = rappel_bce(inflation)
-        if inflation != avant_bce:
-            sens = "restrictive" if avant_bce > BCE_CIBLE_INFLATION else "accommodante"
-            _log_debug(self.debug_logs, f"Y{year}: Politique monétaire {sens}")
+        # Aucune règle monétaire : ``rappel_bce`` est retirée (vague du moteur,
+        # 23/11/2026, docstring du module, « RETIRÉ »). Seule la borne suit.
 
         # Bruit N(0 ; 0,05 %) RETIRÉ en v0.6.7, même raison que la croissance
         # (engine/growth.py) : un tirage à graine fixe n'est pas une calibration.

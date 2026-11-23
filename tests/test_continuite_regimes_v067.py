@@ -73,6 +73,10 @@ def _inflation(**etat):
     return s.calculate_inflation(year=3, economic_state={**base, **etat})
 
 
+# Vague du moteur (23/11/2026) : les régimes « déflation » et « tensions » de
+# l'inflation sont retirés (arbitrage du mainteneur du 18/11/2026 ; gardes de la
+# courbe linéaire dans test_phillips_v061.py). Ce test garde désormais l'absence
+# de saut aux anciens seuils.
 @pytest.mark.parametrize('etat,cle', [
     ({'output_gap': -0.025, 'unemployment_gap': 0.03}, 'output_gap'),     # déflation (gap)
     ({'output_gap': -0.05, 'unemployment_gap': 0.01}, 'unemployment_gap'),  # déflation (chômage)
@@ -143,25 +147,40 @@ def test_hysterese_potentiel_continue_au_seuil(nom):
     assert abs(_potentiel(seuil + D) - _potentiel(seuil - D)) < 1e-9
 
 
-def test_plancher_bce_continu_et_croissant():
-    """Le plancher accommodant ne fait plus REMONTER l'inflation : la règle est
-    continue au seuil et strictement croissante sur toute la plage du moteur
-    (clip −0,3 % ; plafond 3 %) — l'ancienne marche envoyait 0,7999 % à 1,04 %."""
-    from budget_simulator.constants import BCE_PLANCHER_ACCOMMODANT
-    from budget_simulator.engine.inflation import rappel_bce
-    assert abs(rappel_bce(BCE_PLANCHER_ACCOMMODANT + D) - rappel_bce(BCE_PLANCHER_ACCOMMODANT - D)) < 1e-6
+# RE-DÉCLARÉS (vague du moteur, 23/11/2026 ; arbitrage du mainteneur du 18/11/2026 :
+# règle monétaire ``rappel_bce`` retirée, poids et seuils sans source). Les deux
+# tests suivants gardaient le PLANCHER de cette règle (continu à 0,8 %, croissant,
+# plein régime 0,7 π + 0,3 π* sous 0,5 %). Ce qui reste à garder : l'inflation de
+# l'année, sans plancher, est continue et strictement croissante en π_{t−1} sur
+# toute la plage du moteur, et sous l'ancien seuil elle suit la courbe seule.
+def _inflation_depuis(sim, precedente, output_gap=0.0):
+    sim.inflation_precedente = precedente
+    etat = {'output_gap': output_gap, 'unemployment_gap': 0.0, 'tva_impact': 0}
+    return sim.calculate_inflation(year=3, economic_state=etat)
+
+
+def test_inflation_continue_et_croissante_sans_plancher():
+    """Aucune marche à l'ancien seuil de 0,8 %, croissance stricte sur [−0,3 % ; 3 %]
+    (l'ancienne marche du plancher envoyait 0,7999 % à 1,04 %)."""
+    sim = BudgetSimulatorV45()
+    assert abs(_inflation_depuis(sim, 0.008 + D) - _inflation_depuis(sim, 0.008 - D)) < 1e-6
     xs = [-0.003 + i * 1e-5 for i in range(3301)]
-    ys = [rappel_bce(x) for x in xs]
+    ys = [_inflation_depuis(sim, x) for x in xs]
     assert all(b > a for a, b in zip(ys, ys[1:]))
 
 
-def test_plancher_bce_plateaux_identiques_au_bit():
-    from budget_simulator.constants import INFLATION_STRUCTURELLE
-    from budget_simulator.engine.inflation import rappel_bce
-    for x in (-0.003, 0.0, 0.004, 0.005):      # plein régime (≤ 0,5 %)
-        assert rappel_bce(x) == 0.70 * x + 0.30 * INFLATION_STRUCTURELLE
-    for x in (0.011, 0.0134, 0.016, 0.02):     # hors zone, jusqu'à la cible BCE
-        assert rappel_bce(x) == x
+def test_ancien_plein_regime_du_plancher_suit_la_courbe_seule():
+    """Courbe à −0,2 / 0 / 0,4 / 0,5 % (ancien plein régime du plancher, où l'inflation
+    devenait 0,7 π + 0,3 π*) : l'inflation de l'année est la courbe, au bit près de
+    la formule recalculée."""
+    from budget_simulator.constants import INFLATION_STRUCTURELLE, PHILLIPS_PENTE_MT
+    sim = BudgetSimulatorV45()
+    rho = sim.economic_coeffs['inflation_inertia']
+    for cible in (-0.002, 0.0, 0.004, 0.005):
+        gap = (cible - INFLATION_STRUCTURELLE) / PHILLIPS_PENTE_MT
+        courbe = (1 - rho) * (INFLATION_STRUCTURELLE + PHILLIPS_PENTE_MT * gap) + rho * cible
+        assert courbe == pytest.approx(cible, abs=1e-15)
+        assert _inflation_depuis(sim, cible, gap) == pytest.approx(courbe, abs=1e-15)
 
 
 # --- 2. La transition garde les deux régimes et la valeur médiane -------------
@@ -190,6 +209,9 @@ def test_demi_largeurs_declarees():
     assert REGIME_DEMI_LARGEUR_CROISSANCE == 0.005
     # ±0,3 pt sur l'inflation : la plus petite valeur ronde qui garde le plancher
     # BCE croissant avec marge (±0,2 pt : décroissant par endroits).
+    # Sans lecteur depuis le retrait de ``rappel_bce`` (vague du moteur, 23/11/2026,
+    # garde ``test_phillips_v061::test_aucun_lecteur_de_la_regle_monetaire_retiree``) :
+    # à retirer avec la constante, par le lot qui tient constants.py.
     from budget_simulator.constants import REGIME_DEMI_LARGEUR_INFLATION
     assert REGIME_DEMI_LARGEUR_INFLATION == 0.003
 
