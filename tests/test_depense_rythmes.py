@@ -1,0 +1,80 @@
+"""Rythmes hors prix des lignes, avec ruptures datées : ``budget_simulator/depense/rythmes.py``.
+
+Le calcul de la dépense de base lit le rythme de l'année CIVILE simulée (année
+des bases + indice d'année), jamais l'indice d'année seul ; le dictionnaire de
+scalaires ``spending_growth_rates`` en est dérivé (première rupture) pour ses
+lecteurs existants.
+"""
+import math
+
+import pytest
+
+from budget_simulator.depense import lignes, rythmes
+from budget_simulator.simulator import BudgetSimulatorV45
+
+
+def _facteur_apres_un_pas(sim, ligne, year):
+    sim._reset_state()
+    sim.calculate_expenditures(3000.0, 0.015, 0.015, sim.base_params['chomage_base'], year, 0.0)
+    return sim._spending_factors[ligne]
+
+
+def test_une_rupture_datee_se_lit_a_la_bonne_annee():
+    sim = BudgetSimulatorV45(periods=1)
+    sim.rythmes_depense['retraites'] = ((2026, 0.016, 'essai'), (2031, 0.009, 'essai'))
+    assert _facteur_apres_un_pas(sim, 'retraites', 1) == 1 + 0.016     # 2026
+    assert _facteur_apres_un_pas(sim, 'retraites', 5) == 1 + 0.016     # 2030
+    assert _facteur_apres_un_pas(sim, 'retraites', 6) == 1 + 0.009     # 2031
+    assert _facteur_apres_un_pas(sim, 'retraites', 10) == 1 + 0.009    # 2035
+
+
+def test_la_rupture_se_lit_a_l_annee_civile_pas_a_l_indice():
+    """Base décalée d'un an (2024) : l'indice 6 est 2030, la rupture de 2031
+    tombe à l'indice 7. Une lecture à l'indice d'année (« year >= 6 ») échoue."""
+    sim = BudgetSimulatorV45(periods=1)
+    sim.rythmes_depense['retraites'] = ((2025, 0.016, 'essai'), (2031, 0.009, 'essai'))
+    sim.annee_base = 2024
+    assert _facteur_apres_un_pas(sim, 'retraites', 6) == 1 + 0.016     # 2030
+    assert _facteur_apres_un_pas(sim, 'retraites', 7) == 1 + 0.009     # 2031
+
+
+def test_aucun_rythme_avant_la_premiere_rupture():
+    with pytest.raises(ValueError):
+        rythmes.rythme_de_l_annee(((2026, 0.01, 'essai'),), 2025)
+    assert rythmes.rythme_de_l_annee(((2026, 0.01, 's'), (2031, 0.02, 's')), 2030) == 0.01
+    assert rythmes.rythme_de_l_annee(((2026, 0.01, 's'), (2031, 0.02, 's')), 2031) == 0.02
+
+
+def test_les_scalaires_du_simulateur_sont_derives_des_rythmes():
+    sim = BudgetSimulatorV45(periods=1)
+    attendu = {ligne: r[0][1] for ligne, r in rythmes.RYTHMES_HORS_PRIX.items()}
+    assert list(sim.spending_growth_rates.items()) == list(attendu.items())
+    assert dict(sim.rythmes_depense) == dict(rythmes.RYTHMES_HORS_PRIX)
+
+
+def test_chaque_ligne_a_un_rythme_et_aucun_rythme_n_est_orphelin():
+    assert set(rythmes.RYTHMES_HORS_PRIX) <= set(lignes.BASES_LIGNES_2025)
+    assert set(lignes.BASES_LIGNES_2025) - set(rythmes.RYTHMES_HORS_PRIX) <= {'chomage'}
+    for ligne, ruptures in rythmes.RYTHMES_HORS_PRIX.items():
+        assert ruptures[0][0] == lignes.ANNEE_DES_BASES + 1, ligne
+        assert all(math.isfinite(t) and s.strip() for _a, t, s in ruptures), ligne
+
+
+@pytest.mark.parametrize('defaut', [
+    {'ligne_inconnue': ((2026, 0.0, 's'),)},
+    {'retraites': ()},
+    {'retraites': ((2027, 0.0, 's'),)},
+    {'retraites': ((2026, 0.0, 's'), (2026, 0.1, 's'))},
+    {'retraites': ((2026, float('nan'), 's'),)},
+    {'retraites': ((2026, 0.0, ' '),)},
+], ids=['ligne-inconnue', 'sans-rupture', 'premiere-annee', 'annees-non-croissantes', 'nan', 'sans-source'])
+def test_un_rythme_mal_forme_est_refuse(defaut):
+    mal = {**rythmes.RYTHMES_HORS_PRIX, **defaut}
+    with pytest.raises(ValueError):
+        rythmes._verifier(mal)
+
+
+def test_une_ligne_sans_rythme_est_refusee():
+    mal = {k: v for k, v in rythmes.RYTHMES_HORS_PRIX.items() if k != 'sante'}
+    with pytest.raises(ValueError):
+        rythmes._verifier(mal)

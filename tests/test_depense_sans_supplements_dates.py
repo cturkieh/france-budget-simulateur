@@ -17,14 +17,16 @@ un commit à part, tests/test_depense_transition_sans_regle.py).
 """
 import pytest
 
+from budget_simulator.depense import rythmes
 from budget_simulator.simulator import BudgetSimulatorV45
 
 HORS = {'chomage', 'transition_eco'}
 
 
 def rythme_de_l_annee(sim, ligne, year):
-    """Rythme hors prix que la ligne déclare pour l'année simulée ``year``."""
-    return sim.spending_growth_rates[ligne]
+    """Rythme hors prix que la ligne déclare pour l'année simulée ``year``
+    (ruptures datées, ``depense/rythmes.py``, lues à l'année civile)."""
+    return rythmes.rythme_de_l_annee(sim.rythmes_depense[ligne], sim.annee_base + year)
 
 
 def _un_pas(year):

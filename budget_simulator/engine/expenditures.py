@@ -9,9 +9,10 @@ données, jamais par sa mécanique) :
     Dépenses_t = Dépenses_{t-1} × (1 + g_vol,t) × (1 + π_idx,t)
 
 - ``g_vol,t`` : croissance en VOLUME, moyenne des taux réels par catégorie
-  (``spending_growth_rates`` + ajustements sectoriels/cycliques ; plus aucun
-  supplément daté selon l'année depuis le 19/11/2026) pondérée par les parts
-  courantes (base × facteur cumulé).
+  (rythme de l'année civile, ruptures datées de ``depense/rythmes.py``, +
+  ajustements sectoriels/cycliques ; plus aucun supplément daté selon l'année
+  depuis le 19/11/2026) pondérée par les parts courantes (base × facteur
+  cumulé).
 - ``π_idx,t`` : indexation mixte — ``INDEXATION_DEPENSES_INFLATION_PASSEE`` (~54 %)
   de la dépense suit l'inflation PASSÉE (pensions, prestations revalorisées
   sur N−1 : réalité institutionnelle française, FIPECO), le solde suit le
@@ -41,7 +42,8 @@ reparte de la base 2025 en oubliant la croissance déjà actée.
   compounding), même sémantique que l'ancien cas spécial.
 
 Lecture seule : ``self.spending_categories_base``,
-``self.spending_growth_rates``, ``self.base_params['chomage_base']``,
+``self.rythmes_depense`` (ruptures datées par ligne ; ``spending_growth_rates``
+n'est plus lu ici), ``self.annee_base``, ``self.base_params['chomage_base']``,
 ``INDEXATION_DEPENSES_INFLATION_PASSEE``. ``self.deflateur_cumule`` n'est PLUS
 consommé ici (le chaînage nominal intègre l'inflation année par année).
 
@@ -54,6 +56,7 @@ Tous attributs d'instance de ``BudgetSimulatorV45``.
 """
 from .._logging import _log_debug
 from ..constants import INDEXATION_DEPENSES_INFLATION_PASSEE
+from ..depense.rythmes import rythme_de_l_annee
 from ._regimes import au_dessus, en_dessous
 
 
@@ -117,7 +120,9 @@ class ExpendituresMixin:
                 real_growth = target_factor / self._spending_factors[category] - 1
                 self._spending_factors[category] = max(target_factor, 0.5)
             else:
-                real_growth = self.spending_growth_rates.get(category, 0)
+                # Rythme hors prix de l'année CIVILE simulée (ruptures datées,
+                # depense/rythmes.py) ; jamais de rythme par défaut.
+                real_growth = rythme_de_l_annee(self.rythmes_depense[category], self.annee_base + year)
 
                 # AJUSTEMENTS SPÉCIFIQUES PAR CATÉGORIE. Les trois suppléments
                 # datés, sans source, des retraites (+0,2 point dès l'année 5),

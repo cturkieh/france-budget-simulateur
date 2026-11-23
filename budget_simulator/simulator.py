@@ -48,6 +48,7 @@ from .engine._regimes import en_dessous, poids_expansion, poids_recession
 from .engine._param_domain import leviers_presents
 from .engine.cadre import reference_du_profil
 from .depense.lignes import BASES_LIGNES_2025
+from .depense.rythmes import copie_des_rythmes, rythmes_premiere_periode
 
 logger = logging.getLogger(__name__)
 
@@ -676,26 +677,14 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         # les années suivantes partent d'une base cohérente avec les mesures.
         self._spending_categories_base_initial = dict(self.spending_categories_base)
 
-        # Taux de croissance RÉELS par catégorie — calibrés sur littérature officielle :
-        # Cour des comptes (fév 2026), COR (juin 2025), OFCE, LPM 2024-2030, ONDAM
-        # La croissance réelle pondérée cible : +1.0 à +1.3%/an (observé +1.3% en 2025)
-        self.spending_growth_rates = {
-            'retraites': 0.016,            # v0.6.0 : mission IGF 07/2026, Tableau — dépenses retraites
-                                           # 354→401 Md€ 2026-2030 (+13 % nominal ≈ +1,6 %/an réel,
-                                           # hyp. COR : retraités +0,5 %/an, pension moyenne +0,5 %/an réel)
-            'sante': 0.020,                # ONDAM tendanciel haut, réel ~+2% (ex-0.018, re-pente tendanciel)
-            'chomage': -0.003,             # Stable, réforme assurance chômage compense
-            'dependance': 0.025,           # Baby-boomers 85+ d'ici 2030, plan autonomie
-            'minima_sociaux': 0.007,       # Indexation inflation pleine + montée prime activité (ex-0.005)
-            'masse_salariale': 0.006,      # GVT + point d'indice (réalisé > +0,3% ; ex-0.003)
-            'education_fonct': 0.005,      # Rénovation, numérique (ex-0.003)
-            'defense_equipement': 0.030,   # LPM 2024-2030 moyenne lissée (~+3%/an réel)
-            'collectivites': 0.008,        # Cour des comptes : dépense locale dynamique (ex-0.005)
-            'investissements': 0.010,      # France 2030, rythme stabilisé
-            'aides_entreprises': 0.000,    # CIR/CICE stables, pas de baisse programmée
-            'transition_eco': 0.025,       # MaPrimeRénov, croissance modérée post-montée en charge
-            'autres': 0.005                # Résiduelle alignée tendanciel (ex-0.002)
-        }
+        # Rythmes RÉELS (hors prix) par ligne, avec ruptures datées : source
+        # unique budget_simulator/depense/rythmes.py ; calculate_expenditures
+        # lit le rythme de l'année CIVILE simulée (rythmes_depense).
+        # spending_growth_rates en est DÉRIVÉ (rythme de la première rupture) pour
+        # ses lecteurs existants (indice de la masse salariale publique de base,
+        # engine/orchestrator.py) ; il n'est pas lu par la dépense de base.
+        self.rythmes_depense = copie_des_rythmes()
+        self.spending_growth_rates = rythmes_premiere_periode(self.rythmes_depense)
 
         self.public_service = {
             'effectifs': 5500000,
