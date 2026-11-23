@@ -473,15 +473,91 @@ les écrit aussi, à leur défaut, laisse les sorties identiques au bit mais fai
 
 ## Hypotheses Demographiques
 
-### Evolution des Depenses Publiques
+### Ce que la base contient : le voté, et ce qui le prolonge (vague de novembre 2026, non publiée)
 
-Le simulateur distingue trois logiques d'evolution :
+**La base, c'est quoi.** Pour chiffrer un programme, le simulateur le compare à une trajectoire « si
+rien ne change » : la base. Un programme s'applique en différence avec elle. Ce que la base contient
+décide donc de ce qu'un programme « coûte » ou « rapporte ».
 
-1. **Depenses endogenes** : Varient avec le taux de chomage (allocations)
-2. **Depenses exogenes fixes** : Taux de croissance constant (famille, logement)
-3. **Depenses demographiques** : Sensibles au vieillissement (retraites, sante, dependance)
+**La règle** (arbitrage du mainteneur du 22/11/2026) :
 
-### Calibrage sur Projections Officielles
+1. une dépense votée est gardée dans la base pour sa durée votée : cinq ans si elle est votée pour
+   cinq ans, une seule fois si elle est votée pour une seule année ;
+2. un programme qui ne dit rien d'une dépense votée la garde ; un programme qui la modifie s'applique
+   en différence avec le voté ;
+3. après la durée votée, ce qui suit est une **hypothèse du simulateur**, écrite ligne par ligne
+   ci-dessous avec sa source, ou déclarée comme limite quand il n'y en a pas.
+
+**Comment le simulateur prolonge ce qui n'est pas voté : trois familles.**
+
+| Famille | Exemples | Ce que la base suppose, hors hausse des prix |
+|---|---|---|
+| **Droits ouverts** | retraites, soins, allocations | la dépense que la loi en vigueur ouvre déjà : elle suit le nombre de bénéficiaires et les règles actuelles, d'après une prévision officielle « à droit constant » |
+| **Enveloppes** | investissements, crédits des ministères, dotations, fonctionnement | rien de plus que les prix : une enveloppe n'augmente que si on le décide |
+| **Salaires** | agents publics | l'ancienneté, qui joue automatiquement, plus les embauches et les hausses déjà décidées ; aucune hausse qui n'a pas été décidée |
+
+Toutes les lignes suivent en plus les prix (indexation mixte, § « Assemblage des dépenses » ci-dessous).
+La grille dit vers quoi la base va ; le tableau qui suit dit où elle en est, ligne par ligne, dans
+cette version du moteur : plusieurs lignes gardent encore un rythme hérité, sans source, dont le
+remplacement est décidé mais pas encore codé (« à venir »).
+
+**Ce qui a déjà changé dans la vague** (chaque point retire une règle sans source) :
+
+- **Suppléments datés retirés** (arbitrage du 19/11/2026). Jusqu'à la v0.9.1, trois lignes recevaient
+  un supplément selon l'année, sans source : retraites +0,2 point dès la cinquième année simulée,
+  santé +0,1 point de plus chaque année de la troisième à la septième, dépendance +0,3 point dès la
+  cinquième. Le rythme d'une ligne ne change plus selon l'année, sauf rupture datée et sourcée (les
+  retraites en 2031, ci-dessous).
+- **Facteur de conjoncture retiré** (arbitrage du 22/11/2026). Jusque-là, la croissance en volume de
+  chaque ligne était multipliée par 0,90 quand l'écart de production passait sous −2 % et par 1,02
+  au-dessus de +2 %. Aucune source ne le fondait : la dépense de base ne dépend plus de la conjoncture
+  (la ligne chômage, elle, suit toujours le taux de chômage).
+- **Rythmes datés** : une ligne peut changer de rythme à une année civile donnée, avec la source de
+  chaque rupture (`budget_simulator/depense/rythmes.py`) ; les retraites passent ainsi de 1,6 % à 0,9 %
+  en 2031.
+- **Composante votée** : une dépense votée en euros pour des années précises (loi de programmation,
+  contribution à l'Union européenne) peut entrer dans la base, à côté du rythme de sa ligne, sans
+  toucher à ce rythme (`budget_simulator/data/trajectoires_votees.json`). Le mécanisme est en place ;
+  la table est encore vide dans cette version (la loi militaire et la contribution européenne y
+  entrent à l'étape suivante de la vague).
+- **Effort de santé voté figé** : § Santé, « Effort voté figé ».
+
+**Le tableau des lignes, à cette étape de la vague.** Montants de 2025 en Md€ (bases de la v0.9.1, pas
+encore recalées : le nouveau découpage des lignes est à venir). Rythme = croissance par an hors prix.
+
+| Ligne | Base 2025 | Rythme hors prix | Source du rythme | Famille | État |
+|---|---|---|---|---|---|
+| Retraites | 380 | 1,6 % de 2026 à 2030, puis 0,9 % dès 2031 | Jusqu'en 2030 : mission sur la transparence des finances publiques (juillet 2026), Tableau 4 p. 13, retraites 354 → 401 Md€ courants de 2026 à 2030, rythme hors prix calculé par France Budget. Dès 2031 : COR, rapport annuel de juin 2026, Tableau 2.1 p. 70, +0,9 % par an en euros constants sur 2030-2045 (arbitrage du 19/11/2026) | droit ouvert | codé |
+| Santé | 250 | 1,9 % | Calcul de France Budget, écrit nulle part (arbitrage du 20/11/2026) : même Tableau 4 de la mission, Ondam 273 → 313 Md€ de 2026 à 2030, soit environ 3,5 % par an prix compris, moins environ 1,6 % de prix (hypothèses de la mission) | droit ouvert | codé |
+| Chômage | 40 | aucun : la ligne suit le taux de chômage | — | droit ouvert | codé |
+| Dépendance | 35 | 2,1 % | Calcul de France Budget (arbitrage du 21/11/2026) : HCSP, « Finances publiques à l'horizon 2050 », document de travail n° 2026-01, p. 48, aide à l'autonomie des personnes âgées 32,1 Md€ (2025) → 54,2 Md€ de 2025 (2050), « augmentation de 69 %, hors inflation » | droit ouvert | codé |
+| Aides sociales (minima, famille, logement) | 90 | 0,7 % | Valeur héritée, gardée (arbitrage du 23/11/2026) ; aucune source ne la donne telle quelle | droit ouvert | limite |
+| Masse salariale | 490 | 0,6 % | Valeur héritée, sans source (« GVT + point d'indice ») ; 0,3 % décidé le 22/11/2026 | salaires | à venir |
+| Éducation hors salaires | 25 | 0,5 % | Valeur héritée, sans source ; 0 % décidé le 22/11/2026 | enveloppe | à venir |
+| Défense (équipement) | 25 | 3,0 % | Valeur héritée (« LPM 2024-2030 lissée ») ; décidé le 22/11/2026 : la base suit la loi de programmation militaire n° 2026-791 jusqu'en 2030, rythme 0 % hors de la loi | voté | à venir |
+| Dotations aux collectivités | 120 | 0,8 % (au moins 0,1 % dès la cinquième année) | Valeur héritée (« Cour des comptes », non relue) ; ligne appelée à disparaître du nouveau découpage | enveloppe | à venir |
+| Investissements | 60 | 1,0 % | Valeur héritée (« France 2030 »), sans source ; 0 % décidé le 22/11/2026 | enveloppe | à venir |
+| Aides aux entreprises | 35 | 0 % | Valeur héritée ; déjà conforme à la règle des enveloppes | enveloppe | conforme |
+| Transition écologique | 15 | 2,5 %, multiplié par 1,5 les cinq premières années et par 0,5 ensuite | Valeur et règle héritées, sans source ; 0 % et retrait de la règle décidés le 22/11/2026 | enveloppe | à venir |
+| Autres | 84,3 (calculé : dépense primaire moins les autres lignes) | 0,5 % | Valeur héritée, sans source ; 0 % hors contribution européenne décidé le 23/11/2026 ; la contribution à l'Union européenne (22,983 Md€ en 2025, Eurostat) y est déclarée comme partie nommée | enveloppe | à venir |
+
+**Limites de ces rythmes** (déclarées) :
+
+- Retraites : le 0,9 % est la moyenne que le COR publie pour 2030-2045, pas un rythme propre à
+  2031-2035. La mission, elle, se contredit : son tableau donne environ 1,4 à 1,6 % hors prix sur 2026-2030,
+  alors que ses hypothèses écrites (retraités +0,5 % par an, pension moyenne +0,5 %) en donneraient
+  environ 1 %.
+- Santé : 1,9 % est une soustraction de France Budget, qu'aucun document n'écrit ; les autres sources
+  lues donnent des rythmes de 1,0 % à 2,7 % selon le périmètre et le scénario (Cour des comptes et
+  direction de la sécurité sociale, Cnam, HCFP, HCSP).
+- Dépendance : 2,1 % est une moyenne 2025-2050, alors que le nombre de bénéficiaires accélère jusqu'au
+  début des années 2030 ; la source porte sur les personnes âgées seules, alors que la ligne du moteur
+  compte aussi l'allocation aux adultes handicapés (AAH).
+- Une loi de programmation n'oblige pas les budgets annuels : la base suppose qu'elle est respectée.
+- Le plafond (60 % du PIB) et le plancher (45 %) de la dépense de base portent sur la dépense entière,
+  composante votée comprise ; ils ne mordent sur aucun des dix scénarios publiés.
+
+### Calibrage sur Projections Officielles (historique, v3.0)
 
 | Organisme | Domaine | Projection 2025-2035 |
 |-----------|---------|----------------------|
@@ -491,7 +567,7 @@ Le simulateur distingue trois logiques d'evolution :
 
 **Sources** : COR juin 2025, DREES Comptes sante 2024, INSEE 2024
 
-### Taux de Croissance Reels des Depenses (v3.0)
+### Taux de Croissance Reels des Depenses (historique, v3.0 : remplacé par le tableau ci-dessus)
 
 | Categorie | Taux reel | Source |
 |-----------|-----------|--------|
@@ -563,10 +639,42 @@ Depuis la refonte « assemblage temporel » (juin 2026), les taux par categorie 
 Depenses(t) = Depenses(t-1) x (1 + g_vol) x (1 + pi_idx)
 ```
 
-- `g_vol` : croissance en VOLUME — moyenne des taux reels par categorie (+ ajustements demographiques, sectoriels et cycliques), ponderee par les parts courantes de chaque categorie
-- `pi_idx` : indexation mixte des prix — **54%** de la depense suit l'inflation **PASSEE** (pensions et prestations revalorisees sur l'inflation N-1, realite institutionnelle francaise, FIPECO ; constante `INDEXATION_DEPENSES_INFLATION_PASSEE`), **46%** suit le deflateur **contemporain**
+- `g_vol` : croissance en VOLUME — moyenne des taux reels par categorie (rythme de l'année civile, plus deux règles propres encore en place : la transition écologique et le minimum des collectivités ; depuis la vague de novembre 2026, plus de supplément daté ni de facteur de conjoncture), ponderee par les parts courantes de chaque categorie, plus les composantes votées
+- `pi_idx` : indexation mixte des prix — **54%** de la depense suit l'inflation **PASSEE** (pensions et prestations revalorisees sur l'inflation N-1 ; constante `INDEXATION_DEPENSES_INFLATION_PASSEE`), **46%** suit le deflateur **contemporain**. Le partage 54 / 46 est une **calibration** : la fiche FIPECO longtemps citée ici (« L'impact de l'inflation sur le déficit public », 08/04/2026, § B.1) compte environ 500 Md€ de prestations sociales indexées, de droit ou de fait, soit environ 30 % de la dépense primaire, et ne le fonde donc pas (citation retirée comme fondement, arbitrage du mainteneur du 21/11/2026). Voir « Salaires publics et prix » ci-dessous
 
 Le chainage sur le niveau de l'annee precedente supprime PAR CONSTRUCTION l'ancien regime special 2026 (« bridging year » a formule fermee + taux d'amorcage exogene, dont le niveau etait jete au passage a l'annee 2). C'est la pratique institutionnelle standard (CBO/OBR/DG Tresor) : l'annee 1 se distingue par ses donnees, jamais par sa mecanique. Resultat statu quo : croissance reelle des depenses primaires entre **+0,8% et +1,4% CHAQUE annee** (tendanciel officiel +1,0-1,2%/an), verifie par `tests/test_baseline_properties.py`.
+
+### Salaires publics et prix (arbitrage du mainteneur du 21/11/2026 : équation inchangée)
+
+**Ce que fait le moteur.** Les 46 % de la dépense qui suivent les prix de l'année même comprennent les
+salaires des agents publics. Le moteur suppose donc que l'État maintient le pouvoir d'achat de ses
+agents, en un an environ, sans qu'une décision soit écrite.
+
+**Ce que dit le droit.** Aucun texte n'indexe la valeur du point d'indice, ni les primes, sur les prix :
+chaque hausse passe par une décision (un décret, par exemple le décret n° 2023-519 du 28 juin 2023, +1,5 %
+au 1er juillet 2023). Le seul lien automatique est l'indemnité différentielle, qui remonte au niveau du
+SMIC (lui-même indexé par la loi) le traitement d'un agent qui passerait en dessous. La garantie
+individuelle du pouvoir d'achat (GIPA) n'existe que les années où un décret l'ouvre ; elle n'a pas été
+reconduite en 2024 (Insee Première n° 2100, mai 2026).
+
+**Ce qui a été observé.** Sur longue période, le salaire net moyen d'un agent de la fonction publique de
+l'État a suivi les prix : −0,4 % en euros constants de 2010 à 2024 (séries de l'Insee, calcul de France
+Budget). Après deux années de baisse en euros constants (−2,2 % en 2022, −0,4 % en 2023), il a remonté de
+2,6 % en 2024 (Insee Première n° 2100) : le retard pris en 2022-2023 a été rattrapé en deux ans environ,
+par des décisions (point, primes, mesures par métier) et par l'ancienneté, pas par un texte.
+
+**Comment un programme exprime un gel ou une hausse.** Par le curseur du point d'indice
+(`fonction_publique.point_indice`, de −2 % à +5 % au registre), qui admet depuis la vague de novembre
+2026 un calendrier (§ « Calendrier du point d'indice » du cadre temporel). Une hausse ou un gel écrit par
+un programme s'ajoute à ce que la base suppose déjà.
+
+**Limite déclarée.** Le moteur fait suivre les prix aux salaires publics environ un an plus tôt que ce
+qui a été observé en 2022-2024, et le fait automatiquement, là où la réalité passe par des décisions.
+L'effet, mesuré au banc du 20/11/2026 sur un moteur antérieur, est petit et son signe change selon les
+programmes ; aucun coefficient publié ne permettrait de faire mieux sans ajouter une convention. Les
+trois valeurs de la masse salariale publique que le moteur emploie (490 Md€ pour la ligne de dépense,
+370 Md€ de rémunérations de l'Insee, 330 Md€ pour le curseur du point d'indice) ne sont pas encore
+réconciliées : limite, en cours dans la vague (nouveau découpage des lignes).
 
 ---
 
