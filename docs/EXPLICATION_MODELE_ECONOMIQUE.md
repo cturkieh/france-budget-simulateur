@@ -62,19 +62,24 @@ L'ancien ordre calculait les flux avec la croissance et l'inflation de l'annee p
 
 **Formule generale :**
 ```
-Growth = Potentiel + Debt Drag + Multiplicateur fiscal + Effets second ordre
+Growth = Potentiel + Multiplicateur fiscal + Rappel vers le potentiel + Effets second ordre
 ```
 
 **Composantes :**
 
-- **Potentiel** : 1,0% par an (capacite productive de l'economie, peut atteindre 1,2% avec investissement soutenu)
-- **Debt drag** : Frein cause par l'endettement eleve
-  - Formule : -0,005 x (Dette/PIB - 0,90)
-  - Exemple : Si dette = 115% PIB -> Drag = -0,005 x 0,25 = -0,125%
-  - Source : Compromis entre Reinhart-Rogoff (-0,008) et Herndon et al. 2014 (-0,003)
+- **Potentiel** : capacité productive de l'économie. Le moteur suit la prévision du Gouvernement, reprise et
+  jugée plausible par la mission IGF de juillet 2026 : **tendanciel de 1,1 % en 2026** (la source ne dit rien
+  de 2026, le moteur garde le tendanciel d'entrée), **1,2 % en 2027 et 2028**, puis **1,0 % à partir de 2029**,
+  prolongé ensuite comme le fait la mission (arbitrage du mainteneur du 23/11/2026). L'investissement productif
+  peut l'augmenter (§ « Croissance Potentielle Supply-Side »).
+- **Dette et croissance : aucun lien direct** (arbitrage du mainteneur du 23/11/2026). Jusque-là, une « traînée
+  de dette » retirait 0,005 point de croissance par point de dette au-delà de 90 % du PIB. Elle est retirée :
+  les études ne donnent pas de coefficient établi (la méta-analyse de Heimberger, 2023, ne peut pas exclure un
+  effet nul une fois corrigé le biais de publication). La dette pèse par la prime de taux et la charge
+  d'intérêts. Limite : si la dette freine vraiment la croissance, le moteur avantage, dans la mesure de cet
+  effet, les programmes qui la font monter.
 
 **Influences SUR la croissance :**
-- Dette haute -> Croissance basse (via debt drag)
 - Chomage haut -> Croissance basse (main d'oeuvre inactive)
 - Rigueur budgetaire -> Croissance basse (multiplicateur fiscal)
 - (Cicatrice d'austerite au-dela de 3 % du PIB : RETIREE au lot 1, 15/11/2026 — voir « Mecanismes de second ordre »)
@@ -425,22 +430,22 @@ atteint, lui, n'en dépend pas.
 
 ## Boucles de Retroaction
 
-### Boucle 1 : Spirale Dette-Croissance (NEGATIVE)
+### Boucle 1 : Spirale Dette-Taux (NÉGATIVE)
 
 ```
 Dette/PIB en hausse
-  -> Debt drag en hausse
-  -> Croissance en baisse
-  -> PIB nominal en baisse
-  -> Recettes en baisse
-  -> Deficit en hausse
+  -> Prime de taux en hausse (taux des emprunts nouveaux)
+  -> Charge d'intérêts en hausse
+  -> Déficit en hausse
   -> Dette en hausse
-  -> Repetition...
+  -> Répétition...
 ```
 
-**Effet** : La dette elevee s'auto-entretient
-**Calibration** : -0,005 pt de croissance par point de dette au-dessus de 90%
-**Source** : Compromis Reinhart-Rogoff / Herndon et al. 2014
+**Effet** : la dette élevée s'auto-entretient par les intérêts (effet « boule de neige »)
+**Calibration** : écart de taux selon la dette (2 à 8 pb par point de dette selon le niveau) et prime d'effort de
+20 pb par point de PIB, remise plafonnée à 40 pb (mission IGF, encadré 4) ; détail : METHODOLOGIE, § Taux d'Intérêt
+**Ce qui n'y est plus** : la dette ne freine plus directement la croissance (traînée de dette retirée le
+23/11/2026, faute de coefficient établi dans les études)
 
 ---
 
@@ -517,8 +522,8 @@ résidente (contribution au budget de l'Union, aide extérieure) ne passe pas pa
 multiplicateur intérieur est nul. Le moteur n'enregistre donc aucune impulsion pour le curseur
 `transferts_etranger` (`MESURES_HORS_DEMANDE_INTERIEURE`). Les deux autres effets de demande qui
 lisaient l'effort budgétaire (terme d'inflation, cicatrice d'austérité) sont retirés au lot 1, et l'effort
-intérieur, net de ce flux, avec eux. Le flux garde ses effets de financement : solde, dette, traînée de dette sur la croissance,
-prime de taux (l'éviction d'une hausse est retirée au lot 1).
+intérieur, net de ce flux, avec eux. Le flux garde ses effets de financement : solde, dette, prime de taux
+(l'éviction d'une hausse est retirée au lot 1, la traînée de dette sur la croissance le 23/11/2026).
 
 **Prestations en montant (v0.8.0).** Le curseur `prestations_menages` prend le multiplicateur des
 transferts sociaux dans les deux sens, comme les règles d'indexation, l'assurance chômage et les
@@ -632,8 +637,8 @@ Depuis le lot 6 (decision du mainteneur), ce profil suit l'estimation publiee du
 
 | Contexte | Coefficient | Condition |
 |----------|-------------|-----------|
-| Recession | x1,15 | Output gap < -2% ou chomage gap > 2% |
-| Expansion | x0,85 | Output gap > 2% et chomage gap < -1% |
+| ~~Récession~~ | ~~x1,15~~ | Retiré le 23/11/2026 (arbitrage du mainteneur), avec l'expansion : voir ci-dessous |
+| ~~Expansion~~ | ~~x0,85~~ | Retiré le 23/11/2026 |
 | Dette elevee | x0,95 | Ratio > 110% — calibration prudente du moteur, pas une valeur citee (voir ci-dessous) |
 | ~~Confiance~~ | ~~/1,10~~ | Retire en v0.6.7 : absorbe par la calibration sur l'effet a 4 ans et contredit par la table par famille (METHODOLOGIE § Multiplicateurs) |
 | ZLB | x1,30 | Taux < 2% et output gap < -2% |
@@ -649,9 +654,17 @@ de long terme nul ou negatif en position faible), d'ou le qualificatif de calibr
 (lot 1, 15/11/2026)** : dans tout le domaine publie (dix scenarios, deux modes, banc de calibrage), la dette
 lue depasse 110 % a chaque appel ; le facteur s'applique donc partout et il est absorbe par la calibration
 des coefficients, calee a 4 ans facteur compris. Il ne differencie aucun scenario publie : aucune reduction
-des multiplicateurs liee au niveau de dette n'est modelisee dans ce domaine, ou la dette agit par la trainee
-sur le potentiel et par la prime de taux. Il reste une marche a 110 %, inerte dans ce domaine (dette de
+des multiplicateurs liee au niveau de dette n'est modelisee dans ce domaine, ou la dette agit par la prime de
+taux et la charge d'intérêts (plus par la croissance depuis le retrait de la traînée de dette, le 23/11/2026). Il reste une marche a 110 %, inerte dans ce domaine (dette de
 modele declaree, gardee par un test qui rougit le jour ou un scenario publie lit une dette sous le seuil).
+
+**Multiplicateurs sans conjoncture (arbitrage du mainteneur du 23/11/2026).** Jusque-là, les multiplicateurs étaient
+majorés de 15 % en récession et réduits de 15 % en expansion. Une même mesure a désormais le même effet sur l'activité
+en haut et en bas du cycle. La littérature est partagée : Auerbach & Gorodnichenko (2012) trouvent de grands écarts
+entre récession et expansion, Ramey & Zubairy (2018) n'en trouvent pas ; les deux portent sur la dépense publique
+américaine, et aucune ne donne de facteur commun à tous les instruments. Limite déclarée, symétrique : si les
+multiplicateurs sont plus forts en récession, le moteur sous-estime l'effet d'une consolidation comme celui d'une
+relance faite en bas de cycle.
 
 ### Mecanismes Supprimes (v3.0)
 
@@ -693,7 +706,7 @@ Les mecanismes suivants ont ete retires car sans base empirique suffisante :
 
 **Ce qu'il faisait jusqu'a v0.8.1** : quand le budget de l'annee precedente etait une relance nette et que la dette depassait 100 % du PIB, la croissance perdait de 0,002 (relance 100 % investissement productif) a 0,008 (sans investissement productif) point par point de PIB de relance. Aucun effet pour une consolidation. Coefficients sans source publiee.
 
-**Pourquoi il est retire** : arbitrage du mainteneur du 21/10/2026 (« option C »), applique au lot 1. Les etudes lues (Huidrom et al. 2020, Ilzetzki et al. 2013, Nickel & Tudyka 2014) trouvent un multiplicateur plus faible quand la dette est haute, avec des modeles lineaires dans le signe du choc ; aucune etude lue ne reserve l'effet aux relances. Le moteur garde la reduction symetrique de 5 % des multiplicateurs au-dela de 110 % de dette ; mais comme la dette depasse ce seuil dans tout le domaine publie, cette reduction est absorbee par la calibration et ne differencie aucun scenario : la dette agit par la prime de taux et la trainee sur le potentiel. Couper ou augmenter les transferts d'un point de PIB a desormais le meme effet, a 0,1 % pres (4 % d'ecart avant). Detail : METHODOLOGIE, « Mecanismes de second ordre ».
+**Pourquoi il est retire** : arbitrage du mainteneur du 21/10/2026 (« option C »), applique au lot 1. Les etudes lues (Huidrom et al. 2020, Ilzetzki et al. 2013, Nickel & Tudyka 2014) trouvent un multiplicateur plus faible quand la dette est haute, avec des modeles lineaires dans le signe du choc ; aucune etude lue ne reserve l'effet aux relances. Le moteur garde la reduction symetrique de 5 % des multiplicateurs au-dela de 110 % de dette ; mais comme la dette depasse ce seuil dans tout le domaine publie, cette reduction est absorbee par la calibration et ne differencie aucun scenario : la dette agit par la prime de taux (la traînée sur le potentiel est retirée depuis le 23/11/2026). Couper ou augmenter les transferts d'un point de PIB a desormais le meme effet, a 0,1 % pres (4 % d'ecart avant). Detail : METHODOLOGIE, « Mecanismes de second ordre ».
 
 ---
 
@@ -811,7 +824,7 @@ Si r < g : Dette stabilisable meme avec deficit primaire
 **Hypotheses modele (v4.0) :**
 - Taux implicite dette : ~2,0 % a l'amorce 2026 (taux moyen pondere du stock, recale v0.6.0 sur le taux apparent 2,2 % toutes APU de la mission IGF 07/2026), remontant vers ~3,1 % en 2030 au fil du refinancement au taux marginal de marche (~3,47 %, AFT)
 - Croissance nominale : ~2,0-2,1% (~1% reel + ~1,1% inflation statu quo effective)
-- **r - g ~ -0,2%** en debut de periode -> marge tres faible ; devient POSITIF en fin d'horizon quand la croissance s'erode (debt drag) : dynamique boule de neige
+- **r - g ~ -0,2%** en debut de periode -> marge tres faible ; devient POSITIF en fin d'horizon quand le taux apparent remonte et que la croissance potentielle passe de 1,2 % à 1,0 % (à partir de 2029) : dynamique boule de neige
 
 ---
 
@@ -833,7 +846,7 @@ Si r < g : Dette stabilisable meme avec deficit primaire
 Endettement Etat en hausse -> Taux marche en hausse -> Investissement prive en baisse
 ```
 
-**Calibration** : jusqu'a v0.8.1, modelise via le crowding-out differencie, retire au lot 1 (15/11/2026). Le canal des taux passe par la prime d'effort sur le taux de la dette ; la dette agit aussi par la trainee sur le potentiel. La reduction de 5 % des multiplicateurs au-dela de 110 % du PIB est absorbee par la calibration dans le domaine publie (dette toujours au-dessus du seuil) : elle n'y differencie aucun scenario.
+**Calibration** : jusqu'a v0.8.1, modelise via le crowding-out differencie, retire au lot 1 (15/11/2026). Le canal des taux passe par la prime d'effort sur le taux de la dette ; la dette n'agit plus sur la croissance (traînée sur le potentiel retirée le 23/11/2026, faute de coefficient établi). La reduction de 5 % des multiplicateurs au-dela de 110 % du PIB est absorbee par la calibration dans le domaine publie (dette toujours au-dessus du seuil) : elle n'y differencie aucun scenario.
 
 ---
 
@@ -868,7 +881,7 @@ re-mesures le 08/11/2026 (v0.7.2 : dette de depart recalee a 115,7 %).
 **Analyse :**
 - La dette monte a 151,32% d'ici 2035 sans aucune mesure (129,23% des 2030 — HCFP : >125% sans ajustement)
 - Le deficit se creuse sous l'effet des depenses (vieillissement, defense, sante) et de la boule de neige des interets
-- La croissance s'erode lentement via le debt drag
+- La croissance suit le potentiel (la traînée de dette qui l'érodait dans ce tableau de 08/2026 est retirée depuis le 23/11/2026)
 - L'inflation effective reste sous le point fixe 1,6% (output gap negatif)
 - Avant la v4.0, la meme baseline affichait ~132% de dette en 2035 : l'ecart venait d'un « assainissement implicite gratuit » (~24 Md EUR/an) cree par l'ancienne mecanique d'assemblage, pas d'hypotheses economiques
 
@@ -887,7 +900,7 @@ re-mesures le 08/11/2026 (v0.7.2 : dette de depart recalee a 115,7 %).
 - Deficit/PIB passe de 5% a ~3,5%
 
 **Impact sur trajectoire :**
-- Debt drag reduit (trajectoire de dette tres en-dessous du statu quo NU, 151,32% en 2035)
+- Trajectoire de dette très en dessous du statu quo NU (151,32 % en 2035 dans ce tableau de 08/2026), donc charge d'intérêts et prime de taux plus basses ; jusqu'au 23/11/2026, la « traînée de dette », retirée depuis, ajoutait un gain de croissance
 - Croissance maintenue a ~1,0%
 - PA legerement inferieur au statu quo a court terme (effort budgetaire), ecart resorbe ensuite
 
@@ -945,15 +958,15 @@ Avec une dette a 115,7% du PIB, la France fait face a un trilemme impossible :
 
 ### Points Cles du Modele v4.0
 
-1. **Debt drag** : -0,005 pt par % au-dessus de 90% (compromis Reinhart-Rogoff / Herndon)
+1. **Dette et croissance** : aucun lien direct depuis le 23/11/2026 (la « traînée de dette », −0,005 point par point de dette au-delà de 90 %, est retirée faute de coefficient établi) ; la dette pèse par la prime de taux et la charge d'intérêts
 2. **Multiplicateurs per-measure** : Weighted blend par mesure, pas de multiplicateur global
 3. **DECAY_PROFILE differencie** : 3 profils — TAXES (somme 2,00), TRANSFERS (somme 1,77), INVEST (somme 1,67, cale sur le tableau du FMI depuis le lot 6 ; jusque-la somme 1,98, pic decale Y2). Melange pondere par composition des mesures
 4. **Cicatrice austerite** : RETIREE au lot 1 (15/11/2026) — sans source pour son seuil de 3 % ni pour son sens unique
-5. **Crowding-out differencie** : RETIRE au lot 1 (15/11/2026, option C du 21/10/2026) — sans source et a sens unique ; la dette agit par la prime de taux et la trainee sur le potentiel (la reduction de 5 % des multiplicateurs au-dela de 110 % est absorbee par la calibration dans le domaine publie)
-6. **Supply-side dynamique** : Croissance potentielle augmentee par canal (v0.8.0 : recherche +0,032 pt/Md€, transition +0,005 pt, renovation 0, education +0,0025 pt — elasticites sourcees divisees par les stocks), delais et depreciation differencies, saturation douce vers le plafond ±0,20 pt ; lot 2 : recherche en forme stock logarithmique, effet l'annee qui suit la depense, hors du plafond
+5. **Crowding-out differencie** : RETIRE au lot 1 (15/11/2026, option C du 21/10/2026) — sans source et a sens unique ; la dette agit par la prime de taux (la reduction de 5 % des multiplicateurs au-dela de 110 % est absorbee par la calibration dans le domaine publie) ; multiplicateurs sans facteur de conjoncture depuis le 23/11/2026
+6. **Supply-side dynamique** : Croissance potentielle augmentee par canal (v0.8.0 : transition +0,005 pt, renovation 0, education +0,0025 pt — elasticites sourcees divisees par les stocks), delais et depreciation differencies, saturation douce vers le plafond ±0,20 pt ; lot 2 : recherche en forme stock logarithmique, hors du plafond ; vague de novembre 2026 : réserve et usure de l'Insee (133,81 Md€, 20 %), réserve de référence qui suit le PIB, productivité 6,5 ans après la dépense, loi de programmation de la recherche dans la base
 7. **Retour fiscal transition** : RETIRE au lot 2 (16/11/2026) — double compte avec l'elasticite des recettes au PIB, references sans ce chiffre
 8. **Contraintes europeennes** : Deficit < 3%, dette < 60%
-9. **Assemblage temporel (v4.0)** : recurrences chainees uniques des l'annee 1 (depenses : g_vol + indexation mixte 54/46 ; recettes : elasticite 1,0 au PIB nominal contemporain), boucle annuelle macro -> PIB -> chomage -> flux -> mesures, Phillips en point fixe avec garde-fou BCE a 2,0%
+9. **Assemblage temporel (v4.0)** : recurrences chainees uniques des l'annee 1 (depenses : g_vol + indexation mixte 54/46 ; recettes : elasticite 1,0 au PIB nominal contemporain), boucle annuelle macro -> PIB -> chomage -> flux -> mesures, Phillips en point fixe (le garde-fou BCE a 2,0 % de la v4.0 est retiré par la vague de novembre 2026)
 10. **Phillips ancree (v4.1)** : `(1-rho) x (pi* + 0,33 x gap) + rho x pi(t-1)`, point fixe 1,6% cale sur le deflateur du PIB, gap initial de +0,2% (avis HCFP-2026-5, tableau 17)
 11. **Inégalités** : une seule règle, coefficient × milliards d'euros, coefficients tirés de l'INSEE et bornés par l'arithmétique ; base 0,302 (INSEE, 2024) ; ce qui sort du revenu disponible ne compte pas
 
@@ -965,7 +978,7 @@ Le simulateur a ete calibre avec l'assistance d'un agent economiste expert. Les 
 - Deficit 2026 : -5,63% PIB en statu quo NU ; **-5,56% pour le scenario de reference** « Budget 2026 vote, reajuste sur l'execution 2026 », qui est ce que le site sert (loi votee : -5,0%)
 - Dette 2030 : 132,02% PIB en statu quo NU comme pour le scenario de reference (HCFP : >125% sans ajustement)
 - Dette 2035 : 154,19% PIB en statu quo NU ; 153,42% pour le scenario de reference, desormais en dessous du statu quo (il etait au-dessus avant la vague du moteur de novembre 2026). Deficit 2035 : -8,71% / -8,47%
-- Croissance potentielle : 1,1% de potentiel TOTAL (sentier de la mission IGF 07/2026), soit un tendanciel de 1,2285 % net de la traînee de la dette heritee (v0.6.7) ; extensible avec investissement soutenu
+- Croissance potentielle : tendanciel de 1,1 % en 2026, 1,2 % en 2027 et 2028, 1,0 % à partir de 2029 (prévision du Gouvernement reprise par la mission IGF 07/2026, prolongée comme elle) ; potentiel total du statu quo = tendanciel ; extensible avec investissement soutenu
 - Chomage NAIRU : ~7,5%
 - Inflation : point fixe 1,6% (`INFLATION_STRUCTURELLE`, deflateur du PIB), pente de moyen terme 0,33 (`PHILLIPS_PENTE_MT`), gap initial de +0,2% (`OUTPUT_GAP_INITIAL`), effective statu quo ~1,5-1,6% (ecart de production legerement positif ; ~1,2-1,5 % avant la vague de novembre 2026) ; cible BCE 2,0% : plus lue par le moteur (garde-fou de surchauffe retire par la vague de novembre 2026)
 

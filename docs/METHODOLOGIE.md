@@ -75,9 +75,9 @@ Ce document detaille les **hypotheses economiques** et les **mecanismes de calcu
   d'indemnisation, monotonie fraude sociale, cout perenne du non-recours ASU, graine 2025
   aux comptes definitifs INSEE et inertie d'inflation ramenee au milieu de sa fourchette).
   Re-mesures le 07/10/2026 (v0.6.7 : moteur sans tirage aleatoire, cf. « Stochasticite », et
-  tendanciel du potentiel re-ancre a 1,228 %, cf. « Calibration Baseline Validee »).
+  tendanciel du potentiel re-ancre sur la traînée de dette, retirée depuis le 23/11/2026).
   Re-mesures le 08/11/2026 (v0.7.2 : dette de depart fin 2025 recalee de 115,6 a 115,7 %,
-  Insee Premiere n° 2106, mai 2026 ; tendanciel derive 1,2285 %), et scenario de reference
+  Insee Premiere n° 2106, mai 2026), et scenario de reference
   reencode sur le droit reajuste (« Budget 2026 vote, reajuste sur l'execution 2026 » : defense 58, franchises 120 %,
   surtaxe IS 6,8).
   Re-mesures le 12/11/2026 (release de parametres P, moteur v0.8.1) : le scenario de reference porte
@@ -2413,14 +2413,16 @@ assiette.
   le multiplicateur fiscal, quelle que soit l'origine de ses bénéfices : le moteur ne modélise
   l'incidence finale d'aucun impôt sur les sociétés.
 - **Ce qui reste** : le montant compte dans le solde, la dette et l'effort budgétaire total. Une
-  coupe réduit la dette et donc la traînée de dette sur la croissance (seul canal mesuré l'année
-  suivante, vérifié par test, pour une coupe comme pour une hausse depuis le retrait de l'éviction
-  au lot 1) ; l'effort total nourrit la prime de taux : effet de financement et non de demande.
+  coupe réduit la dette ; elle ne change pas la croissance de l'année suivante, puisque le moteur ne
+  relie plus directement la dette à la croissance (traînée de dette retirée le 23/11/2026, § Inflation
+  et Courbe de Phillips, « Dette et croissance ») ; l'effort total nourrit la prime de taux : effet de
+  financement et non de demande.
 - **Hors des deux autres effets de demande** : le terme d'inflation lié à l'effort budgétaire et
   la cicatrice d'austérité (effort au-delà de 3 % du PIB) lisaient l'effort INTÉRIEUR, net de ce
   flux (inflation de l'année suivante inchangée, vérifié par test). Depuis le lot 1 (15/11/2026),
-  les deux sont retirés, l'effort intérieur avec eux : le flux ne change la croissance de l'année
-  suivante que par la traînée de dette, y compris sur une consolidation sévère (vérifié par test). **Corrigé avant
+  les deux sont retirés, l'effort intérieur avec eux ; depuis le retrait de la traînée de dette
+  (23/11/2026), le flux ne change plus du tout la croissance de l'année suivante, y compris sur une
+  consolidation sévère. **Corrigé avant
   publication** (revue adverse de la release) : la première version les laissait lire l'effort
   total ; une coupe de 32 Md€ baissait l'inflation de 0,12 point l'année suivante, et sur un
   programme déjà au-delà de 3 % d'effort, la coupe déclenchait la cicatrice.
@@ -2818,7 +2820,7 @@ effet(t) = Σ_levier Σ_flux Σ_âge  −k(flux, sens) × Δe(t − âge) × pro
 Δe(t)    = e(t) − e(t−1),  e = flux du levier / PIB nominal de son année   (e > 0 = consolidation)
 ```
 
-Chaque flux d'un levier est multiplié séparément : ses recettes au canal fiscal, ses dépenses au canal investissement (éducation, recherche, transition écologique) ou transferts/générique, et, depuis le lot 5b, la part de sa dépense émise au canal ménages des rémunérations publiques (point d'indice, revalorisation des enseignants en place) au traitement des transferts, et, depuis le lot 5c, la moitié d'une variation de dotation aux collectivités au flux de l'investissement local. Le sens (consolidation ou expansion) est celui du NIVEAU du flux par rapport au statu quo, pas celui de sa variation : retirer une hausse d'impôts porte le multiplicateur d'une hausse, donc la somme des effets d'IMPULSION d'une mesure retirée revient exactement à zéro et ce cumul ne dépend que du niveau atteint (un flux qui change de signe dans l'année est scindé en zéro). **Ce n'est pas le niveau du PIB** (texte corrigé en v0.6.7, lot 3b ; l'équation est inchangée) : le rappel vers le potentiel « rembourse » pendant la mesure l'écart qu'elle ouvre, et au retrait le PIB passe SOUS la référence avant d'y revenir lentement — une relance temporaire de +1 % du PIB de transferts pendant 4 ans porte le PIB à +0,8 % au pic, puis à −0,46 % en 2033-2034 et encore −0,35 % en 2039, dont environ 0,2 pt de traînée de la dette accumulée (−0,15 % sans elle). Une mesure temporaire n'est donc pas neutre en niveau une fois retirée : elle se paie en partie après coup. Exceptions : le SMIC et la fraude fiscale ont un coefficient calibré sur leur effet NET, appliqué à leur solde (`FiscalMultipliers.MESURES_MULTIPLICATEUR_NET`). L'impulsion du budget de l'année agit dès cette année : `e(t)` est l'effort du budget de t, évalué hors de son effet propre (lot 6 ; jusque-là, l'impulsion était lue dans les impacts de t−1, avec un an de retard : § « Calendrier de l'impulsion »).
+Chaque flux d'un levier est multiplié séparément : ses recettes au canal fiscal, ses dépenses au canal investissement (éducation, recherche, transition écologique) ou transferts/générique, et, depuis le lot 5b, la part de sa dépense émise au canal ménages des rémunérations publiques (point d'indice, revalorisation des enseignants en place) au traitement des transferts, et, depuis le lot 5c, la moitié d'une variation de dotation aux collectivités au flux de l'investissement local. Le sens (consolidation ou expansion) est celui du NIVEAU du flux par rapport au statu quo, pas celui de sa variation : retirer une hausse d'impôts porte le multiplicateur d'une hausse, donc la somme des effets d'IMPULSION d'une mesure retirée revient exactement à zéro et ce cumul ne dépend que du niveau atteint (un flux qui change de signe dans l'année est scindé en zéro). **Ce n'est pas le niveau du PIB** (texte corrigé en v0.6.7, lot 3b ; l'équation est inchangée) : le rappel vers le potentiel « rembourse » pendant la mesure l'écart qu'elle ouvre, et au retrait le PIB passe SOUS la référence avant d'y revenir lentement — une relance temporaire de +1 % du PIB de transferts pendant 4 ans porte le PIB à +0,8 % au pic, puis à −0,46 % en 2033-2034 et encore −0,35 % en 2039 (mesure de la v0.6.7, dont environ 0,2 pt venait de la traînée de dette, retirée depuis le 23/11/2026 : −0,15 % sans elle). Une mesure temporaire n'est donc pas neutre en niveau une fois retirée : elle se paie en partie après coup. <!-- À MESURER (temps 2) : ces trois chiffres sur le moteur sans traînée, ou les dater tels quels. --> Exceptions : le SMIC et la fraude fiscale ont un coefficient calibré sur leur effet NET, appliqué à leur solde (`FiscalMultipliers.MESURES_MULTIPLICATEUR_NET`). L'impulsion du budget de l'année agit dès cette année : `e(t)` est l'effort du budget de t, évalué hors de son effet propre (lot 6 ; jusque-là, l'impulsion était lue dans les impacts de t−1, avec un an de retard : § « Calendrier de l'impulsion »).
 
 **Ce que cela corrige (v0.6.6, deux erreurs de calcul)** : (1) une impulsion n'était stockée qu'au changement du hash des mesures — constant pendant une simulation —, donc UNE impulsion par scénario, égale au NIVEAU de la première année non nulle : la montée en charge n'était jamais multipliée (fraude fiscale : 0,10 % du PIB multiplié, 0,47 % atteint en 2030), et les résidus s'arrêtaient net dès que l'effort courant repassait sous 0,1 % du PIB ; (2) un seul multiplicateur par scénario, moyenne des multiplicateurs SIGNÉS pondérée par l'effort BRUT puis appliquée à l'effort NET : un programme équilibré n'avait aucun effet keynésien, et une consolidation nette pouvait être comptée comme une relance (banc de l'auditeur, 40 Md EUR d'investissement + 20/40/50 Md EUR d'impôts : +0,253 / 0 / +0,060 pt au lieu de +0,420 / +0,120 / −0,030). Contrat verrouillé par `tests/test_impulsions_v067.py` (somme signée, additivité d'une montée en charge, résidus après retrait, franchissement de zéro, chaque variation multipliée une fois en simulation complète).
 
@@ -3034,13 +3036,14 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > par tête non marchand ». Insee Première n° 1950 (mai 2023) : « Le déflateur de la consommation des APU augmente
 > moins (+1,2 %), même s'il est tiré par la revalorisation du point d'indice des fonctionnaires ». **Rien n'entre
 > dans le moteur** : le PIB nominal, le déflateur et l'inflation internes, donc les recettes (élasticité au PIB
-> nominal), les indexations, la courbe de Phillips et son inertie, la taille des impulsions, la prime de taux et la
-> traînée de dette, l'écart de déficit, le passage de la TVA dans les prix, les bases des leviers et les plafonds,
+> nominal), les indexations, la courbe de Phillips et son inertie, la taille des impulsions, la prime de taux,
+> l'écart de déficit, le passage de la TVA dans les prix, les bases des leviers et les plafonds,
 > l'atterrissage, le Gini et le pouvoir d'achat, restent ceux de l'état sans effet prix ; l'indice des prix à la
 > consommation (colonne « Inflation IPC % »), qui ne contient pas les salaires publics, aussi. **Limites déclarées**
-> : (1) mesure sans rétroaction : la prime de taux et la traînée de dette lisent le ratio de dette au PIB interne ;
-> rapportées au PIB publié, elles abaisseraient le ratio de dette de 2032 d'environ 0,2 point par point de PIB de
-> coût (mesuré : au plus 0,25 point, mode cadre 2028) ; (2) les effectifs ne sont pas concernés : la valeur ajoutée
+> : (1) mesure sans rétroaction : la prime de taux lit le ratio de dette au PIB interne ;
+> rapporté au PIB publié, le ratio de dette de 2032 serait abaissé d'environ 0,2 point par point de PIB de
+> coût (mesuré : au plus 0,25 point, mode cadre 2028, quand la traînée de dette, retirée depuis, lisait aussi ce
+> ratio) <!-- À MESURER (temps 2) : ces deux chiffres sans la traînée --> ; (2) les effectifs ne sont pas concernés : la valeur ajoutée
 > directe d'une embauche, en volume, reste portée par le multiplicateur de la dépense courante, qui agit dès l'année
 > du budget depuis le lot 6 (0,69 % de PIB la première année pour un point de PIB de masse salariale), alors que les
 > modèles publiés donnent 1,2 à 2,0 point de PIB par point de PIB de masse salariale la première année (OFCE, *Revue
@@ -3336,14 +3339,30 @@ dedie, pas d'un coefficient.
 
 ### Régimes conjoncturels à transition continue (v0.6.7, lot 3b)
 
-> **Mise à jour (vague du moteur de novembre 2026, non publiée).** Trois des dépendances décrites
+> **Mise à jour (vague du moteur de novembre 2026, non publiée).** Quatre des dépendances décrites
 > ci-dessous n'existent plus : le facteur de conjoncture de la dépense de base (× 0,90 / × 1,02,
 > arbitrage du mainteneur du 22/11/2026, faute de source : la dépense de base ne dépend plus de
-> l'écart de production), les régimes « déflation » et « tensions » de l'inflation, et le plancher
-> monétaire accommodant (arbitrages du 18/11/2026, § Inflation et Courbe de Phillips). Restent, avec
-> la même transition continue : les multiplicateurs × 1,15 en récession et × 0,85 en expansion, le
-> régime ZLB (inerte), les hystérèses du chômage et du potentiel. Les paragraphes qui suivent sont
-> ceux de la v0.6.7 ; les chiffres qu'ils donnent mesuraient le moteur d'alors.
+> l'écart de production), les régimes « déflation » et « tensions » de l'inflation, le plancher
+> monétaire accommodant (arbitrages du 18/11/2026, § Inflation et Courbe de Phillips), et les
+> **facteurs de conjoncture des multiplicateurs**, × 1,15 en récession et × 0,85 en expansion, retirés
+> ensemble (arbitrage du mainteneur du 23/11/2026). Restent, avec la même transition continue : le régime
+> ZLB (inerte), les hystérèses du chômage et du potentiel. Les paragraphes qui suivent sont ceux de la
+> v0.6.7 ; les chiffres qu'ils donnent mesuraient le moteur d'alors.
+>
+> **Multiplicateurs sans conjoncture** (arbitrage du mainteneur du 23/11/2026). Le multiplicateur d'un levier ne
+> dépend plus ni de l'écart de production ni de l'écart de chômage : une même mesure a le même effet sur l'activité
+> en haut et en bas du cycle. Pourquoi : la littérature est partagée, et aucune source ne donne un facteur commun à
+> tous les instruments. Auerbach & Gorodnichenko, « Measuring the Output Responses to Fiscal Policy », *American
+> Economic Journal: Economic Policy* 4(2), 2012, p. 1-27 : « large differences in the size of spending multipliers
+> in recessions and expansions » ; Ramey & Zubairy, « Government Spending Multipliers in Good Times and in Bad »,
+> *Journal of Political Economy* 126(2), 2018, p. 850-901 : « no evidence that multipliers differ by the amount of
+> slack in the economy ». Les deux portent sur la dépense publique américaine. **Limite déclarée** : si les
+> multiplicateurs sont plus forts en récession, le moteur sous-estime l'effet d'une consolidation faite en bas de
+> cycle comme celui d'une relance faite au même moment ; s'ils ne le sont pas, il n'y a rien à corriger. Le facteur
+> × 0,95 au-delà de 110 % de dette reste (§ Mécanismes de second ordre) ; inerte dans le domaine publié, son retrait
+> changerait des sorties au bit et n'est pas fait. Garde : `tests/test_multiplicateurs_sans_conjoncture.py`.
+> <!-- À MESURER (temps 2) : effet du retrait sur les dix scénarios (dette 2032 ; mesuré au départ de la vague :
+> −0,6 point pour le programme le plus touché, 0 pour cinq). -->
 
 **Ce qui change.** Jusqu'en v0.6.6, chaque dépendance du moteur à la conjoncture était une MARCHE : multiplicateurs ×1,15 si output gap < −2 % ou écart de chômage > 2 pts, ×0,85 si gap > 2 % et écart < −1 pt, ×1,3 (ZLB) si taux < 2 % et gap < −2 % ; dépenses en volume ×0,90 si gap < −2 %, ×1,02 si gap > 2 % ; inflation ×0,80 si gap < −2,5 % et écart > 1 pt, ×1,08 si gap > 2 % et écart < −1 pt ; chômage +0,2 pt si croissance < −1,5 %, −0,1 pt si croissance > 2 % ; potentiel ×0,997 / ×1,002 au-delà de ∓2 % de croissance ; plancher monétaire accommodant (sous 0,8 % d'inflation, π → 0,7 π + 0,3 π*), qui faisait REMONTER l'inflation de 0,80 à 1,04 % au franchissement. Une marche transforme une variation infinitésimale d'un paramètre en saut : la prévention de `im_rabot_2029` poussée de 10⁻⁹ Md€ au-delà de 7,6 Md€ coûtait −1,67 pt de dette 2035, et un balayage systématique (chaque paramètre de `PARAM_DOMAINS` × 10 scénarios publiés, bissection à 10⁻⁹ : `scripts/scan_discontinuites.py`) trouvait ce type de saut en 26 points (20 couples scénario × paramètre), de +1,92 pt (curseur `rabot_uniforme` de « Budget 2026 (voté) ») à −0,20 pt ; deux de plus (plancher monétaire, −0,66 et −0,69 pt sur le même curseur de « Budget 2026 (voté) » et d'Horizons) sont apparus une fois la marche récession lissée, qui les masquait.
 
@@ -3731,15 +3750,49 @@ chômage n'a aucun effet, plus aucun lecteur de la règle).
     c_t = CHOCS_DEMANDE_OBSERVES[t] (v0.6.9) : choc de demande observé, 0 si l'année est absente de la table, hors du contrôle du domaine
 ```
 
-**Colonnes publiées du potentiel** (détail annuel servi par l'API) : toutes exposent le potentiel **consommé par l'année t** — celui que lisent la croissance (2), la loi d'Okun et la récurrence (1) —, jamais celui préparé pour t+1 par la clôture d'année (hystérèse du tendanciel, bonus d'offre structurelle). `Croissance_Potentielle_Totale %` = g*_t = `Croissance_Potentielle %` (tendanciel) + `Bonus_Potentiel_Supply %` (offre structurelle) + `Bonus_Offre_Travail %` (offre de travail) + traînée de dette (sans colonne propre, déductible par différence à l'arrondi près). L'identité (1) se reconstruit donc depuis les seules colonnes `Output_Gap %`, `Croissance %` et `Croissance_Potentielle_Totale %` : exactement sur les valeurs non arrondies, dans la marge de l'arrondi à 2 décimales sur les valeurs servies (`tests/test_potentiel_publie_v0610.py`).
+**Le tendanciel g\* suit la prévision, année par année** (arbitrage du mainteneur du 23/11/2026, au soir) :
+**tendanciel de 1,1 % en 2026**, puis **1,2 % en 2027 et 2028**, puis **1,0 % à partir de 2029**, et ensuite.
+Source : la prévision de croissance potentielle du Gouvernement, reprise et jugée plausible par la mission
+Jaravel / Ragot / Tavernier / Valla (juillet 2026) : « la prévision de croissance potentielle du rapport annuel
+d'avancement (RAA) pour 2026 est de 1,2 % en 2027 et 2028, puis 1,0 % à partir de 2029 […] La mission juge
+plausible ce scénario » ; au-delà de 2029, le moteur fait comme la mission, « en prolongeant au-delà de 2029 les
+hypothèses du RAA » (`constants.py`, `croissance_potentielle_de_l_annee`). **Limite** : la source ne dit rien de
+2026 ; le moteur y garde 1,1 %, le tendanciel d'entrée (publié pour 2025, consommé en 2026). L'hystérèse du
+tendanciel est inchangée ; ses bornes (−0,4 / +0,1 point) se lisent autour du tendanciel de l'année. Le potentiel
+total g\*_t = tendanciel + offre structurelle + offre de travail, ces deux dernières nulles au statu quo. Garde :
+`tests/test_croissance_potentielle_raa.py`. *Historique* : jusqu'au 23/11/2026, le moteur appliquait la moyenne,
+1,1 %, chaque année, majorée de la traînée de dette héritée de 2025.
+<!-- À MESURER (temps 2) : effet sur les dix scénarios (au moment de la décision : dette 2032 +0,18 à +0,32 point,
+2035 +1,28 à +1,63, aucun rang changé). -->
+
+**Colonnes publiées du potentiel** (détail annuel servi par l'API) : toutes exposent le potentiel **consommé par l'année t** — celui que lisent la croissance (2), la loi d'Okun et la récurrence (1) —, jamais celui préparé pour t+1 par la clôture d'année (hystérèse du tendanciel, bonus d'offre structurelle). `Croissance_Potentielle_Totale %` = g*_t = `Croissance_Potentielle %` (tendanciel) + `Bonus_Potentiel_Supply %` (offre structurelle) + `Bonus_Offre_Travail %` (offre de travail), sans autre terme depuis le retrait de la traînée de dette (23/11/2026). L'identité (1) se reconstruit donc depuis les seules colonnes `Output_Gap %`, `Croissance %` et `Croissance_Potentielle_Totale %` : exactement sur les valeurs non arrondies, dans la marge de l'arrondi à 2 décimales sur les valeurs servies (`tests/test_potentiel_publie_v0610.py`).
 
 > **Corrigé en v0.6.10 (contre-audit externe, V2-02)** : jusqu'en v0.6.9, la ligne de sortie relisait l'état APRÈS la clôture d'année ; `Croissance_Potentielle_Totale %`, `Croissance_Potentielle %` et `Bonus_Potentiel_Supply %` publiaient le potentiel de l'année suivante (recherche publique à 20 Md€, 2030 : 1,248 % publié pour 1,048 % consommé ; 7 des 10 programmes publiés touchés, une cellule à ±0,20 pt chacun, l'année où naît le bonus d'offre structurelle). Le moteur photographie désormais le potentiel de l'année avant la clôture et publie cette photographie, en flottant Python toutes les années : une même colonne suivait deux conventions d'arrondi selon l'année (numpy dès 2027). Effet visible de cette uniformisation : en 2026, `Croissance_Potentielle_Totale %` passe de 1,14 à 1,15 pour Horizons, LR et Institut Montaigne (compétitivité) — même valeur 1,145, désormais arrondie au plus proche. Correction d'affichage seule : dette, déficit, croissance, chômage, Gini, pouvoir d'achat et output gap sont identiques au bit.
 
 Sens économique : le **potentiel** g* est la vitesse de croisière ; un écart de niveau est **rappelé** de 20 % par an (persistance 0,8), à la manière de l'équation d'output gap autorégressive des modèles semi-structurels de projection du FMI (forme de l'équation (1) de Berg, Karam & Laxton (2006), « Practical Model-Based Monetary Policy Analysis—A How-To Guide », IMF Working Paper 06/81 : `ygap_t = β_ld·ygap_{t+1} + β_lag·ygap_{t−1} − β_RRgap·(RR − RR*)_{t−1} + … + ε_t` ; ici `λ = 1 − β_lag`, sans terme prospectif ni canal de taux réel. Les auteurs (WP/06/80, vue d'ensemble) citent une fourchette β_lag de 0,5 à 0,9 ; la persistance retenue, 0,8 (λ = 0,2), est un CHOIX dans cette fourchette — aucune source précise ne publie 0,8 pour la France ni pour une équation annuelle d'économie avancée (recherche du 07/10/2026) —, arbitré puis confirmé le 07/10/2026 ; ce n'est pas une estimation France). Le rappel vit dans l'équation de CROISSANCE, pas dans la statistique de gap : c'est le PIB qui revient vers son potentiel, et (1) reste l'identité exacte de l'écart simulé. Conséquences assumées : les effets de NIVEAU des multiplicateurs deviennent transitoires (un choc de demande permanent n'est pas un gain de potentiel ; l'offre passe par les canaux dédiés : capital public `SUPPLY_EFFECTS`, offre de travail seniors), et un effet structurel d'emploi (coût du travail, Bozio-Wasmer) n'est rendu que transitoirement — limite déclarée.
 
-**Ce que cela remplace** : jusqu'en v0.6.6, `gap(t) = 0,8 × gap(t−1) + 0,2 × (croissance − potentiel)`, moyenne mobile de l'écart de CROISSANCE qui effaçait chaque année 20 % d'un écart de niveau réel. La justification écrite ici (« avec l'identité comptable le gap ne se refermerait jamais en statu quo, croissance = potentielle ») avait une prémisse fausse : au statu quo, la croissance restait SOUS le potentiel, de la traînée de dette (−2,0 pts cumulés en 2035) et du bruit tiré (−0,56). L'identité pure seule (variante écartée) le montre : statu quo gap 2034 −2,68 %, dette 2035 164,17 %, régime « récession » permanent dès 2033, sortie du corridor de la mission. Le rappel referme l'écart ; le reclassement de la traînée de dette (ci-dessous) retire la cause de la dérive.
+**Ce que cela remplace** : jusqu'en v0.6.6, `gap(t) = 0,8 × gap(t−1) + 0,2 × (croissance − potentiel)`, moyenne mobile de l'écart de CROISSANCE qui effaçait chaque année 20 % d'un écart de niveau réel. La justification écrite ici (« avec l'identité comptable le gap ne se refermerait jamais en statu quo, croissance = potentielle ») avait une prémisse fausse : au statu quo, la croissance restait SOUS le potentiel, de la traînée de dette (−2,0 pts cumulés en 2035) et du bruit tiré (−0,56). L'identité pure seule (variante écartée) le montre : statu quo gap 2034 −2,68 %, dette 2035 164,17 %, régime « récession » permanent dès 2033, sortie du corridor de la mission. Le rappel referme l'écart ; le reclassement de la traînée de dette en effet d'offre (v0.6.7) retirait la cause de la dérive ; la traînée elle-même est retirée depuis le 23/11/2026 (« Dette et croissance » ci-dessous).
 
-**Traînée de dette = effet d'OFFRE (v0.6.7, B3)** : `debt_drag × (dette/PIB − 0,9)` au-delà de 90 % (coefficient −0,005, compromis Reinhart-Rogoff −0,008 / Herndon-Ash-Pollin −0,003) abaisse désormais la croissance POTENTIELLE de l'année (quatrième terme de `croissance_potentielle_totale()`), que lisent la croissance, la loi d'Okun et l'output gap. La littérature la place sur la croissance de long terme : Kumar & Woo (2010), « Public Debt and Growth », IMF Working Paper 10/174, « the impact of high public debt on long-run economic growth » : +10 pts de dette initiale ↔ −0,2 pt de croissance annuelle du PIB réel par tête, « somewhat smaller in advanced economies », l'effet passant par « a slowdown in labor productivity growth mainly due to reduced investment and slower growth of capital stock » — un canal d'offre. Le coefficient du moteur (−0,05 pt par +10 pts au-delà de 90 %) est quatre fois plus prudent. Jusqu'en v0.6.6 elle frappait la seule croissance effective : Okun la lisait comme un choc de demande (+0,2-0,3 pt de chômage en fin d'horizon) et elle creusait l'écart de production. Verrouillé par `tests/test_output_gap_niveau_v067.py` (identité, rappel exact, au statu quo `g − g*` = rappel, la traînée n'ouvre ni gap ni chômage).
+**Dette et croissance : aucun lien direct (arbitrage du mainteneur du 23/11/2026).** Le niveau de la dette ne
+freine ni la croissance effective ni la croissance potentielle. La dette pèse sur le solde par la prime de taux et
+par la charge d'intérêts (§ Taux d'Intérêt), pas par la croissance. Raison : les sources ne donnent pas de
+coefficient établi, et le moteur n'en pose pas sans source. Heimberger, « Do Higher Public Debt Levels Reduce
+Economic Growth? », *Journal of Economic Surveys* 37(4), 2023, p. 1061-1089 (méta-analyse de 826 estimations tirées
+de 48 études) : −0,14 point de croissance annuelle par +10 points de dette en moyenne brute, mais « we cannot reject
+a zero effect after correcting for publication bias », et sans seuil universel. Kumar & Woo, « Public Debt and
+Growth », FMI WP/10/174 (2010) : −0,15 à −0,2 point par +10 points de dette **initiale** dans les économies avancées,
+une corrélation entre pays. Pescatori, Sandri & Simon, « Debt and Growth: Is There a Magic Threshold? », FMI, Working
+Paper de 2014 : « no evidence of any particular debt threshold ». Sever, « Government Debt and Growth: The Role of
+R&D », FMI WP/25/36 (2025) : un effet par les branches qui font beaucoup de recherche, sans coefficient pour le PIB
+entier. **Limite déclarée** : si la dette freine vraiment la croissance, le moteur avantage, dans la mesure de cet
+effet, les programmes qui la font monter et désavantage ceux qui la font baisser. Garde :
+`tests/test_trainee_dette_retiree.py` (croissance, PIB et potentiel identiques au bit pour des dettes de départ
+différentes). *Historique* : de la v0.6.7 au 23/11/2026, une « traînée de dette » retirait 0,005 point de croissance
+potentielle par point de dette au-delà de 90 % du PIB (`debt_drag`, présenté comme un compromis entre
+Reinhart-Rogoff, −0,008, et Herndon-Ash-Pollin, −0,003), et le tendanciel de départ était relevé d'autant pour que le
+potentiel total vaille 1,1 % à la dette de 2025 ; jusqu'en v0.6.6, elle frappait la croissance effective.
+<!-- À MESURER (temps 2) : effet du retrait sur les dix scénarios (au départ de la vague : dette 2032 de −0,97 à
+−1,18 point, croissance moyenne 2028-2032 +0,07 point, aucun rang changé). -->
 
 **Conjoncture observée (v0.6.9 — case VIDE)** : deux tables par année calendaire, identiques pour tous les scénarios (`constants.py`). `CHOCS_DEMANDE_OBSERVES` ajoute à la croissance (2) de l'année un choc de demande DÉJÀ CONSTATÉ par la statistique publique, après son calcul et avant tous ses lecteurs (PIB, Okun, recettes, écart de production (1), hystérèse du potentiel) : comme tout choc de demande, il ouvre un écart que la Phillips lit l'année suivante et que le rappel referme ensuite ; il n'est ni une impulsion budgétaire (aucun multiplicateur) ni un choc d'offre, et n'est pas écrêté par le filet de la croissance modélisée (c'est une donnée). `COIN_PRIX_CONSOMMATION`, cumulé en niveau, sépare le prix de la consommation des ménages du déflateur du PIB (termes de l'échange : prix importés) et n'entre que dans le prix de l'indice de pouvoir d'achat (§ Indice de pouvoir d'achat) ; déflateur, recettes, dépenses indexées et dette n'y voient rien. En v0.6.9 les deux tables sont vides : sorties identiques au bit. Leur remplissage, sourcé année par année, est une release distincte. Une année hors des années simulées, une clé non entière, une valeur non finie ou au-delà de ±0,03 lèvent une erreur à l'import et à chaque simulation : au-delà de 3 points, le choc n'est pas écrêté mais les filets du modèle qui le reçoit (croissance, chômage, inflation) mordent en silence — un choc de l'ampleur de 2020 n'est donc pas encodable tel quel ; même en deçà, un test vérifie qu'une valeur livrée ne fait mordre aucun filet de plus qu'à tables vides. Verrouillé par `tests/test_conjoncture_observee_v069.py`.
 
@@ -3815,8 +3868,9 @@ reste du programme.
 et le banc de calibrage des multiplicateurs), la dette lue dépasse le seuil de 110 % à chaque appel (au moins 115,5 %).
 Le facteur s'applique donc à tous les appels et il est absorbé par la calibration des coefficients d'impact, calés à
 4 ans facteur compris : il ne différencie aucun scénario publié. Après le retrait de l'éviction, **aucune réduction des
-multiplicateurs liée au niveau de dette n'est modélisée dans le domaine publié** ; la dette agit par la traînée sur le
-potentiel (au-delà de 90 %) et par la prime de taux d'effort (`engine/debt.py`). Le facteur reste une marche à 110 %,
+multiplicateurs liée au niveau de dette n'est modélisée dans le domaine publié** ; la dette agit par la prime de
+taux d'effort et la charge d'intérêts (`engine/debt.py`), sur aucune croissance depuis le retrait de la traînée de
+dette (23/11/2026, § Inflation et Courbe de Phillips, « Dette et croissance »). Le facteur reste une marche à 110 %,
 inerte dans ce domaine : dette de modèle déclarée (un programme qui ramènerait la dette sous 110 % verrait ses
 multiplicateurs monter d'un coup de 5,3 %). Gardes : `tests/test_eviction_retiree.py`, dont deux tests rougissent le
 jour où le banc ou un scénario publié lit une dette sous ce seuil.
@@ -4662,7 +4716,7 @@ inchangee, Tableaux 3/4/5/6. Corridor verrouille en CI
 vote » : deficit -5,0 -> -6,76 %, dette 118,4 -> 130,5 %, charge de la dette
 78 -> 124 Md EUR, taux apparent 2,2 -> 3,1 % (2026-2030).
 
-**Valeurs réelles du scénario de référence face à la mission** (v0.6.7, lot 3b — TOL_DETTE portée de 1,6 à 2,0 pt ; HCFP : dette 2030 ≈ 129,5 % ; re-mesurées en v0.7.2 : dette de départ 115,7 %, tendanciel dérivé 1,2285 %, scénario « Budget 2026 voté, réajusté sur l'exécution 2026 » réencodé le 08/11/2026, défense 58, franchises 120 %, surtaxe IS 6,8) :
+**Valeurs réelles du scénario de référence face à la mission** (v0.6.7, lot 3b — TOL_DETTE portée de 1,6 à 2,0 pt ; HCFP : dette 2030 ≈ 129,5 % ; re-mesurées en v0.7.2 : dette de départ 115,7 %, tendanciel alors dérivé de la traînée de dette (retirée le 23/11/2026), scénario « Budget 2026 voté, réajusté sur l'exécution 2026 » réencodé le 08/11/2026, défense 58, franchises 120 %, surtaxe IS 6,8) :
 
 | Année | Dette moteur | Dette mission | Écart | Déficit moteur | Déficit mission | Niveau PIB nominal vs mission |
 |---|---|---|---|---|---|---|
@@ -4691,7 +4745,7 @@ Re-mesurées le 12/11/2026 (release de paramètres P, moteur v0.8.1) : la réfé
 | Dette | **132,02 %** PIB | 2030, statu quo NU (aucune mesure) — l'objet de calibration, servi nulle part |
 | Dette | **154,19 %** PIB | 2035, statu quo NU (taux honnetes v0.6.0, marginal 3,64 % @ 117,6 % AFT depuis novembre 2026 ; scenario de reference : 153,42) |
 | Deficit | **-8,71 %** PIB | 2035, statu quo NU (scenario de reference : -8,47) |
-| Croissance potentielle | tendanciel 1,2285 % ; potentiel TOTAL du statu quo 1,1% a la dette 2025 | Derive (v0.6.7) : potentiel officiel 1,1 % (mission IGF 07/2026, 1,2/1,2/1,0/1,0) + traînée de la dette heritee 0,1285 pt (-0,005 x (115,7 - 90) %, dette fin 2025 de l'Insee Premiere n° 2106, mai 2026 ; 0,128 pt sur 115,6 avant v0.7.2) — la traînee supplementaire due a la dette qui monte ensuite reste un effet du modele |
+| Croissance potentielle | tendanciel de 1,1 % en 2026, 1,2 % en 2027 et 2028, 1,0 % à partir de 2029 ; potentiel TOTAL du statu quo = tendanciel | Prévision du Gouvernement (RAA 2026), reprise et jugée plausible par la mission IGF 07/2026, prolongée comme elle au-delà de 2029 ; 2026, sur laquelle la source est muette, garde le tendanciel d'entrée (arbitrage du mainteneur du 23/11/2026, § Inflation et Courbe de Phillips). Jusqu'au 23/11/2026 : 1,1 % chaque année, majoré de la traînée de dette héritée de 2025, retirée depuis |
 | Chomage NAIRU | ~7,5% | Structurel |
 | Inflation tendancielle | 1,6% = point fixe Phillips (`INFLATION_STRUCTURELLE`), deflateur du PIB | Effective statu quo ~1,5-1,6 % (output gap legerement positif, vague de novembre 2026 ; ~1,2-1,5 % avant, output gap negatif) |
 | Cible BCE | 2,0% (`BCE_CIBLE_INFLATION`) | Plus lue depuis la vague de novembre 2026 (garde-fou de surchauffe retiré) ; constante gardée en attendant son retrait |
@@ -5215,7 +5269,7 @@ L'elasticite des prelevements obligatoires au PIB nominal est `ELASTICITE_PO_PIB
 
 ### L5. Plus de plafond de taille sur l'impulsion keynésienne (v0.6.7)
 
-Jusqu'en v0.6.6, le niveau d'effort multiplié était plafonné à 2 % du PIB (appliqué en fait au programme entier, pas « par mesure » comme l'écrivait cette page). **Retiré en v0.6.7.** Raisons : (1) la littérature citée ne porte pas de saturation — Guajardo, Leigh et Pescatori (2014) estiment des effets LINÉAIRES dans la taille de l'ajustement (la médiane de 1 % du PIB décrit l'échantillon, pas une borne de l'effet), Auerbach et Gorodnichenko (2012) documentent une non-linéarité d'ÉTAT (récession/expansion, déjà portée par l'ajustement ×1,15/×0,85, à transition continue depuis le lot 3b), pas de taille, et Blanchard et Leigh (2013) trouvent des effets PLUS forts pour les grandes consolidations, jamais plus faibles ; (2) un plafond tronque le coût — ou le gain — des seuls programmes les plus brutaux, ce qui avantage par construction ceux qui concentrent leur effort ; (3) la stabilité ne dépend pas de lui : l'effet est une convolution finie (6 ans) des impulsions annuelles, bornée par k_max × 1,15 × 1,3 × Σ |impulsions des 6 dernières années|, sous le clip de croissance [−3,5 % ; +2,5 %]. Seul scénario publié touché : `im_rabot_2029`, dont la coupe atteint 5,2 % du PIB (3,1 % la première année), désormais multipliée en entier. Le plafond cumulatif de 10 % du PIB sur les MESURES (budget, FMI 2010) est inchangé.
+Jusqu'en v0.6.6, le niveau d'effort multiplié était plafonné à 2 % du PIB (appliqué en fait au programme entier, pas « par mesure » comme l'écrivait cette page). **Retiré en v0.6.7.** Raisons : (1) la littérature citée ne porte pas de saturation — Guajardo, Leigh et Pescatori (2014) estiment des effets LINÉAIRES dans la taille de l'ajustement (la médiane de 1 % du PIB décrit l'échantillon, pas une borne de l'effet), Auerbach et Gorodnichenko (2012) documentent une non-linéarité d'ÉTAT (récession/expansion, portée jusqu'au 23/11/2026 par l'ajustement ×1,15/×0,85, retiré depuis faute d'accord de la littérature : § Régimes conjoncturels), pas de taille, et Blanchard et Leigh (2013) trouvent des effets PLUS forts pour les grandes consolidations, jamais plus faibles ; (2) un plafond tronque le coût — ou le gain — des seuls programmes les plus brutaux, ce qui avantage par construction ceux qui concentrent leur effort ; (3) la stabilité ne dépend pas de lui : l'effet est une convolution finie (6 ans) des impulsions annuelles, bornée par k_max × 1,15 × 1,3 × Σ |impulsions des 6 dernières années|, sous le clip de croissance [−3,5 % ; +2,5 %]. Seul scénario publié touché : `im_rabot_2029`, dont la coupe atteint 5,2 % du PIB (3,1 % la première année), désormais multipliée en entier. Le plafond cumulatif de 10 % du PIB sur les MESURES (budget, FMI 2010) est inchangé.
 
 ### L6. Modele a agent representatif (pas de microsimulation par decile)
 
@@ -5366,6 +5420,19 @@ d'activite utilise le coefficient d'Okun du moteur (-0,35, cf. L3). La
 justification : la passe de sourcing v0.6.1 **n'a pas cherche** de coefficient
 d'Okun estime sur la France. Les grandeurs qui en derivent sont donc
 defendables au mieux, et ne sont jamais presentees comme des valeurs estimees.
+
+**M36. Aucun lien direct entre la dette et la croissance (arbitrage du mainteneur du 23/11/2026).** Le choix :
+le niveau de la dette ne freine ni la croissance effective ni le potentiel ; elle pèse par la prime de taux et la
+charge d'intérêts. L'alternative écartée : la traînée de dette (−0,005 point de potentiel par point de dette
+au-delà de 90 %), dont le coefficient n'avait pas de source établie (la méta-analyse de Heimberger 2023 ne rejette
+pas un effet nul après correction du biais de publication). Sens : si l'effet existe, le moteur avantage, dans sa
+mesure, les programmes qui font monter la dette. Détail : § Inflation et Courbe de Phillips, « Dette et croissance ».
+
+**M37. Multiplicateurs sans facteur de conjoncture (arbitrage du mainteneur du 23/11/2026).** Le choix : une mesure
+a le même effet sur l'activité en haut et en bas du cycle. L'alternative écartée : × 1,15 en récession, × 0,85 en
+expansion, facteurs qu'aucune source ne donnait pour tous les instruments (Auerbach & Gorodnichenko 2012 trouvent
+un écart, Ramey & Zubairy 2018 n'en trouvent pas). Sens : symétrique, pour une consolidation comme pour une
+relance. Détail : § Régimes conjoncturels à transition continue.
 
 ### Retraites : bareme d'age et canal emploi seniors
 
