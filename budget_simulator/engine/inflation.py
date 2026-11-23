@@ -267,6 +267,7 @@ class InflationMixin:
         # (``inflation_part_tva``) : un passage de TVA dans les prix est un saut
         # de niveau, qui ne se prolonge pas les années suivantes (bloc TVA
         # ci-dessous). Sans TVA, la part vaut 0,0 : π_{t−1} − 0,0 est exact.
+        # LIMITE du second ordre, mesurée : voir la part de l'année, plus bas.
         inertia = self.economic_coeffs['inflation_inertia']
         inflation = (
             (1 - inertia) * point_fixe_phillips_ancree(output_gap) +
@@ -320,9 +321,6 @@ class InflationMixin:
         # en vigueur, parce que l'inflation de t est calculée AVANT les mesures de
         # t (``engine/orchestrator.py``, ``_demande_de_l_annee``) et lit les
         # impacts de t−1 (``_last_impacts``).
-        # LIMITE déclarée, second ordre : le passage s'ajoute au TAUX d'inflation de
-        # l'année, pas au niveau des prix ; une hausse puis son retour laissent la
-        # part de la TVA dans le prix du PIB à ≈ 1 − passage² (−2e-5 pour 15 Md€).
         passage_taux = 0.0
         if year == economic_state.get('annee_pass_through_tva', 2) and tva_impact:
             passage_taux = repercussion(tva_impact) * tva_impact
@@ -365,6 +363,16 @@ class InflationMixin:
         # perdu. Elle vaut 0,0 exactement sans passage (x − x). Lue par
         # l'orchestrateur, qui en tire la part de la TVA dans le prix du PIB
         # (``part_tva_prix_pib``), et ici l'année suivante (inertie).
+        # LIMITE déclarée, second ordre (mesurée le 23/11/2026) : le passage
+        # s'ajoute au TAUX d'inflation de l'année, pas au niveau des prix. La part
+        # de la TVA dans le prix du PIB vaut 1 + passage / (1 + π hors TVA) l'année
+        # du passage ; une hausse puis son retour la laissent à ≈ 1 − passage²,
+        # constante ensuite : −2,0e-5 pour 15 Md€ de TVA à taux réduits une seule
+        # année, −5,1e-6 pour −15 Md€. L'exactitude (part = 1 + passage, retour à 1)
+        # demanderait d'écrire le passage en niveau (part_t = 1 + somme des
+        # passages ; inflation = (1 + π hors TVA) × part_t / part_t−1 − 1), donc de
+        # décider du sort de la borne [−0,3 % ; 3 %] (s'applique-t-elle à
+        # l'inflation hors TVA seule ?), qu'aucune source ne tranche : non fait.
         apport_tva = passage_taux + passage_reduite
         self.inflation_part_tva = inflation - np.clip(inflation_hors_borne - apport_tva, *borne)
 

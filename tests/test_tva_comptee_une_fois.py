@@ -319,14 +319,15 @@ def _passage_direct(s):
 
 @pytest.mark.parametrize('mesures', PERMANENTS, ids=IDS_PERMANENTS)
 def test_la_part_de_tva_du_prix_du_pib_ne_bouge_plus_apres_le_passage(mesures):
-    """Mesure permanente : l'année du passage, la part de la TVA dans l'inflation est le passage direct ; ensuite
-    la part de la TVA dans le prix du PIB ne bouge plus, au bit (le passage n'entre pas dans l'inertie des prix).
-    Avec le prolongement, elle montait encore : 1,00247 en 2029, 1,00364 en 2032 pour +1 point."""
+    """Mesure permanente : l'année du passage, la part de la TVA dans le prix du PIB vaut 1 + passage / (1 + π hors
+    TVA) — le passage direct ajouté au taux d'inflation, limite du second ordre déclarée dans engine/inflation.py ;
+    ensuite elle ne bouge plus, au bit (le passage n'entre pas dans l'inertie des prix). Avec le prolongement, elle
+    montait encore : 1,00247 en 2029, 1,00364 en 2032 pour +1 point."""
     s = _simuler(mesures)
     passage, annee = _passage_direct(s), DEBUT + 1
-    pi = s.sim._inflation_par_annee[annee]
+    hors_tva = s.sim._inflation_par_annee[annee] - passage          # aucune borne ne mord ici
     part = {a: s.sim._rdb_trace[a].part_tva_prix_pib for a in range(annee, FIN + 1)}
-    assert part[annee] == pytest.approx((1 + pi) / (1 + pi - passage), abs=1e-15)
+    assert part[annee] == pytest.approx(1 + passage / (1 + hors_tva), abs=1e-15)
     assert abs(part[annee] - 1) > 1e-3                                              # NON_VACUITÉ
     for a in range(annee + 1, FIN + 1):
         assert part[a] == part[annee], (a, part)
@@ -354,13 +355,17 @@ def test_labo_le_prix_du_pib_et_le_prix_de_la_consommation_recoivent_le_meme_pas
 @pytest.mark.parametrize('signe', [1, -1], ids=['hausse', 'baisse'])
 def test_hausse_puis_retour_la_part_revient_a_un(signe):
     """Taux réduits de ±15 Md€ la seule année 2028 : le passage de 2029 est rendu en 2030 (le même montant,
-    dans l'inflation de l'année), puis plus rien. La part de la TVA dans le prix du PIB revient à 1 au second ordre
-    près (le passage s'ajoute au taux d'inflation, pas au niveau : il reste ≈ −passage²) et ne bouge plus ensuite."""
+    dans l'inflation de l'année), puis plus rien. Limite du second ordre déclarée dans engine/inflation.py (le
+    passage s'ajoute au taux d'inflation, pas au niveau) : l'année du passage, la part vaut 1 + passage / (1 + π
+    hors TVA) ; après le retour, elle s'écarte de 1 de moins que passage² (mesuré : −2,0e-5 à +15 Md€, −5,1e-6 à
+    −15 Md€), puis elle reste strictement constante."""
     s = _simuler({'fiscalite_indirecte': {'tva_ciblee': signe * 15.0}}, UNE_ANNEE)
     passage = _passage_direct(s)
+    hors_tva = s.sim._inflation_par_annee[DEBUT + 1] - passage      # aucune borne ne mord ici
     part = {a: s.sim._rdb_trace[a].part_tva_prix_pib for a in range(DEBUT, FIN + 1)}
+    assert part[DEBUT + 1] == pytest.approx(1 + passage / (1 + hors_tva), abs=1e-15)
     assert abs(part[DEBUT + 1] - 1) > 1e-3                                          # NON_VACUITÉ
-    assert abs(part[DEBUT + 2] - 1) <= 1.1 * passage ** 2, (part, passage ** 2)
+    assert abs(part[DEBUT + 2] - 1) <= passage ** 2, (part, passage ** 2)
     for a in range(DEBUT + 3, FIN + 1):
         assert part[a] == part[DEBUT + 2], (a, part)
 
