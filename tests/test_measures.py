@@ -254,13 +254,14 @@ def test_calculate_inflation_deflation(simulator):
     #     (v0.6.7, lot 3b : transition CONTINUE — gap −3 % est à 0,5 pt au-delà
     #     du seuil −2,5 %, zone ±1 pt ; écart +2 pts au plein régime ;
     #     facteur 1 − 0,2 × 0,75 = 0,85)
-    #   plancher accommodant, transition continue autour de 0,8 % (poids 5/12) :
-    #     0.0085 + 5/12 × (0.30*0.016 − 0.30*0.0085)  = 0.0094375
     # Lot 1 (15/11/2026) : le terme d'effort (−0,12 × 0,02 = −0,0024) est
     # RETIRÉ (engine/inflation.py, « RETIRÉ ») ; la clé effort_budgetaire de
     # l'état ci-dessus n'est plus lue (tests/test_inflation_sans_terme_d_effort.py).
     # v0.6.7 : plus de bruit tiré (l'ancien patch à −0,002 n'a plus d'objet).
-    expected = 0.0094375
+    # RE-DÉCLARÉ (vague du moteur, 23/11/2026 ; arbitrage du mainteneur du
+    # 18/11/2026) : la règle monétaire ``rappel_bce`` est retirée. Son plancher
+    # accommodant (poids 5/12 ici) portait 0,0085 à 0,0094375 ; il ne joue plus.
+    expected = 0.0085
     assert abs(inflation - expected) < 1e-9, f"Expected ~{expected:.7f}, got {inflation:.7f}"
     assert any("Y1: Pressions déflationnistes" in s for s in simulator.debug_logs), "Log déflation attendu manquant"
 
@@ -289,12 +290,12 @@ def test_calculate_inflation_restrictive(simulator):
     #   ancrage = 0.016 + 0.20*0.03                  = 0.0220
     #   base    = 0.67*0.0220 + 0.33*0.02            = 0.02134
     #   tensions inflationnistes min(×1.08 ; 3 %)    = 0.0230472
-    #   rappel BCE (>2 %) 0.50*0.0230472+0.50*0.020  = 0.0215236
-    # Le rappel BCE joue ici, et c'est son rôle : gap de +3 pt et chômage
-    # sous le NAIRU = surchauffe, pas statu quo.
     # Lot 1 (15/11/2026) : le terme d'effort (+0,08 × 0,02 = +0,0016) est RETIRÉ ;
     # la clé effort_budgetaire de l'état ci-dessus n'est plus lue.
-    expected = 0.0215236
+    # RE-DÉCLARÉ (vague du moteur, 23/11/2026 ; arbitrage du mainteneur du
+    # 18/11/2026) : la règle monétaire ``rappel_bce`` est retirée. Son rappel de
+    # surchauffe (0,50 × 0,0230472 + 0,50 × 0,020 = 0,0215236) ne joue plus.
+    expected = 0.0230472
     assert abs(inflation - expected) < 1e-9, f"Expected ~{expected:.7f}, got {inflation:.7f}"
     assert any("Y1: Tensions inflationnistes" in s for s in simulator.debug_logs), "Log tensions manquant"
 
@@ -355,6 +356,8 @@ def test_calculate_inflation_deflation_forte(simulator):
     # et le journal « Impact déflationniste », assertion retirée avec le terme.
     # Gap −25 % : le plancher est atteint par la seule courbe (ancrage −3,4 %,
     # ×0,80 de déflation, plancher accommodant 0,7 × π + 0,3 × π* = −0,56 %).
+    # Vague du moteur (23/11/2026) : sans le plancher accommodant de la règle
+    # monétaire retirée, la courbe donne −1,90 % ; la borne −0,3 % tient.
     economic_state = {
         'output_gap': -0.25,  # Déflation extrême (essai du filet, pas un état plausible)
         'unemployment_gap': 0.05,

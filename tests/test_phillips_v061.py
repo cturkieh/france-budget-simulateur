@@ -93,9 +93,10 @@ _ETAT_NEUTRE = {
 def _point_fixe(output_gap, inertia=None, iterations=200):
     """π̄ : l'inflation vers laquelle converge le régime à gap CONSTANT.
 
-    Mesurée à travers ``calculate_inflation`` COMPLET (garde-fous BCE
-    compris), pas seulement le noyau : un point fixe qui ne tiendrait que
-    parce qu'un clip le tient ne serait pas un point fixe du modèle.
+    Mesurée à travers ``calculate_inflation`` COMPLET (borne comprise ; la
+    règle monétaire est retirée depuis la vague du moteur du 23/11/2026),
+    pas seulement le noyau : un point fixe qui ne tiendrait que parce qu'un
+    clip le tient ne serait pas un point fixe du modèle.
     L'année 1 est utilisée pour rester hors du gate ``year == 2`` du
     pass-through TVA (source unique du gate, cf. ``inflation.py``).
     """
@@ -358,55 +359,121 @@ def test_symetrie_de_la_courbe(x):
     l'introduit un jour, ce test rougit.
 
     Mesure sur le NOYAU ancré et non sur ``calculate_inflation`` complet :
-    les garde-fous BCE sont, eux, délibérément asymétriques (rappel de
-    surchauffe à 2,0 % vs plancher accommodant à 0,8 %), et à x = 2 pt le
-    point fixe haut vaut exactement 2,00 % — pile sur le seuil de rappel.
-    Ce qu'on protège ici est la COURBE, pas la règle monétaire."""
+    ce qu'on protège ici est la COURBE. (Jusqu'au 23/11/2026, la fonction
+    complète portait en plus une règle monétaire délibérément asymétrique,
+    rappel de surchauffe à 2,0 % contre plancher accommodant à 0,8 % ; elle
+    est retirée, arbitrage du mainteneur du 18/11/2026.)"""
     pi_etoile = constants.INFLATION_STRUCTURELLE
     haut = inflation_mod.point_fixe_phillips_ancree(+x)
     bas = inflation_mod.point_fixe_phillips_ancree(-x)
     assert (haut - pi_etoile) == pytest.approx(-(bas - pi_etoile), abs=1e-12)
 
 
-# --- I16 test 7 — les garde-fous ne portent pas la calibration ------------
+# --- Vague du moteur (23/11/2026) : plus de règle monétaire ---------------
+# RE-DÉCLARÉ (arbitrage du mainteneur du 18/11/2026 : règle ``rappel_bce``
+# retirée, poids et seuils sans source ; la France ne fixe pas la politique
+# monétaire de la zone euro). Jusqu'ici, ``test_gardes_fous_bce_inertes_en_statu_quo``
+# vérifiait que la règle restait l'identité EN STATU QUO, en interceptant la
+# fonction ``rappel_bce``. La règle n'existe plus : ce qui se garde désormais
+# est plus fort — dans TOUS les états, et non plus seulement en statu quo,
+# l'inflation de l'année est la courbe de Phillips ancrée et rien d'autre,
+# là où la règle jouait (au-dessus de la cible de 2 %, autour du plancher de
+# 0,8 %). Seule reste la borne [−0,3 % ; 3 %] du moteur (réglage technique
+# instruit à part, non touché).
 
-def test_gardes_fous_bce_inertes_en_statu_quo():
-    """En statu quo, ni le rappel BCE ni le plancher ne se déclenchent.
 
-    Sinon la calibration serait portée par un clip et non par le modèle.
-    C'était le cas en v0.6.0 : avec un déflateur réalisé autour de 0,9 %, le
-    plancher accommodant (0,8 %) soutenait artificiellement l'année 1.
+def _une_annee(output_gap, precedente):
+    """Inflation d'UNE année, écart de chômage nul (aucun régime) et sans TVA.
 
-    Mesure exacte : on intercepte ``rappel_bce`` (fonction pure, source
-    unique de la règle monétaire) et on vérifie qu'elle est l'IDENTITÉ à
-    chaque appel. Un test qui se contenterait de borner l'inflation publiée
-    serait faux : quand le plancher tire une valeur basse VERS la bande, la
-    valeur publiée est dans la bande précisément PARCE QUE le garde a joué.
+    Année 1 : hors de l'année de passage de la TVA par défaut (2)."""
+    sim = BudgetSimulatorV45(periods=1)
+    sim.inflation_precedente = precedente
+    etat = {'output_gap': output_gap, 'unemployment_gap': 0.0, 'tva_impact': 0.0}
+    return sim, sim.calculate_inflation(year=1, economic_state=etat)
 
-    Portée exacte, à ne pas surinterpréter : la propriété est verrouillée
-    EN STATU QUO. Sur les scénarios publiés, le décompte mesuré passe de
-    « 1 à 10 déclenchements sur les 9 scénarios » (v0.6.0) à « 0 sur 8, et
-    8 sur ``im_rabot_2029`` » (v0.6.1) — cf. le tableau dans la docstring de
-    ``rappel_bce``. Ce résidu est légitime (gap très négatif, le garde-fou
-    fait son office) et n'est pas testé ici : il dépendrait de
-    ``scenarios.json``, absent d'un fork du moteur seul."""
-    appels = []
-    original = inflation_mod.rappel_bce
 
-    def _espion(inflation):
-        sortie = original(inflation)
-        appels.append((inflation, sortie))
-        return sortie
+def _courbe_seule(sim, output_gap, precedente):
+    """(1−ρ)·(π* + κ·gap) + ρ·π_{t−1}, recalculée depuis les constantes (et non
+    par la fonction du moteur, pour que le test ne se vérifie pas lui-même)."""
+    rho = sim.economic_coeffs['inflation_inertia']
+    return ((1 - rho) * (constants.INFLATION_STRUCTURELLE + constants.PHILLIPS_PENTE_MT * output_gap)
+            + rho * precedente)
 
-    with patch.object(inflation_mod, 'rappel_bce', _espion):
-        BudgetSimulatorV45(periods=10).simulate()
 
-    assert appels, "rappel_bce n'a pas été appelée — l'espion ne mesure rien"
-    declenches = [(e, s) for e, s in appels if e != s]
-    assert not declenches, (
-        f"{len(declenches)} déclenchement(s) de garde-fou BCE en statu quo "
-        f"sur {len(appels)} années : {[(round(e*100, 3), round(s*100, 3)) for e, s in declenches]} "
-        f"(en %) — la calibration serait portée par un clip, pas par le modèle")
+# (écart de production, inflation de l'année précédente) : la courbe donne
+# 2,2 / 2,4 / 2,6 / 2,8 / 2,9 %, au-dessus de la cible où l'ancien rappel
+# ramenait l'inflation à mi-chemin de 2 %.
+@pytest.mark.parametrize('output_gap,precedente', [
+    (0.030, 0.022), (0.040, 0.024), (0.050, 0.026), (0.060, 0.028), (0.060, 0.030)])
+def test_au_dessus_de_la_cible_l_inflation_sort_de_la_seule_courbe(output_gap, precedente):
+    sim, inflation = _une_annee(output_gap, precedente)
+    attendu = _courbe_seule(sim, output_gap, precedente)
+    assert attendu > 0.020
+    assert inflation == pytest.approx(attendu, abs=1e-15), (
+        f"gap {output_gap:+.3f}, π−1 {precedente:.4f} : inflation {inflation:.6f} au lieu de la "
+        f"courbe {attendu:.6f} — une règle monétaire agit encore au-dessus de 2 %")
+
+
+# La courbe donne 0,55 / 0,6 / 0,8 / 1,0 / 1,05 % : zone de l'ancien plancher
+# accommodant (seuil 0,8 %, transition ±0,3 point), qui tirait l'inflation
+# vers la tendancielle.
+@pytest.mark.parametrize('output_gap,precedente', [
+    (-0.0525, 0.0055), (-0.050, 0.006), (-0.040, 0.008), (-0.030, 0.010), (-0.0275, 0.0105)])
+def test_autour_de_0_8_pourcent_l_inflation_sort_de_la_seule_courbe(output_gap, precedente):
+    sim, inflation = _une_annee(output_gap, precedente)
+    attendu = _courbe_seule(sim, output_gap, precedente)
+    assert 0.005 < attendu < 0.011
+    assert inflation == pytest.approx(attendu, abs=1e-15), (
+        f"gap {output_gap:+.4f}, π−1 {precedente:.4f} : inflation {inflation:.6f} au lieu de la "
+        f"courbe {attendu:.6f} — un plancher monétaire agit encore autour de 0,8 %")
+
+
+@pytest.mark.parametrize('output_gap,precedente,borne', [
+    (0.10, 0.035, 0.030),     # courbe 3,5 % : la borne haute du moteur reste 3 %
+    (-0.20, -0.010, -0.003),  # courbe −1,9 % : la borne basse reste −0,3 %
+])
+def test_la_borne_de_l_inflation_reste(output_gap, precedente, borne):
+    """La borne [−0,3 % ; 3 %] n'est PAS la règle retirée : c'est un réglage
+    technique instruit à part (plan de la vague, § 8), qui doit rester tel quel."""
+    sim, inflation = _une_annee(output_gap, precedente)
+    attendu = _courbe_seule(sim, output_gap, precedente)
+    assert (attendu - borne) * (1 if borne > 0 else -1) > 0  # la courbe dépasse la borne
+    assert inflation == borne
+
+
+_NOMS_DE_LA_REGLE_MONETAIRE = ('rappel_bce', 'BCE_CIBLE_INFLATION', 'BCE_PLANCHER_ACCOMMODANT',
+                               'REGIME_DEMI_LARGEUR_INFLATION')
+
+
+def test_aucun_lecteur_de_la_regle_monetaire_retiree():
+    """Aucun module du moteur ne lit plus la règle ni ses paramètres.
+
+    Lecture par l'arbre syntaxique (noms lus, attributs, imports, chaînes
+    passées à ``getattr``) : un commentaire ou une docstring qui raconte le
+    retrait reste permis. Seule la DÉFINITION des trois constantes dans
+    ``constants.py`` est tolérée (affectation) : leur retrait appartient au lot
+    qui tient ce fichier ; aucune ne doit plus être lue."""
+    import ast
+    racine = pathlib.Path(inflation_mod.__file__).resolve().parent.parent
+    lectures = []
+    for fichier in sorted(racine.rglob('*.py')):
+        arbre = ast.parse(fichier.read_text(encoding='utf-8'))
+        for noeud in ast.walk(arbre):
+            nom = None
+            if isinstance(noeud, ast.Name) and not isinstance(noeud.ctx, ast.Store):
+                nom = noeud.id
+            elif isinstance(noeud, ast.Attribute):
+                nom = noeud.attr
+            elif isinstance(noeud, ast.alias):
+                nom = noeud.name
+            elif isinstance(noeud, ast.FunctionDef):
+                nom = noeud.name
+            elif isinstance(noeud, ast.Constant) and isinstance(noeud.value, str):
+                nom = noeud.value
+            if nom in _NOMS_DE_LA_REGLE_MONETAIRE:
+                lectures.append(f"{fichier.relative_to(racine)}:{getattr(noeud, 'lineno', '?')} {nom}")
+    assert not lectures, f"la règle monétaire retirée est encore lue : {lectures}"
+    assert not hasattr(inflation_mod, 'rappel_bce')
 
 
 # --- I14/R3 + méta-garde — source unique, aucun littéral dupliqué ---------
