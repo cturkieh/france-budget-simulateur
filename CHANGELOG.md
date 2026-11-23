@@ -4,6 +4,61 @@ Versions publiées : tags git (`vX.Y.Z`). Ce fichier commence à la v0.6.8 ;
 l'historique antérieur est décrit dans les messages de tags et dans
 `docs/METHODOLOGIE.md` (encadrés « Corrigé en v0.6.x »).
 
+## [Non publiée] — vague du moteur de novembre 2026 (en cours d'assemblage)
+
+**Statut** : NON PUBLIÉE. Ni numéro, ni date de publication, ni tag. Cette section décrit ce que la branche
+d'assemblage porte à ce stade ; elle sera complétée (lots restants, effets mesurés sur les dix scénarios, rangs)
+puis numérotée le jour de la publication. Tous les arbitrages cités sont ceux du mainteneur, datés ; chaque règle
+retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le code. Détail et limites :
+`docs/METHODOLOGIE.md` (sections nommées ci-dessous).
+
+**Équations**
+- **Paie publique, règle unique** (17/11/2026) : la paie d'un poste public rend aux recettes, l'année même, ce
+  qu'elle porte de prélèvements, et ne crée de demande que sur son montant net ; postes rangés par service.
+- **Inflation : règle monétaire retirée** (`rappel_bce`, 18/11/2026) : le moteur ne fait plus réagir la BCE à
+  l'inflation française. **Régimes « déflation » et « tensions » retirés** (18/11/2026) : la courbe de Phillips est
+  une seule droite, l'écart de chômage n'y entre plus. La borne [−0,3 % ; 3 %] reste (réglage technique). Ce retrait
+  déplace des rangs de dette (à chiffrer à la publication). § Inflation et Courbe de Phillips.
+- **Retour d'impôt sur le revenu des cotisations salariales** (18/11/2026) : 17,1 % du montant, l'année même (PLF
+  2018, évaluation préalable de l'article 38) ; rien pour la CSG. **CSG, CRDS et Casa des prestations en espèces**
+  (18/11/2026) : retour aux recettes l'année même, demande et revenu disponible sur le net, taux moyen par nature
+  (pensions ≈ 6,1 %, chômage 0 faute de source, aides sociales ≈ 0,36 %, RSA et AAH 0). § Recettes en Md€ ; § CSG
+  des prestations.
+- **Dépense de base** : trois suppléments datés retirés (retraites, santé, dépendance, 19/11/2026) ; lignes, rythmes
+  et rythmes datés lus depuis `budget_simulator/depense/` (neutre) ; composante votée dans la chaîne des lignes,
+  données dans `budget_simulator/data/trajectoires_votees.json` (table vide à ce stade, neutre) ; facteur de
+  conjoncture × 0,90 / × 1,02 retiré (22/11/2026). § « Ce que la base contient ».
+- **Effort de santé voté figé** (22/11/2026) : l'effort du budget 2026 sur les trois curseurs garde son niveau de la
+  première année ; seule la part au-dessus du voté monte en charge. § Santé.
+- **Réforme de l'État** : pénalité de « dégradation du service » (fusion au-delà de 70 % avec numérique sous 30 %)
+  retirée (18/11/2026).
+- **Calendrier ouvert sur le point d'indice** (18/11/2026) : formes plein, rampe et valeurs ; l'anti-double compte
+  du SMIC lit le point de l'année ; 40 paramètres éligibles (`PROFILS_ELIGIBLES`). Le SMIC reste sans calendrier
+  (lecture d'une montée non tranchée). Contrat de l'API : `profils` accepte une clé de plus, aucune clé retirée.
+- **Rabot uniforme** : assiette lue par un adaptateur « en attente » (lignes de la v0.9.1 sur leur facteur
+  organique), neutre au bit.
+
+**Paramètres**
+- Paie publique (17/11/2026, avec sa règle, jamais l'une sans l'autre) : coupe en dépense courante, SMIC brut,
+  enseignants au coût complet, part des services individuels 0,382.
+- Taux des émissions nouvelles : ancre 0,0282, point observé 3,64 % au 31/10/2026 (AFT), au lieu de 3,47 % (17/11/2026).
+- Pente de la courbe de Phillips 0,33 (DG Trésor, *Trésor-Éco* n° 233), au lieu de 0,20 (18/11/2026).
+- Écart de production de départ +0,2 % (Gouvernement, avis HCFP-2026-5, tableau 17), au lieu de −0,7 % (18/11/2026).
+- Rythmes hors prix : retraites 1,6 % jusqu'en 2030 puis 0,9 % dès 2031 (COR, juin 2026, 19/11/2026) ; santé 1,9 %
+  (20/11/2026) ; dépendance 2,1 % (HCSP, 21/11/2026) ; calculs de France Budget pour la santé et la dépendance.
+
+**Documentation** : METHODOLOGIE et EXPLICATION mises d'accord avec ce qui précède (garde-fous BCE, inertie 0,33,
+partage 0,54 / 0,46 déclaré calibration, salaires publics et prix, limites déclarées de la vague) ; commentaires de
+code des constantes devenues sans lecteur.
+
+**Pas encore dans cette branche** (décidés, à assembler) : loi de programmation militaire et contribution à l'Union
+européenne dans la base, curseur défense en écart à la loi, nouveau découpage des lignes, rythmes de la masse
+salariale, des investissements, de l'environnement, de l'éducation, du handicap et des « autres », garde-fou de la
+dépense de base après 2030. **En attente d'une décision, non inclus** : vivier des départs de la fonction publique,
+règle de la TVA dans les prix, calendrier du SMIC.
+
+**Effets mesurés** : à écrire à l'intégration, sur la branche complète (dette, déficit, rangs des dix scénarios).
+
 ## [v0.9.1] — 2026-11-16 — cotisations salariales : le point suit son assiette
 
 **Statut** : publiée en v0.9.1. Commit d'ÉQUATION, seul dans cette version. **Publiée après la v0.9.0 (arbitrage du

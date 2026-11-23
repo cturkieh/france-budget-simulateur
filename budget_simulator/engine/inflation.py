@@ -140,8 +140,10 @@ Arbitrage du mainteneur du 18/11/2026. Jusqu'à v0.9.1, l'inflation de
 l'année passait, après la courbe et la TVA, par une règle monétaire
 propre au moteur : au-dessus de 2 % (``BCE_CIBLE_INFLATION``), rappel à
 0,5 π + 0,5 × 2 % ; autour de 0,8 % (``BCE_PLANCHER_ACCOMMODANT``,
-transition ±0,3 point), tirage vers 0,7 π + 0,3 π*. Ni les poids ni les
-seuils n'avaient de source. La règle faisait réagir la BCE à l'inflation
+transition ±0,3 point), tirage vers 0,7 π + 0,3 π*. Les poids n'avaient
+pas de source, ni le seuil de 0,8 % ; le seuil de 2 % était la cible de la
+BCE (revue stratégique de 2021), qui porte sur l'inflation de la zone euro,
+pas sur celle de la France. La règle faisait réagir la BCE à l'inflation
 FRANÇAISE, par les prix : or la règle de taux de FR-BDF (Banque de France,
 WP 736, tableau 3.1.1, p. 23) porte sur l'inflation de la zone euro, et le
 modèle pose que « France does not influence the euro area » (p. 12) ; la
@@ -172,7 +174,13 @@ une pente différente sous −1,5 point d'écart, rejette ce résultat comme
 fragile et conclut qu'« une équation linéaire est pertinente ». Mesuré le
 18/11/2026 sur le moteur d'alors (deux mesures concordantes) : quatre
 programmes touchés, la déflation pour LR et l'Institut Montaigne, les
-tensions pour Nouvelle Énergie et LFI ; aucun rang de dette déplacé. Ce
+tensions pour Nouvelle Énergie et LFI. Cette mesure-là, prise avec la règle
+monétaire encore en place, ne déplaçait aucun rang de dette. Ce n'est plus
+vrai là où le retrait s'applique, après celui de la règle monétaire (mesure
+du 23/11/2026 sur le socle de la vague, rangs de la dette la plus basse à
+la plus haute) : en 2032, l'Institut Montaigne passe de la 5e à la 2e place
+(PS, Horizons et LFI reculent d'un rang) ; en 2035, LR et Horizons
+échangent les 3e et 4e places, le budget voté et LFI les 6e et 7e. Ce
 qui RESTE : ``poids_expansion`` et ``poids_recession`` dans les
 multiplicateurs (``simulator.FiscalMultipliers``), réglages techniques
 instruits à part. Gardes : ``tests/test_phillips_v061.py`` (linéarité de

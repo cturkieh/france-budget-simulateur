@@ -536,7 +536,12 @@ async def simulate(request: SimulationRequest):
       niveaux, `PROFILS_TAUX_ET_NIVEAUX`, en `plein` ou `rampe` seulement ; et
       des deux coefficients d'indexation des pensions et des prestations,
       `PROFILS_INDEXATIONS`, en `plein` ou `annee` seulement : un gel d'une
-      année laisse un écart de niveau permanent, sans rattrapage) :
+      année laisse un écart de niveau permanent, sans rattrapage ; et du point
+      d'indice, `fonction_publique.point_indice`, `PROFILS_NIVEAUX_ANNUELS`,
+      en `plein`, `rampe` ou `valeurs`, `annee` refusée : la hausse de chaque
+      année s'applique à sa valeur de l'année, et la part de la hausse du SMIC
+      couverte par le point suit le point de l'année ; le SMIC lui-même n'a
+      pas de calendrier) :
       `plein` (défaut,
       chaque année dès `annee_debut`), `rampe` (montée linéaire de la valeur
       de référence — droit en vigueur de l'année, ou neutre d'un levier absent
@@ -544,7 +549,7 @@ async def simulate(request: SimulationRequest):
       `annees` facultatif, au plus 2032 − `annee_debut` + 1, atteinte en
       `annee_debut` + `annees` − 1, donc au plus tard en 2032 ; au-delà : 422 en
       strict, durée ramenée à la borne en tolérant, comme `rampe`), `valeurs`
-      (v0.8.1, montants seulement : `"valeurs": {"2028": 12.8, …}`, le montant de
+      (v0.8.1, montants et point d'indice seulement : `"valeurs": {"2028": 12.8, …}`, le montant de
       chaque année du début à une année ≤ 2032, sans lacune, chacun dans le domaine
       du paramètre ; la valeur du programme ensuite ; année en quatre chiffres
       ASCII ; montants appliqués tels qu'écrits, sans règle de monotonie ; une

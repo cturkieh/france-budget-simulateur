@@ -54,7 +54,7 @@ Ce document detaille les **hypotheses economiques** et les **mecanismes de calcu
 - **Depenses** : recurrence unique chainee des l'annee 1 — `Dep(t) = Dep(t-1) x (1 + g_vol) x (1 + pi_idx)`. Plus de regime special 2026 (« bridging year ») ni de taux d'amorcage exogene. Indexation mixte : 54% de la depense suit l'inflation PASSEE (pensions, prestations), 46% le deflateur contemporain
 - **Recettes** : elasticite unitaire au PIB nominal contemporain (`ELASTICITE_PO_PIB = 1,0`, HCFP note 2023-01). Supprimes : elasticite differenciee par regime de croissance (1,00/1,06/1,08/1,12), erosion forfaitaire 0,2%/an, rustines de transition 2026
 - **Boucle annuelle reordonnee** : macro de l'annee (avec impulsion budgetaire de t-1) -> PIB (deflateur contemporain) -> chomage -> flux aux prix de l'annee -> mesures (impulsion stockee pour t+1). **Lot 6 (v0.9.0)** : le budget de l'annee agit des cette annee ; il est d'abord evalue hors de son effet propre, puis l'annee est calculee avec son impulsion (§ « Calendrier de l'impulsion »)
-- **Phillips ANCREE** : formule `(1-rho) x (pi* + kappa x gap) + rho x pi(t-1)` — `INFLATION_STRUCTURELLE` (1,6%) est le point de convergence REEL et `PHILLIPS_PENTE_MT` (0,20) est DIRECTEMENT la pente de moyen terme ; rappel BCE a 2,0% en garde-fou de surchauffe, plancher a 0,8% desormais inerte en statu quo
+- **Phillips ANCREE** : formule `(1-rho) x (pi* + kappa x gap) + rho x pi(t-1)` — `INFLATION_STRUCTURELLE` (1,6%) est le point de convergence REEL et `PHILLIPS_PENTE_MT` (0,33 depuis le 18/11/2026 ; 0,20 avant) est DIRECTEMENT la pente de moyen terme ; le rappel BCE a 2,0 % et le plancher a 0,8 % de la v4.0 sont retirés par la vague de novembre 2026 (§ « Inflation et Courbe de Phillips »)
 - **Baseline honnete** : l'« assainissement implicite gratuit » (~24 Md EUR/an) de l'ancien assemblage a disparu. **Chiffres recales le 26/08/2026** — ceux publies ici jusque-la (deficit 2026 -5,05 %, dette 2030 ~129,5 %, dette 2035 ~150 %) dataient d'AVANT les lots 8 et 9, qui les ont deplaces de 10 a 12 points. Et ils melangeaient deux objets : le **statu quo NU** (le moteur sans aucune mesure, objet de calibration, servi nulle part) et le **scenario de reference** `plf_2026` (« Budget 2026 vote, reajuste sur l'execution 2026 » depuis le 08/11/2026, ce que le site sert comme point de depart). Les deux, mesures sur l'etat livre :
 
 | | statu quo NU | scenario de reference `plf_2026` |
@@ -301,7 +301,8 @@ Champ de requête `profils`, à côté de `mesures`, en mode cadre seulement :
   jusque-là, un profil trop long était ignoré, le programme s'appliquant en plein dès le début) ;
 - `annee` : la valeur du programme l'année choisie seulement (dans [début ; 2032]), la référence
   avant et après ;
-- `valeurs` (v0.8.1, montants en Md€ seulement) : `{"forme": "valeurs", "valeurs": {"2028": 12.8,
+- `valeurs` (v0.8.1, montants en Md€ seulement ; depuis la vague de novembre 2026, aussi le point
+  d'indice, voir « Calendrier du point d'indice ») : `{"forme": "valeurs", "valeurs": {"2028": 12.8,
   "2029": 15.7, …}}`, le montant de CHAQUE année du début à une année ≤ 2032, sans lacune ni doublon,
   chacun dans le domaine du paramètre (une valeur datée ne contourne jamais la borne d'un curseur) ;
   après la dernière année écrite, la valeur du programme. Motif : un objectif écrit en part du PIB ou
@@ -326,8 +327,10 @@ Champ de requête `profils`, à côté de `mesures`, en mode cadre seulement :
 
 Référence : la valeur du droit en vigueur de l'année (celle du début, sauf valeur datée qui change
 ensuite) ; pour un levier absent du droit, son neutre ;
-pour un rendement en Md€ de mode exclusif (`rendement_*`), 0. Paramètres éligibles (38) : les
-montants en Md€, deux coefficients d'indexation (ci-dessous) et quatre taux ou niveaux qu'un programme écrit avec une montée progressive —
+pour un rendement en Md€ de mode exclusif (`rendement_*`), 0. Paramètres éligibles (40, le nombre
+d'éléments de `PROFILS_ELIGIBLES` ; ce texte écrivait 38, déjà faux avant la vague de novembre 2026,
+qui en comptait 39) : les montants en Md€, deux coefficients d'indexation (ci-dessous), le point
+d'indice (ci-dessous) et quatre taux ou niveaux qu'un programme écrit avec une montée progressive —
 baisse des cotisations salariales (points), taux des cotisations patronales, revalorisation des
 salaires des enseignants (%), budget chômage en montant (`engine/cadre.py`, `PROFILS_ELIGIBLES`,
 `PROFILS_TAUX_ET_NIVEAUX`) ; pour ces quatre, « plein » et « rampe » seulement (une réforme de
@@ -336,8 +339,22 @@ linéaire entre le droit en vigueur et la cible, cible exacte en 2032, effets po
 incréments (ouvert après revue adverse). Les autres taux et les durées basculent sans calendrier. La recette exceptionnelle n'admet que la forme « une seule année », à l'année de début
 par défaut, et elle est refusée en mode historique. Forme mal écrite : 422 dans les deux modes ; clé
 non éligible, année hors du mandat, mode historique : 422 en strict, entrée ignorée et
-`report.valid = false` en tolérant ; au plus 38 entrées. Un calendrier posé sur un montant égal à sa
-référence est sans effet : un avis le dit.
+`report.valid = false` en tolérant ; au plus 40 entrées (une par paramètre éligible). Un calendrier
+posé sur un montant égal à sa référence est sans effet : un avis le dit.
+
+**Calendrier du point d'indice** (arbitrage du mainteneur du 18/11/2026, vague du moteur de novembre
+2026, non publiée). La hausse du point d'indice de la fonction publique (`fonction_publique.point_indice`,
+`PROFILS_NIVEAUX_ANNUELS`) admet « plein », « rampe » et « valeurs » : un programme peut écrire une
+hausse qui monte par étapes. Chaque année, le moteur applique la hausse de cette année-là à la masse
+salariale de l'année, sans effet ponctuel à part. « Une seule année » est refusée, comme pour tout
+niveau. Le moteur accepte une valeur datée jusqu'à +10 % (domaine du paramètre) ; le curseur du
+registre s'arrête à +5 % : cette borne-là est celle de l'écran. Le SMIC suit : la part de sa hausse
+que le point couvre déjà pour les agents (règle « seul l'écart entre la hausse du SMIC et celle du
+point compte ») se lit sur le point de l'année. **Limite** : le SMIC (`smic.montant_brut`) reste sans
+calendrier ; un programme qui monte son SMIC par étapes s'encode à sa valeur finale, appliquée dès le
+début. Ouvrir ce calendrier demande d'abord de trancher comment se lit une montée (contre quelle
+référence, et en euros de quelle année) : sans cela, une montée se lirait la première année comme une
+hausse plus faible, voire une baisse.
 
 **Gel d'une année des pensions et des prestations** (décision du mainteneur du 12/11/2026). Les deux
 coefficients d'indexation, `retraites.indexation` et `prestations_indexation.taux_indexation`
@@ -456,15 +473,91 @@ les écrit aussi, à leur défaut, laisse les sorties identiques au bit mais fai
 
 ## Hypotheses Demographiques
 
-### Evolution des Depenses Publiques
+### Ce que la base contient : le voté, et ce qui le prolonge (vague de novembre 2026, non publiée)
 
-Le simulateur distingue trois logiques d'evolution :
+**La base, c'est quoi.** Pour chiffrer un programme, le simulateur le compare à une trajectoire « si
+rien ne change » : la base. Un programme s'applique en différence avec elle. Ce que la base contient
+décide donc de ce qu'un programme « coûte » ou « rapporte ».
 
-1. **Depenses endogenes** : Varient avec le taux de chomage (allocations)
-2. **Depenses exogenes fixes** : Taux de croissance constant (famille, logement)
-3. **Depenses demographiques** : Sensibles au vieillissement (retraites, sante, dependance)
+**La règle** (arbitrage du mainteneur du 22/11/2026) :
 
-### Calibrage sur Projections Officielles
+1. une dépense votée est gardée dans la base pour sa durée votée : cinq ans si elle est votée pour
+   cinq ans, une seule fois si elle est votée pour une seule année ;
+2. un programme qui ne dit rien d'une dépense votée la garde ; un programme qui la modifie s'applique
+   en différence avec le voté ;
+3. après la durée votée, ce qui suit est une **hypothèse du simulateur**, écrite ligne par ligne
+   ci-dessous avec sa source, ou déclarée comme limite quand il n'y en a pas.
+
+**Comment le simulateur prolonge ce qui n'est pas voté : trois familles.**
+
+| Famille | Exemples | Ce que la base suppose, hors hausse des prix |
+|---|---|---|
+| **Droits ouverts** | retraites, soins, allocations | la dépense que la loi en vigueur ouvre déjà : elle suit le nombre de bénéficiaires et les règles actuelles, d'après une prévision officielle « à droit constant » |
+| **Enveloppes** | investissements, crédits des ministères, dotations, fonctionnement | rien de plus que les prix : une enveloppe n'augmente que si on le décide |
+| **Salaires** | agents publics | l'ancienneté, qui joue automatiquement, plus les embauches et les hausses déjà décidées ; aucune hausse qui n'a pas été décidée |
+
+Toutes les lignes suivent en plus les prix (indexation mixte, § « Assemblage des dépenses » ci-dessous).
+La grille dit vers quoi la base va ; le tableau qui suit dit où elle en est, ligne par ligne, dans
+cette version du moteur : plusieurs lignes gardent encore un rythme hérité, sans source, dont le
+remplacement est décidé mais pas encore codé (« à venir »).
+
+**Ce qui a déjà changé dans la vague** (chaque point retire une règle sans source) :
+
+- **Suppléments datés retirés** (arbitrage du 19/11/2026). Jusqu'à la v0.9.1, trois lignes recevaient
+  un supplément selon l'année, sans source : retraites +0,2 point dès la cinquième année simulée,
+  santé +0,1 point de plus chaque année de la troisième à la septième, dépendance +0,3 point dès la
+  cinquième. Le rythme d'une ligne ne change plus selon l'année, sauf rupture datée et sourcée (les
+  retraites en 2031, ci-dessous).
+- **Facteur de conjoncture retiré** (arbitrage du 22/11/2026). Jusque-là, la croissance en volume de
+  chaque ligne était multipliée par 0,90 quand l'écart de production passait sous −2 % et par 1,02
+  au-dessus de +2 %. Aucune source ne le fondait : la dépense de base ne dépend plus de la conjoncture
+  (la ligne chômage, elle, suit toujours le taux de chômage).
+- **Rythmes datés** : une ligne peut changer de rythme à une année civile donnée, avec la source de
+  chaque rupture (`budget_simulator/depense/rythmes.py`) ; les retraites passent ainsi de 1,6 % à 0,9 %
+  en 2031.
+- **Composante votée** : une dépense votée en euros pour des années précises (loi de programmation,
+  contribution à l'Union européenne) peut entrer dans la base, à côté du rythme de sa ligne, sans
+  toucher à ce rythme (`budget_simulator/data/trajectoires_votees.json`). Le mécanisme est en place ;
+  la table est encore vide dans cette version (la loi militaire et la contribution européenne y
+  entrent à l'étape suivante de la vague).
+- **Effort de santé voté figé** : § Santé, « Effort voté figé ».
+
+**Le tableau des lignes, à cette étape de la vague.** Montants de 2025 en Md€ (bases de la v0.9.1, pas
+encore recalées : le nouveau découpage des lignes est à venir). Rythme = croissance par an hors prix.
+
+| Ligne | Base 2025 | Rythme hors prix | Source du rythme | Famille | État |
+|---|---|---|---|---|---|
+| Retraites | 380 | 1,6 % de 2026 à 2030, puis 0,9 % dès 2031 | Jusqu'en 2030 : mission sur la transparence des finances publiques (juillet 2026), Tableau 4 p. 13, retraites 354 → 401 Md€ courants de 2026 à 2030, rythme hors prix calculé par France Budget. Dès 2031 : COR, rapport annuel de juin 2026, Tableau 2.1 p. 70, +0,9 % par an en euros constants sur 2030-2045 (arbitrage du 19/11/2026) | droit ouvert | codé |
+| Santé | 250 | 1,9 % | Calcul de France Budget, écrit nulle part (arbitrage du 20/11/2026) : même Tableau 4 de la mission, Ondam 273 → 313 Md€ de 2026 à 2030, soit environ 3,5 % par an prix compris, moins environ 1,6 % de prix (hypothèses de la mission) | droit ouvert | codé |
+| Chômage | 40 | aucun : la ligne suit le taux de chômage | — | droit ouvert | codé |
+| Dépendance | 35 | 2,1 % | Calcul de France Budget (arbitrage du 21/11/2026) : HCSP, « Finances publiques à l'horizon 2050 », document de travail n° 2026-01, p. 48, aide à l'autonomie des personnes âgées 32,1 Md€ (2025) → 54,2 Md€ de 2025 (2050), « augmentation de 69 %, hors inflation » | droit ouvert | codé |
+| Aides sociales (minima, famille, logement) | 90 | 0,7 % | Valeur héritée, gardée (arbitrage du 23/11/2026) ; aucune source ne la donne telle quelle | droit ouvert | limite |
+| Masse salariale | 490 | 0,6 % | Valeur héritée, sans source (« GVT + point d'indice ») ; 0,3 % décidé le 22/11/2026 | salaires | à venir |
+| Éducation hors salaires | 25 | 0,5 % | Valeur héritée, sans source ; 0 % décidé le 22/11/2026 | enveloppe | à venir |
+| Défense (équipement) | 25 | 3,0 % | Valeur héritée (« LPM 2024-2030 lissée ») ; décidé le 22/11/2026 : la base suit la loi de programmation militaire n° 2026-791 jusqu'en 2030, rythme 0 % hors de la loi | voté | à venir |
+| Dotations aux collectivités | 120 | 0,8 % (au moins 0,1 % dès la cinquième année) | Valeur héritée (« Cour des comptes », non relue) ; ligne appelée à disparaître du nouveau découpage | enveloppe | à venir |
+| Investissements | 60 | 1,0 % | Valeur héritée (« France 2030 »), sans source ; 0 % décidé le 22/11/2026 | enveloppe | à venir |
+| Aides aux entreprises | 35 | 0 % | Valeur héritée ; déjà conforme à la règle des enveloppes | enveloppe | conforme |
+| Transition écologique | 15 | 2,5 %, multiplié par 1,5 les cinq premières années et par 0,5 ensuite | Valeur et règle héritées, sans source ; 0 % et retrait de la règle décidés le 22/11/2026 | enveloppe | à venir |
+| Autres | 84,3 (calculé : dépense primaire moins les autres lignes) | 0,5 % | Valeur héritée, sans source ; 0 % hors contribution européenne décidé le 23/11/2026 ; la contribution à l'Union européenne (22,983 Md€ en 2025, Eurostat) y est déclarée comme partie nommée | enveloppe | à venir |
+
+**Limites de ces rythmes** (déclarées) :
+
+- Retraites : le 0,9 % est la moyenne que le COR publie pour 2030-2045, pas un rythme propre à
+  2031-2035. La mission, elle, se contredit : son tableau donne environ 1,4 à 1,6 % hors prix sur 2026-2030,
+  alors que ses hypothèses écrites (retraités +0,5 % par an, pension moyenne +0,5 %) en donneraient
+  environ 1 %.
+- Santé : 1,9 % est une soustraction de France Budget, qu'aucun document n'écrit ; les autres sources
+  lues donnent des rythmes de 1,0 % à 2,7 % selon le périmètre et le scénario (Cour des comptes et
+  direction de la sécurité sociale, Cnam, HCFP, HCSP).
+- Dépendance : 2,1 % est une moyenne 2025-2050, alors que le nombre de bénéficiaires accélère jusqu'au
+  début des années 2030 ; la source porte sur les personnes âgées seules, alors que la ligne du moteur
+  compte aussi l'allocation aux adultes handicapés (AAH).
+- Une loi de programmation n'oblige pas les budgets annuels : la base suppose qu'elle est respectée.
+- Le plafond (60 % du PIB) et le plancher (45 %) de la dépense de base portent sur la dépense entière,
+  composante votée comprise ; ils ne mordent sur aucun des dix scénarios publiés.
+
+### Calibrage sur Projections Officielles (historique, v3.0)
 
 | Organisme | Domaine | Projection 2025-2035 |
 |-----------|---------|----------------------|
@@ -474,7 +567,7 @@ Le simulateur distingue trois logiques d'evolution :
 
 **Sources** : COR juin 2025, DREES Comptes sante 2024, INSEE 2024
 
-### Taux de Croissance Reels des Depenses (v3.0)
+### Taux de Croissance Reels des Depenses (historique, v3.0 : remplacé par le tableau ci-dessus)
 
 | Categorie | Taux reel | Source |
 |-----------|-----------|--------|
@@ -546,10 +639,42 @@ Depuis la refonte « assemblage temporel » (juin 2026), les taux par categorie 
 Depenses(t) = Depenses(t-1) x (1 + g_vol) x (1 + pi_idx)
 ```
 
-- `g_vol` : croissance en VOLUME — moyenne des taux reels par categorie (+ ajustements demographiques, sectoriels et cycliques), ponderee par les parts courantes de chaque categorie
-- `pi_idx` : indexation mixte des prix — **54%** de la depense suit l'inflation **PASSEE** (pensions et prestations revalorisees sur l'inflation N-1, realite institutionnelle francaise, FIPECO ; constante `INDEXATION_DEPENSES_INFLATION_PASSEE`), **46%** suit le deflateur **contemporain**
+- `g_vol` : croissance en VOLUME — moyenne des taux reels par categorie (rythme de l'année civile, plus deux règles propres encore en place : la transition écologique et le minimum des collectivités ; depuis la vague de novembre 2026, plus de supplément daté ni de facteur de conjoncture), ponderee par les parts courantes de chaque categorie, plus les composantes votées
+- `pi_idx` : indexation mixte des prix — **54%** de la depense suit l'inflation **PASSEE** (pensions et prestations revalorisees sur l'inflation N-1 ; constante `INDEXATION_DEPENSES_INFLATION_PASSEE`), **46%** suit le deflateur **contemporain**. Le partage 54 / 46 est une **calibration** : la fiche FIPECO longtemps citée ici (« L'impact de l'inflation sur le déficit public », 08/04/2026, § B.1) compte environ 500 Md€ de prestations sociales indexées, de droit ou de fait, soit environ 30 % de la dépense primaire, et ne le fonde donc pas (citation retirée comme fondement, arbitrage du mainteneur du 21/11/2026). Voir « Salaires publics et prix » ci-dessous
 
 Le chainage sur le niveau de l'annee precedente supprime PAR CONSTRUCTION l'ancien regime special 2026 (« bridging year » a formule fermee + taux d'amorcage exogene, dont le niveau etait jete au passage a l'annee 2). C'est la pratique institutionnelle standard (CBO/OBR/DG Tresor) : l'annee 1 se distingue par ses donnees, jamais par sa mecanique. Resultat statu quo : croissance reelle des depenses primaires entre **+0,8% et +1,4% CHAQUE annee** (tendanciel officiel +1,0-1,2%/an), verifie par `tests/test_baseline_properties.py`.
+
+### Salaires publics et prix (arbitrage du mainteneur du 21/11/2026 : équation inchangée)
+
+**Ce que fait le moteur.** Les 46 % de la dépense qui suivent les prix de l'année même comprennent les
+salaires des agents publics. Le moteur suppose donc que l'État maintient le pouvoir d'achat de ses
+agents, en un an environ, sans qu'une décision soit écrite.
+
+**Ce que dit le droit.** Aucun texte n'indexe la valeur du point d'indice, ni les primes, sur les prix :
+chaque hausse passe par une décision (un décret, par exemple le décret n° 2023-519 du 28 juin 2023, +1,5 %
+au 1er juillet 2023). Le seul lien automatique est l'indemnité différentielle, qui remonte au niveau du
+SMIC (lui-même indexé par la loi) le traitement d'un agent qui passerait en dessous. La garantie
+individuelle du pouvoir d'achat (GIPA) n'existe que les années où un décret l'ouvre ; elle n'a pas été
+reconduite en 2024 (Insee Première n° 2100, mai 2026).
+
+**Ce qui a été observé.** Sur longue période, le salaire net moyen d'un agent de la fonction publique de
+l'État a suivi les prix : −0,4 % en euros constants de 2010 à 2024 (séries de l'Insee, calcul de France
+Budget). Après deux années de baisse en euros constants (−2,2 % en 2022, −0,4 % en 2023), il a remonté de
+2,6 % en 2024 (Insee Première n° 2100) : le retard pris en 2022-2023 a été rattrapé en deux ans environ,
+par des décisions (point, primes, mesures par métier) et par l'ancienneté, pas par un texte.
+
+**Comment un programme exprime un gel ou une hausse.** Par le curseur du point d'indice
+(`fonction_publique.point_indice`, de −2 % à +5 % au registre), qui admet depuis la vague de novembre
+2026 un calendrier (§ « Calendrier du point d'indice » du cadre temporel). Une hausse ou un gel écrit par
+un programme s'ajoute à ce que la base suppose déjà.
+
+**Limite déclarée.** Le moteur fait suivre les prix aux salaires publics environ un an plus tôt que ce
+qui a été observé en 2022-2024, et le fait automatiquement, là où la réalité passe par des décisions.
+L'effet, mesuré au banc du 20/11/2026 sur un moteur antérieur, est petit et son signe change selon les
+programmes ; aucun coefficient publié ne permettrait de faire mieux sans ajouter une convention. Les
+trois valeurs de la masse salariale publique que le moteur emploie (490 Md€ pour la ligne de dépense,
+370 Md€ de rémunérations de l'Insee, 330 Md€ pour le curseur du point d'indice) ne sont pas encore
+réconciliées : limite, en cours dans la vague (nouveau découpage des lignes).
 
 ---
 
@@ -1138,6 +1263,26 @@ et par un meilleur ciblage, pas par une depense additionnelle.
 
 **Justification** : Mesures administratives (generiques, controles) deployables rapidement, mesures structurelles (fermetures, convergence) necessitent plusieurs annees.
 
+### Effort voté figé (arbitrage du mainteneur du 22/11/2026, vague du moteur de novembre 2026, non publiée)
+
+**La règle.** Le budget 2026 voté porte déjà un effort sur les trois curseurs de santé : 15 % sur
+l'hôpital, 20 % sur l'ambulatoire, 10 % sur la prévention et l'organisation (valeurs lues dans le droit
+en vigueur, `budget_simulator/data/droit_en_vigueur.json`, jamais recopiées dans le code). Cet effort
+voté reste désormais **au niveau qu'il atteint la première année**, chaque année ensuite : il ne monte
+plus en charge jusqu'en 2030 comme une réforme nouvelle. Seule la part d'un curseur **au-dessus** du
+voté suit le phasage du tableau ci-dessus ; un programme qui reste au voté, ou en dessous, garde son
+effort à son niveau de la première année. Les franchises et la prévention ne changent pas. La règle vaut
+dans les deux modes (historique et cadre 2027-2032). Elle suit la règle générale de la base : ce qui est
+voté est gardé tel quel ; seul ce qu'un programme ajoute est une mesure nouvelle (§ « Ce que la base
+contient »). Le tableau de phasage ci-dessus décrit donc désormais un effort NOUVEAU, au-dessus du voté.
+Garde : `tests/test_sante_effort_vote_fige.py`.
+
+**Limite déclarée.** Le montant figé est celui que le moteur calcule la première année de l'horloge du
+levier (son montant mesuré sera publié avec les chiffres de la version), pas
+un montant lu dans la loi de financement de la sécurité sociale pour 2026, qui n'a pas été rouverte. Si
+le droit en vigueur datait un jour ces curseurs (valeur différente selon l'année), la règle serait à
+relire : quel niveau figer.
+
 ### Impacts Macroeconomiques
 
 **NEUTRALITE TOTALE** : Mesures d'efficience pure
@@ -1272,6 +1417,11 @@ lieu de −5,15 %). Propriétés verrouillées par `tests/test_fp_rampe_v067.py`
 delta_fp = max(0, hausse_smic - hausse_point_indice)
 ```
 Cela evite de compter deux fois la meme hausse si le point d'indice est deja revalorise au-dessus du SMIC.
+
+Le point lu est celui de l'année simulée (vague du moteur de novembre 2026, non publiée) : sous un
+calendrier du point d'indice (§ « Calendrier du point d'indice » du cadre temporel), la part de la
+hausse du SMIC déjà couverte suit chaque année la hausse du point de cette année-là. Sans calendrier,
+rien ne change. La règle `max(0, s − p)` elle-même est gardée (arbitrage du mainteneur du 18/11/2026).
 
 ### Impacts Macroeconomiques
 
@@ -1527,6 +1677,37 @@ monétaire », figure 2). Option progressive : 0 faute de source (jusqu'ici −0
 sans passage retrouvé).
 Jusqu'ici +0,002 par point (« CSG légèrement régressive », OFCE 2024, passage
 non retrouvé) : le signe était inversé.
+
+### CSG, CRDS et Casa sur les prestations versées (vague du moteur de novembre 2026, non publiée)
+
+**Ce qui change** (arbitrage du mainteneur du 18/11/2026). Une pension ou une allocation est soumise à
+la CSG, à la CRDS et à la Casa. Quand un programme verse un euro de plus (ou de moins), une partie de cet
+euro revient aussitôt aux recettes publiques, et le ménage ne reçoit que le reste. Le moteur le compte
+désormais, l'année même, comme il le fait pour la paie publique : le prélèvement revient aux recettes,
+et la demande des ménages comme leur revenu disponible ne voient que le montant net. Le projet de loi de
+financement de la sécurité sociale fait de même pour ses propres mesures (PLFSS 2026, annexe 9, art. 44 ;
+PLFSS 2027, annexe 9, art. 35 : économies présentées « net des effets retour »), sans en publier le taux.
+
+**Les taux, par nature de prestation** (constantes `TAUX_PRELEVEMENTS_*` de `constants.py`) :
+
+| Nature | Taux retenu | D'où il vient |
+|---|---|---|
+| Pensions de retraite | ≈ 6,1 % | CSG collectée sur les retraites en 2025 (25,439 Md€, Commission des comptes de la sécurité sociale, octobre 2026) rapportée aux pensions et rentes déclarées (414 Md€, DGFiP) : calcul de France Budget. Le taux plein sur une pension vaut 9,1 % (CSG 8,3 + CRDS 0,5 + Casa 0,3) ; beaucoup de retraités paient moins ou rien |
+| Allocations de chômage | 0 | Faute de source : le taux moyen réel demande les comptes de l'Unédic, non rouverts (taux affiché : 6,2 %) |
+| Aides sociales (famille, logement) | ≈ 0,36 % | CRDS de 0,5 % sur les aides au logement et les prestations familiales (ordonnance n° 96-50, art. 14), rapportée à la ligne de 90 Md€ du moteur, où le RSA est exonéré |
+| RSA, AAH | 0 | Exonérés de CSG et de CRDS (service-public.fr, fiche F2971) |
+| Prestations en nature (santé : franchises, participations) | 0 | Comptées à 0 : ce ne sont pas des revenus versés aux ménages |
+
+**Limites déclarées.** Un seul taux par nature, le taux moyen d'aujourd'hui, appliqué à un euro de plus
+ou de moins (ni seuils de revenu, ni foyers), figé sur tout l'horizon. Le taux des pensions rapporte la
+CSG seule (sans CRDS ni Casa) à un revenu déclaré d'un autre périmètre : ordre de grandeur, biais de sens
+inconnu. Le taux des aides sociales dépend de la ligne de 90 Md€ et de sa composition, toutes deux sans
+source (à revoir avec le nouveau découpage des lignes, à venir). L'impôt sur le revenu des pensions et des
+allocations n'est pas compté. Le retour n'entre pas dans la recette publiée du levier : il est compté avec
+les mesures de l'année. L'effet sur les inégalités garde les montants bruts. La baisse des prestations
+que provoque une hausse du SMIC (prime d'activité, aides au logement, prestations familiales, d'après le
+Trésor) rend désormais le taux des aides sociales : environ 0,4 M€ par point de SMIC, en plus du tableau
+du Trésor.
 
 ---
 
@@ -2252,6 +2433,24 @@ l'instrument (le signe dépend de l'instrument : § Méthode unique du Gini).
   version émettait +0,0027 par point de 6 Md€ (≈ +0,00045 par Md€, +0,062 au maximum), attribué à une source
   introuvable, quatre à sept fois au-dessus de cette estimation, et la note « Inégalités » saturait au-delà
   d'environ 15 points.
+- **Cotisations salariales : l'impôt sur le revenu qui revient** (arbitrage du mainteneur du 18/11/2026,
+  vague du moteur de novembre 2026, non publiée). Une cotisation salariale est déduite du revenu imposable
+  (CGI, art. 83) : quand un programme la baisse, le salaire imposable monte d'autant et l'impôt sur le
+  revenu aussi. Le moteur compte désormais ce retour, l'année même, à **17,1 %** du montant rendu (pour
+  une hausse de cotisations, l'impôt baisse de 17,1 % du montant) : c'est le taux marginal moyen d'imposition des salariés du privé
+  que le Gouvernement a retenu dans l'évaluation préalable de l'article 38 du projet de loi de finances
+  pour 2018 (PDF p. 206 : retour calculé « en appliquant […] un taux marginal d'imposition moyen » ; même
+  taux appliqué aux cotisations salariales supprimées par le rapport n° 273 de l'Assemblée nationale,
+  tome III). Constante `TAUX_RETOUR_IR_COTISATIONS_SALARIALES`. Le retour entre dans les recettes de
+  l'année et réduit d'autant le gain de revenu des ménages. **Limites** : taux de 2018 (un rapport
+  particulier du Conseil des prélèvements obligatoires de mai 2024, sur les données de 2019 et qui
+  « n'engage pas le CPO », donne 12,6 %) ; taux du privé appliqué à toute la masse (17,9 % pour le
+  secteur public dans la même source) ; appliqué au montant entier (la lecture « après l'abattement de
+  10 % » n'est pas retenue : la source ne tranche pas) ; aucun changement de tranche, même pour une très
+  grosse baisse ; calendrier depuis le prélèvement à la source non vérifié. **Rien pour la CSG** : sa part
+  déductible est fixée en points par la loi (CGI, art. 154 quinquies) et aucun programme n'écrit de loi
+  de déductibilité ; une hausse de CSG ne fait donc baisser aucun impôt. Le levier SMIC garde son propre
+  chiffrage de l'impôt (tableau du Trésor). L'effet sur les inégalités garde le montant brut rendu.
 - **TVA, assiette du taux normal** (corrigée au lot 3, équation) : un point du curseur `tva_rate` vaut le
   rendement net du seul taux de 20 %, 7,5 Md€ au PIB 2025 (DG Trésor, Trésor-Éco n° 371, septembre 2025, p. 4,
   tableau 2 ; net = après la TVA payée par les administrations sur leurs propres achats, que le moteur, qui compte le
@@ -2981,6 +3180,15 @@ dedie, pas d'un coefficient.
 
 ### Régimes conjoncturels à transition continue (v0.6.7, lot 3b)
 
+> **Mise à jour (vague du moteur de novembre 2026, non publiée).** Trois des dépendances décrites
+> ci-dessous n'existent plus : le facteur de conjoncture de la dépense de base (× 0,90 / × 1,02,
+> arbitrage du mainteneur du 22/11/2026, faute de source : la dépense de base ne dépend plus de
+> l'écart de production), les régimes « déflation » et « tensions » de l'inflation, et le plancher
+> monétaire accommodant (arbitrages du 18/11/2026, § Inflation et Courbe de Phillips). Restent, avec
+> la même transition continue : les multiplicateurs × 1,15 en récession et × 0,85 en expansion, le
+> régime ZLB (inerte), les hystérèses du chômage et du potentiel. Les paragraphes qui suivent sont
+> ceux de la v0.6.7 ; les chiffres qu'ils donnent mesuraient le moteur d'alors.
+
 **Ce qui change.** Jusqu'en v0.6.6, chaque dépendance du moteur à la conjoncture était une MARCHE : multiplicateurs ×1,15 si output gap < −2 % ou écart de chômage > 2 pts, ×0,85 si gap > 2 % et écart < −1 pt, ×1,3 (ZLB) si taux < 2 % et gap < −2 % ; dépenses en volume ×0,90 si gap < −2 %, ×1,02 si gap > 2 % ; inflation ×0,80 si gap < −2,5 % et écart > 1 pt, ×1,08 si gap > 2 % et écart < −1 pt ; chômage +0,2 pt si croissance < −1,5 %, −0,1 pt si croissance > 2 % ; potentiel ×0,997 / ×1,002 au-delà de ∓2 % de croissance ; plancher monétaire accommodant (sous 0,8 % d'inflation, π → 0,7 π + 0,3 π*), qui faisait REMONTER l'inflation de 0,80 à 1,04 % au franchissement. Une marche transforme une variation infinitésimale d'un paramètre en saut : la prévention de `im_rabot_2029` poussée de 10⁻⁹ Md€ au-delà de 7,6 Md€ coûtait −1,67 pt de dette 2035, et un balayage systématique (chaque paramètre de `PARAM_DOMAINS` × 10 scénarios publiés, bissection à 10⁻⁹ : `scripts/scan_discontinuites.py`) trouvait ce type de saut en 26 points (20 couples scénario × paramètre), de +1,92 pt (curseur `rabot_uniforme` de « Budget 2026 (voté) ») à −0,20 pt ; deux de plus (plancher monétaire, −0,66 et −0,69 pt sur le même curseur de « Budget 2026 (voté) » et d'Horizons) sont apparus une fois la marche récession lissée, qui les masquait.
 
 **Forme retenue.** Chaque régime passe par un poids w ∈ [0 ; 1] et la réponse est la moyenne des réponses des deux régimes pondérée par w (`x × (1 + (F − 1) × w)`, F = facteur du plein régime ; `engine/_regimes.py`). C'est la structure des modèles à transition lisse d'Auerbach & Gorodnichenko (2012), « Measuring the Output Responses to Fiscal Policy », *American Economic Journal: Economic Policy* 4(2), 1-27 (DOI 10.1257/pol.4.2.1) : « using regime-switching models, we find large differences in the size of spending multipliers in recessions and expansions » — leur STVAR pondère les deux régimes par un poids F(z) continu de l'état. A&G emploient une logistique ; le moteur retient une **rampe linéaire à support compact** : poids nul hors de la zone (régime normal inchangé AU BIT : statu quo et « Budget 2026 (voté) » identiques), plein au-delà (plein régime inchangé au bit), 0,5 au seuil historique. Conditions composées : « ou » → max des poids, « et » → min. **Demi-largeurs, choix déclarés** (`REGIME_DEMI_LARGEUR_*`) : ±1 pt sur l'output gap et l'écart de chômage (zone −3 % → −1 % autour du seuil −2 %), ±0,5 pt sur la croissance (avec ±1 pt, la zone du seuil +2 % commencerait à +1 % et engloberait la croissance normale du statu quo, 0,9-1,2 %), ±0,3 pt sur l'inflation pour le plancher monétaire (la plus petite valeur ronde qui garde la règle CROISSANTE avec marge — ±0,2 pt la laisserait décroissante par endroits — et dont la zone 0,5-1,1 % reste sous l'inflation la plus basse du statu quo, 1,34 %). La condition « chômage au-dessus du NAIRU » du rebond n'est pas un régime mais un plancher : le rebond s'arrête désormais au NAIRU (l'ancienne marche retirait 0,1 pt entier, quitte à passer sous le NAIRU). Depuis le ré-ancrage du potentiel (même lot), les hystérèses du chômage et du potentiel lisent la croissance CYCLIQUE — l'écart au potentiel total, comme la loi d'Okun (correction I6) —, seuils historiques ré-exprimés en écart au potentiel officiel 1,1 % (chômage −2,6 / +0,9 pt, potentiel −3,1 / +0,9 pt) : lues sur le niveau de croissance, elles comptaient la croissance d'OFFRE comme un boom, et un choc d'offre faisait baisser le chômage (propriété P1, `tests/test_okun_potentiel_v061.py`). Les bornes de l'hystérèse du tendanciel deviennent RELATIVES (−0,4 / +0,1 pt autour du tendanciel de départ, la marge de la v0.6.6) : absolues à [0,7 ; 1,2 %] avec un tendanciel à 1,228 %, elles auraient interdit l'hystérèse positive et gardé la négative.
@@ -3216,21 +3424,32 @@ Lot 6 (release de paramètres, arbitrage du mainteneur) : les cinq premiers term
 
 **Architecture** : `taux_marginal(dette, effort) = ancre_zone_euro + spread_France`.
 Toute la litterature estime l'effet de la dette sur le SPREAD, jamais sur le
-taux total ; l'ancre zone euro (2,65 % = Bund 10 ans 3,24 % - 59 pb de coin de
-maturite, calage 08/2026) est une constante exogene datee — le moteur ne
+taux total ; l'ancre zone euro (2,82 % depuis la vague de novembre 2026 ; 2,65 % au calage d'août
+2026 = Bund 10 ans 3,24 % - 59 pb de coin de maturite) est une constante exogene datee — le moteur ne
 prevoit pas la politique monetaire (choix de design assume).
 
-**Table d'ancrage du taux marginal** (point observe : 3,47 % au ratio de dette
-117,6 % — taux moyen pondere des emissions MLT, AFT aout 2026) :
+**Mise à jour de novembre 2026** (arbitrage du mainteneur du 17/11/2026, vague du moteur, non
+publiée) : le taux des emprunts nouveaux est recalé sur le dernier chiffre publié de la même mesure,
+le « Taux Moyen Pondéré OAT (moyenne des émissions annuelles 2026) », **3,64 %** au 31/10/2026 (Agence
+France Trésor, chiffres clefs), contre 3,47 % au calage d'août 2026. La hausse de 17 pb est portée par
+l'ancre zone euro (2,65 % → 2,82 %), l'écart propre à la France restant le même : seule la somme est
+mesurée, le partage entre les deux est une construction du moteur (limite). Règle : à chaque version,
+le dernier chiffre publié (garde `tests/test_taux_reference_aft.py`). Toute la table monte de 17 pb,
+pentes inchangées.
+
+**Table d'ancrage du taux marginal** (point observe : 3,64 % au ratio de dette
+117,6 % — taux moyen pondere des emissions 2026, AFT, 31/10/2026 ; valeurs du moteur, arrondies) :
 
 | Dette/PIB | Taux marginal | Statut |
 |-----------|---------------|--------|
-| 100 % | 2,94 % | interpole, source |
-| 115 % | 3,39 % | interpole, source |
-| **117,6 %** | **3,47 %** | **ancre observee (AFT)** |
-| 130 % | 4,09 % | interpole, source |
-| 150 % | 5,19 % | borne haute du domaine estime |
-| 170 % | 6,79 % | EXTRAPOLATION assumee (aucune estimation > ~180 %) |
+| 100 % | 3,11 % | interpole, source |
+| 115 % | 3,56 % | interpole, source |
+| **117,6 %** | **3,64 %** | **ancre observee (AFT)** |
+| 130 % | 4,26 % | interpole, source |
+| 150 % | 5,36 % | borne haute du domaine estime |
+| 170 % | 6,96 % | EXTRAPOLATION assumee (aucune estimation > ~180 %) |
+
+Table d'août 2026 (calage à 3,47 %) : 2,94 / 3,39 / 3,47 / 4,09 / 5,19 / 6,79 %.
 
 Pentes du spread : 2 pb/pt (< 90 %), 3 pb/pt (90-120 % — solide : Laubach 2009,
 Pamies et al. 2021, Baldacci-Kumar 2010), 5,5 pb/pt (120-150 %), 8 pb/pt
@@ -3265,20 +3484,41 @@ reproduire ce fait ; le plafond de bonus -45 pb (source mission) prime.
 
 Le moteur modelise l'inflation par une **courbe de Phillips ANCREE**, forme `output_gap` uniquement (evite le double-comptage avec la loi d'Okun qui correle deja chomage et croissance).
 
-**Decomposition annuelle (v4.1, aout 2026) :**
+**Decomposition annuelle (v4.1, aout 2026 ; vague du moteur de novembre 2026, non publiée) :**
 ```
-Inflation = (1 - 0,5) × (1,6% + 0,33 × Output gap) + 0,5 × Inflation precedente + Passage de la TVA dans les prix + Garde-fous BCE
+Inflation = (1 - 0,33) × (1,6% + 0,33 × Output gap) + 0,33 × Inflation precedente + Passage de la TVA dans les prix
 ```
-soit, pour un output gap constant, un point fixe `pi = 1,6% + 0,33 x gap`.
+soit, pour un output gap constant, un point fixe `pi = 1,6% + 0,33 x gap`. Les deux 0,33 sont deux
+paramètres distincts qui ont la même valeur par coïncidence : le premier et le troisième sont l'inertie
+`rho` (`INFLATION_INERTIE`, 0,33 depuis la v0.6.3 ; cette formule écrivait encore 0,5), le second est la
+pente (`PHILLIPS_PENTE_MT`). Le résultat est ensuite borné à [−0,3 % ; 3 %], un réglage technique
+instruit à part.
+
+**Règles retirées par la vague de novembre 2026** (arbitrages du mainteneur du 18/11/2026, faute de
+source) : la **règle monétaire** propre au moteur (au-dessus de 2 %, rappel à mi-chemin vers 2 % ;
+autour de 0,8 %, tirage vers la tendance) et les **régimes « déflation » et « tensions »** (courbe
+multipliée par 0,80 quand l'activité et l'emploi étaient très faibles, par 1,08 quand ils étaient très
+forts). En français courant : l'inflation suit désormais une seule droite, la même pour tous les
+programmes, sans coup de frein ni coup de pouce selon le niveau atteint. Pourquoi : la Banque centrale
+européenne fixe ses taux d'après l'inflation de toute la zone euro, où la France pèse environ un
+cinquième (191 ‰ de l'indice des prix de la zone en 2025, Eurostat) ; le modèle de la Banque de France
+(FR-BDF) pose que la France n'influence pas la politique monétaire de la zone. Les facteurs 0,80 et 1,08
+et leurs seuils n'avaient aucune source, et la DG Trésor, qui a testé une pente différente quand
+l'activité est très faible, a jugé ce résultat fragile et retenu une droite (*Trésor-Éco* n° 233, 2018).
+L'écart de chômage n'entre plus du tout dans l'inflation (il n'y entrait que par ces régimes). Ce que ces
+retraits déplacent : voir les notes de version (`CHANGELOG.md` du moteur) ; la règle monétaire relevait
+les prix, donc le PIB en valeur, de LR et de l'Institut Montaigne, et freinait ceux de Nouvelle Énergie.
+Gardes : `tests/test_phillips_v061.py` (l'inflation est la droite seule sur toute une grille, l'écart de
+chômage n'a aucun effet, plus aucun lecteur de la règle).
 
 | Composante | Valeur | Source |
 |-----------|--------|--------|
 | **Point fixe (terme tendanciel)** | (1 - inertie) × 1,6% | **Deflateur du PIB** tendanciel France (voir « Ce que mesure la variable inflation » ci-dessous). Chaine d'ancrage sourcee maillon par maillon : 2,0% IPCH zone euro (BCE, Survey of Professional Forecasters T3 2026 — anticipations de long terme inchangees malgre un IPCH 2026 a 2,7-3,0%) -> ~1,75% IPC France (Gouvernement, Rapport d'avancement annuel 2026 du PSMT 2025-2029, **note 6**, qui ecrit l'ecart explicitement) -> ~1,6% deflateur (INSEE, blog « Inflation : les deflateurs en comptabilite nationale », sept. 2022 ; decomposition RAA 2026 p. 12). Constante `INFLATION_STRUCTURELLE`. **Correction v4.0** : dans un AR(1) `i(t) = c + rho × i(t-1)`, le point fixe est `c/(1-rho)`, pas `c` — l'intercept a ete mis sous `(1-rho)`. |
-| **Inertie** | 50% × inflation precedente | Terme AR(1) — anticipations + indexation. Depuis la v4.1 c'est un parametre de **vitesse** seulement : il ne deplace plus le niveau du regime etabli. Ancrage sourcee : BdF Billet de blog n° 335 (dec. 2023) — dans les pays sans clause d'indexation, dont la France depuis 1983, la transmission de l'inflation realisee aux anticipations tombe sous 1/3 de sa valeur de court terme aux horizons longs. Seed annee 0 = `INFLATION_BASE = 1,0%` (distinct du point fixe : c'est l'initialisation de la chaine recursive). |
+| **Inertie** | 33% × inflation precedente (`INFLATION_INERTIE`, 0,33 depuis la v0.6.3 ; ce tableau écrivait 50 %) | Terme AR(1) — anticipations + indexation. Depuis la v4.1 c'est un parametre de **vitesse** seulement : il ne deplace plus le niveau du regime etabli. Ancrage sourcee : BdF Billet de blog n° 335 (dec. 2023) — dans les pays sans clause d'indexation, dont la France depuis 1983, la transmission de l'inflation realisee aux anticipations tombe sous 1/3 de sa valeur de court terme aux horizons longs. Choix de calibration dans cette fourchette, pas une estimation publiée. Seed annee 0 = `INFLATION_BASE = 1,1%` (déflateur 2025 réalisé, Insee Première n° 2105 ; distinct du point fixe : c'est l'initialisation de la chaine recursive). |
 | **Output gap** | **pente de moyen terme 0,33** × ecart au potentiel, DANS l'ancrage | `PHILLIPS_PENTE_MT`. **Correction v4.1** : le terme de gap etait reste HORS de l'ancrage (coefficient 0,35), ce qui faisait de rho un multiplicateur cache — la grandeur homologue de la litterature valait 0,35/0,50 = 0,70, ecrite nulle part. Depuis, le parametre du code EST la pente de moyen terme. **Source (arbitrage du mainteneur du 18/11/2026)** : l'estimation France de la DG Trésor, *Trésor-Éco* n° 233 (decembre 2018), § 1.2 et encadre 2 : « cette pente est 0,33 a moyen terme » (IPC total, trimestriel, 1997-2016). L'ancienne mention « choix de calibration encadre, aucune estimation France » etait fausse. Ecarts de forme : IPC trimestriel dans l'etude, deflateur du PIB annuel et ecart de l'annee precedente dans le moteur. Etendue des valeurs publiees : ~0,065 (BCE, ECB WP n° 3133, converti) a ~0,65 (FR-BDF reestime, WP n° 1044, bloc de court terme, converti) ; zone euro ~0,38-0,40 (*Rue de la Banque* n° 56). |
 | **Ajustement effort budgetaire** | **RETIRE (lot 1, 15/11/2026)** — etait : consolidation -0,12 × effort / expansion +0,08 × \|effort\| | Dette declaree depuis la v4.1 (non source, asymetrique, double compte avec l'output gap), instruite et retiree sans remplacement. Aucun des modeles institutionnels lus (Mesange, ThreeME, modeles du SEBC : Kilponen et al. 2019) n'a de terme direct de l'effort global sur les prix : l'effet y passe par la demande, ce que fait deja la pente sur l'output gap. Les etudes empiriques lues mesurent un effet total ; celle de Checherita-Westphal & Pesso (BCE WP 2996, 2024) trouve une reponse des prix aux relances amplifiee quand la dette est haute : **limite declaree**, le moteur ne la modelise pas (sens probable : inflation des relances sous-estimee a la dette francaise), et l'ancien terme, independant de la dette, ne la representait pas. Applique a un NIVEAU d'effort, le terme faisait deriver le niveau des prix sans fin (choc permanent d'un point de PIB : ecart d'inflation de +0,12 a -0,19 point a 20 ans, l'output gap referme). Le budget ne touche plus les prix que par l'output gap et par le passage de la TVA. Effet et garde : § « Terme d'effort de l'inflation retire (lot 1) » ci-dessous, `tests/test_inflation_sans_terme_d_effort.py`. |
-| **Garde-fou BCE haut** | Si inflation > 2,0% (cible BCE, `BCE_CIBLE_INFLATION`) → blend 50/50 vers la cible | Garde-fou de SURCHAUFFE (v4.0) : contient l'inflation au-dessus de la cible. Ne se declenche pas en statu quo. |
-| **Garde-fou BCE bas** | Si inflation < 0,8 % (`BCE_PLANCHER_ACCOMMODANT`) → blend 70/30 vers la TENDANCIELLE 1,6% | Politique monetaire accommodante, tiree vers le point fixe du regime. **v4.1** : ce plancher se declenchait DES L'ANNEE 1 du statu quo (0,725% pre-garde -> 0,95% publiee), c'est-a-dire que la calibration etait portee par un clip. Les deux garde-fous sont desormais INERTES en statu quo, verifie par test. |
+| **Garde-fous BCE haut et bas** | **RETIRÉS (vague du moteur, arbitrage du mainteneur du 18/11/2026)** — étaient : au-dessus de 2,0 % (`BCE_CIBLE_INFLATION`), blend 50/50 vers la cible ; sous 0,8 % (`BCE_PLANCHER_ACCOMMODANT`), blend 70/30 vers la tendancielle | Règle monétaire propre au moteur, qui faisait réagir la BCE à l'inflation FRANÇAISE ; poids et seuil de 0,8 % sans source (2 % est la cible de la BCE, mais pour la zone euro). Retirée sans remplacement : l'inflation reste ancrée par la courbe elle-même. Les deux constantes n'ont plus de lecteur. Voir « Règles retirées » ci-dessus. |
+| **Régimes « déflation » et « tensions »** | **RETIRÉS (même vague, même arbitrage)** — étaient : courbe × 0,80 (écart de production < −2,5 % et écart de chômage > +1 point), × 1,08 plafonnée à 3 % (écart > +2 % et écart de chômage < −1 point), à transition continue | Facteurs et seuils sans source, contraires à la forme déclarée (Phillips en écart de production seul). La courbe est linéaire (*Trésor-Éco* n° 233, encadré 3 : « une équation linéaire est pertinente »). |
 
 > **Terme d'effort de l'inflation retiré (lot 1, 15/11/2026, v0.9.0).** Jusqu'à v0.8.1, `calculate_inflation`
 > ajoutait −0,12 × effort (consolidation) ou +0,08 × |effort| (expansion), l'effort étant l'écart du solde de
@@ -3305,7 +3545,7 @@ soit, pour un output gap constant, un point fixe `pi = 1,6% + 0,33 x gap`.
 > études empiriques lues trouvent une réponse plus faible et non significative, et les modèles du SEBC la disent
 > « rather contained ». Avec le terme, la hausse se rapprochait des modèles français, mais par un effet sans source,
 > plus fort pour les consolidations et qui dérivait sans fin. La pente de la courbe de Phillips sur l'écart de
-> production (0,20), qui porte désormais seule cette réponse, est à instruire séparément, dans une release de
+> production (0,20 à cette date ; 0,33 depuis le 18/11/2026, estimation France de la DG Trésor), qui porte désormais seule cette réponse, est à instruire séparément, dans une release de
 > paramètres. Ce qui bouge (mode cadre 2028, dette 2032) : le
 > terme baissait le PIB nominal des programmes qui consolident et montait celui des programmes qui relancent ;
 > sans lui, dette 2032 des dix scénarios publiés de −1,89 point (le plus fort effort de consolidation) à +1,24
@@ -3339,13 +3579,13 @@ Sens économique : le **potentiel** g* est la vitesse de croisière ; un écart 
 
 **Conjoncture observée (v0.6.9 — case VIDE)** : deux tables par année calendaire, identiques pour tous les scénarios (`constants.py`). `CHOCS_DEMANDE_OBSERVES` ajoute à la croissance (2) de l'année un choc de demande DÉJÀ CONSTATÉ par la statistique publique, après son calcul et avant tous ses lecteurs (PIB, Okun, recettes, écart de production (1), hystérèse du potentiel) : comme tout choc de demande, il ouvre un écart que la Phillips lit l'année suivante et que le rappel referme ensuite ; il n'est ni une impulsion budgétaire (aucun multiplicateur) ni un choc d'offre, et n'est pas écrêté par le filet de la croissance modélisée (c'est une donnée). `COIN_PRIX_CONSOMMATION`, cumulé en niveau, sépare le prix de la consommation des ménages du déflateur du PIB (termes de l'échange : prix importés) et n'entre que dans le prix de l'indice de pouvoir d'achat (§ Indice de pouvoir d'achat) ; déflateur, recettes, dépenses indexées et dette n'y voient rien. En v0.6.9 les deux tables sont vides : sorties identiques au bit. Leur remplissage, sourcé année par année, est une release distincte. Une année hors des années simulées, une clé non entière, une valeur non finie ou au-delà de ±0,03 lèvent une erreur à l'import et à chaque simulation : au-delà de 3 points, le choc n'est pas écrêté mais les filets du modèle qui le reçoit (croissance, chômage, inflation) mordent en silence — un choc de l'ampleur de 2020 n'est donc pas encodable tel quel ; même en deçà, un test vérifie qu'une valeur livrée ne fait mordre aucun filet de plus qu'à tables vides. Verrouillé par `tests/test_conjoncture_observee_v069.py`.
 
-**Pass-through TVA (v4.0)** : one-shot, applique l'annee qui SUIT l'entree en vigueur de la mesure — la macro de l'annee t est calculee AVANT les mesures de t, l'impact TVA transmis vient donc de t-1. Pas de re-pass-through les annees suivantes : la persistance passe par l'inertie (rho = 0,5). **v0.6.7** : plus de seuil d'activation a 0,3 % du PIB de recettes de TVA — le pass-through (30 %, plafonne a 0,2 pt) vaut deja 0 en 0, le seuil le faisait naitre d'un coup a +0,09 pt (curseur TVA a 20,63 % : -0,30 pt de dette 2035, statu quo compris).
+**Pass-through TVA (v4.0)** : one-shot, applique l'annee qui SUIT l'entree en vigueur de la mesure — la macro de l'annee t est calculee AVANT les mesures de t, l'impact TVA transmis vient donc de t-1. Pas de re-pass-through les annees suivantes : la persistance passe par l'inertie (rho = 0,33 ; ce texte écrivait 0,5). **v0.6.7** : plus de seuil d'activation a 0,3 % du PIB de recettes de TVA — le pass-through (30 %, plafonne a 0,2 pt) vaut deja 0 en 0, le seuil le faisait naitre d'un coup a +0,09 pt (curseur TVA a 20,63 % : -0,30 pt de dette 2035, statu quo compris).
 
 **Ce que mesure la variable `inflation` — une variable pour trois roles (v4.1)** : le moteur n'a qu'une variable la ou l'economie en distingue trois — (i) le **deflateur du PIB**, denominateur du ratio de dette ; (ii) l'**IPC**, pour le pouvoir d'achat ; (iii) l'**indice d'indexation** des prestations. L'arbitrage retenu est de la caler sur le **deflateur**, parce que l'INSEE tranche explicitement (blog sept. 2022 : « les ressources publiques etant plus ou moins fonction du PIB en valeur plutot que de la seule consommation, c'est plutot le deflateur du PIB qui importe pour apprecier le taux d'emprunt reel des administrations publiques »), et parce que la dette est la sortie principale du site. L'indexation **legale** des pensions suit, elle, l'IPC hors tabac. **Biais residuel declare : -0,15 pt/an** sur les roles (ii) et (iii) — ecart deflateur/prix a la consommation mesure a -0,1/-0,2 pt en regime normal, jusqu'a -0,6/-0,8 pt en annee de choc energetique. **Ce biais n'est PAS conservateur — il FLATTE les chiffres publies** (correction du 26/08/2026 ; cette page ecrivait l'inverse). Il minore la depense indexee, donc il AMELIORE le deficit et la dette — la sortie principale du site — et il minore la perte de pouvoir d'achat affichee, donc il embellit cet indicateur aussi. Les deux effets vont dans le meme sens, et c'est le sens favorable ; « conservateur » designerait l'erreur qui joue contre soi. **Magnitude, mesuree par contre-epreuve** (depense primaire indexee sur l'IPC — l'indice que l'indexation legale suit — tout le reste identique) : deficit 2030 -6,40 -> -6,86, deficit 2035 -10,70 -> -11,95 ; dette 2030 129,65 -> 130,93, **dette 2035 159,35 -> 164,85, soit 5,5 points de PIB** (contre-epreuve mesuree le 26/08/2026 sur l'etat v0.6.1 ; l'ordre de grandeur — le seul message ici — est inchange par la passe v0.6.3, dont les valeurs étaient 129,35 / 158,85 / -10,68 ; v0.6.7, impulsions levier par levier : 129,91 / 160,69 / -10,99). Ce n'est pas un residu de second ordre. Il n'est pas corrige ici : tous les handlers consomment `inflation`, scinder en trois variables est un changement d'architecture instruit separement — ce qui est corrige, c'est ce qu'on en dit.
 
 **Distinction importante — ne pas confondre** :
 - Le **point fixe** (1,6%, `INFLATION_STRUCTURELLE`) est l'inflation vers laquelle le regime converge quand output gap = 0.
-- La **cible BCE** (2,0%, `BCE_CIBLE_INFLATION`) est le **seuil du garde-fou de surchauffe** : au-dessus, la banque centrale freine (blend 50/50). Ce n'est PLUS un point de convergence forcee (mecanique pre-v4.0).
+- La **cible BCE** (2,0%, `BCE_CIBLE_INFLATION`) n'est plus lue par le moteur depuis la vague de novembre 2026 : le garde-fou de surchauffe qu'elle déclenchait est retiré (§ « Règles retirées » ci-dessus). Avant la v4.0, c'était un point de convergence forcée ; de la v4.0 à la v0.9.1, le seuil d'un freinage (blend 50/50).
 - L'output gap negatif tire le deflateur effectif vers **~1,3-1,6%**, sous le point fixe. Corridor officiel vise : 1,3 / 1,6 / 1,6 / 1,5 / 1,5% (RAA 2026 Tableau n° 2 pour 2026-2029, mission IGF 07/2026 pour 2030) ; **realise du moteur sur le scenario de reference** : 1,34 / 1,45 / 1,50 / 1,52 / 1,53%, ecart annuel <= 0,15 pt, **moyenne 2026-2030 = 1,468%** (fourchette du dossier : 1,40-1,60). Le statu quo NU, lui, rend 1,34 / 1,44 / 1,49 / 1,51 / 1,53%. (Re-mesure 07/10/2026, v0.6.7 : le bruit tire graine 42 soutenait le deflateur, 1,498% de moyenne avec lui.) Ces deux series ne sont pas interchangeables : la page en publiait une troisieme, celle du scenario de reference d'AVANT le lot 9, jusqu'au 26/08/2026. (Recale 30/08/2026, v0.6.3 : graine 2025 aux comptes definitifs INSEE — deflateur 2025 realise 1,1 % — et inertie `rho` 0,50 -> 0,33, milieu de la fourchette declaree, encadre par la direction Banque de France, Billet n° 335.)
 - **Marge a declarer** : (re-mesure le 16/11/2026, lot 6, calendrier de l'impulsion, coefficients recales, profil de l'investissement cale sur le FMI, puis option du rythme de la depense courante, puis lot 5c, dotation pour moitie en investissement local : moyenne du scenario servi 1,468 %, a 0,068 pt du plancher ; sensibilite a `rho` entre 0,25 et 0,50 : 0,054 pt ; a `rho` = 0,50, 1,428 %, au-dessus du plancher ; corridor de dette a 1,09 pt en 2030 ; chiffres lies a la mesure par `tests/test_phillips_v061.py`. Lot 6, avant l'option : 1,474 %, 0,074 pt, 0,058 pt, 1,430 %, 1,32 pt. Lot 6, avant le calage du profil : 1,470 %, 0,070 pt, 0,056 pt, 1,430 %, 1,20 pt. Lot 6, equation seule : 1,468 %, 0,068 pt, 0,054 pt, 1,430 %, 1,18 pt. Lot 5, hausse de depense courante au coefficient de sa coupe : 1,470 %, 0,070 pt, 0,058 pt, 1,428 %, 1,27 pt. Lot 1, terme d'effort de l'inflation et eviction retires, coefficient des transferts recale : 1,470 %, 0,070 pt, 0,054 pt (0,056 avant le retrait de l'eviction), 1,428 %, 1,21 pt. Re-mesure du 12/11/2026, release P, moteur v0.8.1 : 1,474 %, 0,074 pt, 0,052 pt, 1,436 %, 1,28 pt. La suite du paragraphe date de la v0.6.7.) La moyenne du scenario servi est a 0,028 pt du plancher de la fourchette (0,098 avec le bruit tire, 0,014 avant le recalage v0.6.3), et la sensibilite du sentier au parametre d'inertie `rho` vaut 0,056 pt entre 0,25 et 0,50 depuis l'output gap en niveau (v0.6.7 ; 0,046 au 30/08/2026, 0,062 avant) — AU-DESSUS du < 0,05 demande par le brief, la fenetre 2026-2030 etant desormais transitoire. La conformite tient pour `rho` dans [0,20 ; 0,45] ; a 0,50, borne haute de la fourchette de travail, la moyenne tombe a 1,384 %, sous le plancher (marge que le tirage aleatoire tenait) : la plage TESTEE est restreinte a [0,20 ; 0,45] (arbitrage du 07/10/2026, `tests/test_phillips_v061.py`), `rho` servi (0,33) restant au milieu ; une valeur servie au-dela de 0,45 sortirait du corridor. En sens inverse, le corridor de DETTE est a 1,86 pt (2030) pour une tolerance portee de 1,6 a 2,0 (v0.6.7) : le PIB nominal etant desormais honnete, l'ecart revele le residu (b) que le PIB trop bas compensait — declare ici plutot que tu (chiffres complets : « Calibration Baseline Validee »).
 
@@ -4277,7 +4517,7 @@ Re-mesurées le 12/11/2026 (release de paramètres P, moteur v0.8.1) : la réfé
 | Croissance potentielle | tendanciel 1,2285 % ; potentiel TOTAL du statu quo 1,1% a la dette 2025 | Derive (v0.6.7) : potentiel officiel 1,1 % (mission IGF 07/2026, 1,2/1,2/1,0/1,0) + traînée de la dette heritee 0,1285 pt (-0,005 x (115,7 - 90) %, dette fin 2025 de l'Insee Premiere n° 2106, mai 2026 ; 0,128 pt sur 115,6 avant v0.7.2) — la traînee supplementaire due a la dette qui monte ensuite reste un effet du modele |
 | Chomage NAIRU | ~7,5% | Structurel |
 | Inflation tendancielle | 1,6% = point fixe Phillips (`INFLATION_STRUCTURELLE`), deflateur du PIB | Effective statu quo ~1,2-1,5% (output gap negatif) |
-| Cible BCE | 2,0% (`BCE_CIBLE_INFLATION`) | Garde-fou de surchauffe, inactif en statu quo |
+| Cible BCE | 2,0% (`BCE_CIBLE_INFLATION`) | Plus lue depuis la vague de novembre 2026 (garde-fou de surchauffe retiré) ; constante gardée en attendant son retrait |
 
 **Note v0.6.0** : les niveaux 2035 ont fortement monte vs v0.5.1 (dette ~150 ->
 ~168 %) : l'audit externe d'aout 2026 a montre que le taux marginal 1,9 %
@@ -4455,6 +4695,42 @@ diffère du droit en vigueur pour plusieurs leviers. Garde exécutable :
 11. **Indemnites journalieres dans le curseur Ondam** (arbitrage du mainteneur du 16/11/2026 : calcul inchange, limite declaree) : les indemnites journalieres maladie et accidents du travail sont des prestations en especes, donc des transferts en comptabilite nationale. Elles sont comprises dans le curseur Ondam, un montant libre sans ventilation, pris au coefficient de la depense courante. Elles font 6,75 % de l'Ondam constate en 2025 (17,9 Md€ sur 265,4 ; Commission des comptes de la securite sociale, rapport de mai 2026, tableaux 2 et 3). Prises a cette part au traitement des transferts, elles changeraient la dette 2032 d'au plus 0,003 point (mode cadre 2028, mesure au lot 5b). A reprendre si un programme encode une mesure ciblee sur les arrets de travail.
 
 12. **Dotation aux collectivites** (lot 5c) : la part investie d'une variation (50 %) repose sur une seule etude econometrique francaise, non evaluee par des pairs, et sur un bilan descriptif ; elle ne varie pas avec l'horizon (20 % la premiere annee dans les sources, 40 a 60 % pour une baisse durable : effet de la premiere annee surestime si l'on suit le seul court terme de l'etude) ; aucune reaction des collectivites sur le solde public n'est modelisee (impot local, emprunt, fiscalite transferee) ; elle vaut aussi pour la coupe de dotation du rabot uniforme ; en mode historique, la part investie n'a pas d'effet d'offre (encadre du lot 5c).
+
+**Limites déclarées par la vague du moteur de novembre 2026 (non publiée).** Chacune est écrite là où
+la règle est décrite ; la liste les rassemble.
+
+13. **La base suppose que le voté est respecté.** Une loi de programmation n'oblige pas les budgets
+    annuels ; le simulateur prolonge le voté tel qu'il est écrit, pour sa durée (§ « Ce que la base
+    contient »). Après la durée votée, ce qui suit est une hypothèse du simulateur.
+14. **Rythmes des lignes** : plusieurs gardent encore une valeur héritée, sans source, dont le
+    remplacement est décidé mais pas encore codé ; les rythmes sourcés sont des moyennes ou des calculs
+    de France Budget (tableau des lignes et ses limites).
+15. **Autres lois de programmation** : les lois votées autres que la loi militaire (outre-mer à Mayotte,
+    soins palliatifs, intérieur et justice, mobilités) ne sont pas dans la base : leurs montants par
+    année n'ont pas été relus (arbitrage du mainteneur du 23/11/2026).
+16. **Effort de santé voté** : le montant figé est celui que calcule le moteur la première année, pas
+    un montant lu dans la loi de financement de la sécurité sociale pour 2026 (§ Santé, « Effort voté
+    figé »).
+17. **Salaires publics** : le moteur leur fait suivre les prix en un an environ, automatiquement ; la
+    réalité passe par des décisions, avec environ un an de plus (§ « Salaires publics et prix »).
+18. **Retours fiscaux** : impôt sur le revenu d'une baisse de cotisations au taux moyen de 2018, sans
+    barème ; CSG, CRDS et Casa des prestations à un taux moyen par nature, figé, et rien pour les
+    allocations de chômage faute de source (§ Recettes en Md€ et § CSG des prestations).
+19. **Taux d'emprunt et prix français** (arbitrage du mainteneur du 21/11/2026 : rien d'ajouté). Le taux
+    des emprunts nouveaux ne monte pas quand un programme fait monter les prix en France : la BCE fixe
+    ses taux pour toute la zone euro, et le modèle de la Banque de France pose la même hypothèse (FR-BDF,
+    WP 736, p. 12). La charge de la dette ne suit pas non plus l'inflation sur les titres indexés
+    (encours d'environ 300 Md€ d'après le projet annuel de performances du programme 117 pour 2027,
+    p. 34 ; environ un quart indexé sur l'inflation française, le reste sur celle de la zone euro,
+    d'après le rapport sur la dette annexé au PLF 2027, p. 28) : limite.
+20. **Prix à la consommation et prix du PIB** : le moteur n'a qu'une variable d'inflation, calée sur le
+    prix du PIB ; l'écart restant avec les prix à la consommation est déclaré, pas corrigé (§ « Ce que
+    mesure la variable inflation » ; arbitrage du mainteneur du 18/11/2026).
+21. **TVA dans les prix** : la TVA passe dans les prix selon une règle sans source (30 % d'une hausse,
+    plafonnée à 0,2 point, rien pour une baisse), l'année qui suit son entrée en vigueur ; une règle
+    sourcée est à l'étude, pas encore retenue dans le moteur.
+22. **SMIC sans calendrier** : un programme qui monte son SMIC par étapes s'encode à sa valeur finale,
+    dès le début (§ « Calendrier du point d'indice »).
 
 ---
 
@@ -4819,8 +5095,17 @@ supprime, jamais recalibre sur une valeur inventee.**
 
 ### Macro : inflation, output gap, chomage
 
-**M1. Pente de Phillips a 0,20 — calibration encadree, pas estimation France.**
-Le choix : `PHILLIPS_PENTE_MT = 0,20` sur l'output gap. L'alternative ecartee :
+**M1. Pente de Phillips a 0,33 — l'estimation France de la DG Trésor (arbitrage du mainteneur du
+18/11/2026 ; jusque-là 0,20).** Le choix : `PHILLIPS_PENTE_MT = 0,33` sur l'output gap, la pente « à
+moyen terme » estimée pour la France par la DG Trésor (*Trésor-Éco* n° 233, décembre 2018, § 1.2 et
+encadré 2 ; indice des prix à la consommation total, données trimestrielles 1997-2016). Le paragraphe
+ci-dessous, qui défendait 0,20, date d'avant : sa phrase « il n'existe aucune estimation publiée de la
+pente de Phillips sur la France seule » était **fausse**. Écarts de forme déclarés : l'étude mesure
+l'indice des prix à la consommation, trimestre par trimestre ; le moteur mesure le déflateur du PIB,
+année par année, avec l'écart de production de l'année précédente ; les coefficients arrondis de
+l'étude donnent 0,315 (calcul de France Budget). Le segment plat que l'étude trouve sous −1,5 point
+d'écart, la DG Trésor le juge fragile (voir M2).
+*Historique (jusqu'au 18/11/2026).* Le choix : `PHILLIPS_PENTE_MT = 0,20` sur l'output gap. L'alternative ecartee :
 0,40, la pente de moyen terme mesuree par la Banque de France (*Rue de la
 Banque* n° 56, fevrier 2018, formule 4c2/(1-c1)), tous regimes confondus. La
 justification : dans les scenarios francais l'output gap est **negatif sur tout
@@ -4840,7 +5125,10 @@ consolidation), raide en haut (surcout inflationniste pour les programmes
 d'expansion). L'introduire serait une decision de neutralite, pas un reglage
 technique. Le verdict le plus recent la conteste par ailleurs : avec effets
 fixes pays x temps, « the non-linearity effectively disappears » (BCE, WP
-n° 3133).
+n° 3133). Depuis la vague de novembre 2026, la courbe est linéaire sans aucune exception : les régimes
+« déflation » (× 0,80) et « tensions » (× 1,08), qui la coudaient aux deux bords sans source, sont
+retirés (§ Inflation et Courbe de Phillips) ; la DG Trésor conclut elle aussi qu'« une équation
+linéaire est pertinente » (*Trésor-Éco* n° 233, encadré 3).
 
 **M3. Deux termes d'effort budgetaire conserves — dette connue, declaree (RETIRES au lot 1,
 15/11/2026 : voir le tableau de la courbe de Phillips ; le texte ci-dessous date de la v4.1).** Le
@@ -4863,7 +5151,16 @@ site. **Le biais residuel de -0,15 pt/an n'est pas conservateur** : mesure par
 contre-epreuve, il vaut **5,5 points de dette 2035**. Detail : § Inflation et
 Courbe de Phillips.
 
-**M5. Output gap initial a -0,7 % — loi de mouvement remplacée en v0.6.7 (B3,
+**M5 (mise à jour, arbitrage du mainteneur du 18/11/2026). Output gap initial a +0,2 %.** Le choix :
+`OUTPUT_GAP_INITIAL` = +0,2 % pour l'année de base 2025, le chiffre du Gouvernement (avis du HCFP
+n° HCFP-2026-5 du 25/09/2026, § 121 et tableau 17). Le même tableau donne pour 2025 des estimations plus
+basses (FMI −0,1 ; Rexecode −0,2 ; OFCE −0,4 ; OCDE −0,4 ; Commission −0,6) : le Gouvernement est le haut
+de la fourchette. Le −0,7 % retenu jusque-là était la valeur que le RAA 2026 donnait pour 2027 et 2028,
+pas pour l'année de base. **Limite** : l'écart de départ n'est pas observé, il est estimé, et chaque
+nouvel atterrissage (comptes de l'année écoulée) peut le déplacer ; la valeur se revoit à chaque
+atterrissage. Le paragraphe qui suit est l'historique du choix de la v0.6.1.
+
+*Historique.* **M5. Output gap initial a -0,7 % — loi de mouvement remplacée en v0.6.7 (B3,
 cf. § Inflation : gap en niveau, rappel λ = 0,2 dans la croissance, traînée de
 dette en offre ; le raisonnement ci-dessous est celui de la v0.6.1, sa prémisse
 « croissance = potentielle en statu quo » était fausse).** Le

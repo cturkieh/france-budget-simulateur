@@ -16,8 +16,10 @@ données, jamais par sa mécanique) :
   pondérée par les parts courantes (base × facteur cumulé).
 - ``π_idx,t`` : indexation mixte — ``INDEXATION_DEPENSES_INFLATION_PASSEE`` (~54 %)
   de la dépense suit l'inflation PASSÉE (pensions, prestations revalorisées
-  sur N−1 : réalité institutionnelle française, FIPECO), le solde suit le
-  déflateur CONTEMPORAIN. Symétrique du PIB au dénominateur : plus de
+  sur N−1), le solde suit le déflateur CONTEMPORAIN, salaires publics
+  compris. Le partage 0,54 / 0,46 est une calibration, pas un chiffre de
+  FIPECO (sa fiche compte ~500 Md€ de prestations indexées, ~30 % de la
+  dépense primaire ; voir le commentaire de la constante). Symétrique du PIB au dénominateur : plus de
   « lag uniforme » d'un an sur 100 % de la dépense (ex-bug d'assemblage).
 
 Le chaînage sur le niveau précédent rend le « jet de niveau » de l'ancienne
