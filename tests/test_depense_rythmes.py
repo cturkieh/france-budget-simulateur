@@ -14,10 +14,6 @@ from budget_simulator.simulator import BudgetSimulatorV45
 
 
 def _facteur_apres_un_pas(sim, ligne, year):
-    # Un pas ISOLÉ d'une année après 2030 depuis l'état de départ : sans trajectoire votée (re-déclaré le
-    # 23/11/2026, lot L7 : la table livrée porte la loi militaire, dont l'année 2031 exige le passage par 2030 ;
-    # le facteur organique mesuré ici n'en dépend pas).
-    sim._trajectoires_votees = ()
     sim._reset_state()
     sim.calculate_expenditures(3000.0, 0.015, 0.015, sim.base_params['chomage_base'], year, 0.0)
     return sim._spending_factors[ligne]

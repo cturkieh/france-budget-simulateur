@@ -91,9 +91,6 @@ def test_inflation_continue_au_seuil(etat, cle):
 
 def _depenses(output_gap):
     s = BudgetSimulatorV45()
-    # Pas ISOLÉ (2028) depuis l'état de départ : sans trajectoire votée (re-déclaré le 23/11/2026, lot L7 : la
-    # contribution UE votée exige le passage par 2027 ; une composante votée ne lit pas l'écart de production).
-    s._trajectoires_votees = ()
     s._reset_state()
     return s.calculate_expenditures(3000.0, 0.015, 0.015, 0.075, 3, output_gap)
 
