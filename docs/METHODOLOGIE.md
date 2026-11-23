@@ -4696,6 +4696,42 @@ diffère du droit en vigueur pour plusieurs leviers. Garde exécutable :
 
 12. **Dotation aux collectivites** (lot 5c) : la part investie d'une variation (50 %) repose sur une seule etude econometrique francaise, non evaluee par des pairs, et sur un bilan descriptif ; elle ne varie pas avec l'horizon (20 % la premiere annee dans les sources, 40 a 60 % pour une baisse durable : effet de la premiere annee surestime si l'on suit le seul court terme de l'etude) ; aucune reaction des collectivites sur le solde public n'est modelisee (impot local, emprunt, fiscalite transferee) ; elle vaut aussi pour la coupe de dotation du rabot uniforme ; en mode historique, la part investie n'a pas d'effet d'offre (encadre du lot 5c).
 
+**Limites déclarées par la vague du moteur de novembre 2026 (non publiée).** Chacune est écrite là où
+la règle est décrite ; la liste les rassemble.
+
+13. **La base suppose que le voté est respecté.** Une loi de programmation n'oblige pas les budgets
+    annuels ; le simulateur prolonge le voté tel qu'il est écrit, pour sa durée (§ « Ce que la base
+    contient »). Après la durée votée, ce qui suit est une hypothèse du simulateur.
+14. **Rythmes des lignes** : plusieurs gardent encore une valeur héritée, sans source, dont le
+    remplacement est décidé mais pas encore codé ; les rythmes sourcés sont des moyennes ou des calculs
+    de France Budget (tableau des lignes et ses limites).
+15. **Autres lois de programmation** : les lois votées autres que la loi militaire (outre-mer à Mayotte,
+    soins palliatifs, intérieur et justice, mobilités) ne sont pas dans la base : leurs montants par
+    année n'ont pas été relus (arbitrage du mainteneur du 23/11/2026).
+16. **Effort de santé voté** : le montant figé est celui que calcule le moteur la première année, pas
+    un montant lu dans la loi de financement de la sécurité sociale pour 2026 (§ Santé, « Effort voté
+    figé »).
+17. **Salaires publics** : le moteur leur fait suivre les prix en un an environ, automatiquement ; la
+    réalité passe par des décisions, avec environ un an de plus (§ « Salaires publics et prix »).
+18. **Retours fiscaux** : impôt sur le revenu d'une baisse de cotisations au taux moyen de 2018, sans
+    barème ; CSG, CRDS et Casa des prestations à un taux moyen par nature, figé, et rien pour les
+    allocations de chômage faute de source (§ Recettes en Md€ et § CSG des prestations).
+19. **Taux d'emprunt et prix français** (arbitrage du mainteneur du 21/11/2026 : rien d'ajouté). Le taux
+    des emprunts nouveaux ne monte pas quand un programme fait monter les prix en France : la BCE fixe
+    ses taux pour toute la zone euro, et le modèle de la Banque de France pose la même hypothèse (FR-BDF,
+    WP 736, p. 12). La charge de la dette ne suit pas non plus l'inflation sur les titres indexés
+    (encours d'environ 300 Md€ d'après le projet annuel de performances du programme 117 pour 2027,
+    p. 34 ; environ un quart indexé sur l'inflation française, le reste sur celle de la zone euro,
+    d'après le rapport sur la dette annexé au PLF 2027, p. 28) : limite.
+20. **Prix à la consommation et prix du PIB** : le moteur n'a qu'une variable d'inflation, calée sur le
+    prix du PIB ; l'écart restant avec les prix à la consommation est déclaré, pas corrigé (§ « Ce que
+    mesure la variable inflation » ; arbitrage du mainteneur du 18/11/2026).
+21. **TVA dans les prix** : la TVA passe dans les prix selon une règle sans source (30 % d'une hausse,
+    plafonnée à 0,2 point, rien pour une baisse), l'année qui suit son entrée en vigueur ; une règle
+    sourcée est à l'étude, pas encore retenue dans le moteur.
+22. **SMIC sans calendrier** : un programme qui monte son SMIC par étapes s'encode à sa valeur finale,
+    dès le début (§ « Calendrier du point d'indice »).
+
 ---
 
 ## Neutralite : ce que la version v0.6.1 du moteur deplace, EN AGREGE
