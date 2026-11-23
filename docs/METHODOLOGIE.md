@@ -497,11 +497,8 @@ décide donc de ce qu'un programme « coûte » ou « rapporte ».
 | **Salaires** | agents publics | l'ancienneté, qui joue automatiquement, plus les embauches et les hausses déjà décidées ; aucune hausse qui n'a pas été décidée |
 
 Toutes les lignes suivent en plus les prix (indexation mixte, § « Assemblage des dépenses » ci-dessous).
-La grille dit vers quoi la base va ; le tableau qui suit dit où elle en est, ligne par ligne, dans
-cette version du moteur : plusieurs lignes gardent encore un rythme hérité, sans source, dont le
-remplacement est décidé mais pas encore codé (« à venir »).
 
-**Ce qui a déjà changé dans la vague** (chaque point retire une règle sans source) :
+**Ce qui a changé dans la vague** (chaque point retire une règle sans source, ou met le voté dans la base) :
 
 - **Suppléments datés retirés** (arbitrage du 19/11/2026). Jusqu'à la v0.9.1, trois lignes recevaient
   un supplément selon l'année, sans source : retraites +0,2 point dès la cinquième année simulée,
@@ -512,50 +509,141 @@ remplacement est décidé mais pas encore codé (« à venir »).
   chaque ligne était multipliée par 0,90 quand l'écart de production passait sous −2 % et par 1,02
   au-dessus de +2 %. Aucune source ne le fondait : la dépense de base ne dépend plus de la conjoncture
   (la ligne chômage, elle, suit toujours le taux de chômage).
+- **Règle de la transition écologique retirée** (arbitrage du 22/11/2026) : son rythme était multiplié
+  par 1,5 les cinq premières années simulées et par 0,5 ensuite, sans source.
 - **Rythmes datés** : une ligne peut changer de rythme à une année civile donnée, avec la source de
   chaque rupture (`budget_simulator/depense/rythmes.py`) ; les retraites passent ainsi de 1,6 % à 0,9 %
   en 2031.
-- **Composante votée** : une dépense votée en euros pour des années précises (loi de programmation,
-  contribution à l'Union européenne) peut entrer dans la base, à côté du rythme de sa ligne, sans
-  toucher à ce rythme (`budget_simulator/data/trajectoires_votees.json`). Le mécanisme est en place ;
-  la table est encore vide dans cette version (la loi militaire et la contribution européenne y
-  entrent à l'étape suivante de la vague).
-- **Effort de santé voté figé** : § Santé, « Effort voté figé ».
+- **Composante votée** : une dépense votée en euros pour des années précises entre dans la base à côté du
+  rythme de sa ligne, sans toucher à ce rythme (`budget_simulator/data/trajectoires_votees.json`,
+  remplaçable sans code). Deux y sont : la loi de programmation militaire et la contribution à l'Union
+  européenne (ci-dessous).
+- **Nouveau découpage des lignes** (ci-dessous) et **effort de santé voté figé** (§ Santé, « Effort voté
+  figé »).
 
-**Le tableau des lignes, à cette étape de la vague.** Montants de 2025 en Md€ (bases de la v0.9.1, pas
-encore recalées : le nouveau découpage des lignes est à venir). Rythme = croissance par an hors prix.
+**La loi de programmation militaire dans la base** (arbitrage du mainteneur du 22/11/2026). La base suit
+la loi n° 2026-791 du 16 août 2026, article 3 : crédits de paiement de la mission « Défense » de 57,1 /
+63,3 / 69,5 / 72,6 / 75,7 Md€ de 2026 à 2030, en euros courants, contre 50,5 en 2025. La ligne défense
+porte déjà la dépense de 2025 : seules les hausses sur 2025 s'y ajoutent, chaque année ramenées aux prix
+de 2025 par l'indice des dépenses. Hors de la loi, la ligne n'a pas de rythme propre (0 % hors prix).
+Après 2030, dernière année de la loi, le volume reste stable : c'est une **hypothèse du simulateur**.
+**Limites** : une loi de programmation n'oblige pas les budgets annuels (chaque loi de finances peut s'en
+écarter) ; la base suppose qu'elle est respectée. La loi porte sur les crédits de la mission « Défense »,
+la ligne du moteur sur la dépense de défense des comptes nationaux : deux périmètres, raison pour
+laquelle seules les hausses sont reprises.
 
-| Ligne | Base 2025 | Rythme hors prix | Source du rythme | Famille | État |
+**Le curseur défense se lit en écart à la loi** (arbitrage du mainteneur du 22/11/2026). Le curseur
+`defense.budget` vaut 58 Md€ par défaut : un programme à 58 suit la loi et n'ajoute rien. Chaque milliard
+au-dessus s'ajoute à la loi, chaque année ; chaque milliard en dessous s'en retranche. Bornes inchangées
+[40 ; 70] : 40 = 18 Md€ sous la loi, 70 = 12 au-dessus. Un programme qui dit autre chose que la loi
+(la suivre, la compléter, rester au niveau actuel) s'encode d'après ce qu'il écrit. **Limite** : 58 est
+le montant exécuté en 2026 (avis du HCFP n° HCFP-2026-6, tableau 2 : 57 → 58 Md€), alors que la loi dit
+57,1 pour 2026 ; la base porte la loi, l'écart d'exécution de 2026 n'est pas dans la trajectoire. Un
+programme à 58 n'a plus d'impact défense : la ligne « défense » disparaît de ses impacts publiés par
+année.
+
+**La contribution à l'Union européenne** (arbitrage du mainteneur du 22/11/2026). Elle est une partie
+nommée de la ligne « autres » (22,983 Md€ en 2025, Eurostat, opération D76 des administrations
+publiques). Montants : **28,44 Md€ en 2026**, voté (loi n° 2026-103 de finances pour 2026, art. 143 :
+28 439 880 549 €) ; **30,9 Md€ en 2027**, prévision « à date » de l'annexe « Relations financières avec
+l'Union européenne » du projet de loi de finances pour 2027, pas un montant voté ; ensuite, le montant
+suit les prix. **Limites** : la base de 2025 vient de la comptabilité nationale, les montants votés du
+budget de l'État (prélèvement sur recettes) : les périmètres ne sont pas identiques, et l'exécution 2025
+du prélèvement n'a pas été relue. Les sommes que l'Union verse en France (politique agricole, plan de
+relance…) ne réduisent pas la contribution dans le moteur : l'annexe le dit, « les retours français ne
+sont pas retracés dans les comptes des administrations publiques (sauf exceptions […]). La comptabilité
+nationale considère que ces opérations sont réalisées pour le compte des institutions européennes ».
+
+**Le découpage des lignes** (arbitrages du mainteneur des 22 et 23/11/2026). Chaque ligne est une somme
+de cases du tableau croisé « fonction × nature » des comptes nationaux de l'Insee, chaque case dans une
+seule ligne (calcul de France Budget, règles et cases citées ligne par ligne dans
+`budget_simulator/depense/lignes.py`). La ligne « autres » n'est jamais tapée : elle est calculée comme la
+dépense primaire de 2025 moins les autres lignes, si bien que le total ne change pas (1 649,3 Md€). La
+ligne « collectivités » (120 Md€ de dotations dans la v0.9.1) disparaît : les dotations de l'État aux
+collectivités passent d'une administration à une autre et ne sont pas une dépense de l'ensemble des
+administrations ; ce que les collectivités dépensent est compté dans les lignes de ce qu'elles achètent,
+paient ou investissent. Rythme = croissance par an hors prix.
+
+| Ligne | Ce qu'elle contient | Base 2025 (Md€) | Rythme hors prix | Source du rythme | Famille |
 |---|---|---|---|---|---|
-| Retraites | 380 | 1,6 % de 2026 à 2030, puis 0,9 % dès 2031 | Jusqu'en 2030 : mission sur la transparence des finances publiques (juillet 2026), Tableau 4 p. 13, retraites 354 → 401 Md€ courants de 2026 à 2030, rythme hors prix calculé par France Budget. Dès 2031 : COR, rapport annuel de juin 2026, Tableau 2.1 p. 70, +0,9 % par an en euros constants sur 2030-2045 (arbitrage du 19/11/2026) | droit ouvert | codé |
-| Santé | 250 | 1,9 % | Calcul de France Budget, écrit nulle part (arbitrage du 20/11/2026) : même Tableau 4 de la mission, Ondam 273 → 313 Md€ de 2026 à 2030, soit environ 3,5 % par an prix compris, moins environ 1,6 % de prix (hypothèses de la mission) | droit ouvert | codé |
-| Chômage | 40 | aucun : la ligne suit le taux de chômage | — | droit ouvert | codé |
-| Dépendance | 35 | 2,1 % | Calcul de France Budget (arbitrage du 21/11/2026) : HCSP, « Finances publiques à l'horizon 2050 », document de travail n° 2026-01, p. 48, aide à l'autonomie des personnes âgées 32,1 Md€ (2025) → 54,2 Md€ de 2025 (2050), « augmentation de 69 %, hors inflation » | droit ouvert | codé |
-| Aides sociales (minima, famille, logement) | 90 | 0,7 % | Valeur héritée, gardée (arbitrage du 23/11/2026) ; aucune source ne la donne telle quelle | droit ouvert | limite |
-| Masse salariale | 490 | 0,6 % | Valeur héritée, sans source (« GVT + point d'indice ») ; 0,3 % décidé le 22/11/2026 | salaires | à venir |
-| Éducation hors salaires | 25 | 0,5 % | Valeur héritée, sans source ; 0 % décidé le 22/11/2026 | enveloppe | à venir |
-| Défense (équipement) | 25 | 3,0 % | Valeur héritée (« LPM 2024-2030 lissée ») ; décidé le 22/11/2026 : la base suit la loi de programmation militaire n° 2026-791 jusqu'en 2030, rythme 0 % hors de la loi | voté | à venir |
-| Dotations aux collectivités | 120 | 0,8 % (au moins 0,1 % dès la cinquième année) | Valeur héritée (« Cour des comptes », non relue) ; ligne appelée à disparaître du nouveau découpage | enveloppe | à venir |
-| Investissements | 60 | 1,0 % | Valeur héritée (« France 2030 »), sans source ; 0 % décidé le 22/11/2026 | enveloppe | à venir |
-| Aides aux entreprises | 35 | 0 % | Valeur héritée ; déjà conforme à la règle des enveloppes | enveloppe | conforme |
-| Transition écologique | 15 | 2,5 %, multiplié par 1,5 les cinq premières années et par 0,5 ensuite | Valeur et règle héritées, sans source ; 0 % et retrait de la règle décidés le 22/11/2026 | enveloppe | à venir |
-| Autres | 84,3 (calculé : dépense primaire moins les autres lignes) | 0,5 % | Valeur héritée, sans source ; 0 % hors contribution européenne décidé le 23/11/2026 ; la contribution à l'Union européenne (22,983 Md€ en 2025, Eurostat) y est déclarée comme partie nommée | enveloppe | à venir |
+| Retraites | pensions de tous les régimes, réversion, minimum vieillesse | 416,0 | 1,6 % jusqu'en 2030, puis 0,9 % dès 2031 | Jusqu'en 2030 : mission sur la transparence des finances publiques (juillet 2026), Tableau 4 p. 13, retraites 354 → 401 Md€ courants de 2026 à 2030, rythme hors prix calculé par France Budget. Dès 2031 : COR, rapport annuel de juin 2026, Tableau 2.1 p. 70, +0,9 % par an en euros constants sur 2030-2045 | droit ouvert |
+| Santé | soins de ville, médicaments, fonctionnement des hôpitaux, **salaires des hôpitaux** et de la santé | 256,4 | 1,9 % | Calcul de France Budget, écrit nulle part : même Tableau 4 de la mission, Ondam 273 → 313 Md€ de 2026 à 2030, environ 3,5 % par an prix compris, moins environ 1,6 % de prix (hypothèses de la mission) | droit ouvert |
+| Chômage | allocations chômage et de solidarité | 43,2 | aucun : la ligne suit le taux de chômage | — | droit ouvert |
+| Personnes âgées | aide à l'autonomie des personnes âgées (prestations et établissements) | 12,6 | 2,1 % | Calcul de France Budget : HCSP, « Finances publiques à l'horizon 2050 », document de travail n° 2026-01, p. 48, 32,1 Md€ (2025) → 54,2 Md€ de 2025 (2050), « augmentation de 69 %, hors inflation » | droit ouvert |
+| Handicap, invalidité, arrêts maladie | allocation aux adultes handicapés, pensions d'invalidité, indemnités journalières, établissements et services | 79,4 | 1,9 % | Au rythme de la santé (arbitrage du 23/11/2026) : ce bloc relève de l'assurance maladie ; aucune source ne donne un rythme propre au bloc (limite) | droit ouvert |
+| Aides sociales | prestations familiales, aides au logement, RSA, prime d'activité, action sociale | 109,3 | 0,7 % | Valeur héritée, gardée (arbitrage du 23/11/2026) et rapprochée de la mission de juillet 2026 : prestations familiales, « une hypothèse de progression légèrement moins rapide que le PIB potentiel » ; prestations versées par l'État (AAH, prime d'activité, RSA recentralisé) « au même rythme que la croissance potentielle » (environ 1,1 %) ; la moyenne pondérée, environ 0,7 %, est un calcul de France Budget aux poids incertains (limite) | droit ouvert |
+| Salaires publics hors santé et armées | rémunérations de l'État, des collectivités et des autres administrations, hors hôpitaux et militaires | 276,4 | 0,3 % | Calcul de France Budget sur le tableur des hypothèses du COR (juin 2026, salaire moyen par tête des agents de l'État, scénario de productivité de 0,7 %) : 0,00 / 0,00 / 0,05 / 0,23 / 0,41 / 0,60 / 0,78 % hors prix de 2026 à 2032, moyenne 0,30 % ; rythme constant, aucune embauche nouvelle supposée | salaires |
+| Éducation hors salaires | achats des écoles et universités, bourses, cantines, transports aidés | 33,6 | 0 % | Règle des enveloppes : aucun texte voté au-delà de l'année, les prix seuls (l'ancien 0,5 % n'avait pas de source) | enveloppe |
+| Défense | achats et équipement des armées, **salaires militaires** compris | 55,3 | 0 % hors de la loi, plus la loi n° 2026-791 | Loi de programmation militaire (ci-dessus) ; volume stable après 2030 (hypothèse) | voté |
+| Investissements | routes, bâtiments, équipements, recherche immobilisée, hors armées | 125,9 | 0 % | Règle des enveloppes ; pour la mission (p. 8), les dépenses de France 2030 sont « supposées s'éteindre progressivement » : l'ancien 1 % (« France 2030 ») était contredit | enveloppe |
+| Aides aux entreprises | subventions et aides à l'investissement des entreprises | 78,2 | 0 % | Règle des enveloppes (déjà 0 % dans la v0.9.1) | enveloppe |
+| Environnement | déchets, eaux usées, pollution, nature, hors salaires et investissement (les aides à la rénovation sont ailleurs) | 16,3 | 0 % | Règle des enveloppes (l'ancien 2,5 % et sa règle × 1,5 / × 0,5 n'avaient pas de source) | enveloppe |
+| Autres | le reste (fonctionnement courant, petits transferts), dont la contribution à l'Union européenne | 146,7 (calculé) | 0 % hors contribution européenne ; la contribution au voté puis aux prix | Règle des enveloppes (arbitrage du 23/11/2026) ; contribution : ci-dessus | enveloppe, et voté |
 
-**Limites de ces rythmes** (déclarées) :
+**Où sont comptés les salaires publics.** Les rémunérations des administrations publiques valent 370,0 Md€
+en 2025 (Insee, tableau 3.201). Le découpage les range dans trois lignes, chacune à son rythme :
 
-- Retraites : le 0,9 % est la moyenne que le COR publie pour 2030-2045, pas un rythme propre à
-  2031-2035. La mission, elle, se contredit : son tableau donne environ 1,4 à 1,6 % hors prix sur 2026-2030,
-  alors que ses hypothèses écrites (retraités +0,5 % par an, pension moyenne +0,5 %) en donneraient
-  environ 1 %.
-- Santé : 1,9 % est une soustraction de France Budget, qu'aucun document n'écrit ; les autres sources
-  lues donnent des rythmes de 1,0 % à 2,7 % selon le périmètre et le scénario (Cour des comptes et
-  direction de la sécurité sociale, Cnam, HCFP, HCSP).
-- Dépendance : 2,1 % est une moyenne 2025-2050, alors que le nombre de bénéficiaires accélère jusqu'au
-  début des années 2030 ; la source porte sur les personnes âgées seules, alors que la ligne du moteur
-  compte aussi l'allocation aux adultes handicapés (AAH).
-- Une loi de programmation n'oblige pas les budgets annuels : la base suppose qu'elle est respectée.
+| Salaires | Ligne | Montant 2025 (Md€) | Ce qu'ils suivent |
+|---|---|---|---|
+| des hôpitaux et de la santé | Santé | 71,6 | le rythme de la santé (1,9 %), comme l'Ondam qui les finance |
+| des militaires | Défense | 22,0 | la loi de programmation militaire, qui les couvre |
+| de tous les autres agents (État civil, collectivités, autres administrations) | Salaires publics | 276,4 | 0,3 % hors prix |
+
+Par employeur (Insee, 2025) : État 153,8 Md€, organismes centraux 31,1, collectivités 97,0, sécurité
+sociale 88,2 dont hôpitaux 77,4 (autre découpage que la fonction santé ci-dessus, médico-social
+hospitalier compris).
+
+**Limites du découpage et des rythmes** (déclarées) :
+
+- Les montants de 2025 sont **déduits des comptes de 2024** : la répartition par fonction de 2025 paraît en
+  décembre 2026 ; en attendant, chaque case de 2024 suit la hausse de sa nature entre 2024 et 2025. Un
+  poste qui a crû plus vite que sa nature (la défense, par exemple) est sous-estimé ; arrondi à 0,1 Md€.
+- Retraites : 416,0 Md€ (comptes nationaux) et non 422,2 (COR, frais de gestion et action sociale
+  compris). Le 0,9 % est la moyenne que le COR publie pour 2030-2045, pas un rythme propre à 2031-2035 ;
+  la mission se contredit : son tableau donne environ 1,4 à 1,6 % hors prix sur 2026-2030, alors que ses
+  hypothèses écrites (retraités +0,5 % par an, pension moyenne +0,5 %) en donneraient environ 1 %.
+- Santé : 1,9 % est une soustraction de France Budget, qu'aucun document n'écrit ; les autres sources lues
+  donnent des rythmes de 1,0 % à 2,7 % selon le périmètre et le scénario (Cour des comptes et direction
+  de la sécurité sociale, Cnam, HCFP, HCSP).
+- Personnes âgées : 2,1 % est une moyenne 2025-2050, alors que le nombre de bénéficiaires accélère
+  jusqu'au début des années 2030.
+- Salaires publics : le 0,3 % a été retenu le 22/11/2026 pour toute la paie publique ; depuis le découpage
+  du 23/11/2026, il ne s'applique plus qu'à la part hors santé et hors armées. Il vient du salaire moyen
+  des agents de l'État, pas de toute la fonction publique ; après 2032, le COR monte à environ 0,75 %
+  hors prix, non retenu. La part des salaires publics dans le revenu des ménages, le revenu des agents
+  (370 Md€) et le curseur du point d'indice (330 Md€) gardent leurs anciennes conventions : limite.
+- Enveloppes à 0 % : un programme qui veut plus l'écrit par ses leviers ; la part de France 2030 dans
+  les investissements n'est pas identifiable.
 - Le plafond (60 % du PIB) et le plancher (45 %) de la dépense de base portent sur la dépense entière,
-  composante votée comprise ; ils ne mordent sur aucun des dix scénarios publiés.
+  composantes votées comprises.
+
+**Assiettes des leviers qui lisent une ligne.** Un levier qui coupe ou gèle une partie d'une ligne lit une
+partie nommée de cette ligne, jamais la ligne entière sans le dire :
+
+- **Gel des pensions** (arbitrage du mainteneur du 23/11/2026) : l'économie se lit sur les pensions dont
+  la loi fixe la revalorisation, **301,8 Md€ en 2025** (régime général et alignés, fonctionnaires,
+  régimes spéciaux, non-salariés ; hors régimes complémentaires, 120,4 Md€, revalorisés par leurs propres
+  instances ; COR, juin 2026, figure 2.6, calcul de France Budget). L'effet sur les inégalités lit la même
+  assiette. Limite : ce montant comprend des frais de gestion et l'action sociale.
+- **En attente d'une décision** (questions ouvertes au mainteneur, pas des choix) : le **rabot uniforme**
+  coupe encore l'ancien découpage (les treize lignes de la v0.9.1, chacune sur le chemin de la ligne de
+  même nom), en attendant de décider s'il coupe les nouvelles lignes, avec le curseur « dotations » dont
+  dépend la part investie de la coupe ; la **désindexation des aides sociales** garde son assiette de
+  90 Md€, l'ancienne ligne, sans source, en attendant de choisir entre les prestations revalorisées par la
+  loi, la ligne entière ou cette valeur. Le curseur « dotations » lui-même garde sa formule et son défaut
+  (120 Md€).
+
+**Après 2030, la base ne prolonge que le voté.** Elle est donc plus basse que les prévisions officielles
+de dépense à politique inchangée, qui anticipent aussi des besoins que personne n'a encore votés (embauches,
+revalorisations, nouvelles lois de programmation). C'est un choix de méthode : un programme se compare au
+voté, pas à une prévision de ce qui pourrait être voté.
+
+**Garde-fou de la dépense de base** (arbitrage du mainteneur du 23/11/2026). De 2026 à 2030, la croissance
+réelle des dépenses primaires du statu quo doit rester dans la fourchette que donne la mission de juillet
+2026. Après 2030, aucune source ne donne de fourchette pour une base qui ne prolonge que le voté : les
+valeurs mesurées sont figées par une photo, et toute hausse de rythme d'une ligne la fait rougir. La garde
+(`tests/test_baseline_properties.py`) est en cours de réécriture dans la vague : à ce stade, elle vérifie
+encore la fourchette sur toutes les années.
 
 ### Calibrage sur Projections Officielles (historique, v3.0)
 
@@ -642,7 +730,7 @@ Depenses(t) = Depenses(t-1) x (1 + g_vol) x (1 + pi_idx)
 - `g_vol` : croissance en VOLUME — moyenne des taux reels par categorie (rythme de l'année civile, plus deux règles propres encore en place : la transition écologique et le minimum des collectivités ; depuis la vague de novembre 2026, plus de supplément daté ni de facteur de conjoncture), ponderee par les parts courantes de chaque categorie, plus les composantes votées
 - `pi_idx` : indexation mixte des prix — **54%** de la depense suit l'inflation **PASSEE** (pensions et prestations revalorisees sur l'inflation N-1 ; constante `INDEXATION_DEPENSES_INFLATION_PASSEE`), **46%** suit le deflateur **contemporain**. Le partage 54 / 46 est une **calibration** : la fiche FIPECO longtemps citée ici (« L'impact de l'inflation sur le déficit public », 08/04/2026, § B.1) compte environ 500 Md€ de prestations sociales indexées, de droit ou de fait, soit environ 30 % de la dépense primaire, et ne le fonde donc pas (citation retirée comme fondement, arbitrage du mainteneur du 21/11/2026). Voir « Salaires publics et prix » ci-dessous
 
-Le chainage sur le niveau de l'annee precedente supprime PAR CONSTRUCTION l'ancien regime special 2026 (« bridging year » a formule fermee + taux d'amorcage exogene, dont le niveau etait jete au passage a l'annee 2). C'est la pratique institutionnelle standard (CBO/OBR/DG Tresor) : l'annee 1 se distingue par ses donnees, jamais par sa mecanique. Resultat statu quo : croissance reelle des depenses primaires entre **+0,8% et +1,4% CHAQUE annee** (tendanciel officiel +1,0-1,2%/an), verifie par `tests/test_baseline_properties.py`.
+Le chainage sur le niveau de l'annee precedente supprime PAR CONSTRUCTION l'ancien regime special 2026 (« bridging year » a formule fermee + taux d'amorcage exogene, dont le niveau etait jete au passage a l'annee 2). C'est la pratique institutionnelle standard (CBO/OBR/DG Tresor) : l'annee 1 se distingue par ses donnees, jamais par sa mecanique. Garde-fou de la croissance reelle des depenses primaires du statu quo : voir « Garde-fou de la dépense de base » dans « Ce que la base contient » ci-dessus (fourchette de la mission jusqu'en 2030, photo ensuite ; jusqu'à la vague de novembre 2026, la fourchette valait pour chaque année).
 
 ### Salaires publics et prix (arbitrage du mainteneur du 21/11/2026 : équation inchangée)
 
@@ -671,10 +759,12 @@ un programme s'ajoute à ce que la base suppose déjà.
 **Limite déclarée.** Le moteur fait suivre les prix aux salaires publics environ un an plus tôt que ce
 qui a été observé en 2022-2024, et le fait automatiquement, là où la réalité passe par des décisions.
 L'effet, mesuré au banc du 20/11/2026 sur un moteur antérieur, est petit et son signe change selon les
-programmes ; aucun coefficient publié ne permettrait de faire mieux sans ajouter une convention. Les
-trois valeurs de la masse salariale publique que le moteur emploie (490 Md€ pour la ligne de dépense,
-370 Md€ de rémunérations de l'Insee, 330 Md€ pour le curseur du point d'indice) ne sont pas encore
-réconciliées : limite, en cours dans la vague (nouveau découpage des lignes).
+programmes ; aucun coefficient publié ne permettrait de faire mieux sans ajouter une convention. Depuis
+le nouveau découpage, les 370 Md€ de rémunérations de l'Insee sont rangés en trois lignes (santé 71,6,
+défense 22,0, salaires publics 276,4 : « Où sont comptés les salaires publics ») ; l'ancienne ligne de
+490 Md€, sans source, a disparu. Restent à réconcilier : le curseur du point d'indice, qui s'applique à
+330 Md€, et le revenu des agents dans le pouvoir d'achat (370 Md€), qui ne suivent pas les rythmes des
+trois lignes (limite).
 
 ---
 
@@ -2992,7 +3082,9 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > seul) et effet d'offre du capital public local (canal `collectivites_invest`). L'effet direct sur le déficit reste
 > d'un euro pour un euro. Avant : toute la dotation était de la dépense courante. La même règle vaut pour la coupe
 > de cette ligne de dépense par le rabot uniforme (`COUPES_DE_DOTATION`, `simulator.py`) : sa catégorie «
-> collectivites » est la même ligne de 120 Md€ « Dotations » que déplace le curseur ; la part investie de la coupe
+> collectivites » est la même ligne de 120 Md€ « Dotations » que déplace le curseur (depuis le découpage de
+> novembre 2026, cette ligne vaut 0 dans la dépense de base ; le rabot garde ses 120 Md€ dans son assiette en
+> attente) ; la part investie de la coupe
 > est publiée dans l'impact du rabot (impulsion d'investissement) et, en mode cadre, nourrit le même canal d'offre,
 > depuis une référence nulle (le statu quo ne porte pas cette coupe). **Source unique** : la part
 > (`part_investie_d_une_variation_de_dotation`) ; `part_investie_des_autres_parametres` (`simulator.py`) donne le
@@ -4702,9 +4794,10 @@ la règle est décrite ; la liste les rassemble.
 13. **La base suppose que le voté est respecté.** Une loi de programmation n'oblige pas les budgets
     annuels ; le simulateur prolonge le voté tel qu'il est écrit, pour sa durée (§ « Ce que la base
     contient »). Après la durée votée, ce qui suit est une hypothèse du simulateur.
-14. **Rythmes des lignes** : plusieurs gardent encore une valeur héritée, sans source, dont le
-    remplacement est décidé mais pas encore codé ; les rythmes sourcés sont des moyennes ou des calculs
-    de France Budget (tableau des lignes et ses limites).
+14. **Rythmes et montants des lignes** : les rythmes sourcés sont des moyennes ou des calculs de France
+    Budget ; les enveloppes sont à 0 % hors prix par règle ; les aides sociales gardent une valeur héritée
+    rapprochée de la mission ; les montants de 2025 sont déduits des comptes de 2024 (tableau des lignes
+    et ses limites).
 15. **Autres lois de programmation** : les lois votées autres que la loi militaire (outre-mer à Mayotte,
     soins palliatifs, intérieur et justice, mobilités) ne sont pas dans la base : leurs montants par
     année n'ont pas été relus (arbitrage du mainteneur du 23/11/2026).
@@ -4731,6 +4824,14 @@ la règle est décrite ; la liste les rassemble.
     sourcée est à l'étude, pas encore retenue dans le moteur.
 22. **SMIC sans calendrier** : un programme qui monte son SMIC par étapes s'encode à sa valeur finale,
     dès le début (§ « Calendrier du point d'indice »).
+23. **Après 2030, la base ne prolonge que le voté** : elle est plus basse que les prévisions officielles
+    de dépense, qui anticipent des besoins non votés ; la loi militaire s'arrête en 2030 (volume stable
+    ensuite, hypothèse).
+24. **Contribution à l'Union européenne** : base de 2025 en comptabilité nationale, montants votés en
+    prélèvement sur recettes ; 2027 est une prévision ; les sommes que l'Union verse en France ne sont
+    pas comptées en face.
+25. **Assiettes en attente** : le rabot uniforme coupe encore l'ancien découpage, la désindexation des
+    aides sociales lit encore 90 Md€ sans source ; ce sont des questions ouvertes, pas des choix.
 
 ---
 
