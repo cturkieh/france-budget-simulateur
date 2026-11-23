@@ -273,7 +273,14 @@ def test_calculate_inflation_deflation(simulator):
     # « déflation » et « tensions » sont retirés. Le facteur 0,85 ci-dessus ne
     # joue plus : l'inflation est la courbe seule, 0,0100, et le journal
     # « Pressions déflationnistes » n'est plus jamais émis.
-    expected = 0.0100
+    # RE-DÉCLARÉ le 23/11/2026 (arbitrage du mainteneur du 18/11/2026 : pente
+    # 0,20 -> 0,33, Trésor-Éco n° 233) : les chiffres ci-dessus sont ceux de la
+    # pente 0,20 ; la valeur attendue se calcule désormais depuis les constantes
+    # du moteur, plus jamais un littéral.
+    from budget_simulator.constants import INFLATION_STRUCTURELLE, PHILLIPS_PENTE_MT
+    rho = simulator.economic_coeffs['inflation_inertia']
+    expected = (1 - rho) * (INFLATION_STRUCTURELLE + PHILLIPS_PENTE_MT * (-0.03)) + rho * 0.01
+    assert -0.003 < expected < 0.030  # dans la borne : c'est la courbe seule qui est lue
     assert abs(inflation - expected) < 1e-9, f"Expected ~{expected:.7f}, got {inflation:.7f}"
     assert not any("Pressions déflationnistes" in s for s in simulator.debug_logs), "Régime de déflation retiré"
 
@@ -311,7 +318,14 @@ def test_calculate_inflation_restrictive(simulator):
     # « déflation » et « tensions » sont retirés. Le × 1,08 ci-dessus ne joue
     # plus : l'inflation est la courbe seule, 0,02134, et le journal
     # « Tensions inflationnistes » n'est plus jamais émis.
-    expected = 0.02134
+    # RE-DÉCLARÉ le 23/11/2026 (arbitrage du mainteneur du 18/11/2026 : pente
+    # 0,20 -> 0,33, Trésor-Éco n° 233) : les chiffres ci-dessus sont ceux de la
+    # pente 0,20 ; la valeur attendue se calcule désormais depuis les constantes
+    # du moteur, plus jamais un littéral.
+    from budget_simulator.constants import INFLATION_STRUCTURELLE, PHILLIPS_PENTE_MT
+    rho = simulator.economic_coeffs['inflation_inertia']
+    expected = (1 - rho) * (INFLATION_STRUCTURELLE + PHILLIPS_PENTE_MT * (0.03)) + rho * 0.02
+    assert -0.003 < expected < 0.030  # dans la borne : c'est la courbe seule qui est lue
     assert abs(inflation - expected) < 1e-9, f"Expected ~{expected:.7f}, got {inflation:.7f}"
     assert not any("Tensions inflationnistes" in s for s in simulator.debug_logs), "Régime de tensions retiré"
 
