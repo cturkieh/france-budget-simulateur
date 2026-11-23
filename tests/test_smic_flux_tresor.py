@@ -164,7 +164,9 @@ def test_fraude_fiscale_garde_son_coefficient_propre_au_bit():
         for composition in ({'depenses': 0.0, 'recettes': 1.0, 'investissement': 0.0},
                             {'depenses': 1.0, 'recettes': 0.0, 'investissement': 1.0}):
             for etat in ({'output_gap': 0.0, 'unemployment_gap': 0.0, 'debt_ratio': 1.15, 'interest_rate': 0.02},
-                         {'output_gap': -0.03, 'unemployment_gap': 0.02, 'debt_ratio': 0.9, 'interest_rate': 0.02}):
+                         {'output_gap': -0.03, 'unemployment_gap': 0.02, 'debt_ratio': 0.9, 'interest_rate': 0.02},
+                         # surchauffe (ajouté le 24/11/2026 : l'ancien × 0,85 n'était vérifié dans aucun état)
+                         {'output_gap': 0.03, 'unemployment_gap': -0.02, 'debt_ratio': 0.9, 'interest_rate': 0.02}):
                 attendu = -0.40
                 if etat['debt_ratio'] > 1.10:
                     attendu *= fm.adjustments['high_debt']
