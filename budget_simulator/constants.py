@@ -1201,6 +1201,36 @@ BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR = (50.0 * (_ENSEIGNANTS_T2_HORS_CAS + _ENS
 TAUX_RETOUR_PAIE_ENSEIGNANTS = ((_ENSEIGNANTS_T2_AUTRES_COTISATIONS + _ENSEIGNANTS_T2_CAS
                                  + (1.0 - PART_NETTE_DU_BRUT_AGENTS_PUBLICS) * _ENSEIGNANTS_T2_ACTIVITE)
                                 / (_ENSEIGNANTS_T2_HORS_CAS + _ENSEIGNANTS_T2_CAS))
+# === PRÉLÈVEMENTS SOCIAUX SUR LES PRESTATIONS EN ESPÈCES (arbitrage du mainteneur du 18/11/2026) ===
+# Une prestation en espèces versée en plus (en moins) porte la CSG, la CRDS et la Casa de sa nature, qui
+# reviennent aux administrations l'année même (engine/prelevements_prestations.py : retour aux recettes,
+# demande des ménages et revenu disponible sur le net, comme la paie publique). Taux par nature au taux
+# effectif moyen observé (lecture « A » du mainteneur), figés sur tout l'horizon ; un seul taux par nature,
+# valable pour un euro marginal (ni seuils de revenu fiscal ni foyers : limite déclarée). Le PLFSS compte ce
+# retour dans ses évaluations (PLFSS 2026, annexe 9, art. 44 ; PLFSS 2027, annexe 9, art. 35 : montants « net
+# de l'effet retour CSG ») sans en publier le taux ; le taux plein du barème sur une pension vaut 9,1 % (CSG
+# 8,3 %, CSS art. L. 136-8, II, 2° ; CRDS 0,5 %, ordonnance n° 96-50 ; Casa 0,3 %, CSS art. L. 137-41).
+# Pensions : CSG sur les retraites (base et complémentaires) en 2025, 25 439 M€ (Commission des comptes de la
+# Sécurité sociale, octobre 2026, fiche 1.3, tableau 3, p. 55), rapportée aux pensions et rentes déclarées en
+# 2025, 414 Md€ (DGFiP Statistiques n° 53, novembre 2026, tableau 1) : ≈ 6,14 %. DÉDUIT, dénominateur d'un
+# autre périmètre (rentes et pensions d'invalidité comprises, net de la CSG déductible), biais non signé ; CSG
+# seule : la CRDS et la Casa des pensions ne sont pas dans ce numérateur.
+TAUX_PRELEVEMENTS_PENSIONS = 25.439 / 414.0
+# Allocations de chômage : 0 faute de source (le taux effectif moyen demande l'assiette des allocations du
+# rapport financier de l'Unédic, non rouvert) : limite déclarée. Taux facial : 6,2 % (CSS art. L. 136-8, II,
+# 1°), la CSG ne pouvant faire passer l'allocation nette sous le SMIC (art. L. 136-1-2, II, 4°).
+TAUX_PRELEVEMENTS_CHOMAGE = 0.0
+# Solidarité (ligne « minima sociaux » du moteur, 90 Md€ en 2025 : RSA 12, aides au logement 15, allocations
+# familiales 50, autres 13, composition écrite dans la docstring de _apply_prestations_indexation) : CRDS de
+# 0,5 % sur les aides personnelles au logement et les prestations familiales (ordonnance n° 96-50, art. 14, II,
+# 7° et 8° ; taux : CCSS octobre 2026, fiche 5.6), RSA exonéré, « autres » comptées à 0 (composition non
+# publiée) : 0,5 % × 65 / 90 ≈ 0,36 %. La ligne de 90 Md€ et sa composition sont sans source (limite, à revoir
+# avec le nouveau découpage des lignes) ; ce taux vaut aussi pour la part solidarité des prestations aux
+# ménages et pour la baisse de prestations d'une hausse du SMIC.
+TAUX_PRELEVEMENTS_SOLIDARITE = 0.005 * 65.0 / 90.0
+# Prestations exonérées : RSA et AAH, exonérés de CSG et de CRDS (service-public.fr, fiche F2971), et
+# prestations en nature (franchises et participations de santé).
+TAUX_PRELEVEMENTS_EXONEREES = 0.0
 # HAUSSE DU SMIC : EFFETS POSTE PAR POSTE (lot SMIC, arbitrage du mainteneur du
 # 16/11/2026). Effets d'une hausse de 1 % du SMIC sur le solde des finances
 # publiques, en M€ de 2017, signe du SOLDE (+ = l'améliore) : groupe d'experts sur
@@ -2864,6 +2894,22 @@ COUT_PAR_POINT_COTIS_SAL = SALAIRES_BRUTS_2025_MD / 100
 # nominal) depuis l'année de la masse (_indice_pib_source) ; un programme qui
 # écrit des Md€ s'encode en montant (``montant_md``), constant en euros courants.
 ANNEE_SOURCE_COTIS_SAL = 2025
+# _apply_cotisations_salariales : retour d'impôt sur le revenu (arbitrage du mainteneur du 18/11/2026). Une
+# cotisation salariale est déductible du revenu imposable (CGI, art. 83, 1° et 2° bis) : la baisser relève le
+# revenu imposable du montant baissé (PLF 2018, évaluations préalables, article 38, PDF p. 204 : « à hauteur du
+# montant des cotisations salariales supprimées »), donc l'impôt sur le revenu, l'année même ; la relever le
+# réduit d'autant. Taux : taux marginal moyen d'imposition des salariés du privé, 17,10 % en 2018 (même
+# évaluation préalable, § 4.3 et tableau, PDF p. 206), celui que l'Assemblée nationale applique aux 14,1 Md€ de
+# cotisations salariales supprimées (rapport n° 273 de la commission des finances sur le PLF 2018, tome III,
+# commentaire de l'article 38 : +2,41 Md€, « évaluation sommaire » du rapporteur) ; appliqué au montant entier,
+# comme dans ce calcul publié (la lecture « × 0,9 », abattement de 10 % du CGI art. 83, est une déduction, non
+# retenue). Limites déclarées : taux de 2018 (un rapport particulier du CPO de mai 2024, données 2019, qui
+# n'engage pas le CPO, donne 12,6 %) ; taux du privé pour toute la masse (17,90 % pour le secteur public, non
+# distingué) ; aucun barème, donc aucun changement de tranche pour une très grosse baisse ; calendrier du retour
+# depuis le prélèvement à la source non vérifié ; rien pour la CSG (part déductible fixée en points par le CGI,
+# art. 154 quinquies : aucun programme n'écrit de loi de déductibilité). Le levier SMIC compte son propre impôt
+# sur le revenu (tableau 9 du Trésor, SMIC_TRESOR_SOLDE_PAR_POINT_M_EUR_2017), sans ce taux.
+TAUX_RETOUR_IR_COTISATIONS_SALARIALES = 0.171
 
 # _apply_cotisations_salariales : effet sur l'indice de Gini PAR Md€ de
 # cotisations rendu aux salariés (baisse), positif : une baisse proportionnelle

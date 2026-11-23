@@ -159,6 +159,7 @@ def test_source_unique_le_montant_reclasse_est_celui_du_canal_menages(monkeypatc
     règle), pas une propriété. Il ne vérifie pas que le canal fait partie de la dépense du levier : un
     canal pris hors de la dépense, ou doublé, est vu par le miroir des curseurs (section 3) et par
     ``test_pouvoir_achat_v068`` et ``test_fp_rampe_v067``, pas ici."""
+    from budget_simulator.engine.prelevements_prestations import retour_du_levier
     appels = []
     origine = growth_mod.flux_par_levier
 
@@ -185,7 +186,12 @@ def test_source_unique_le_montant_reclasse_est_celui_du_canal_menages(monkeypatc
             reste = dep - inv - r - emp
             if abs(reste) <= 1e-9 * max(1.0, abs(dep)):
                 reste = 0.0
-            assert f[(m, 'depenses')] == -reste, m
+            # Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur du 18/11/2026) : un levier de
+            # transfert qui verse aussi une prestation en espèces (SMIC : baisse de prestations) en garde
+            # les prélèvements sociaux hors de son flux de dépense (engine/prelevements_prestations.py).
+            retour = retour_du_levier(m, imp) if (m, 'prestations') not in f else 0.0
+            attendu = -reste + retour if retour else -reste
+            assert f[(m, 'depenses')] == attendu, m
             assert f.get((m, 'va_publique'), 0.0) == -emp, m
         assert cles <= {m for m, imp in impacts.items() if (_remuneration(imp) or _emplois(imp)) and m not in NETS}
     assert {'fonction_publique', 'education'} <= vus, vus

@@ -97,6 +97,7 @@ from ..constants import (
     TVA_ENERGIE_CONSO_ELECTRICITE_MD,
     TVA_ENERGIE_CONSO_GAZ_MD,
     TVA_ENERGIE_GINI_PAR_TAUX,
+    TAUX_RETOUR_IR_COTISATIONS_SALARIALES,
     TVA_GINI_PAR_2PTS,
     recette_tva_taux,
 )
@@ -463,15 +464,24 @@ class FiscaliteMenagesMixin(_MixinBase):
         # suit son assiette », lot 3 ; avant : figé en euros 2025). En mode
         # montant, le montant lui-même, constant en euros courants.
         if 'montant_md' in niveau:
-            delta_revenue = -niveau['montant_md']
+            delta_cotisations = -niveau['montant_md']
         else:
-            delta_revenue = (-niveau['baisse_points'] * COUT_PAR_POINT_COTIS_SAL
-                             * self._indice_pib_source(ANNEE_SOURCE_COTIS_SAL, gdp))
+            delta_cotisations = (-niveau['baisse_points'] * COUT_PAR_POINT_COTIS_SAL
+                                 * self._indice_pib_source(ANNEE_SOURCE_COTIS_SAL, gdp))
+
+        # Retour d'impôt sur le revenu (arbitrage du mainteneur du 18/11/2026) : la cotisation baissée
+        # n'est plus déduite du revenu imposable ; les salariés paient en plus l'impôt de son montant au
+        # taux marginal moyen du PLF 2018 (TAUX_RETOUR_IR_COTISATIONS_SALARIALES, constants.py, sources
+        # et limites), l'année même ; une hausse le réduit d'autant. La recette du levier et le revenu
+        # rendu aux salariés sont nets de ce retour. Le Gini (ci-dessous) garde le montant brut.
+        retour_impot_revenu = -TAUX_RETOUR_IR_COTISATIONS_SALARIALES * delta_cotisations
+        delta_revenue = delta_cotisations + retour_impot_revenu
 
         # ===== IMPACTS MACROÉCONOMIQUES =====
         impacts = {
             'recettes': delta_revenue,
-            # Baisse de cotisations → salaire net ↑ du montant rendu (v0.6.8).
+            # Baisse de cotisations → salaire net ↑ du montant rendu (v0.6.8), net de
+            # l'impôt sur le revenu payé en plus (retour ci-dessus).
             'menages': canaux_menages(prelevements_directs=delta_revenue),
         }
 
@@ -505,7 +515,8 @@ class FiscaliteMenagesMixin(_MixinBase):
 
         _log_debug(self.debug_logs,
                    f"Y{year}: Cotisations salariales {niveau} - "
-                   f"coût {delta_revenue:.1f}Md€")
+                   f"coût {delta_revenue:.1f}Md€ (brut {delta_cotisations:.1f}, "
+                   f"impôt sur le revenu {retour_impot_revenu:+.1f})")
 
         return 0, delta_revenue, impacts
 

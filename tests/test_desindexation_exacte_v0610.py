@@ -54,8 +54,8 @@ def test_v2_03_dix_revalorisations_a_2_pourcent_ecart_exact():
 
 
 @pytest.mark.parametrize('mesures, dette_2035', [
-    pytest.param({'retraites': {'indexation': 0.0}}, 147.49, id='gel_pensions'),
-    pytest.param({'prestations_indexation': {'taux_indexation': 0.0}}, 150.26,
+    pytest.param({'retraites': {'indexation': 0.0}}, 147.72, id='gel_pensions'),
+    pytest.param({'prestations_indexation': {'taux_indexation': 0.0}}, 150.27,
                  id='gel_prestations'),
 ])
 def test_v2_03_dette_2035_des_gels_totaux(mesures, dette_2035):
@@ -73,7 +73,11 @@ def test_v2_03_dette_2035_des_gels_totaux(mesures, dette_2035):
     l'année de son budget, son effet récessif pèse un an de plus sur le PIB de
     la fenêtre) : 146,20 → 146,77 et 149,79 → 150,04 ; puis coefficients recalés
     (release de paramètres du même lot, transferts 0,688 → 0,785) : 146,77 → 147,49
-    et 150,04 → 150,26."""
+    et 150,04 → 150,26. Lot L2 de la vague du moteur (23/11/2026, arbitrage du
+    mainteneur du 18/11/2026 : prélèvements sociaux sur les prestations en espèces) :
+    une pension gelée ne porte plus sa CSG (6,14 % de l'économie, perdus l'année même),
+    une prestation de solidarité gelée sa CRDS (0,36 %) : 147,49 → 147,72 et
+    150,26 → 150,27."""
     df, _, _ = BudgetSimulatorV45(periods=10, mesures=mesures).simulate()
     dette = df.loc[df['Année'] == 2035, 'Dette/PIB %'].iloc[0]
     assert dette == pytest.approx(dette_2035, abs=0.005)

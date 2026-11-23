@@ -102,7 +102,11 @@ PROGRAMME = {'rabot_uniforme': {'taux_reduction': 0.08}, 'sante': {'franchise_pa
 def test_source_unique_le_montant_reclasse_est_celui_du_canal_menages(monkeypatch, annee_debut):
     """Chaque année : le flux de prestations du rabot vaut exactement −(canal ``prestations``), le flux de
     dépense le reste ; aucun flux de prestations pour un levier de transfert, à coefficient propre ou exclu.
-    Comme au lot 5b, c'est un détecteur de changement de la formule de ``flux_par_levier``."""
+    Comme au lot 5b, c'est un détecteur de changement de la formule de ``flux_par_levier``.
+    Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur du 18/11/2026) : le flux de prestations est
+    NET des prélèvements sociaux de la coupe, −(canal) + τ × (canal), τ déclaré par le rabot
+    (``engine/prelevements_prestations.py``) ; le flux de dépense est inchangé."""
+    from budget_simulator.engine.prelevements_prestations import retour_du_levier
     appels = []
     origine = growth_mod.flux_par_levier
 
@@ -120,7 +124,9 @@ def test_source_unique_le_montant_reclasse_est_celui_du_canal_menages(monkeypatc
                 vus += 1
                 dep = float(imp.get('depenses', 0) or 0)
                 inv = float(imp.get('depenses_investissement', 0) or 0)   # part investie de sa coupe de dotation (lot 5c)
-                assert f[(m, 'prestations')] == -p, m
+                retour = retour_du_levier(m, imp)
+                assert retour and abs(retour) < abs(p), (m, retour, p)
+                assert f[(m, 'prestations')] == -p + retour, m
                 assert f[(m, 'depenses')] == -(dep - inv - p), m
                 assert abs(p) < abs(dep), (m, p, dep)   # une part de la dépense du levier
             else:
@@ -232,10 +238,18 @@ def _sans_canal_prestations(levier):
 @pytest.mark.parametrize('annee_debut', [None, 2028])
 @pytest.mark.parametrize('levier, mesures', [('smic', {'smic': {'montant_brut': 2000}}),
                                              ('sante', {'sante': {'franchise_participation_taux': 200}})])
-def test_exceptions_le_canal_ne_change_aucune_colonne_macroeconomique(levier, mesures, annee_debut):
+def test_exceptions_le_canal_ne_change_aucune_colonne_macroeconomique(monkeypatch, levier, mesures, annee_debut):
     """SMIC (levier de transfert) et santé (prestation en nature, exclue) : retirer leur canal ``prestations``
     ne change aucune colonne macroéconomique, au bit. Seul l'indice de pouvoir d'achat, qui lit ce canal,
-    bouge. Un reclassement de l'un d'eux au traitement des transferts rougit ici."""
+    bouge. Un reclassement de l'un d'eux au traitement des transferts rougit ici.
+    Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur du 18/11/2026) : le canal porte désormais les
+    prélèvements sociaux de la prestation (retour aux recettes ; SMIC au taux de la solidarité), qui
+    changent la trajectoire par construction (tests/test_retour_prelevements_prestations.py) ; ce test les
+    met à zéro dans les deux simulations pour ne garder que ce qu'il verrouille : aucun reclassement."""
+    import budget_simulator.constants as C
+    for nom in ('TAUX_PRELEVEMENTS_PENSIONS', 'TAUX_PRELEVEMENTS_CHOMAGE', 'TAUX_PRELEVEMENTS_SOLIDARITE',
+                'TAUX_PRELEVEMENTS_EXONEREES'):
+        monkeypatch.setattr(C, nom, 0.0)
     a = BudgetSimulatorV45(periods=PERIODES, mesures=mesures, annee_debut=annee_debut).simulate()
     sim = _sans_canal_prestations(levier)(periods=PERIODES, mesures=mesures, annee_debut=annee_debut)
     b = sim.simulate()

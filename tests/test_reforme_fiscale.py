@@ -101,7 +101,10 @@ def test_cotisations_salariales():
     # Release E (décision du mainteneur du 12/11/2026) : un point = 1 % de la
     # masse salariale brute 2025 (COUT_PAR_POINT_COTIS_SAL, ≈ 11,57 Md€) ;
     # jusqu'en v0.7.2, 6 Md€ (fenêtre −21 / −15 autour de 18 Md€).
-    attendu = 3.0 * COUT_PAR_POINT_COTIS_SAL
+    # Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur du 18/11/2026) : coût et revenu rendu
+    # sont nets du retour d'impôt sur le revenu, 17,1 % du montant brut des trois points
+    # (C.TAUX_RETOUR_IR_COTISATIONS_SALARIALES) ; mêmes fenêtres autour du montant net.
+    attendu = 3.0 * COUT_PAR_POINT_COTIS_SAL * (1.0 - C.TAUX_RETOUR_IR_COTISATIONS_SALARIALES)
     print(f"\n  Cout : {-delta_recettes:.2f} Md (attendu: {attendu:.1f} Md)")
     print(f"  Delta PA : {delta_pa:.2f}% (attendu: {attendu / 19:.2f}%)")
 

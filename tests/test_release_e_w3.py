@@ -1221,6 +1221,14 @@ def test_mutation_fuite_vers_un_levier_existant_rougit_l_independance(regle, mon
 COTIS = 'cotisations_salariales'
 
 
+def _net_du_retour_ir(brut):
+    """Recette du levier pour un montant BRUT de cotisations ``brut`` (signé) : nette du retour d'impôt sur
+    le revenu, 17,1 % du brut, l'année même (arbitrage du mainteneur du 18/11/2026), dans l'ordre exact du
+    handler. Re-déclaration du 23/11/2026 (lot L2 de la vague du moteur) : les tests W3-11 gardent le montant
+    brut (forme de v0.7.2 jusqu'à 5 points, masse sourcée au maximum) ; la recette en est nette."""
+    return brut + (-C.TAUX_RETOUR_IR_COTISATIONS_SALARIALES * brut)
+
+
 def _cotis(points, sim=None):
     sim = sim if sim is not None else _sim_neuf()
     return _appel(sim, COTIS, {'baisse_points': points})
@@ -1257,7 +1265,7 @@ def _verifier_max_egale_masse():
     haut = _max_cotis()
     dep, rec, impacts = _cotis(haut)
     assert dep == 0
-    assert rec == pytest.approx(-C.COTIS_SAL_MASSE_2025_MD, abs=1e-9), rec
+    assert rec == pytest.approx(_net_du_retour_ir(-C.COTIS_SAL_MASSE_2025_MD), abs=1e-9), rec
     assert impacts['menages'] == canaux_menages(prelevements_directs=rec)
 
 
@@ -1284,10 +1292,12 @@ def test_w3_11_jusqu_a_cinq_points_forme_exacte_de_v072(points):
     """Jusqu'à 5 points, sortie identique au bit à v0.7.2 : (0, −b × coût du
     point, {recettes, ménages = recette, Gini = b × Gini d'un point,
     compétitivité 0}). Les golden masters (scénarios publiés, ≤ 5 points)
-    portent la preuve sur la trajectoire complète, sans régénération."""
+    portent la preuve sur la trajectoire complète, sans régénération.
+    Depuis le 23/11/2026 (lot L2) : le montant brut garde cette forme, la recette
+    en est nette du retour d'impôt sur le revenu (``_net_du_retour_ir``)."""
     dep, rec, impacts = _cotis(points)
     _, _, un_point = _cotis(1.0)
-    assert dep == 0 and rec == -points * C.COUT_PAR_POINT_COTIS_SAL
+    assert dep == 0 and rec == _net_du_retour_ir(-points * C.COUT_PAR_POINT_COTIS_SAL)
     assert impacts['recettes'] == rec
     assert impacts['menages'] == canaux_menages(prelevements_directs=rec)
     # Gini par Md€ (décision du 12/11/2026) : linéaire, à l'arrondi du produit près.
@@ -1323,7 +1333,7 @@ def test_w3_11_lineaire_de_cinq_au_maximum(points):
     """Au-delà de 5 points (clamp retiré), même loi linéaire jusqu'au maximum."""
     dep, rec, impacts = _cotis(points)
     _, _, un_point = _cotis(1.0)
-    assert rec == -points * C.COUT_PAR_POINT_COTIS_SAL, (points, rec)
+    assert rec == _net_du_retour_ir(-points * C.COUT_PAR_POINT_COTIS_SAL), (points, rec)
     assert impacts['menages'] == canaux_menages(prelevements_directs=rec)
     assert impacts['gini'] == pytest.approx(un_point['gini'] * points, abs=1e-15)
     assert impacts.get('competitivite', 0.0) == 0.0
@@ -1349,7 +1359,7 @@ def test_w3_11_au_maximum_simulation_sans_clip_ni_correction(annee_debut):
     for an, e in _effets(rapport, COTIS).items():
         if an >= debut:
             assert e['recettes'] == pytest.approx(
-                -C.COTIS_SAL_MASSE_2025_MD * pib[an] / C.PIB_BASE_2025_MD_EUR, rel=1e-12), (an, e)
+                _net_du_retour_ir(-C.COTIS_SAL_MASSE_2025_MD * pib[an] / C.PIB_BASE_2025_MD_EUR), rel=1e-12), (an, e)
 
 
 def test_w3_11_au_dela_du_maximum_ecretage_trace_et_strict_refuse():
@@ -1360,8 +1370,8 @@ def test_w3_11_au_dela_du_maximum_ecretage_trace_et_strict_refuse():
     assert rapport['valid'] is False
     lignes = [l for l in rapport['leviers_ecretes'] if l['levier'] == f'{COTIS}.baisse_points']
     assert lignes and lignes[0]['applique'] == pytest.approx(haut, abs=1e-9), rapport['leviers_ecretes']
-    assert all(e['recettes'] == pytest.approx(-C.COTIS_SAL_MASSE_2025_MD * pib[an] / C.PIB_BASE_2025_MD_EUR,
-                                              rel=1e-12)
+    assert all(e['recettes'] == pytest.approx(
+        _net_du_retour_ir(-C.COTIS_SAL_MASSE_2025_MD * pib[an] / C.PIB_BASE_2025_MD_EUR), rel=1e-12)
                for an, e in _effets(rapport, COTIS).items())
     with patch.dict(os.environ, {'BUDGETLAB_STRICT': '1'}):
         assert _leve_entree_invalide(lambda: BudgetSimulatorV45(
@@ -1426,7 +1436,7 @@ def _verifier_independance_cotis_csg():
     assert _canon(e1['csg']) == _canon(e0['csg'])
     # Lot 3 : la masse de l'année d'entrée (le point suit son assiette).
     assert e1[COTIS]['recettes'] == pytest.approx(
-        -C.COTIS_SAL_MASSE_2025_MD * pib[DEBUT] / C.PIB_BASE_2025_MD_EUR, rel=1e-12)
+        _net_du_retour_ir(-C.COTIS_SAL_MASSE_2025_MD * pib[DEBUT] / C.PIB_BASE_2025_MD_EUR), rel=1e-12)
 
 
 def test_ad_regle_d_cotisations_et_csg_independantes():
