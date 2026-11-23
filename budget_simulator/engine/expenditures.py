@@ -9,8 +9,9 @@ données, jamais par sa mécanique) :
     Dépenses_t = Dépenses_{t-1} × (1 + g_vol,t) × (1 + π_idx,t)
 
 - ``g_vol,t`` : croissance en VOLUME, moyenne des taux réels par catégorie
-  (``spending_growth_rates`` + ajustements démographiques/sectoriels/
-  cycliques) pondérée par les parts courantes (base × facteur cumulé).
+  (``spending_growth_rates`` + ajustements sectoriels/cycliques ; plus aucun
+  supplément daté selon l'année depuis le 19/11/2026) pondérée par les parts
+  courantes (base × facteur cumulé).
 - ``π_idx,t`` : indexation mixte — ``INDEXATION_DEPENSES_INFLATION_PASSEE`` (~54 %)
   de la dépense suit l'inflation PASSÉE (pensions, prestations revalorisées
   sur N−1 : réalité institutionnelle française, FIPECO), le solde suit le
@@ -118,16 +119,13 @@ class ExpendituresMixin:
             else:
                 real_growth = self.spending_growth_rates.get(category, 0)
 
-                # AJUSTEMENTS SPÉCIFIQUES PAR CATÉGORIE (inchangés)
-                if category == 'retraites' and year >= 5:
-                    real_growth += 0.002  # Vieillissement progressif
-                elif category == 'sante':
-                    if year >= 3:
-                        aging_effect = 0.001 * min(year - 2, 5)
-                        real_growth += aging_effect
-                elif category == 'dependance' and year >= 5:
-                    real_growth += 0.003  # Boom des 85+ ans
-                elif category == 'collectivites' and year >= 5:
+                # AJUSTEMENTS SPÉCIFIQUES PAR CATÉGORIE. Les trois suppléments
+                # datés, sans source, des retraites (+0,2 point dès l'année 5),
+                # de la santé (+0,1 point par an des années 3 à 7) et de la
+                # dépendance (+0,3 point dès l'année 5) sont retirés
+                # (arbitrage du mainteneur du 19/11/2026) : rien ne s'ajoute
+                # au rythme d'une ligne selon l'année.
+                if category == 'collectivites' and year >= 5:
                     real_growth = max(real_growth, 0.001)
                 elif category == 'transition_eco':
                     real_growth *= 1.5 if year <= 5 else 0.5

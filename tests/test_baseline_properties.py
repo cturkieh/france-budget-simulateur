@@ -104,6 +104,12 @@ def test_b_aucune_marche_ratio_primaire(statu_quo):
       Phillips v0.6.1 — ce test porte sur les MARCHES du ratio, pas sur son
       niveau : un déflateur plus haut déplace numérateur et dénominateur
       ensemble et ne crée aucune marche).
+
+    Note du 23/11/2026 : les trois suppléments datés cités ci-dessus
+    (retraites +0,2 pt dès Y5, dépendance +0,3, santé jusqu'à +0,5) ne sont
+    plus dans le moteur (arbitrage du mainteneur du 19/11/2026) ; ils ne
+    justifient plus la fenêtre tardive, gardée telle quelle en attendant sa
+    re-déclaration avec le garde-fou de la dépense de base (test_a).
     """
     results, details = statu_quo
     ratios = [PRIMARY_SPENDING_2025 / PIB_BASE_2025_MD_EUR * 100] + [
