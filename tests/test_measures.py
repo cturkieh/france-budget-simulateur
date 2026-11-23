@@ -159,6 +159,9 @@ def test_calculate_expenditures_vieillissement(simulator):
     unemployment = 0.08
     year = 6
     output_gap = -0.01
+    # Pas ISOLÉ d'une année après 2030 : sans trajectoire votée (re-déclaré le 23/11/2026, lot L7 : la loi
+    # militaire exige le passage par 2030 ; ce test borne un pas organique).
+    simulator._trajectoires_votees = ()
     spending = simulator.calculate_expenditures(gdp, inflation, inflation_prev, unemployment, year, output_gap)
     # Spending should be reasonable for year 6
     # Ratio dépenses/PIB calculé sur PIB courant (Fix 6), valeurs plus basses qu'avec PIB fixe
