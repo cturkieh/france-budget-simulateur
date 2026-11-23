@@ -23,6 +23,7 @@ from pathlib import Path
 import pytest
 
 from budget_simulator import constants
+from budget_simulator.depense.lignes import SOUS_MASSES_2025
 from budget_simulator.simulator import BudgetSimulatorV45
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -201,15 +202,20 @@ def _critical_constants() -> tuple[CriticalConstant, ...]:
             doc_patterns=("4 Md EUR par annee",),
         ),
         CriticalConstant(
-            # v0.6.7 : remplace RETRAITES_EROSION_INDEXATION_MD_EUR (1,5 Md€/an,
-            # insensible à l'inflation) — part de la masse des pensions que
-            # porte une désindexation, calée sur l'OFCE (année blanche 2026).
-            name="retraites part de la masse indexée (OFCE 2026)",
-            source="constants.RETRAITES_PART_MASSE_INDEXEE",
-            raw_value=constants.RETRAITES_PART_MASSE_INDEXEE,
-            representations=("0,86", "0.86"),
+            # Vague de novembre 2026 (arbitrage du mainteneur du 23/11/2026,
+            # réfutation du lot L8, M-B, 24/11/2026) : l'assiette d'un gel des
+            # pensions est la sous-masse « pensions_gelables » de la ligne des
+            # retraites (depense/lignes.py, LUE ici, jamais recopiée) — les
+            # pensions dont la loi fixe la revalorisation (tableur du COR,
+            # feuille « Fig 2.6 »). Remplace la part indexée 0,86
+            # (constants.RETRAITES_PART_MASSE_INDEXEE), que le moteur ne lit plus ;
+            # celle-ci remplaçait en v0.6.7 RETRAITES_EROSION_INDEXATION_MD_EUR.
+            name="retraites : pensions dont la loi fixe la revalorisation (2025)",
+            source="depense.lignes.SOUS_MASSES_2025['pensions_gelables']",
+            raw_value=SOUS_MASSES_2025['pensions_gelables'][1],
+            representations=("301,8", "301.8"),
             must_appear_in=(METHODO, PUBLIC_METHODO),
-            doc_patterns=("0,86 de la masse",),
+            doc_patterns=("301,8 Md€ dans le tableur du COR",),
         ),
         CriticalConstant(
             name="retraites plateau érosion (années)",

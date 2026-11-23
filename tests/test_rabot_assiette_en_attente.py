@@ -22,7 +22,7 @@ import json
 
 import pytest
 
-from budget_simulator.constants import CONTRIBUTION_UE_2025_MD, MONTAIGNE_DEFENSE_PART_PIB
+from budget_simulator.constants import AAH_2025_MD_EUR, CONTRIBUTION_UE_2025_MD, MONTAIGNE_DEFENSE_PART_PIB
 from budget_simulator.depense import trajectoires as T
 from budget_simulator.depense.lignes import ASSIETTES_RABOT_V091_2025_EN_ATTENTE as ASSIETTES
 from budget_simulator.simulator import BudgetSimulatorV45
@@ -76,6 +76,7 @@ def _releve(params, trajectoires=None):
             indice = sim.indice_prix_depenses()
             releve[year] = {
                 'coupe': out[2]['rabot_details']['total_coupe'], 'gini': out[2]['gini'],
+                'prestations': out[2]['menages']['prestations'],
                 'phasing': out[2]['rabot_details']['phasing'], 'gdp': gdp, 'indice': indice,
                 'f': dict(sim._spending_factors), 'S': dict(sim._composantes_votees),
                 'organique': {c: b * sim._spending_factors[c] * indice for c, b in ASSIETTES.items()},
@@ -175,3 +176,20 @@ def test_le_gini_du_rabot_ne_lit_que_les_bases_de_2025(trois_lois):
         assert set(sans) == set(avec)
         for annee in sans:
             assert avec[annee]['gini'] == sans[annee]['gini'], annee
+
+
+@pytest.mark.parametrize('annee', [2027, 2030, 2035])
+def test_l_aah_du_rabot_suit_le_facteur_de_la_dependance(annee):
+    """Assiette EN ATTENTE (Q2), limite déclarée : l'AAH (15,9 Md€ de 2025, part en espèces de la ligne
+    « dépendance » de 35 Md€ d'avant le découpage) est coupée sur le facteur de la ligne « dependance »
+    (personnes âgées), comme avant le découpage et comme le banc B18, et NON sur celui de la ligne « handicap »,
+    dont elle est pourtant une sous-masse (depense/lignes.py). Garde ajoutée le 24/11/2026 (réfutation du lot L8,
+    m1 : la mutation « AAH sur le facteur de handicap » n'était vue ni par les tests ni par le gabarit) : sans
+    exclusion, le canal « prestations » du rabot vaut −(assiettes organiques des pensions, du chômage et des aides
+    sociales + AAH × facteur de la dépendance × indice) × taux × phasage, une année où les deux facteurs
+    diffèrent (rythmes 2,1 % et 1,9 %)."""
+    rel = _releve({'taux_reduction': TAUX, 'exclure_defense': 0, 'exclure_ue': 0})[annee]
+    assert abs(rel['f']['dependance'] - rel['f']['handicap']) > 1e-3, rel['f']      # non-vacuité
+    aah = AAH_2025_MD_EUR * rel['f']['dependance'] * rel['indice']
+    especes = sum(rel['organique'][c] for c in ('retraites', 'chomage', 'minima_sociaux'))
+    assert rel['prestations'] == pytest.approx(-(especes + aah) * TAUX * rel['phasing'], rel=1e-12)

@@ -1494,7 +1494,15 @@ RETRAITES_COEFF_DUREE_MD_EUR = 4.0       # Md€/an par année de cotisation (2 
 # équations en releases séparées). La dérivation cohérente avec le ratio exact
 # rapporterait à la masse pleinement revalorisée, 336 × 1,011 = 339,7 Md€ :
 # 339,7 / 390,7 = 0,87 — re-calage renvoyé à une release de paramètres.
-# Verrouillé par tests/test_desindexation_v067.py (ancrage OFCE à 0,05 Md€).
+# PLUS AUCUN LECTEUR DANS LE MOTEUR depuis la vague de novembre 2026 (arbitrage du
+# mainteneur du 23/11/2026) : un gel des pensions porte sur les pensions dont la loi
+# fixe la revalorisation, PENSIONS_GELABLES_2025 (301,8 Md€ en 2025, sous-masse de la
+# ligne des retraites, budget_simulator/depense/lignes.py), sans part indexée ; la
+# ligne de 390,7 / 380 Md€ dont 0,86 était dérivée n'existe plus. L'ancrage OFCE de
+# tests/test_desindexation_v067.py porte désormais sur cette assiette (3,38 Md€ contre
+# 3,7, écart expliqué), et la garde code ↔ documentation de
+# tests/test_methodologie_consistency.py sur la sous-masse. Valeur gardée ici, sans
+# effet sur aucun calcul.
 RETRAITES_PART_MASSE_INDEXEE = 0.86
 # REVALORISATION DES PENSIONS AU 1ER JANVIER 2026 : un FAIT, pas une sortie du
 # moteur — 0,9 % (coefficient 1,009, art. L161-25 CSS : prix hors tabac sur douze

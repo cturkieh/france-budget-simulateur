@@ -588,3 +588,25 @@ def test_la_decomposition_de_l_atterrissage_compte_les_retours():
         retours = regle.retour_du_levier(levier, imp) + paie_publique.retour_direct({levier: imp})[0]
         assert retours, levier
         assert isole == pytest.approx(rec - dep + retours, rel=1e-12), (levier, isole, rec - dep, retours)
+
+
+@pytest.mark.parametrize('annee_debut', [None, 2028])
+def test_un_levier_croise_figure_dans_les_impacts_publies_chaque_annee(annee_debut):
+    """Rapport par levier (``measure_impacts_by_year`` de l'API) : un levier « croisé » (solidarité +10, pensions
+    −10 : dépense et prestation nulles, retour de −0,578 Md€ par an) y figure chaque année d'application, avec le
+    montant de son retour, comme tout levier qui déplace plus de 0,1 Md€ (contre-vérification du 23/11/2026 :
+    seule l'année de son Gini y figurait)."""
+    regle = _regle()
+    debut = annee_debut or C.POLICY_START_YEAR
+    _df, _det, rapport = BudgetSimulatorV45(
+        periods=10, mesures={'prestations_menages': {'solidarite': 10.0, 'pensions': -10.0}},
+        annee_debut=annee_debut).simulate()
+    vus = 0
+    for an in rapport['measure_impacts_by_year']:
+        if an['Année'] < debut:
+            continue
+        imp = an.get('prestations_menages')
+        assert imp is not None, f"levier croisé absent des impacts publiés en {an['Année']}"
+        assert imp[regle.CLE_MONTANT] == pytest.approx(_retour_attendu(10.0, -10.0), rel=1e-12)
+        vus += 1
+    assert vus >= 8

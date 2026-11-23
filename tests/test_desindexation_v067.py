@@ -75,21 +75,44 @@ def test_pensions_ancrage_ofce_annee_blanche_2026():
 
     Re-déclaré le 23/11/2026, motif « assiette légale du gel » (arbitrage du mainteneur
     du 23/11/2026) : l'assiette n'est plus la ligne × 0,86 calée sur l'OFCE, mais les
-    pensions dont la loi fixe la revalorisation, 301,8 Md€ en 2025 (COR, juin 2026,
-    figure 2.6, hors régimes complémentaires ; ``PENSIONS_GELABLES_2025``), sur le chemin
-    organique des retraites. L'ancrage porte désormais sur cette assiette : même
-    hypothèse de l'OFCE (1,1 %), même helper. Écart à l'OFCE, déclaré et non corrigé :
-    3,38 Md€ contre 3,7 (MESURÉ le 23/11/2026 sur la branche du lot L8 : assiette 2026
-    310,3 Md€ contre 336 Md€ de masse indexée chez l'OFCE, dont le périmètre n'est pas
-    publié en détail)."""
+    pensions dont la loi fixe la revalorisation, 301,8 Md€ en 2025 (tableur du COR,
+    rapport annuel de juin 2026, données de la partie 2, feuille « Fig 2.6 », hors
+    transferts internes : régimes de base et pensions publiques, hors régimes
+    complémentaires ; ``PENSIONS_GELABLES_2025``), sur le chemin organique des retraites.
+
+    Re-déclaré le 24/11/2026 (réfutation du lot L8, M-C) : l'identité du helper qui
+    remplaçait l'ancrage ne gardait rien. Garde rétablie : le gel d'un an vaut 3,38 Md€
+    (à 0,02 près), et son écart au chiffre de l'OFCE est EXPLIQUÉ, pour qu'un changement
+    d'assiette, de rythme ou de taux rougisse. Source relue le 24/11/2026 (blog de l'OFCE,
+    https://www.ofce.fr/blog2024/fr/2025/20250630_PIM/) : « la revalorisation « usuelle »
+    s'établirait à de 1,1% en janvier 2026 » ; « Les pensions de retraites porteraient une
+    grande part de l'effort budgétaire (3,7 milliards d'euros) », chiffrage du modèle de
+    micro-simulation Ines (législation et population de 2023) ; le billet ne publie pas
+    la masse gelée. Calcul :
+      - masse implicite de l'OFCE (DÉDUIT) : 3,7 / 1,1 % = 336,4 Md€ ;
+      - assiette du moteur en 2026 : 301,8 × 1,016 (rythme des retraites) × 1,0127
+        (indice de prix des dépenses de 2026) = 310,5 Md€ ;
+      - gel d'un an du moteur : 310,5 × 1,1 % / 1,011 (rapport exact) = 3,38 Md€ ;
+      - écart à l'OFCE, −0,32 Md€ = (310,5 − 336,4) × 1,1 % / 1,011 (assiette légale
+        contre la masse de l'OFCE, qui compte aussi d'autres pensions : −0,28)
+        + 336,4 × (1,1 % / 1,011 − 1,1 %) (rapport exact contre premier ordre : −0,04)."""
     from budget_simulator.depense.lignes import PENSIONS_GELABLES_2025
+    ofce, taux = 3.7, 0.011
     sim = BudgetSimulatorV45(periods=1, mesures={})
     sim.simulate()   # l'état final est celui de 2026
     masse_2026 = sim.assiette_gel_pensions()[0]     # assiette du levier (re-déclaré le 23/11/2026, en-tête)
     assert masse_2026 == pytest.approx(PENSIONS_GELABLES_2025 * sim._spending_factors['retraites']
                                        * sim.indice_prix_depenses(), rel=1e-15)
-    gel_ofce = masse_2026 * sim._ecart_revalorisations(1.0, POLICY_START_YEAR, 0.011, 1, 0.011)
-    assert gel_ofce == pytest.approx(masse_2026 * 0.011 / 1.011, rel=1e-12)
+    ecart = sim._ecart_revalorisations(1.0, POLICY_START_YEAR, taux, 1, taux)
+    gel_un_an = masse_2026 * ecart
+    assert gel_un_an == pytest.approx(3.38, abs=0.02)
+    masse_ofce = ofce / taux
+    part_assiette = (masse_2026 - masse_ofce) * ecart
+    part_formule = masse_ofce * (ecart - taux)
+    assert gel_un_an - ofce == pytest.approx(-0.32, abs=0.02)
+    assert part_assiette == pytest.approx(-0.28, abs=0.02)
+    assert part_formule == pytest.approx(-0.04, abs=0.005)
+    assert gel_un_an - ofce == pytest.approx(part_assiette + part_formule, rel=1e-12)
 
 
 class _Script(BudgetSimulatorV45):
