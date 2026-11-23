@@ -736,8 +736,12 @@ class OrchestratorMixin:
                 delta_spending_total += delta_spending
                 delta_revenue_total += delta_revenue
 
-                # Vérifier si la mesure a un impact budgétaire OU macroéconomique significatif
-                has_budget_impact = abs(delta_spending) > 0.1 or abs(delta_revenue) > 0.1
+                # Vérifier si la mesure a un impact budgétaire OU macroéconomique significatif.
+                # Les prélèvements sur les prestations d'un levier à composition sont un montant
+                # du solde de l'année (engine/prelevements_prestations.py) : un levier « croisé »
+                # (solidarité +10, pensions −10) n'a ni dépense ni prestation, mais un retour.
+                has_budget_impact = (abs(delta_spending) > 0.1 or abs(delta_revenue) > 0.1 or abs(
+                    measure_impacts.get(prelevements_prestations.CLE_MONTANT, 0)) > 0.1)
                 has_macro_impact = (
                     abs(measure_impacts.get('gini', 0)) > 0.0001 or
                     abs(measure_impacts.get('competitivite', 0)) > 0.0001 or
