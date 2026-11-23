@@ -18,8 +18,8 @@ gardée telle quelle, jamais lue par la dépense de base.
 Valeurs de la version 0.9.1, déplacées sans changement depuis ``simulator.py``
 avec leurs justifications d'origine (aucune source primaire relue pour ce
 déplacement), dans l'ordre de la version 0.9.1. Exceptions, chacune avec sa
-source sur sa rupture : retraites, santé, dépendance, défense et transition
-écologique (arbitrages du mainteneur de novembre 2026).
+source sur sa rupture : retraites, santé, dépendance, masse salariale, défense
+et transition écologique (arbitrages du mainteneur de novembre 2026).
 
 Règle des enveloppes (arbitrage du mainteneur du 22/11/2026) : une dépense
 votée chaque année en valeur, sans texte qui fixe ses montants au-delà de
@@ -59,8 +59,15 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                     "2025-2050 ; périmètre personnes âgées seulement (poste du moteur APA + AAH)"),),
     'minima_sociaux': ((PREMIERE_ANNEE_SIMULEE, 0.007,
                         "Indexation inflation pleine + montée prime activité (ex-0.005)"),),
-    'masse_salariale': ((PREMIERE_ANNEE_SIMULEE, 0.006,
-                         "GVT + point d'indice (réalisé > +0,3% ; ex-0.003)"),),
+    'masse_salariale': ((PREMIERE_ANNEE_SIMULEE, 0.003,
+                         "Arbitrage du mainteneur du 22/11/2026, calcul de France Budget : hypothèse de la "
+                         "direction du budget reprise par le COR, rapport annuel de juin 2026 (le salaire moyen "
+                         "par tête des fonctionnaires « évolue comme l'inflation » en 2026 et 2027, puis converge "
+                         "vers celui de l'ensemble de l'économie de 2028 à 2032 ; effectifs de titulaires "
+                         "« quasiment stables jusqu'en 2037 ») ; tableur des hypothèses du COR "
+                         "(hypo_Salaires_Prix_PIB_2026, onglet SMPT_FPE, scénario Sc_0,7 %) : 0,00 / 0,00 / 0,05 / "
+                         "0,23 / 0,41 / 0,60 / 0,78 % hors prix de 2026 à 2032, moyenne 0,30 %. Rythme constant, "
+                         "pas le profil année par année ; aucune embauche nouvelle supposée"),),
     'education_fonct': ((PREMIERE_ANNEE_SIMULEE, 0.005,
                          "Rénovation, numérique (ex-0.003)"),),
     'defense_equipement': ((PREMIERE_ANNEE_SIMULEE, 0.0,
