@@ -19,8 +19,8 @@ Valeurs de la version 0.9.1, déplacées sans changement depuis ``simulator.py``
 avec leurs justifications d'origine (aucune source primaire relue pour ce
 déplacement), dans l'ordre de la version 0.9.1. Exceptions, chacune avec sa
 source sur sa rupture : retraites, santé, dépendance, masse salariale,
-éducation hors salaires, défense, investissements et transition écologique
-(arbitrages du mainteneur de novembre 2026).
+éducation hors salaires, défense, investissements, transition écologique et
+« autres » (arbitrages du mainteneur de novembre 2026).
 
 Règle des enveloppes (arbitrage du mainteneur du 22/11/2026) : une dépense
 votée chaque année en valeur, sans texte qui fixe ses montants au-delà de
@@ -93,8 +93,13 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                         "valeur, aucune loi de programmation de cette dépense) ; arbitrage du mainteneur du "
                         "22/11/2026. L'ancien rythme (2,5 %, « MaPrimeRénov, croissance modérée post-montée "
                         "en charge ») n'avait pas de source"),),
-    'autres': ((PREMIERE_ANNEE_SIMULEE, 0.005,
-                "Résiduelle alignée tendanciel (ex-0.002)"),),
+    'autres': ((PREMIERE_ANNEE_SIMULEE, 0.0,
+                "« Autres » hors contribution à l'Union européenne : aucun texte voté au-delà de l'année, "
+                "les prix seuls (règle des enveloppes du 22/11/2026, appliquée à cette ligne par arbitrage du "
+                "mainteneur du 23/11/2026). La contribution à l'UE, sous-masse de la ligne, suit sa "
+                "trajectoire votée (data/trajectoires_votees.json, niveau de la sous-masse), que ce rythme "
+                "ne change pas. L'ancien rythme (0,5 %, « Résiduelle alignée tendanciel ») n'avait pas de "
+                "source"),),
 })
 
 
