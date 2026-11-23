@@ -382,7 +382,9 @@ class _InflationScriptee(BudgetSimulatorV45):
         return self.script[self.annee_base + year]
 
     def _apply_prestations_indexation(self, measure, params, year, gdp, inflation, unemployment):
-        self.assiettes[year] = self.masse_categorie_nominale('minima_sociaux')
+        # Re-déclaré le 23/11/2026 (nouveau découpage des lignes) : l'assiette du levier, lue par son accesseur
+        # (assiette EN ATTENTE de 90 Md€ × facteur organique × indice), et non plus la masse de la ligne recalée.
+        self.assiettes[year] = self.assiette_desindexation_minima_en_attente()[0]
         return super()._apply_prestations_indexation(measure, params, year, gdp, inflation, unemployment)
 
 

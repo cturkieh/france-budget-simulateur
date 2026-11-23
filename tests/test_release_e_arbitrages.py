@@ -267,8 +267,7 @@ class _Sonde(BudgetSimulatorV45):
         sortie = super()._evaluer_handler(measure, parameters, year, gdp, inflation, unemployment)
         journal = self.__dict__.setdefault('sonde', {})
         journal[(year, measure['id'])] = sortie
-        journal[(year, 'masses')] = {c: self.masse_categorie_nominale(c)
-                                     for c in ('retraites', 'minima_sociaux')}
+        journal[(year, 'masses')] = {c: _assiette(self, c) for c in ('retraites', 'minima_sociaux')}
         journal['inflation'] = dict(self._inflation_par_annee)
         return sortie
 
@@ -291,8 +290,21 @@ def _gel(cles, annee=None):
     return mesures, (profils or None)
 
 
+def _assiette(sim, categorie):
+    """Masse de l'année sur laquelle porte l'écart d'indexation du levier de ``categorie``, part indexée des
+    pensions comprise. Re-déclaré le 23/11/2026, motif « nouveau découpage des lignes » (arbitrages du mainteneur
+    des 22 et 23/11/2026) : l'assiette du levier, lue par son accesseur (``assiette_gel_pensions``,
+    ``assiette_desindexation_minima_en_attente``), et non plus la masse de la ligne recalée
+    (``masse_categorie_nominale``) × la part indexée ; ce que gardent les tests (gel d'une année, aucun
+    rattrapage, économie à l'inflation de l'année d'avant) ne change pas."""
+    if categorie == 'retraites':
+        return sim.assiette_gel_pensions()[0]
+    return sim.assiette_desindexation_minima_en_attente()[0]
+
+
 def _part_indexee(levier):
-    return C.RETRAITES_PART_MASSE_INDEXEE if levier == 'retraites' else 1.0
+    """Part indexée déjà comprise dans l'assiette du levier (``_assiette``, re-déclaré le 23/11/2026)."""
+    return 1.0
 
 
 # --- 3.0 Constat avant correction : le retour à 1 efface-t-il l'écart ? ----
@@ -311,7 +323,7 @@ def test_p3_retour_a_la_pleine_indexation_conserve_l_ecart_de_niveau(cle):
     sim._origines_courantes = {levier: 2028}
     sim._inflation_par_annee = {2026: 0.012, 2027: 0.018, 2028: 0.016, 2029: 0.02}
     pi = sim._inflation_par_annee[2027]
-    masse = sim.masse_categorie_nominale(categorie)
+    masse = _assiette(sim, categorie)
     attendu = -_part_indexee(levier) * masse * pi / (1 + pi)
     neutre = {'indexation': 1.0, 'duree_cotisation': C.RETRAITES_REF_DUREE_ANS} if levier == 'retraites' \
         else {param: 1.0}

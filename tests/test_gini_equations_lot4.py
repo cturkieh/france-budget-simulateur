@@ -38,6 +38,7 @@ import pytest
 import budget_simulator.constants as C
 import budget_simulator.engine.orchestrator as orch
 import budget_simulator.simulator as mod_simulateur
+from budget_simulator.depense.lignes import ASSIETTES_RABOT_V091_2025_EN_ATTENTE
 from budget_simulator.simulator import BudgetSimulatorV45
 
 Y = C.RDB_MENAGES_MD_EUR
@@ -217,6 +218,12 @@ def _part_coupee_2025(base):
     return 1.0 - surplus / sum(v for c, v in base.items() if c != 'defense_equipement')
 
 
+# Bases de 2025 du rabot : celles de son adaptateur EN ATTENTE, les treize lignes de la version 0.9.1 (re-déclaré
+# le 23/11/2026 avec le nouveau découpage des lignes, question Q2 du plan de la vague du moteur ; jusque-là, les
+# lignes du moteur, qui étaient ces mêmes lignes).
+ASSIETTES_RABOT = ASSIETTES_RABOT_V091_2025_EN_ATTENTE
+
+
 def _effet_rabot_attendu(taux, base):
     """−Σ K × coupe d'année pleine (euros de 2025), par catégorie en espèces, à la part coupée de 2025 (lot 3)."""
     taux = taux * _part_coupee_2025(base)
@@ -230,7 +237,7 @@ def _effet_rabot_attendu(taux, base):
 def test_rabot_premiere_emission_par_categorie(taux):
     sim = _sim()
     imp = _appel(sim, 'rabot_uniforme', {'taux_reduction': taux})[2]
-    assert imp['gini'] == pytest.approx(_effet_rabot_attendu(taux, sim.spending_categories_base), rel=1e-12)
+    assert imp['gini'] == pytest.approx(_effet_rabot_attendu(taux, ASSIETTES_RABOT), rel=1e-12)
     assert imp['gini'] > 0
 
 
@@ -241,7 +248,7 @@ def test_rabot_n_est_plus_reemis_chaque_annee(monkeypatch):
     emis = [b['rabot_uniforme']['gini'] for b in rapport['measure_impacts_by_year']
             if isinstance(b.get('rabot_uniforme'), dict)]
     assert emis[0] > 0 and all(g == 0.0 for g in emis[1:]), emis
-    assert sum(emis) == pytest.approx(_effet_rabot_attendu(0.08, sim.spending_categories_base), rel=1e-12)
+    assert sum(emis) == pytest.approx(_effet_rabot_attendu(0.08, ASSIETTES_RABOT), rel=1e-12)
 
 
 def test_rabot_retour_a_zero_rend_l_effet():

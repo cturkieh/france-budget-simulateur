@@ -35,6 +35,7 @@ from budget_simulator.constants import (
 )
 from budget_simulator.engine import paie_publique as paie_publique_module
 from budget_simulator.engine import rdb as rdb_module
+import budget_simulator.handlers.montaigne as MT
 from budget_simulator.handlers._types import canaux_menages
 from budget_simulator.simulator import BudgetSimulatorV45
 from effets_directs import SansRetroactionKeynesienne
@@ -549,7 +550,11 @@ def test_rabot_details_coupes(taux):
     _, _, rapport = sim.simulate()
     canal = rapport['measure_impacts_by_year'][1]['rabot_uniforme']['menages']['prestations']
     phasing_2026 = 0.5
-    masses = {c: sim.masse_categorie_nominale(c) for c in sim.spending_categories_base}
+    # Re-déclaré le 23/11/2026 (nouveau découpage des lignes) : masses de l'assiette EN ATTENTE du rabot (question
+    # Q2 du plan de la vague du moteur), les treize lignes de la version 0.9.1 × facteur organique de la ligne
+    # homonyme × indice de prix ; jusque-là, les masses des lignes du moteur, qui étaient ces mêmes lignes.
+    indice = sim.indice_prix_depenses()
+    masses = {c: b * sim._spending_factors[c] * indice for c, b in MT.ASSIETTES_RABOT_V091_2025_EN_ATTENTE.items()}
     surplus = C.MONTAIGNE_DEFENSE_PART_PIB * sim._pib_nominal_par_annee[AN1] - masses['defense_equipement']
     ue = C.CONTRIBUTION_UE_2025_MD * sim._spending_factors['autres'] * sim.indice_prix_depenses()
     part_coupee = 1 - surplus / (sum(m for c, m in masses.items() if c != 'defense_equipement') - ue)
@@ -566,15 +571,25 @@ def test_rabot_details_coupes(taux):
 def _rabot_direct(base_sante=None, base_dependance=None):
     """Handler du rabot appelé seul (facteurs de volume à 1), bases modifiables.
     Lot 3 : niveau nominal aligné sur les bases (indice de prix 1) et défense non
-    exclue, pour lire l'effet d'un euro de catégorie seul."""
+    exclue, pour lire l'effet d'un euro de catégorie seul. Re-déclaré le
+    23/11/2026 (nouveau découpage des lignes) : les bases modifiées sont celles
+    de l'assiette EN ATTENTE du rabot (ASSIETTES_RABOT_V091_2025_EN_ATTENTE,
+    question Q2 du plan de la vague du moteur), que le rabot lit à la place des
+    lignes du moteur."""
     sim = BudgetSimulatorV45(periods=1, mesures={})
+    table = dict(MT.ASSIETTES_RABOT_V091_2025_EN_ATTENTE)
     if base_sante is not None:
-        sim.spending_categories_base['sante'] = base_sante
+        table['sante'] = base_sante
     if base_dependance is not None:
-        sim.spending_categories_base['dependance'] = base_dependance
+        table['dependance'] = base_dependance
     sim.depenses_primaires_precedentes = sum(sim.spending_categories_base.values())
-    dep, _, imp = sim._apply_rabot_uniforme({}, {'taux_reduction': 0.08, 'exclure_defense': 0},
-                                            2027, 3000.0, 0.02, 0.075)
+    ancienne = MT.ASSIETTES_RABOT_V091_2025_EN_ATTENTE
+    MT.ASSIETTES_RABOT_V091_2025_EN_ATTENTE = table
+    try:
+        dep, _, imp = sim._apply_rabot_uniforme({}, {'taux_reduction': 0.08, 'exclure_defense': 0},
+                                                2027, 3000.0, 0.02, 0.075)
+    finally:
+        MT.ASSIETTES_RABOT_V091_2025_EN_ATTENTE = ancienne
     return dep, imp['menages']['prestations']
 
 
@@ -610,7 +625,8 @@ def test_rabot_dependance_seule_l_aah_est_un_revenu():
 
 
 def _chomage_base():
-    return BudgetSimulatorV45(periods=1, mesures={}).spending_categories_base['chomage']
+    # Chômage de l'assiette du rabot (re-déclaré le 23/11/2026, voir _rabot_direct).
+    return MT.ASSIETTES_RABOT_V091_2025_EN_ATTENTE['chomage']
 
 
 @pytest.mark.parametrize('cible, avis_attendu', [

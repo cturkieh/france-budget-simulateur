@@ -145,13 +145,15 @@ def test_propriete_i_handlers_gel_2026_part_indexee_comprise():
         INFLATION_BASE, REVALORISATION_PENSIONS_2026 as r26, RETRAITES_PART_MASSE_INDEXEE)
     sim = BudgetSimulatorV45(mesures={})
     d_pen, _, _ = sim._apply_retraites({}, {'indexation': 0.0}, POLICY_START_YEAR, 3000.0, 0.02, 0.075)
-    masse_pen = RETRAITES_PART_MASSE_INDEXEE * sim.masse_categorie_nominale('retraites')
+    # Re-déclaré le 23/11/2026 (nouveau découpage des lignes) : l'assiette du levier, lue par son accesseur
+    # (assiette de 2025 × facteur organique × indice de prix), et non plus la masse de la ligne recalée.
+    masse_pen = sim.assiette_gel_pensions()[0]
     assert d_pen == pytest.approx(-masse_pen * r26 / (1 + r26), rel=1e-12)
     mesures = {'prestations_indexation': {'taux_indexation': 0.0}}
     sim = BudgetSimulatorV45(mesures=mesures)
     d_pre, _, _ = sim._apply_prestations_indexation(
         {}, mesures['prestations_indexation'], POLICY_START_YEAR, 3000.0, 0.02, 0.075)
-    masse_pre = sim.masse_categorie_nominale('minima_sociaux')
+    masse_pre = sim.assiette_desindexation_minima_en_attente()[0]   # re-déclaré le 23/11/2026 (voir plus haut)
     assert d_pre == pytest.approx(-masse_pre * INFLATION_BASE / (1 + INFLATION_BASE), rel=1e-12)
 
 

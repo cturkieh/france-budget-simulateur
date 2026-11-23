@@ -159,6 +159,7 @@ from ..constants import (
     RETRAITES_EROSION_PLATEAU_ANS,
     GINI_PENSIONS_PAR_MD,
     GINI_SOLIDARITE_PAR_MD,
+    MASSE_RETRAITES_2025_MD_EUR,
     RETRAITES_GINI_PAR_ANNEE_ECART,
     RETRAITES_GINI_RESIDU_FLUX,
     RETRAITES_PART_MASSE_INDEXEE,
@@ -171,6 +172,7 @@ from ..constants import (
     asu_solde_perenne_md_eur,
 )
 from .._logging import _log_debug
+from ..depense.lignes import ASSIETTE_DESINDEXATION_MINIMA_2025_EN_ATTENTE
 from .._seniors import (
     retraites_annee_debut_ecart_age_handler,
     retraites_ecart_age_ans,
@@ -304,6 +306,32 @@ def ratio_revalorisation_partielle(delta: float, pi: float) -> float:
 class DepensesMixin(_MixinBase):
     """Handlers Section 2 — Maîtrise des dépenses."""
 
+    # --- Assiettes des leviers d'indexation : une source par levier ---------
+    # (masse de l'année, base de 2025) : l'écart de revalorisation s'applique à
+    # la masse de l'année (budget) et à la base de 2025 (Gini, montant d'année
+    # pleine) ; l'une et l'autre suivent le chemin ORGANIQUE de leur ligne
+    # (masse_organique_nominale : jamais la composante votée de la ligne).
+
+    def assiette_gel_pensions(self) -> Tuple[float, float]:
+        """Assiette d'un écart d'indexation des pensions : la ligne « retraites »
+        d'AVANT le découpage du 23/11/2026 (MASSE_RETRAITES_2025_MD_EUR, 380 Md€
+        de 2025) × la part indexée (RETRAITES_PART_MASSE_INDEXEE), gardée
+        jusqu'au commit de l'assiette légale (pensions que la loi peut geler)."""
+        return (RETRAITES_PART_MASSE_INDEXEE
+                * self.masse_organique_nominale('retraites', MASSE_RETRAITES_2025_MD_EUR),
+                RETRAITES_PART_MASSE_INDEXEE * MASSE_RETRAITES_2025_MD_EUR)
+
+    def assiette_desindexation_minima_en_attente(self) -> Tuple[float, float]:
+        """Assiette d'un écart d'indexation des aides sociales, EN ATTENTE de
+        l'arbitrage du mainteneur (question Q3 du plan de la vague du moteur du
+        23/11/2026 : prestations revalorisées par la loi, ligne entière, ou
+        ancienne valeur) : 90 Md€ de 2025, l'ancienne ligne « minima_sociaux »,
+        sans source (limite déclarée), sous-masse de la ligne des aides sociales
+        du découpage (``depense/lignes.py``). Un seul commit la remplace quand
+        la question est tranchée."""
+        return (self.masse_organique_nominale('minima_sociaux', ASSIETTE_DESINDEXATION_MINIMA_2025_EN_ATTENTE),
+                ASSIETTE_DESINDEXATION_MINIMA_2025_EN_ATTENTE)
+
     def _deltas_revalorisations(self, cle: str, year: int, delta: float) -> Dict[int, float]:
         """Sous-indexation δ de CHAQUE revalorisation vue par un levier
         d'indexation dans le monde courant (release E, gel d'une année, décision
@@ -327,10 +355,11 @@ class DepensesMixin(_MixinBase):
         (``ratio_revalorisation_partielle``), sur les revalorisations écoulées.
 
         CONVENTION DE MASSE : les appelants appliquent cet écart à la masse
-        nominale de l'année (``masse_categorie_nominale``), celle du statu quo
-        APRÈS revalorisation complète — elle porte l'indice de prix cumulé des
-        dépenses, Π (1 + π_idx), calculé par ``calculate_expenditures`` avant
-        les handlers. La masse sous-indexée vaut masse × Π r, l'économie
+        nominale de l'année de leur assiette (``masse_organique_nominale`` :
+        assiette de 2025 × facteur organique de sa ligne × indice de prix),
+        celle du statu quo APRÈS revalorisation complète — elle porte l'indice
+        de prix cumulé des dépenses, Π (1 + π_idx), calculé par
+        ``calculate_expenditures`` avant les handlers. La masse sous-indexée vaut masse × Π r, l'économie
         masse × (1 − Π r), exactement. Limite connue, hors de ce helper :
         l'indice de la masse est l'indexation mixte π_idx du moteur (part
         passée / part contemporaine), pas le seul taux de revalorisation ;
@@ -473,9 +502,9 @@ class DepensesMixin(_MixinBase):
                                                        RETRAITES_EROSION_PLATEAU_ANS,
                                                        REVALORISATION_PENSIONS_2026,
                                                        origine, deltas)
-        delta_spending -= (RETRAITES_PART_MASSE_INDEXEE
-                           * self.masse_categorie_nominale('retraites')
-                           * ecart_indexation)
+        # Assiette : ``assiette_gel_pensions`` (masse de l'année, base de 2025).
+        masse_indexee, base_indexee_2025 = self.assiette_gel_pensions()
+        delta_spending -= masse_indexee * ecart_indexation
 
         # === IMPACTS MACROÉCONOMIQUES ===
         # Gini du canal d'âge : RETRAITES_GINI_PAR_ANNEE_ECART × écart d'âge à
@@ -498,8 +527,7 @@ class DepensesMixin(_MixinBase):
         # Jusqu'au lot 4 : 0,005 × (1 − indexation) à l'ouverture de l'écart, puis
         # 10 % de flux par an, et la part min(k, N)/N au retour au calendrier ;
         # la citation « OFCE Brief 124 » est retirée (aucun indice de Gini).
-        versement_indexation = -(RETRAITES_PART_MASSE_INDEXEE * self.spending_categories_base['retraites']
-                                 * ecart_indexation)
+        versement_indexation = -(base_indexee_2025 * ecart_indexation)
 
         def _effet_retraites_indexation(p):
             return GINI_PENSIONS_PAR_MD * p['versement']
@@ -1214,8 +1242,9 @@ class DepensesMixin(_MixinBase):
         """
         Indexation des prestations sociales (hors pensions de retraite)
 
-        Prestations concernées (90 Md€ en 2025 = catégorie `minima_sociaux` ;
-        assiette = sa masse NOMINALE de l'année depuis v0.6.7):
+        Prestations concernées (90 Md€ en 2025, l'ancienne catégorie
+        `minima_sociaux` ; assiette EN ATTENTE, sous-masse de la ligne des aides
+        sociales, en euros de l'année depuis v0.6.7) :
         - RSA: 12 Md€
         - APL (aides au logement): 15 Md€
         - Allocations familiales: 50 Md€
@@ -1283,7 +1312,9 @@ class DepensesMixin(_MixinBase):
                                             PRESTATIONS_REVALORISATIONS_MAX,
                                             self.base_params['inflation_base'],
                                             self._origine('prestations_indexation'), deltas)
-        delta_spending = -self.masse_categorie_nominale('minima_sociaux') * ecart  # <0 économie, >0 surcoût
+        # Assiette EN ATTENTE (question Q3) : assiette_desindexation_minima_en_attente.
+        masse, base_2025 = self.assiette_desindexation_minima_en_attente()
+        delta_spending = -masse * ecart  # <0 économie, >0 surcoût
 
         # === MACRO IMPACTS ===
 
@@ -1298,7 +1329,7 @@ class DepensesMixin(_MixinBase):
         # 2024 », passage non retrouvé), sans lien avec les euros — un gel d'un an
         # (≈ 1,4 Md€) émettait autant qu'un retrait de 10 Md€, six fois la borne
         # arithmétique ; puis la part min(k, N)/N au retour au calendrier.
-        versement = -self.spending_categories_base['minima_sociaux'] * ecart
+        versement = -base_2025 * ecart
 
         def _effet_prestations_indexation(p):
             return GINI_SOLIDARITE_PAR_MD * p['versement']

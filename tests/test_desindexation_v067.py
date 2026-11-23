@@ -18,6 +18,13 @@ réserve V2-03) : chaque revalorisation multipliait la masse par 1 − δπ⁺ (
 la masse de l'année étant déjà pleinement revalorisée, le rapport exact est
 (1 + (1 − δ)π⁺) / (1 + π⁺). Les valeurs attendues ci-dessous portent ce rapport ; les
 propriétés (historique, plateau, calendrier N−1, symétrie au premier ordre) sont inchangées.
+
+Re-déclaré le 23/11/2026, motif « nouveau découpage des lignes » (arbitrages du mainteneur des 22 et 23/11/2026) :
+la masse indexée de l'année est l'ASSIETTE du levier, lue par ses accesseurs (``assiette_gel_pensions``,
+``assiette_desindexation_minima_en_attente`` : assiette de 2025 × facteur organique de la ligne × indice de prix),
+et non plus la masse de la ligne (``masse_categorie_nominale``), qui porte désormais 416 Md€ de pensions (ligne
+recalée) et 109,3 Md€ d'aides sociales. Valeurs de l'assiette : tests/test_depense_decoupage.py. Les propriétés
+gardées ici (formule de l'écart, calendrier, plateau, ancrage OFCE) ne changent pas.
 """
 import pytest
 
@@ -44,7 +51,7 @@ def test_pensions_economie_proportionnelle_a_l_inflation():
     from budget_simulator.constants import REVALORISATION_PENSIONS_2026 as r26
     gels_2026 = {pi: _pension(0.0, POLICY_START_YEAR, pi)[0] for pi in (0.0, 0.015, 0.03)}
     _, sim = _pension(0.0, POLICY_START_YEAR, 0.0)
-    masse = RETRAITES_PART_MASSE_INDEXEE * sim.masse_categorie_nominale('retraites')
+    masse = sim.assiette_gel_pensions()[0]          # assiette du levier (re-déclaré le 23/11/2026, en-tête)
     # ratio exact v0.6.10 : gel = masse × r26 / (1 + r26) (v0.6.7 : masse × r26)
     assert all(g == pytest.approx(-masse * r26 / (1 + r26), rel=1e-12) for g in gels_2026.values())
     for pi in (0.0, 0.015, 0.03):
@@ -68,7 +75,7 @@ def test_pensions_ancrage_ofce_annee_blanche_2026():
     donnerait 0,87)."""
     sim = BudgetSimulatorV45(periods=1, mesures={})
     sim.simulate()   # l'état final est celui de 2026
-    masse_2026 = RETRAITES_PART_MASSE_INDEXEE * sim.masse_categorie_nominale('retraites')
+    masse_2026 = sim.assiette_gel_pensions()[0]     # assiette du levier (re-déclaré le 23/11/2026, en-tête)
     gel_ofce = masse_2026 * sim._ecart_revalorisations(1.0, POLICY_START_YEAR, 0.011, 1, 0.011)
     assert gel_ofce == pytest.approx(3.7, abs=0.05)
 
@@ -81,12 +88,11 @@ class _Script(BudgetSimulatorV45):
         return self.script[self.annee_base + year]
 
     def _apply_retraites(self, measure, params, year, gdp, inflation, unemployment):
-        self.masses.setdefault('retraites', {})[year] = (
-            RETRAITES_PART_MASSE_INDEXEE * self.masse_categorie_nominale('retraites'))
+        self.masses.setdefault('retraites', {})[year] = self.assiette_gel_pensions()[0]
         return super()._apply_retraites(measure, params, year, gdp, inflation, unemployment)
 
     def _apply_prestations_indexation(self, measure, params, year, gdp, inflation, unemployment):
-        self.masses.setdefault('prestations', {})[year] = self.masse_categorie_nominale('minima_sociaux')
+        self.masses.setdefault('prestations', {})[year] = self.assiette_desindexation_minima_en_attente()[0]
         return super()._apply_prestations_indexation(measure, params, year, gdp, inflation, unemployment)
 
 
