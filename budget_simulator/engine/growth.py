@@ -905,8 +905,14 @@ class GrowthMixin:
         seems reasonable in this context » : leur annexe E.1 vérifie ce
         calendrier sur données américaines. Le moteur retient le délai central de
         Jones & Summers (NBER WP 27863, 2020) : 6,5 ans entre la dépense et la
-        productivité (arbitrage du mainteneur du 23/11/2026 ; constants.py,
-        sources et limite). Stock de départ et
+        productivité (arbitrage du mainteneur du 23/11/2026). Limite : ce chiffre
+        est la moyenne pondérée de toute la R&D américaine (développement 3 ans,
+        recherche appliquée 6, recherche fondamentale 20 ; leur note 9), alors que
+        la R&D des administrations françaises est pour moitié de la recherche
+        fondamentale (SIES, 2022) : un délai plus long serait défendable. Au
+        contrat du site, le premier gain de productivité arrive en 2034 ; la dette
+        2032 est la même pour tout délai de 6,5 ans ou plus (constants.py :
+        citations et mesures). Stock de départ et
         dépréciation de l'Insee (comptes de patrimoine 2025, tableaux 8.204 et
         8.214, ligne R&D des APU) : 133,81 Md€ fin 2025, 26,17 / 130,50 ≈ 20 %/an
         (consommation de capital fixe de 2025 sur le stock d'ouverture).

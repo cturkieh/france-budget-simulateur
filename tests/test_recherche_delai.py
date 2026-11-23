@@ -157,3 +157,20 @@ def test_la_citation_de_fieldhouse_et_mertens_2025_est_entiere():
             suite = texte[m.end():m.end() + 300]
             assert 'Appendix Figure E.1 of Fieldhouse and Mertens (2024)' in suite, (fichier, suite)
             assert 'seems reasonable in this context' in suite, (fichier, suite)
+
+
+def test_la_limite_du_delai_dit_ce_que_vaut_le_chiffre():
+    """D4 (arbitrage du mainteneur du 23/11/2026) : 6,5 ans est gardé, et le commentaire du délai dit exactement ce
+    qu'est ce chiffre : la moyenne pondérée de toute la R&D américaine (Jones & Summers, note 9), 20 ans pour la
+    recherche fondamentale, et la part de la recherche fondamentale dans la R&D des administrations françaises."""
+    import re
+    texte = ' '.join(re.sub(r'^\s*#\s?', '', ligne) for ligne in
+                     (Path(__file__).resolve().parent.parent / 'budget_simulator' / 'constants.py')
+                     .read_text(encoding='utf-8').splitlines())
+    texte = ' '.join(texte.split())
+    for extrait in ('62.5% of recent U.S. R&D spending represents product development',
+                    'and 20-year delay for basic R&D, the average delay',
+                    'would be 6.5 years',
+                    'For basic research, the delays are naturally longer',
+                    'Le secteur des administrations consacre 51 % de sa DIRD à la recherche fondamentale'):
+        assert extrait in texte, extrait

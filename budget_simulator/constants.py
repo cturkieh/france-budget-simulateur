@@ -3494,6 +3494,26 @@ TAUX_IS_REFERENCE_BENEFICES = _defaut_du_registre('impot_societes', 'taux')
 #   Soete, Verspagen & Ziesemer, UNU-MERIT WP 2020-014, effet négatif sur la
 #   productivité en France) ; le moteur retient la force de l'effet de Fieldhouse
 #   & Mertens et le délai central de Jones & Summers.
+#   Ce que vaut ce chiffre : la moyenne, pondérée par la dépense, de TOUTE la R&D
+#   américaine (Jones & Summers, note 9, p. 14) : « 62.5% of recent U.S. R&D
+#   spending represents product development […], 20% […] applied research […],
+#   and the remaining 17% […] basic research » ; « a 3-year delay for product
+#   development R&D, a 6-year delay for applied R&D, and 20-year delay for basic
+#   R&D, the average delay […] would be 6.5 years » ; en version prudente (5, 10 et
+#   30 ans), 10 ans. Même page : « For basic research, the delays are naturally
+#   longer » (Adams 1990 : 20 ans). En France, « Le secteur des administrations
+#   consacre 51 % de sa DIRD à la recherche fondamentale et les entreprises 7 % de
+#   leur DIRD » (MESR, SIES, note d'information 22.15, décembre 2022, données
+#   2020) : un délai plus long que 6,5 ans serait défendable pour ce levier. Le
+#   moteur retient le chiffre que la source imprime comme « middle-of-the-road »,
+#   entre les études propres à la recherche publique (effet la même année chez
+#   Fieldhouse & Mertens, montée sur 8 ans au FMI) et les 20 ans de la recherche
+#   fondamentale (arbitrage du mainteneur du 23/11/2026). Conséquence : au contrat
+#   du site (mode cadre, début 2028), le premier gain de productivité arrive en
+#   2034 ; jusqu'en 2032 le levier n'agit que comme une dépense, et tout délai de
+#   6,5 ans ou plus donne la même dette 2032 (RN, LFI, PS identiques avec 6,5, 10
+#   ou 20 ans) ; en 2035, 10 ans au lieu de 6,5 donnerait RN +0,38, LFI +0,78, PS
+#   +0,41 point de dette (mesures du 23/11/2026).
 #   K_RD : stock net de R&D des administrations publiques (S13) fin 2025,
 #   133,81 Md€ : Insee, comptes nationaux annuels (base 2020), « Comptes de
 #   patrimoine en 2025 », publié le 30/07/2026, tableau 8.204, ligne N1171N
