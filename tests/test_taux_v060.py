@@ -2,8 +2,9 @@
 Tests-propriétés v0.6.0 — courbe de taux marginal ré-ancrée (audit externe 08/2026).
 
 Contrat : taux_marginal(dette, effort) = ancre zone euro + spread France piloté.
-- Ancre observée : 3,47 % à 117,6 % de dette (AFT, taux moyen pondéré des
-  émissions, août 2026).
+- Ancre observée : taux moyen pondéré des émissions de l'année (AFT), lu à
+  117,6 % de dette — 3,47 % au calage d'août 2026, 3,64 % au 31/10/2026 depuis
+  la mise à jour de novembre 2026 (valeur et date : test_taux_reference_aft.py).
 - Pentes du spread : 2 pb/pt (< 90 %), 3 pb/pt (90-120 %), 5,5 pb/pt
   (120-150 %), 8 pb/pt (> 150 %, extrapolation assumée).
 - Monotonie STRICTE en dette à effort constant (le moteur v0.5.1 la violait :
@@ -42,13 +43,18 @@ def _rate(sim, debt_ratio, effort=0.0, year=3):
 
 def test_ancrage_marche_aft(sim):
     """Au ratio de dette observé (117,6 %), le taux marginal doit retrouver le
-    taux d'émission observé (3,47 %, AFT août 2026) — le cœur du constat 1."""
-    assert 0.0340 <= _rate(sim, 1.176) <= 0.0355
+    taux d'émission observé (3,64 % au 31/10/2026, AFT ; 3,47 % au calage
+    d'août 2026) — le cœur du constat 1. Fenêtre de même largeur qu'en août
+    (−7/+8 pb) ; l'égalité exacte est vérifiée par test_taux_reference_aft.py."""
+    assert 0.0357 <= _rate(sim, 1.176) <= 0.0372
 
 
 def test_table_ancrage(sim):
-    """Points de la table d'ancrage (METHODOLOGIE § Taux), tolérance ±5 pb."""
-    attendus = {1.00: 0.0294, 1.15: 0.0339, 1.30: 0.0409, 1.50: 0.0519, 1.70: 0.0679}
+    """Points de la table d'ancrage (METHODOLOGIE § Taux), tolérance ±5 pb.
+    Mise à jour de novembre 2026 : toute la table monte de 17 pb (3,47 → 3,64 %
+    au point d'ancrage), pentes inchangées ; table d'août : 2,94 / 3,39 / 4,09 /
+    5,19 / 6,79 %."""
+    attendus = {1.00: 0.0311, 1.15: 0.0356, 1.30: 0.0426, 1.50: 0.0536, 1.70: 0.0696}
     for d, taux in attendus.items():
         assert abs(_rate(sim, d) - taux) <= 0.0005, f"dette {d:.0%} : {_rate(sim, d):.4f} vs {taux:.4f}"
 
@@ -102,7 +108,9 @@ def test_prime_symetrique(sim):
 
 def test_prime_continue_pas_de_falaise(sim):
     """Deux efforts distants de 0,01 pt de PIB → |Δtaux| ≤ 1 pb. Interdit la
-    réintroduction de la falaise +100 pb de v0.5.1 (le vécu 2024-2026 = +21 pb)."""
+    réintroduction de la falaise +100 pb de v0.5.1 (aucune source pour un saut à un
+    seuil d'effort ; l'ancien motif « vécu 2024-2026 = +21 pb » est dépassé par
+    l'automne 2026, cf. engine/debt.py)."""
     effort = -0.0140
     while effort >= -0.0180:
         r1 = _rate(sim, 1.25, effort)

@@ -22,27 +22,23 @@ pente de moyen terme, et ρ redevient un simple paramètre de vitesse
 (cf. ``test_moyenne_invariante_a_l_inertie``).
 
 --------------------------------------------------------------------------
-2. LA PENTE (I13/R2) — un choix de calibration ENCADRÉ, pas une estimation
+2. LA PENTE (I13/R2, re-déclarée le 18/11/2026) — l'estimation France du Trésor
 --------------------------------------------------------------------------
-``PHILLIPS_PENTE_MT = 0,20``. À déclarer comme tel partout (§B.2 item 14) :
-**il n'existe pas d'estimation publiée de la pente de Phillips sur la France
-seule, sur l'output gap**. Les deux bornes qui l'encadrent :
+``PHILLIPS_PENTE_MT = 0,33`` depuis l'arbitrage du mainteneur du 18/11/2026.
+Source : R. Faquet, « Le lien entre inflation et position dans le cycle
+depuis cinq ans », *Trésor-Éco* n° 233, DG Trésor, décembre 2018, § 1.2 et
+encadré 2 — équation estimée sur 1997T1-2016T4 (IPC total, trimestriel),
+« D'après l'estimation, cette pente est 0,33 à moyen terme » ; la littérature
+converge « vers une pente de Phillips à l'écart de production de +0,3 pt pour
+la France ». L'ancienne justification du 0,20 (« il n'existe pas d'estimation
+publiée de la pente sur la France seule ») était fausse et est retirée.
 
-- Banque de France, Berson, de Charsonville, Diev, Faubert, Ferrara,
-  Guilloux-Nefussi, Kalantzis, Lalliard, Matheron, Mogliani (2018), « La
-  courbe de Phillips existe-t-elle encore ? », *Rue de la Banque* n° 56,
-  fév. 2018, T1 et graphique G3 — pente de moyen terme 4·c₂/(1−c₁) ≈ 0,40
-  (zone euro, IPCH, trimestriel 1999-2017) ;
-- BCE, Beschin, Paredes, Polichetti, Renault (2025), *The slope of the euro
-  area price Phillips curve: evidence from regional data*, ECB WP n° 3133,
-  oct. 2025 — ≈ 0,065 / 0,041 / 0,007 converti sur l'output gap selon le jeu
-  d'effets fixes.
-
-Motif du 0,20 : dans les scénarios français de référence l'output gap est
-négatif sur tout l'horizon, donc sur le segment PLAT au sens de
-Benigno & Eggertsson (NBER WP 31197) — régime où les estimations avec
-anticipations contrôlées (0,05-0,12) sont les plus pertinentes. Retenir 0,40
-(valeur tous régimes) sur-punirait la conjoncture basse.
+Écarts de forme, à déclarer (limites, pas des corrections) : l'étude mesure
+l'IPC en trimestriel, le moteur applique la pente au déflateur du PIB en
+annuel, avec l'écart de production de l'année précédente ; la formule de la
+note 5 appliquée aux coefficients arrondis donne 0,315. Les valeurs publiées
+vont de ≈ 0,065 (BCE WP 3133, converti) à ≈ 0,65 (FR-BDF réestimé, WP 1044,
+tableau 3.2.1, bloc de court terme, converti).
 
 --------------------------------------------------------------------------
 3. LE NIVEAU (I14/R3 et I15/R4)
@@ -331,19 +327,21 @@ def test_la_marge_a_declarer_publiee_est_celle_du_moteur():
 
 # --- I13/R2 — la pente ----------------------------------------------------
 
-def test_pente_dans_la_fourchette_encadree_et_declaree_non_estimee():
-    """0,15 ≤ κ_LR ≤ 0,25, strictement entre les deux bornes publiées.
+def test_pente_est_l_estimation_france_du_tresor():
+    """κ_LR = 0,33, l'estimation France de la DG Trésor (Trésor-Éco n° 233).
 
-    §B.2 item 14 : la valeur est un CHOIX DE CALIBRATION encadré, jamais une
-    estimation France — aucune n'existe sur l'output gap. Le test verrouille
-    l'encadrement (BCE WP 3133 ≈ 0,065 en bas, BdF RdB 56 ≈ 0,40 en haut) et
-    la fourchette de travail du dossier."""
+    Re-déclaré le 18/11/2026 (arbitrage du mainteneur) : l'ancienne garde
+    verrouillait une « fourchette de travail 0,15-0,25 » choisie faute
+    d'estimation France ; cette estimation existe. La garde verrouille
+    désormais la valeur publiée, et qu'elle reste dans l'étendue des valeurs
+    publiées (BCE WP 3133 ≈ 0,065 en bas ; FR-BDF WP 1044 ≈ 0,65 en haut,
+    bloc de court terme converti)."""
     kappa = constants.PHILLIPS_PENTE_MT
-    assert 0.15 <= kappa <= 0.25, (
-        f"PHILLIPS_PENTE_MT = {kappa} hors de la fourchette 0,15-0,25 du dossier")
-    assert 0.065 < kappa < 0.40, (
-        "la pente doit rester STRICTEMENT encadrée par les deux bornes "
-        "publiées (BCE WP 3133 ≈ 0,065 ; BdF RdB 56 ≈ 0,40)")
+    assert kappa == pytest.approx(0.33, abs=1e-12), (
+        f"PHILLIPS_PENTE_MT = {kappa}, Trésor-Éco n° 233 : 0,33 à moyen terme")
+    assert 0.065 < kappa < 0.655, (
+        "la pente doit rester dans l'étendue des valeurs publiées "
+        "(BCE WP 3133 ≈ 0,065 ; FR-BDF WP 1044 ≈ 0,65)")
 
 
 # --- I18 / §C.4 — symétrie (garde anti-régression) ------------------------
@@ -379,8 +377,12 @@ def test_symetrie_de_la_courbe(x):
 # pour ``calculate_inflation`` complet, sur toute la grille, aux deux anciens
 # bords compris (la propriété rougissait aux deux avant le retrait).
 
+# Re-déclaré le 18/11/2026 (arbitrage du mainteneur : pente 0,20 -> 0,33) : le
+# point +4,5 % passait, à la pente 0,33, au-dessus de la borne haute de 3 % (son
+# point fixe vaut 3,09 %), qui n'est pas la courbe ; il devient +4,0 % (point
+# fixe 2,92 %). La grille traverse toujours les anciens seuils −2,5 % et +2 %.
 _GRILLE_ECART = (-0.045, -0.035, -0.026, -0.025, -0.024, -0.015, 0.0,
-                 0.015, 0.019, 0.020, 0.021, 0.030, 0.045)
+                 0.015, 0.019, 0.020, 0.021, 0.030, 0.040)
 _GRILLE_CHOMAGE = (-0.030, -0.020, -0.011, -0.010, -0.009, 0.0,
                    0.009, 0.010, 0.011, 0.020, 0.030)
 
@@ -476,29 +478,42 @@ def _courbe_seule(sim, output_gap, precedente):
             + rho * precedente)
 
 
-# (écart de production, inflation de l'année précédente) : la courbe donne
-# 2,2 / 2,4 / 2,6 / 2,8 / 2,9 %, au-dessus de la cible où l'ancien rappel
-# ramenait l'inflation à mi-chemin de 2 %.
-@pytest.mark.parametrize('output_gap,precedente', [
-    (0.030, 0.022), (0.040, 0.024), (0.050, 0.026), (0.060, 0.028), (0.060, 0.030)])
-def test_au_dessus_de_la_cible_l_inflation_sort_de_la_seule_courbe(output_gap, precedente):
+def _ecart_pour(sim, cible, precedente):
+    """Écart de production qui place la courbe exactement sur ``cible`` : les
+    points des deux tests suivants sont écrits en INFLATION visée, pour que la
+    garde reste dans sa zone quelle que soit la pente (re-déclaré le 18/11/2026,
+    arbitrage du mainteneur : pente 0,20 -> 0,33 ; à 0,20 les écarts écrits en
+    dur donnaient ces mêmes niveaux, à 0,33 ils sortaient de la zone visée)."""
+    rho = sim.economic_coeffs['inflation_inertia']
+    return ((cible - rho * precedente) / (1 - rho) - constants.INFLATION_STRUCTURELLE) \
+        / constants.PHILLIPS_PENTE_MT
+
+
+# (inflation visée par la courbe, inflation de l'année précédente) : 2,2 / 2,4 /
+# 2,6 / 2,8 / 2,9 %, au-dessus de la cible où l'ancien rappel ramenait
+# l'inflation à mi-chemin de 2 %, sous la borne haute de 3 %.
+@pytest.mark.parametrize('cible,precedente', [
+    (0.022, 0.022), (0.024, 0.024), (0.026, 0.026), (0.028, 0.028), (0.029, 0.030)])
+def test_au_dessus_de_la_cible_l_inflation_sort_de_la_seule_courbe(cible, precedente):
+    output_gap = _ecart_pour(BudgetSimulatorV45(periods=1), cible, precedente)
     sim, inflation = _une_annee(output_gap, precedente)
     attendu = _courbe_seule(sim, output_gap, precedente)
-    assert attendu > 0.020
+    assert attendu == pytest.approx(cible, abs=1e-12) and 0.020 < attendu < 0.030
     assert inflation == pytest.approx(attendu, abs=1e-15), (
         f"gap {output_gap:+.3f}, π−1 {precedente:.4f} : inflation {inflation:.6f} au lieu de la "
         f"courbe {attendu:.6f} — une règle monétaire agit encore au-dessus de 2 %")
 
 
-# La courbe donne 0,55 / 0,6 / 0,8 / 1,0 / 1,05 % : zone de l'ancien plancher
+# Inflation visée 0,55 / 0,6 / 0,8 / 1,0 / 1,05 % : zone de l'ancien plancher
 # accommodant (seuil 0,8 %, transition ±0,3 point), qui tirait l'inflation
 # vers la tendancielle.
-@pytest.mark.parametrize('output_gap,precedente', [
-    (-0.0525, 0.0055), (-0.050, 0.006), (-0.040, 0.008), (-0.030, 0.010), (-0.0275, 0.0105)])
-def test_autour_de_0_8_pourcent_l_inflation_sort_de_la_seule_courbe(output_gap, precedente):
+@pytest.mark.parametrize('cible,precedente', [
+    (0.0055, 0.0055), (0.006, 0.006), (0.008, 0.008), (0.010, 0.010), (0.0105, 0.0105)])
+def test_autour_de_0_8_pourcent_l_inflation_sort_de_la_seule_courbe(cible, precedente):
+    output_gap = _ecart_pour(BudgetSimulatorV45(periods=1), cible, precedente)
     sim, inflation = _une_annee(output_gap, precedente)
     attendu = _courbe_seule(sim, output_gap, precedente)
-    assert 0.005 < attendu < 0.011
+    assert attendu == pytest.approx(cible, abs=1e-12) and 0.005 < attendu < 0.011
     assert inflation == pytest.approx(attendu, abs=1e-15), (
         f"gap {output_gap:+.4f}, π−1 {precedente:.4f} : inflation {inflation:.6f} au lieu de la "
         f"courbe {attendu:.6f} — un plancher monétaire agit encore autour de 0,8 %")
@@ -563,10 +578,17 @@ def test_output_gap_initial_est_une_constante_unique():
     assert hasattr(constants, 'OUTPUT_GAP_INITIAL'), (
         "constants.OUTPUT_GAP_INITIAL doit exister : source unique du niveau "
         "initial de l'output gap")
-    assert -0.010 <= constants.OUTPUT_GAP_INITIAL <= -0.004, (
-        f"OUTPUT_GAP_INITIAL = {constants.OUTPUT_GAP_INITIAL} hors de "
-        "l'encadrement des deux primaires : RAA 2026 T2 p. 20 / HCFP "
-        "n° 2026-3 (−0,7 %) et FMI Art. IV Table 1 (−0,4 %)")
+    # Re-déclaré le 18/11/2026 (arbitrage du mainteneur) : l'écart de 2025 est
+    # celui du Gouvernement de septembre 2026, +0,2 % (avis HCFP-2026-5 du
+    # 25/09/2026, tableau 17 ; même chiffre dans les tableaux du RESF 2027,
+    # fiche 7). L'ancienne garde [−1 % ; −0,4 %] encadrait le −0,7 %, qui était
+    # l'écart du RAA 2026 pour 2027-2028, pas pour 2025. La garde verrouille la
+    # valeur publiée et qu'elle reste dans l'étendue des six estimations 2025 du
+    # même tableau (Commission −0,6 … Gouvernement +0,2).
+    assert constants.OUTPUT_GAP_INITIAL == pytest.approx(0.002, abs=1e-12), (
+        f"OUTPUT_GAP_INITIAL = {constants.OUTPUT_GAP_INITIAL}, avis HCFP-2026-5 "
+        "tableau 17 (Gouvernement, 2025) : +0,2 %")
+    assert -0.006 <= constants.OUTPUT_GAP_INITIAL <= 0.002
 
 
 def test_le_gap_initial_alimente_bien_la_premiere_annee():

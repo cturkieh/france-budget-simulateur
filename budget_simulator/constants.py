@@ -243,8 +243,9 @@ INFLATION_BASE = 0.011  # graine inertie année 0 = déflateur PIB 2025 réalis�
 # ancrée — π_t = (1−ρ)·(π* + κ·gap_t) + ρ·π_{t−1}. Paramètre de VITESSE de
 # convergence vers l'ancrage, PAS de niveau (le point fixe n'en dépend pas).
 #
-# ⚠️ CHOIX DE CALIBRATION ENCADRÉ, PAS UNE ESTIMATION (même statut que
-# PHILLIPS_PENTE_MT) : aucune institution ne publie de coefficient de
+# ⚠️ CHOIX DE CALIBRATION ENCADRÉ, PAS UNE ESTIMATION (la pente
+# PHILLIPS_PENTE_MT, elle, est une estimation publiée depuis le 18/11/2026) :
+# aucune institution ne publie de coefficient de
 # pass-through des anticipations — vérifié 30/08/2026 contre BCE, blog
 # « From peak back to target » (Böninghausen, Gosselin, Schupp, Vladu,
 # 31/03/2026), qui documente l'ancrage à 2,0 % SANS en publier l'élasticité.
@@ -310,36 +311,27 @@ INFLATION_STRUCTURELLE = 0.016  # 1,6 % — point fixe Phillips, DÉFLATEUR du P
 # un multiplicateur caché : la grandeur homologue de la littérature valait en
 # réalité 0,35/0,50 = 0,70, jamais écrite et sans source.
 #
-# ⚠️ CHOIX DE CALIBRATION ENCADRÉ, PAS UNE ESTIMATION FRANCE (§B.2 item 14
-# du dossier v0.6.1) : il n'existe aucune estimation publiée de la pente de
-# Phillips sur la France seule et sur l'output gap. Les bornes :
-#  - haut ≈ 0,40 : Banque de France, Berson, de Charsonville, Diev, Faubert,
-#    Ferrara, Guilloux-Nefussi, Kalantzis, Lalliard, Matheron, Mogliani
-#    (2018), « La courbe de Phillips existe-t-elle encore ? », Rue de la
-#    Banque n° 56, fév. 2018, T1 et graphique G3 — pente de moyen terme
-#    définie par la BdF elle-même comme 4·c₂/(1−c₁), soit 4×0,07/(1−0,27)
-#    = 0,38, « stable […] significativement non nulle » (zone euro, IPCH,
-#    trimestriel 1999-2017) ;
-#  - bas ≈ 0,065 : BCE, Beschin, Paredes, Polichetti, Renault (2025), « The
-#    slope of the euro area price Phillips curve: evidence from regional
-#    data », ECB Working Paper n° 3133, oct. 2025 — −0,19 brut, −0,12 avec
-#    anticipations, −0,02 avec effets fixes pays×temps, soit ≈ 0,065 / 0,041
-#    / 0,007 une fois converti sur l'output gap.
-#  - qualitatif France : Banque de France, Dubois, Ducoudré, Martin,
-#    Petronevich, Seghini, Thubin, Turunen (2026), « Re-estimated FR-BDF »,
-#    WP n° 1044, 13/05/2026 — « a steeper price Phillips curve along with a
-#    flatter wage Phillips curve », COEFFICIENTS NON PUBLIÉS (§B.2 item 15).
-# Motif du 0,20 : dans les scénarios français de référence l'output gap est
-# négatif sur tout l'horizon, donc sur le segment PLAT au sens de Benigno &
-# Eggertsson (NBER WP 31197) — régime où les estimations à anticipations
-# contrôlées (0,05-0,12) sont les plus pertinentes. Retenir 0,40 (valeur
-# tous régimes) sur-punirait la conjoncture basse.
-# NEUTRALITÉ (§C.5) : aplatir la pente retire aux programmes d'EXPANSION une
-# part de leur pénalité inflationniste ET aux programmes de CONSOLIDATION
-# leur prime désinflationniste implicite. La forme reste LINÉAIRE, donc
-# symétrique par construction (la non-linéarité en L inversé, elle, serait
-# asymétrique : plate en bas, raide en haut — hors v0.6.1, cf. §C.4).
-PHILLIPS_PENTE_MT = 0.20  # pente de moyen terme sur l'output gap (fourchette de travail 0,15-0,25)
+# SOURCE (arbitrage du mainteneur du 18/11/2026) : l'estimation France de la
+# DG Trésor — R. Faquet, « Le lien entre inflation et position dans le cycle
+# depuis cinq ans », Trésor-Éco n° 233, décembre 2018, § 1.2 et encadré 2 :
+# équation estimée sur 1997T1-2016T4, « D'après l'estimation, cette pente est
+# 0,33 à moyen terme » ; la littérature converge « vers une pente de Phillips à
+# l'écart de production de +0,3 pt pour la France ». L'ancienne justification
+# du 0,20 (« aucune estimation publiée » pour la France, coefficients de
+# FR-BDF « non publiés ») était fausse : elle est retirée.
+# Écarts de forme (limites déclarées, pas des corrections) : l'étude porte sur
+# l'IPC total en trimestriel ; le moteur applique la pente au déflateur du PIB,
+# en annuel, avec l'écart de production de l'année précédente. La formule de
+# la note 5 appliquée aux coefficients arrondis donne 0,315. L'encadré 3
+# signale une pente non significative sous −1,5 point d'écart (méthode à
+# seuils), résultat que la DG Trésor juge fragile : « une équation linéaire
+# est pertinente ». Étendue des valeurs publiées : ≈ 0,065 (BCE, ECB WP
+# n° 3133, oct. 2025, converti sur l'écart de production) à ≈ 0,65 (Banque de
+# France, « Re-estimated FR-BDF », WP n° 1044, mai 2026, tableau 3.2.1,
+# bloc de court terme, converti) ; zone euro ≈ 0,38 (Rue de la Banque n° 56).
+# NEUTRALITÉ (§C.5) : la forme reste LINÉAIRE, donc symétrique par
+# construction (même pente au-dessus et au-dessous du potentiel).
+PHILLIPS_PENTE_MT = 0.33  # pente de moyen terme sur l'output gap — Trésor-Éco n° 233 (2018), estimation France
 
 # OUTPUT_GAP_INITIAL : niveau de l'output gap posé sur l'année de BASE (2025),
 # donc la valeur que lit la courbe de Phillips de la PREMIÈRE année simulée
@@ -350,18 +342,18 @@ PHILLIPS_PENTE_MT = 0.20  # pente de moyen terme sur l'output gap (fourchette de
 # l'inflation resterait durablement déprimée. On corrige le NIVEAU, pas la LOI.
 #
 # v0.6.0 : −1,5 %, sans aucun commentaire de source, et DUPLIQUÉ en deux
-# points de simulator.py (§B.2 item 19) — soit 2 à 4 fois plus bas que les
-# deux estimations officielles disponibles :
-#  - Gouvernement, Rapport d'avancement annuel 2026 du plan budgétaire et
-#    structurel à moyen terme 2025-2029, avril 2026, Tableau n° 2 p. 20
-#    (avis HCFP n° 2026-3 du 17/04/2026) : −0,7 (2027), −0,7 (2028),
-#    −0,5 (2029) ;
-#  - FMI, France: 2026 Article IV Consultation, PR n° 26/255, 22/07/2026,
-#    Table 1 : −0,4 (2026), −0,4 (2027), −0,3 (2028).
-# Retenu : −0,7 % (le point RAA/HCFP, source nationale et cohérente avec le
-# reste de la calibration budgétaire du moteur). La variante FMI (−0,4) est
-# documentée et reste dans l'encadrement testé.
-OUTPUT_GAP_INITIAL = -0.007  # −0,7 % — RAA 2026 T2 p. 20 / HCFP n° 2026-3 (variante FMI : −0,4)
+# points de simulator.py (§B.2 item 19). v0.6.1 : −0,7 %, attribué à l'année de
+# base alors que la source le donnait pour 2027 et 2028 (RAA 2026, Tableau n° 2
+# p. 20 : −0,7 en 2027, −0,7 en 2028, −0,5 en 2029) — commentaire faux, corrigé.
+# Arbitrage du mainteneur du 18/11/2026 : l'écart de production de 2025 du
+# Gouvernement de septembre 2026, +0,2 % — avis du HCFP n° HCFP-2026-5 du
+# 25/09/2026 sur les PLF et PLFSS 2027 (JORF du 02/10/2026), § 121 et
+# tableau 17 ; mêmes valeurs dans les tableaux du RESF 2027 (fiche 7). Même
+# source que le point de départ des prix de 2026 ; même règle que le taux
+# d'emprunt : repris à chaque mise à jour de l'atterrissage. Le même tableau
+# donne pour 2025 : Gouvernement +0,2, FMI −0,1, Rexecode −0,2, OFCE −0,4,
+# OCDE −0,4, Commission −0,6 — le Gouvernement est le haut de la fourchette.
+OUTPUT_GAP_INITIAL = 0.002  # +0,2 % — écart de production 2025, avis HCFP-2026-5, tableau 17 (Gouvernement)
 
 # OUTPUT_GAP_RAPPEL (v0.6.7, B3 — arbitrage du mainteneur) : fraction de l'output
 # gap (en NIVEAU) de fin d'année t−1 que la croissance de t corrige, soit une
@@ -578,9 +570,10 @@ CROISSANCE_2025 = 0.008  # +0,8 % en volume — INSEE Première n° 2105, 29/05/
 TAUX_INTERET_BASE = 0.0200  # amorce 2026 du taux moyen du stock hérité, périmètre
                             # TOUTES APU — recalée v0.6.0 sur le taux apparent 2026
                             # de la mission Jaravel/Ragot/Tavernier/Valla (2,2 %,
-                            # Tableau 6) : blend 84,1 % × 2,00 + 15,9 % × 3,47 %
+                            # Tableau 6) : blend 84,1 % × 2,00 + 15,9 % × taux marginal
                             # (repricing linéaire demi-vie 4 ans, cf. engine/debt.py)
-                            # ≈ 2,23 %. Distinct du taux moyen 2025 périmètre ÉTAT
+                            # ≈ 2,23 % au calage d'août 2026 (3,47 %), ≈ 2,26 % depuis
+                            # la mise à jour de novembre 2026 (3,64 %) ; amorce non recalée. Distinct du taux moyen 2025 périmètre ÉTAT
                             # (~1,87 % = 64,7 Md€ / 3 457 Md€, Cour des comptes) :
                             # le périmètre APU intègre des dettes plus chères
                             # (Cades, hôpitaux, locales).
@@ -589,9 +582,14 @@ TAUX_INTERET_BASE = 0.0200  # amorce 2026 du taux moyen du stock hérité, péri
 # Architecture : toute la littérature estime l'effet de la dette sur le SPREAD,
 # jamais sur le taux total. Le moteur ne prévoit pas la politique monétaire :
 # l'ancre zone euro est une constante exogène datée (choix de design assumé).
-ANCRE_TAUX_ZONE_EURO = 0.0265  # Bund 10 ans 3,24 % − 59 pb de coin de maturité (calage 08/2026)
-# Point d'ancrage OBSERVÉ : taux moyen pondéré des émissions MLT France 3,47 %
-# au ratio de dette 117,6 % (AFT, août 2026) → spread 82 pb sur l'ancre.
+ANCRE_TAUX_ZONE_EURO = 0.0282  # calage 08/2026 (Bund 10 ans 3,24 % − 59 pb de coin de maturité = 2,65 %) + 17 pb : lecture 1, la hausse de la mesure AFT portée par l'ancre
+# Point d'ancrage OBSERVÉ : « Taux Moyen Pondéré OAT (moyenne des émissions
+# annuelles 2026) », 3,64 % au 31/10/2026 (AFT, chiffres clefs de
+# https://www.aft.gouv.fr/fr, relu le 17/11/2026), lu au ratio de dette 117,6 %.
+# Seule la SOMME ancre + écart est mesurée ; leur partage est une construction
+# (aucune source ne le publie, cf. METHODOLOGIE § Taux). Règle : à chaque version
+# du moteur, reprendre le dernier chiffre publié de cette même mesure — garde :
+# tests/test_taux_reference_aft.py.
 SPREAD_ANCRAGE_DETTE = 1.176
 SPREAD_ANCRAGE = 0.0082
 # Pentes du spread, en fraction de taux par point de dette/PIB (1 pt = 0.01) :
@@ -620,8 +618,9 @@ TAUX_PLAFOND_ABSOLU = 0.080
 # asymétriques sourcés : bonus −45 pb mission, malus +60 pb), amplifiée par
 # la dette au-delà de 90 % (ACL,
 # BCE WP 411 : non-linéarité de la dette, la forme est sourcée, la
-# paramétrisation est un choix). Falaise +100 pb v0.5.1 SUPPRIMÉE (toute la
-# crise politique française 2024-2026 = +21 pb de spread).
+# paramétrisation est un choix). Falaise +100 pb v0.5.1 SUPPRIMÉE : aucune source
+# pour un saut à un seuil d'effort donné (cf. engine/debt.py, motif mis à jour en
+# 11/2026 — l'ancien « +21 pb de spread 2024-2026 » est dépassé par l'automne 2026).
 PRIME_TAUX_PAR_PT_EFFORT = 0.0020
 PRIME_TAUX_SEUIL_DETTE = 0.90
 PRIME_TAUX_PENTE_DETTE = 1.00

@@ -17,7 +17,9 @@ gardée telle quelle, jamais lue par la dépense de base.
 
 Valeurs de la version 0.9.1, déplacées sans changement depuis ``simulator.py``
 avec leurs justifications d'origine (aucune source primaire relue pour ce
-déplacement), dans l'ordre de la version 0.9.1.
+déplacement), dans l'ordre de la version 0.9.1. Exceptions, chacune avec sa
+source sur sa rupture : retraites, santé et dépendance (arbitrages du mainteneur
+de novembre 2026).
 """
 import math
 from types import MappingProxyType
@@ -31,13 +33,25 @@ RYTHMES_HORS_PRIX = MappingProxyType({
     'retraites': ((PREMIERE_ANNEE_SIMULEE, 0.016,
                    "v0.6.0 : mission IGF 07/2026, Tableau — dépenses retraites 354→401 Md€ 2026-2030 "
                    "(+13 % nominal ≈ +1,6 %/an réel, hyp. COR : retraités +0,5 %/an, pension moyenne "
-                   "+0,5 %/an réel)"),),
-    'sante': ((PREMIERE_ANNEE_SIMULEE, 0.020,
-               "ONDAM tendanciel haut, réel ~+2% (ex-0.018, re-pente tendanciel)"),),
+                   "+0,5 %/an réel)"),
+                  (2031, 0.009,
+                   "Arbitrage du mainteneur du 19/11/2026 : COR, rapport annuel de juin 2026, Tableau 2.1 "
+                   "p. 70 — dépenses de retraite +0,9 %/an en euros constants sur 2030-2045 (scénario de "
+                   "référence) ; moyenne de la sous-période, pas un rythme propre à 2031-2035")),
+    'sante': ((PREMIERE_ANNEE_SIMULEE, 0.019,
+               "Arbitrage du mainteneur du 20/11/2026, calcul de France Budget (écrit nulle part) : mission "
+               "sur la transparence des finances publiques (07/2026), Tableau 4 p. 13, Ondam 273 → 313 Md€ "
+               "de 2026 à 2030, soit ≈ 3,5 %/an prix compris, moins ≈ 1,58 %/an de prix (hypothèses de la "
+               "mission : 2,7 %/an en valeur, croissance potentielle 1,2 / 1,2 / 1,0 / 1,0 %) = 1,87 %, "
+               "arrondi à 1,9 % ; aucune source ne décrit de rupture après 2030"),),
     'chomage': ((PREMIERE_ANNEE_SIMULEE, -0.003,
                  "Stable, réforme assurance chômage compense (jamais lu : le facteur suit le taux de chômage)"),),
-    'dependance': ((PREMIERE_ANNEE_SIMULEE, 0.025,
-                    "Baby-boomers 85+ d'ici 2030, plan autonomie"),),
+    'dependance': ((PREMIERE_ANNEE_SIMULEE, 0.021,
+                    "Arbitrage du mainteneur du 21/11/2026, calcul de France Budget : HCSP, « Finances "
+                    "publiques à l'horizon 2050 », document de travail n° 2026-01 (09/2026), p. 48 — aide à "
+                    "l'autonomie des personnes âgées 32,1 Md€ (2025) → 54,2 Md€ de 2025 (2050), « augmentation "
+                    "de 69 %, hors inflation » ; (54,2 / 32,1)^(1/25) − 1 ≈ 2,1 %/an. Limites : moyenne "
+                    "2025-2050 ; périmètre personnes âgées seulement (poste du moteur APA + AAH)"),),
     'minima_sociaux': ((PREMIERE_ANNEE_SIMULEE, 0.007,
                         "Indexation inflation pleine + montée prime activité (ex-0.005)"),),
     'masse_salariale': ((PREMIERE_ANNEE_SIMULEE, 0.006,

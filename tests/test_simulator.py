@@ -194,10 +194,11 @@ def test_calculate_interest_rate(simulator):
     year = 1
     effort_budgetaire = 0  # Status Quo
     rate = simulator.calculate_interest_rate(debt_ratio, year, effort_budgetaire)
-    # v0.6.0 : ancre zone euro 2,65 % + spread France (ancrage AFT 82 pb @ 117,6 %,
-    # pente 3 pb/pt sur 90-120 %) : spread(115,6) = 82 - 3*(117,6-115,6) = 76 pb
-    expected = 0.0265 + 0.0076
-    assert abs(rate - expected) < 0.001, f"Expected ~0.0191, got {rate:.4f}"
+    # Taux d'ancrage AFT (ancre + écart = 3,64 % au 31/10/2026 @ 117,6 % ; 3,47 % au
+    # calage d'août 2026), pente 3 pb/pt sur 90-120 % : 3,64 − 3 × (117,6 − 115,6) pb
+    # = 3,58 %. Écrit sur la SOMME, seule mesurée : le partage ancre/écart n'y entre pas.
+    expected = 0.0364 - 0.0006
+    assert abs(rate - expected) < 0.001, f"Expected ~0.0358, got {rate:.4f}"
 
 # Test pour calculate_growth en consolidation sévère (debt drag activé ; cicatrice retirée au lot 1)
 def test_calculate_growth_significant_recession(simulator):

@@ -114,18 +114,20 @@ def _critical_constants() -> tuple[CriticalConstant, ...]:
             name="PHILLIPS_PENTE_MT (pente de moyen terme, output gap)",
             source="constants.PHILLIPS_PENTE_MT",
             raw_value=constants.PHILLIPS_PENTE_MT,
-            representations=("0,20",),
-            # Motif contextualisé : "0,20" nu matcherait n'importe quel 0,20
+            # 0,20 -> 0,33 (Trésor-Éco n° 233), arbitrage du mainteneur du 18/11/2026.
+            representations=("0,33",),
+            # Motif contextualisé : "0,33" nu matcherait n'importe quel 0,33
             # d'une doc de 110 Ko (faux-vert documenté ligne ~500).
-            doc_patterns=("pente de moyen terme 0,20",),
+            doc_patterns=("pente de moyen terme 0,33",),
             must_appear_in=_ALL_DOCS,
         ),
         CriticalConstant(
             name="OUTPUT_GAP_INITIAL (niveau posé sur l'année de base)",
             source="constants.OUTPUT_GAP_INITIAL",
             raw_value=constants.OUTPUT_GAP_INITIAL,
-            representations=("-0,7%",),
-            doc_patterns=("gap initial de -0,7%",),
+            # −0,7 % -> +0,2 % (avis HCFP-2026-5, tableau 17), arbitrage du mainteneur du 18/11/2026.
+            representations=("+0,2%",),
+            doc_patterns=("gap initial de +0,2%",),
             must_appear_in=_ALL_DOCS,
         ),
         CriticalConstant(
