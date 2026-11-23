@@ -311,8 +311,27 @@ def test_un_volume_de_ligne_negatif_leve(tmp_path):
 
 
 def test_un_montant_de_2025_superieur_a_la_base_de_la_ligne_est_accepte(tmp_path):
-    """Cas réel avant le découpage des lignes : la loi militaire vaut 50,5 Md€ en
-    2025, la ligne defense_equipement 25. Accepté : la composante ne compte que la
-    hausse votée au-delà du montant de 2025 (masse = base × f × I + M_t − M_2025 × I)."""
-    assert LPM[2025] > BASES_LIGNES_2025['defense_equipement']
-    assert T.lire_trajectoires(_fichier(tmp_path, [DEFENSE]))
+    """Une loi dont le montant de 2025 dépasse la base de sa ligne d'accueil est
+    acceptée (la base n'est pas comparée à M_2025 : elle peut n'en porter qu'une
+    partie) ; la composante ne compte que la hausse votée au-delà du montant de 2025
+    (masse = base × f × I + M_t − M_2025 × I).
+
+    Re-déclaré le 23/11/2026 (vague du moteur, lot L11) sur des montants
+    SYNTHÉTIQUES : le cas réel qui le motivait (loi militaire 50,5 Md€ en 2025, ligne
+    defense_equipement 25) n'existe plus depuis le découpage des lignes (la ligne vaut
+    55,3). Montants d'essai : ceux de la loi militaire augmentés de la base de la
+    ligne, de sorte que M_2025 dépasse la base quelle qu'elle soit ; la masse de la
+    ligne est vérifiée chaque année jusqu'en 2030, comme pour la défense réelle."""
+    base = BASES_LIGNES_2025['defense_equipement']
+    montants = {a: v + base for a, v in LPM.items()}
+    au_dela = dict(DEFENSE, id='au_dela_de_la_base',
+                   montants_md_eur_courants={str(a): v for a, v in montants.items()}, source='essai')
+    assert montants[2025] > base
+    trajectoires = T.lire_trajectoires(_fichier(tmp_path, [au_dela]))
+    assert trajectoires
+    _sim, rel = _derouler(trajectoires)
+    for r in rel:
+        a, I = r['annee'], r['I_tete']
+        if a <= 2030:
+            euros = base * r['f']['defense_equipement'] * I + montants[a] - montants[2025] * I
+            assert abs(r['masses']['defense_equipement'] - euros) <= 1e-9, a
