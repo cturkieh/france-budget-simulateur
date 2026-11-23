@@ -374,8 +374,9 @@ donc assiette × π₂₀₂₇ / (1 + π₂₀₂₇) (pensions : depuis la vag
 loi fixe la revalorisation, 301,8 Md€ en 2025 portés à l'année t, et non plus 0,86 de la masse de la
 ligne ; prestations : l'assiette en attente de 90 Md€, § « Ce que la base contient »), la même que celle
 d'un gel permanent en 2028. Au statu quo, un gel
-total des deux en 2028 rend 6,1 Md€ en 2028, puis 6,3, 6,5, 6,7 et 6,9 Md€ de 2029 à 2032 (inflation
-2027 du moteur : 1,37 %), contre 32,3 Md€ en 2032 pour un gel permanent. Avant cette correction, le
+total des deux en 2028 rend 6,1 Md€ en 2028, puis 6,3, 6,5, 6,6 et 6,8 Md€ de 2029 à 2032 (inflation
+2027 du moteur : 1,46 %), contre 32,3 Md€ en 2032 pour un gel permanent (mesure du moteur, vague de
+novembre 2026, mode cadre 2028 ; 6,7 et 6,9 Md€ en 2031-2032 et inflation 2027 de 1,37 % avant). Avant cette correction, le
 moteur recalculait tout l'écart au coefficient de l'année : un retour à 1 effaçait l'économie
 (rattrapage implicite complet), d'où l'absence de calendrier sur ces deux clés.
 
@@ -649,10 +650,12 @@ voté, pas à une prévision de ce qui pourrait être voté.
 
 **Garde-fou de la dépense de base** (arbitrage du mainteneur du 23/11/2026). De 2026 à 2030, la croissance
 réelle des dépenses primaires du statu quo doit rester dans la fourchette que donne la mission de juillet
-2026. Après 2030, aucune source ne donne de fourchette pour une base qui ne prolonge que le voté : les
-valeurs mesurées sont figées par une photo, et toute hausse de rythme d'une ligne la fait rougir. La garde
-(`tests/test_baseline_properties.py`) est en cours de réécriture dans la vague : à ce stade, elle vérifie
-encore la fourchette sur toutes les années.
+2026 (de +0,8 % à +1,4 % par an). Après 2030, aucune source ne donne de fourchette pour une base qui ne
+prolonge que le voté : les valeurs mesurées sont figées par une photo, et toute hausse de rythme d'une ligne
+la fait rougir (`tests/test_baseline_properties.py`). Mesure du moteur, statu quo, croissance réelle des
+dépenses primaires : 1,37 / 1,26 / 1,18 / 1,02 / 1,02 % de 2026 à 2030, dans la fourchette ; puis 0,75 / 0,75 /
+0,74 / 0,76 / 0,76 % de 2031 à 2035, sous la fourchette qui valait jusque-là pour toutes les années : c'est
+l'effet attendu d'une base qui ne prolonge que le voté.
 
 ### Calibrage sur Projections Officielles (historique, v3.0)
 
@@ -991,7 +994,8 @@ journalieres et les minima sociaux) : la part assurance-chomage est **deja
 produite** par le moteur, dont la categorie de depense « chomage » suit le
 taux de chomage — que la bosse ci-dessus fait precisement bouger. Inscrire
 les 20 % complets serait un double comptage. Verification croisee : au pic,
-+0,10 point de chomage sur une base de 40 Md EUR donne 0,53 Md EUR, contre
++0,10 point de chomage sur une base de 40 Md EUR (la ligne de la v0.6.1 ; 43,2 Md€ depuis le
+découpage de novembre 2026, verification non refaite) donne 0,53 Md EUR, contre
 0,62 Md EUR par la cle DREES/DARES — ecart de 14 %.
 
 Le debat « 20 % ou 25 % » est clos : **les deux, selon le denominateur**
@@ -1366,13 +1370,17 @@ et par un meilleur ciblage, pas par une depense additionnelle.
 
 ### Phasing Differencie (2026-2030)
 
-| Annee | Admin | Structurel | Total Max |
-|-------|-------|------------|-----------|
-| 2026 | 50% | 20% | -7,2 Md EUR |
-| 2027 | 80% | 40% | -15,8 Md EUR |
-| 2028 | 100% | 60% | -21,4 Md EUR |
-| 2029 | 100% | 80% | -25,7 Md EUR |
-| 2030+ | 100% | 100% | -30,0 Md EUR |
+| Annee | Admin | Structurel | Total Max sans effort voté | Total Max avec l'effort voté figé (vague de novembre 2026) |
+|-------|-------|------------|-----------|-----------|
+| 2026 | 50% | 20% | -7,2 Md EUR | -8,6 Md EUR |
+| 2027 | 80% | 40% | -15,8 Md EUR | -14,4 Md EUR |
+| 2028 | 100% | 60% | -21,4 Md EUR | -19,5 Md EUR |
+| 2029 | 100% | 80% | -25,7 Md EUR | -23,0 Md EUR |
+| 2030+ | 100% | 100% | -30,0 Md EUR | -26,6 Md EUR |
+
+Dernière colonne : mesure du moteur, trois curseurs à 100 %, droit en vigueur livré (15 / 20 / 10). La part votée
+gardant le phasage de la première année, le maximum de 2030 n'atteint plus 30 Md€. En 2026, ce maximum est plus haut
+que dans la colonne sans effort voté : l'écart n'a pas été décomposé (limite).
 
 **Justification** : Mesures administratives (generiques, controles) deployables rapidement, mesures structurelles (fermetures, convergence) necessitent plusieurs annees.
 
@@ -1391,7 +1399,7 @@ contient »). Le tableau de phasage ci-dessus décrit donc désormais un effort 
 Garde : `tests/test_sante_effort_vote_fige.py`.
 
 **Limite déclarée.** Le montant figé est celui que le moteur calcule la première année de l'horloge du
-levier (son montant mesuré sera publié avec les chiffres de la version), pas
+levier (1,61 Md€ par an pour le budget voté, franchises réajustées comprises, mesure du moteur), pas
 un montant lu dans la loi de financement de la sécurité sociale pour 2026, qui n'a pas été rouverte. Si
 le droit en vigueur datait un jour ces curseurs (valeur différente selon l'année), la règle serait à
 relire : quel niveau figer.
@@ -2583,8 +2591,9 @@ l'instrument (le signe dépend de l'instrument : § Méthode unique du Gini).
   de 22 % sont inchangés (conventions du moteur, sans source écrite ; le chiffrage du Trésor est statique). Une
   hausse de tous les taux s'encode désormais avec `tva_rate` (taux normal) et `tva_ciblee` pour les taux réduits
   (0,4 + 2,0 + 1,6 = 4,0 Md€ net par point, même tableau). Aucun scénario publié ne bouge (taux normal à 20 % partout,
-  `tva_ciblee` nul). Pour un visiteur (budget voté, mode cadre, 2032) : +1 point améliore le déficit de 0,22 point
-  de PIB et baisse la dette de 0,68 point (0,43 et 1,32 avant). Les coefficients par Md€ de `tva_ciblee` ne changent
+  `tva_ciblee` nul). Pour un visiteur (budget voté, mode cadre, 2032) : +1 point améliore le déficit de 0,21 point
+  de PIB et baisse la dette de 0,55 point (mesure du moteur, vague de novembre 2026 ; 0,22 et 0,68 au lot 3,
+  0,43 et 1,32 avant le lot 3). Les coefficients par Md€ de `tva_ciblee` ne changent
   pas : leur recette de référence est figée (point suivant).
 - **TVA ciblée, coefficients par Md€** (lot 3) : l'effet sur la compétitivité (et sur le Gini, nul depuis le lot 4)
   d'un Md€ de `fiscalite_indirecte.tva_ciblee` est la règle de `tva_rate` pour +2 points rapportée à une recette de référence
@@ -3283,6 +3292,9 @@ donc, sur chaque fiche programme, une fourchette : la même trajectoire avec les
 ajustements conjoncturels inchangés. Les deux extrêmes des dix scénarios, dette 2035 : la fourchette la
 plus large est celle d'IM Rabot (125,4 à 144,5 %), la plus étroite celle d'IM Compétitivité (127,6 % dans
 les deux cas) ; chaque fiche publie la sienne. Le statu quo, sans impulsion, ne bouge pas (151,2 %).
+Ce tableau et ces fourchettes sont une mesure de la v0.6.7 (dix scénarios d'alors, dont IM Compétitivité,
+retiré depuis) : ils ne sont pas refaits pour la vague du moteur de novembre 2026 ; la fourchette que publie
+chaque fiche est, elle, recalculée par le précalcul du site.
 
 **Perimetre du canal investissement (v0.6.0)** : education, recherche publique,
 transition ecologique UNIQUEMENT (`INVESTMENT_CORE_MEASURES`). La sante courante
