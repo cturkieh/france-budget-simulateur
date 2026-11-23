@@ -88,13 +88,20 @@ def test_p1_maximum_egal_au_taux_moyen_reel():
     assert PARAM_DOMAINS[COTIS]['baisse_points'][1] == pytest.approx(C.COTIS_SAL_POINTS_SUPPRESSION, abs=1e-9)
 
 
+# Re-déclaré le 23/11/2026 (lot L2 de la vague du moteur, arbitrage du mainteneur du 18/11/2026) : la
+# recette du levier est nette du retour d'impôt sur le revenu, 17,1 % du montant brut
+# (C.TAUX_RETOUR_IR_COTISATIONS_SALARIALES) ; le montant BRUT gardé (1 % de la masse salariale par point,
+# masse sourcée au maximum) est inchangé : recette = brut × (1 − 0,171).
+NET_DU_RETOUR_IR = 1.0 - C.TAUX_RETOUR_IR_COTISATIONS_SALARIALES
+
+
 def _verifier_recette_d_un_point(sim=None):
     sim = sim if sim is not None else _sim_neuf()
     dep, rec, impacts = _appel(sim, COTIS, {'baisse_points': 1.0})
     assert dep == 0
     # Lot 3 : le point suit la masse salariale (au PIB nominal) depuis 2025.
     indice = ETAT['gdp'] / C.PIB_BASE_2025_MD_EUR
-    assert rec == pytest.approx(-C.SALAIRES_BRUTS_2025_MD / 100 * indice, rel=1e-12), rec
+    assert rec == pytest.approx(-C.SALAIRES_BRUTS_2025_MD / 100 * indice * NET_DU_RETOUR_IR, rel=1e-12), rec
     assert impacts['menages'] == canaux_menages(prelevements_directs=rec)
 
 
@@ -106,7 +113,8 @@ def test_p1_au_maximum_la_recette_supprime_exactement_la_masse_sourcee():
     haut = PARAM_DOMAINS[COTIS]['baisse_points'][1]
     _, rec, _ = _appel(_sim_neuf(), COTIS, {'baisse_points': haut})
     # Lot 3 : la masse supprimée est celle de l'année (masse 2025 × PIB / PIB 2025).
-    assert rec == pytest.approx(-C.COTIS_SAL_MASSE_2025_MD * ETAT['gdp'] / C.PIB_BASE_2025_MD_EUR, rel=1e-12)
+    assert rec == pytest.approx(-C.COTIS_SAL_MASSE_2025_MD * ETAT['gdp'] / C.PIB_BASE_2025_MD_EUR
+                                * NET_DU_RETOUR_IR, rel=1e-12)
 
 
 def test_p1_infobulle():

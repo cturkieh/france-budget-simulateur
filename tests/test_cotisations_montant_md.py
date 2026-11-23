@@ -31,12 +31,19 @@ def _handler(params, gdp=3300.0, annee=2030):
     return rec, impacts
 
 
+# Re-déclaré le 23/11/2026 (lot L2 de la vague du moteur, arbitrage du mainteneur du 18/11/2026) : la
+# recette du levier et le revenu rendu aux salariés sont nets du retour d'impôt sur le revenu,
+# 17,1 % du montant brut (TAUX_RETOUR_IR_COTISATIONS_SALARIALES ; tests/test_retour_ir_cotisations_salariales.py).
+# Les montants BRUTS gardés ici (montant constant en euros courants, point au PIB nominal) sont inchangés.
+NET_DU_RETOUR_IR = 1.0 - C.TAUX_RETOUR_IR_COTISATIONS_SALARIALES
+
+
 @pytest.mark.parametrize('montant', [0.5, 5.0, 15.0, 120.0])
 @pytest.mark.parametrize('gdp,annee', [(3000.0, 2028), (3300.0, 2030), (3700.0, 2034)])
 def test_montant_constant_en_euros_courants(montant, gdp, annee):
     rec, imp = _handler({'montant_md': montant}, gdp, annee)
-    assert rec == -montant
-    assert imp['menages']['prelevements_directs'] == -montant
+    assert rec == pytest.approx(-montant * NET_DU_RETOUR_IR, rel=1e-15)
+    assert imp['menages']['prelevements_directs'] == rec
     assert imp['gini'] == pytest.approx(C.GINI_COTIS_SAL_PAR_MD * montant, rel=1e-12)
 
 
@@ -75,8 +82,9 @@ def test_rampe_d_un_montant_lineaire_de_zero_a_la_cible():
     assert rapport['valid'] is True
     imp = {y['Année']: y for y in rapport['measure_impacts_by_year']}
     recettes = [imp[a]['cotisations_salariales']['recettes'] for a in range(2028, 2033)]
-    assert recettes == pytest.approx([-24.0, -48.0, -72.0, -96.0, -120.0], abs=1e-9)
-    assert imp[2035]['cotisations_salariales']['recettes'] == pytest.approx(-120.0, abs=1e-12)
+    assert recettes == pytest.approx([x * NET_DU_RETOUR_IR for x in (-24.0, -48.0, -72.0, -96.0, -120.0)],
+                                     abs=1e-9)
+    assert imp[2035]['cotisations_salariales']['recettes'] == pytest.approx(-120.0 * NET_DU_RETOUR_IR, abs=1e-12)
 
 
 # ---------------------------------------------------------------------------
@@ -90,7 +98,7 @@ def test_le_point_suit_le_pib_nominal_depuis_2025(points, facteur):
     assiette ») ; Gini hors indice (euros de l'année source), comme les autres impôts à taux."""
     gdp = C.PIB_BASE_2025_MD_EUR * facteur
     rec, imp = _handler({'baisse_points': points}, gdp)
-    assert rec == pytest.approx(-points * C.COUT_PAR_POINT_COTIS_SAL * facteur, rel=1e-12)
+    assert rec == pytest.approx(-points * C.COUT_PAR_POINT_COTIS_SAL * facteur * NET_DU_RETOUR_IR, rel=1e-12)
     assert imp['menages']['prelevements_directs'] == pytest.approx(rec, rel=1e-12)
     assert imp['gini'] == pytest.approx(C.GINI_COTIS_SAL_PAR_MD * points * C.COUT_PAR_POINT_COTIS_SAL, rel=1e-12)
 

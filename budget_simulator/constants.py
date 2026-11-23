@@ -2864,6 +2864,22 @@ COUT_PAR_POINT_COTIS_SAL = SALAIRES_BRUTS_2025_MD / 100
 # nominal) depuis l'année de la masse (_indice_pib_source) ; un programme qui
 # écrit des Md€ s'encode en montant (``montant_md``), constant en euros courants.
 ANNEE_SOURCE_COTIS_SAL = 2025
+# _apply_cotisations_salariales : retour d'impôt sur le revenu (arbitrage du mainteneur du 18/11/2026). Une
+# cotisation salariale est déductible du revenu imposable (CGI, art. 83, 1° et 2° bis) : la baisser relève le
+# revenu imposable du montant baissé (PLF 2018, évaluations préalables, article 38, PDF p. 204 : « à hauteur du
+# montant des cotisations salariales supprimées »), donc l'impôt sur le revenu, l'année même ; la relever le
+# réduit d'autant. Taux : taux marginal moyen d'imposition des salariés du privé, 17,10 % en 2018 (même
+# évaluation préalable, § 4.3 et tableau, PDF p. 206), celui que l'Assemblée nationale applique aux 14,1 Md€ de
+# cotisations salariales supprimées (rapport n° 273 de la commission des finances sur le PLF 2018, tome III,
+# commentaire de l'article 38 : +2,41 Md€, « évaluation sommaire » du rapporteur) ; appliqué au montant entier,
+# comme dans ce calcul publié (la lecture « × 0,9 », abattement de 10 % du CGI art. 83, est une déduction, non
+# retenue). Limites déclarées : taux de 2018 (un rapport particulier du CPO de mai 2024, données 2019, qui
+# n'engage pas le CPO, donne 12,6 %) ; taux du privé pour toute la masse (17,90 % pour le secteur public, non
+# distingué) ; aucun barème, donc aucun changement de tranche pour une très grosse baisse ; calendrier du retour
+# depuis le prélèvement à la source non vérifié ; rien pour la CSG (part déductible fixée en points par le CGI,
+# art. 154 quinquies : aucun programme n'écrit de loi de déductibilité). Le levier SMIC compte son propre impôt
+# sur le revenu (tableau 9 du Trésor, SMIC_TRESOR_SOLDE_PAR_POINT_M_EUR_2017), sans ce taux.
+TAUX_RETOUR_IR_COTISATIONS_SALARIALES = 0.171
 
 # _apply_cotisations_salariales : effet sur l'indice de Gini PAR Md€ de
 # cotisations rendu aux salariés (baisse), positif : une baisse proportionnelle
