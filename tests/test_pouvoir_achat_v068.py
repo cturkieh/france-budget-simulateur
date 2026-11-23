@@ -299,7 +299,12 @@ def test_formule_exacte_rejouee(monkeypatch):
     publique : la part « agents publics » du SMIC, lue au brut, y est portée au coût employeur,
     ``facteur_cout_employeur``). Re-déclaré le 23/11/2026 (lot L2, arbitrage du mainteneur du
     18/11/2026) : les prestations des canaux comptent nettes de leurs prélèvements sociaux
-    (``prelevements_prestations.canaux_nets`` : pensions et baisse de prestations du SMIC)."""
+    (``prelevements_prestations.canaux_nets`` : pensions et baisse de prestations du SMIC).
+    Re-déclaré le 24/11/2026 (réfutation du 23/11/2026, constat E4 ; arbitrage du mainteneur du
+    23/11/2026, TVA comptée une fois) : le prix de la consommation lit le déflateur interne HORS de
+    la part de la TVA dans le prix du PIB, D / F, F = colonne publiée ``Part_TVA_Prix_PIB`` du détail
+    (le programme relève le taux normal : F > 1 dès 2027) ; toujours depuis les seules sorties
+    publiques, jamais la trace interne du moteur."""
     import budget_simulator.engine.orchestrator as orch
     from budget_simulator.engine.prelevements_prestations import canaux_nets
     monkeypatch.setattr(orch, 'round', lambda x, n=None: float(x), raising=False)
@@ -317,14 +322,36 @@ def test_formule_exacte_rejouee(monkeypatch):
         cout = sum(paie_publique_module.facteur_cout_employeur(k) * float(c.get('remunerations_publiques', 0) or 0)
                    for k, c in leviers)
         deflateur_interne = det.loc[an, 'Déflateur'] * (df.loc[an, 'PIB'] - cout) / df.loc[an, 'PIB']
+        part_tva = det.loc[an, 'Part_TVA_Prix_PIB']
         rdb = det.loc[an, 'RDB_Ménages_Md€']
         base = rdb - effet
-        prix = deflateur_interne * (1 + coin / ((1 - TAUX_EPARGNE_MENAGES_2025) * base))
+        prix = deflateur_interne / part_tva * (1 + coin / ((1 - TAUX_EPARGNE_MENAGES_2025) * base))
         attendu = (100 * rdb / rdb_module.RDB_MENAGES_2025_MD_EUR / prix
                    / (1 + CROISSANCE_UC_ANNUELLE) ** i)
         assert df.loc[an, PA] == pytest.approx(attendu, rel=1e-12), an
         assert det.loc[an, 'Prix_Consommation'] == pytest.approx(prix, rel=1e-12), an
     assert det.loc[2030, 'RDB_Effet_Mesures_Md€'] != 0
+    # Le rejeu porte bien sur une part non triviale (sinon F = 1 ne prouverait rien).
+    assert det.loc[2030, 'Part_TVA_Prix_PIB'] > 1.004
+
+
+@pytest.mark.parametrize('annee_debut', [None, 2028])
+def test_part_tva_prix_pib_publiee(annee_debut):
+    """Colonne ``Part_TVA_Prix_PIB`` du détail (réfutation du 23/11/2026, constat E4) : 1,0 EXACTEMENT chaque
+    année sans changement de TVA (aucune mesure ; programme sans TVA), > 1 après une hausse du taux normal, < 1
+    après une baisse, à partir de l'année qui suit l'entrée en vigueur."""
+    kw = {'periods': 10} if annee_debut is None else {'periods': 10, 'annee_debut': annee_debut}
+    sans = {'retraites': {'indexation': 0.8}, 'impot_revenu': {'taux_superieur': 0.50}}
+    for mesures in ({}, sans):
+        _, det, _ = BudgetSimulatorV45(mesures=mesures, **kw).simulate()
+        assert 'Part_TVA_Prix_PIB' in det.columns
+        assert all(v == 1.0 for v in det['Part_TVA_Prix_PIB']), mesures
+    entree = 2026 if annee_debut is None else annee_debut
+    for taux, signe in ((0.21, 1), (0.19, -1)):
+        _, det, _ = BudgetSimulatorV45(mesures={'tva_rate': {'taux': taux}}, **kw).simulate()
+        det = det.set_index('Année')
+        assert det.loc[entree, 'Part_TVA_Prix_PIB'] == 1.0
+        assert signe * (det.loc[entree + 1, 'Part_TVA_Prix_PIB'] - 1) > 0, taux
 
 
 def test_inflation_neutre_sur_le_revenu_de_base(monkeypatch):

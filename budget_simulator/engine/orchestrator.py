@@ -1806,6 +1806,11 @@ class OrchestratorMixin:
                 'RDB_Ménages_Md€': round(rdb.rdb, 1),
                 'RDB_Effet_Mesures_Md€': round(rdb.effet_mesures, 2),
                 'Prix_Consommation': round(rdb.prix, 4),
+                # Part de la TVA dans le prix du PIB, F (2025 = 1 ; 1,0 exactement sans changement
+                # de TVA) : le prix de la consommation lit le déflateur hors de cette part,
+                # Déflateur / F, ce qui rend sa formule rejouable depuis les seules sorties publiques
+                # (engine/rdb.py ; réfutation du 23/11/2026, constat E4).
+                'Part_TVA_Prix_PIB': round(rdb.part_tva_prix_pib, 6),
             })
 
         # Validation finale
