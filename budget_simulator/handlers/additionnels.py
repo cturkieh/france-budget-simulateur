@@ -171,6 +171,10 @@ class AdditionnelsMixin(_MixinBase):
         # au traitement des transferts (lot 5b) et à l'effet prix (lot 5d).
         # Anti-double compte : un point d'indice relevé de p % couvre déjà p
         # points de la hausse pour les agents ; aucune économie pour une baisse.
+        # p est le point DE L'ANNÉE (``self.mesures`` = mesures de l'année, point
+        # unique du cadre) : sous un calendrier du point (décision du mainteneur
+        # du 18/11/2026, engine/cadre.py, PROFILS_NIVEAUX_ANNUELS), la part
+        # couverte suit chaque année (tests/test_calendrier_point_indice.py).
         points_point_indice = _point_indice_fp_brut(self.mesures)
         delta_fp = -postes['paie_publique'] * echelle * max(0.0, points - points_point_indice)
 

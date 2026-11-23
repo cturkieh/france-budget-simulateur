@@ -238,9 +238,10 @@ def normaliser_rampe(valeur, *, mode_cadre: bool, strict: bool,
 # Clés éligibles : celles de la rampe générique, les dix-sept paramètres en
 # Md€ de la release E (contrat § 2.1) et le mode montant des cotisations
 # salariales (lot 3), quatre taux ou niveaux qu'un programme
-# écrit avec une montée progressive (PROFILS_TAUX_ET_NIVEAUX) et les deux
+# écrit avec une montée progressive (PROFILS_TAUX_ET_NIVEAUX), les deux
 # coefficients d'indexation, pour un gel d'une seule année
-# (PROFILS_INDEXATIONS). Les autres taux et les durées basculent sans profil.
+# (PROFILS_INDEXATIONS), et le point d'indice (PROFILS_NIVEAUX_ANNUELS). Les
+# autres taux et les durées basculent sans profil.
 #
 # Taux et niveaux (revue adverse de la release E ; règle du mainteneur : on
 # suit le calendrier écrit par le programme) : cotisations salariales
@@ -270,7 +271,26 @@ PROFILS_TAUX_ET_NIVEAUX = frozenset({
 PROFILS_INDEXATIONS = frozenset({
     'retraites.indexation', 'prestations_indexation.taux_indexation',
 })
-PROFILS_ELIGIBLES = RAMPE_LEVIERS_ELIGIBLES | PROFILS_TAUX_ET_NIVEAUX | PROFILS_INDEXATIONS | frozenset({
+# Niveaux appliqués chaque année à leur valeur DE L'ANNÉE, sans effet ponctuel
+# (décision du mainteneur du 18/11/2026 : calendrier ouvert sur le point
+# d'indice). Le point d'indice est une hausse en %, appliquée à la masse
+# salariale de l'année (handlers/efficience.py). L'anti-double compte du SMIC
+# (handlers/additionnels.py, ``max(0, s − p)``) lit le point dans les mesures
+# de l'année (point unique, ``mesures_de_l_annee``) : sous un calendrier, la
+# part de la hausse du SMIC couverte par le point suit chaque année. Formes
+# admises : « plein », « rampe » (interpolation linéaire entre le droit en
+# vigueur de l'année et la cible, cible exacte en 2032) et « valeurs » (le
+# niveau de chaque année, dans le domaine du curseur) ; « une seule année » est
+# refusée, comme pour tout niveau. ``smic.montant_brut`` reste sans calendrier :
+# son montant se lit contre la référence portée à l'année d'origine du levier
+# (``_smic_de_reference``) et ses effets ponctuels sont calendaires
+# (``_one_time_level``, l'année d'origine) ; une montée interpolée depuis le
+# droit en vigueur se lirait comme une hausse plus faible, voire une baisse, la
+# première année, et ses effets ponctuels ne seraient comptés que sur ce
+# premier pas.
+PROFILS_NIVEAUX_ANNUELS = frozenset({'fonction_publique.point_indice'})
+PROFILS_ELIGIBLES = (RAMPE_LEVIERS_ELIGIBLES | PROFILS_TAUX_ET_NIVEAUX | PROFILS_INDEXATIONS
+                     | PROFILS_NIVEAUX_ANNUELS) | frozenset({
     'depenses_publiques.credits_etat', 'depenses_publiques.ondam',
     'depenses_publiques.transferts_capital',
     'prestations_menages.solidarite', 'prestations_menages.pensions',
@@ -288,7 +308,8 @@ PROFILS_ELIGIBLES = RAMPE_LEVIERS_ELIGIBLES | PROFILS_TAUX_ET_NIVEAUX | PROFILS_
 # programme. Les mesures de chaque année passent par le même chemin qu'une
 # rampe (``_mesures_profilees``) : aucune équation ne change (égalité au bit
 # avec une rampe aux mêmes valeurs, tests/test_release_p_calendrier_valeurs.py).
-# Réservée aux montants en Md€ : les taux et niveaux, les coefficients
+# Réservée aux montants en Md€ et au point d'indice (PROFILS_NIVEAUX_ANNUELS,
+# un niveau de l'année) : les autres taux et niveaux, les coefficients
 # d'indexation et la recette d'une seule année ont leurs formes (FORMES_ADMISES).
 FORMES_PROFIL = ('plein', 'rampe', 'annee', 'valeurs')
 _PROFIL_CLES = frozenset({'forme', 'annee', 'annees', 'valeurs'})
@@ -299,7 +320,8 @@ CLE_RECETTE_EXCEPTIONNELLE = 'recette_exceptionnelle.montant'
 # Formes admises par clé, quand elles diffèrent de FORMES_PROFIL.
 FORMES_ADMISES = {CLE_RECETTE_EXCEPTIONNELLE: ('annee',),
                   **{cle: ('plein', 'rampe') for cle in PROFILS_TAUX_ET_NIVEAUX},
-                  **{cle: ('plein', 'annee') for cle in PROFILS_INDEXATIONS}}
+                  **{cle: ('plein', 'annee') for cle in PROFILS_INDEXATIONS},
+                  **{cle: ('plein', 'rampe', 'valeurs') for cle in PROFILS_NIVEAUX_ANNUELS}}
 # Leviers qu'une demande non neutre fait refuser en mode historique (source
 # unique pour les outils qui essaient chaque levier : mini-scénarios
 # standalone, balayages ; ils les simulent en mode cadre).
@@ -407,8 +429,8 @@ def _lire_profil(cle, brut, debut: int):
     du défaut d'une entrée invalide."""
     if not isinstance(cle, str) or cle not in PROFILS_ELIGIBLES:
         return (f"{_apercu_nom(cle)} : paramètre non éligible ou inconnu (éligibles : montants en "
-                f"Md€, quatre taux ou niveaux et deux coefficients d'indexation, engine/cadre.py, "
-                f"PROFILS_ELIGIBLES)")
+                f"Md€, quatre taux ou niveaux, deux coefficients d'indexation et le point d'indice, "
+                f"engine/cadre.py, PROFILS_ELIGIBLES)")
     if not isinstance(brut, dict):
         return f"{cle} : objet {{forme, annee?}} attendu, reçu {_apercu(brut)}"
     inconnues = sorted(_apercu_nom(c) for c in set(brut) - _PROFIL_CLES)

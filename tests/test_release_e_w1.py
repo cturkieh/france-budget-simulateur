@@ -576,15 +576,20 @@ def test_profils_eligibles_et_fin_de_mandat():
     (``PROFILS_TAUX_ET_NIVEAUX``, forme « annee » exclue) ∪ les 2 coefficients
     d'indexation (``PROFILS_INDEXATIONS``, gel d'une année, décision du
     mainteneur du 12/11/2026 ; forme « rampe » exclue) ∪ le mode montant des
-    cotisations salariales (lot 3, un montant en Md€) ; ``ANNEE_FIN_MANDAT``
+    cotisations salariales (lot 3, un montant en Md€) ∪ le point d'indice
+    (``PROFILS_NIVEAUX_ANNUELS``, décision du mainteneur du 18/11/2026 ; ajouté
+    à ce test le 23/11/2026, motif : clé ouverte par cette décision, et elle
+    seule) ; ``ANNEE_FIN_MANDAT``
     lu de ``constants`` (jamais un second littéral), égal à ``ANNEE_DEBUT_MAX`` ;
     une seule implémentation (``_mesures_profilees`` remplace ``_mesures_rampees``)."""
     assert len(NOUVEAUX_ELIGIBLES) == 17
     assert len(cadre.PROFILS_TAUX_ET_NIVEAUX) == 4
     assert len(cadre.PROFILS_INDEXATIONS) == 2
+    assert cadre.PROFILS_NIVEAUX_ANNUELS == {'fonction_publique.point_indice'}
     eligibles = _nouveau(cadre, 'PROFILS_ELIGIBLES')
     assert eligibles == (cadre.RAMPE_LEVIERS_ELIGIBLES | NOUVEAUX_ELIGIBLES | cadre.PROFILS_TAUX_ET_NIVEAUX
-                         | cadre.PROFILS_INDEXATIONS | {'cotisations_salariales.montant_md'})
+                         | cadre.PROFILS_INDEXATIONS | {'cotisations_salariales.montant_md'}
+                         | cadre.PROFILS_NIVEAUX_ANNUELS)
     assert _nouveau(cadre, 'ANNEE_FIN_MANDAT') == C.ANNEE_FIN_MANDAT == cadre.ANNEE_DEBUT_MAX
     for cle in eligibles:
         levier, param = cle.split('.')

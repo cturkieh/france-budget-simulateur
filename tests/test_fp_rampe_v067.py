@@ -310,11 +310,16 @@ def test_couts_de_la_reforme_sur_l_indice_de_l_annee():
         assert dep[annee] == pytest.approx(attendu, rel=1e-9), annee
 
 
-def test_penalite_de_degradation_du_service_indexee():
-    """Fusion > 70 sans numérisation : +0,3 Md€/an dès 2028, au même indice."""
+def test_aucune_penalite_de_degradation_du_service():
+    """Fusion > 70 sans numérisation : les seules économies des postes non remplacés, au même indice.
+
+    Re-déclaré le 23/11/2026 (arbitrage du mainteneur du 18/11/2026) : la pénalité de « dégradation du
+    service » (+0,3 Md€ par an en euros 2025, dès 2028), convention sans source qui faisait une marche aux
+    seuils de 70 % et 30 %, est retirée. Ce test l'exigeait jusqu'ici ; il exige désormais son absence
+    (continuité aux seuils : tests/test_reforme_etat_sans_penalite.py)."""
     params = {'fusion_agences': 80, 'digitalisation': 0}
     sim, dep = _depenses_fp({'fonction_publique_reforme': params}, 'fonction_publique_reforme')
     for annee in (2030, 2035):
         postes = sim._reforme_fp_reduction_cumulee(annee)
-        attendu = (0.3 - postes * COUT_MOYEN_AGENT_FP_EUR / 1e9) * sim.indice[annee]
+        attendu = -postes * COUT_MOYEN_AGENT_FP_EUR / 1e9 * sim.indice[annee]
         assert dep[annee] == pytest.approx(attendu, rel=1e-9), annee
