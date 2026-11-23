@@ -142,7 +142,7 @@ def test_propriete_i_handlers_gel_2026_part_indexee_comprise():
     au taux de la revalorisation 2026 propre à chaque levier (pensions : le taux légal
     effectif ; prestations : l'inflation 2025 réalisée)."""
     from budget_simulator.constants import (
-        INFLATION_BASE, REVALORISATION_PENSIONS_2026 as r26, RETRAITES_PART_MASSE_INDEXEE)
+        INFLATION_BASE, REVALORISATION_PENSIONS_2026 as r26)
     sim = BudgetSimulatorV45(mesures={})
     d_pen, _, _ = sim._apply_retraites({}, {'indexation': 0.0}, POLICY_START_YEAR, 3000.0, 0.02, 0.075)
     # Re-déclaré le 23/11/2026 (nouveau découpage des lignes) : l'assiette du levier, lue par son accesseur

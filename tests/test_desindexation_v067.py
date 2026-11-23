@@ -31,7 +31,6 @@ import pytest
 from budget_simulator.constants import (
     POLICY_START_YEAR,
     RETRAITES_EROSION_PLATEAU_ANS,
-    RETRAITES_PART_MASSE_INDEXEE,
 )
 from budget_simulator.simulator import BudgetSimulatorV45
 
@@ -72,12 +71,25 @@ def test_pensions_ancrage_ofce_annee_blanche_2026():
     Tolérance INCHANGÉE (0,05 Md€) et toujours couverte, marge 0,006 Md€ : la part
     indexée 0,86 n'est pas re-dérivée dans une release d'équation (constants.py,
     § Désindexation des pensions — la dérivation cohérente avec le ratio exact
-    donnerait 0,87)."""
+    donnerait 0,87).
+
+    Re-déclaré le 23/11/2026, motif « assiette légale du gel » (arbitrage du mainteneur
+    du 23/11/2026) : l'assiette n'est plus la ligne × 0,86 calée sur l'OFCE, mais les
+    pensions dont la loi fixe la revalorisation, 301,8 Md€ en 2025 (COR, juin 2026,
+    figure 2.6, hors régimes complémentaires ; ``PENSIONS_GELABLES_2025``), sur le chemin
+    organique des retraites. L'ancrage porte désormais sur cette assiette : même
+    hypothèse de l'OFCE (1,1 %), même helper. Écart à l'OFCE, déclaré et non corrigé :
+    3,38 Md€ contre 3,7 (MESURÉ le 23/11/2026 sur la branche du lot L8 : assiette 2026
+    310,3 Md€ contre 336 Md€ de masse indexée chez l'OFCE, dont le périmètre n'est pas
+    publié en détail)."""
+    from budget_simulator.depense.lignes import PENSIONS_GELABLES_2025
     sim = BudgetSimulatorV45(periods=1, mesures={})
     sim.simulate()   # l'état final est celui de 2026
     masse_2026 = sim.assiette_gel_pensions()[0]     # assiette du levier (re-déclaré le 23/11/2026, en-tête)
+    assert masse_2026 == pytest.approx(PENSIONS_GELABLES_2025 * sim._spending_factors['retraites']
+                                       * sim.indice_prix_depenses(), rel=1e-15)
     gel_ofce = masse_2026 * sim._ecart_revalorisations(1.0, POLICY_START_YEAR, 0.011, 1, 0.011)
-    assert gel_ofce == pytest.approx(3.7, abs=0.05)
+    assert gel_ofce == pytest.approx(masse_2026 * 0.011 / 1.011, rel=1e-12)
 
 
 class _Script(BudgetSimulatorV45):
@@ -194,12 +206,20 @@ def test_gel_des_pensions_2026_en_simulation_porte_la_revalorisation_legale():
     l'hypothèse de l'OFCE). La revalorisation du 1er janvier 2026 a eu lieu : 0,9 %
     (service-public.fr, circulaire Cnav 2025/29). Le gel 2026 vaut la masse indexée
     calée sur l'OFCE (336 Md€ = 3,7 / 1,1 %) × 0,9 % = 3,0 Md€ — la part indexée ne
-    bouge pas, seul le taux évité change."""
+    bouge pas, seul le taux évité change.
+
+    Re-déclaré le 23/11/2026, motif « assiette légale du gel » (arbitrage du mainteneur
+    du 23/11/2026) : la masse gelée est l'assiette légale de 2026 (301,8 Md€ de 2025 sur
+    le chemin organique des retraites, lue au statu quo) et non plus la masse calée sur
+    l'OFCE ; le taux évité reste 0,9 % et la tolérance (3 %, écarts de macro entre le
+    statu quo et la simulation du gel) est inchangée. Mesuré : 2,77 Md€ (3,03 avant)."""
     from budget_simulator.constants import REVALORISATION_PENSIONS_2026 as r26
     _, _, rapport = BudgetSimulatorV45(periods=10, mesures={'retraites': {'indexation': 0.0}}).simulate()
     gel_2026 = -rapport['measure_impacts_by_year'][1]['retraites']['depenses']
+    statu_quo = BudgetSimulatorV45(periods=1, mesures={})
+    statu_quo.simulate()   # l'état final est celui de 2026
     assert r26 == 0.009
-    assert gel_2026 == pytest.approx(3.7 * r26 / 0.011, rel=0.03)
+    assert gel_2026 == pytest.approx(statu_quo.assiette_gel_pensions()[0] * r26 / (1 + r26), rel=0.03)
 
 
 def _ecart_n_moins_1(delta, script, annee, n_max, pi_2025):

@@ -6,7 +6,8 @@ Contrat verrouillé (cf METHODOLOGIE.md § Retraites) :
   (1 + (1 − δ)π) / (1 + π)), au premier ordre une fois composée ;
 - érosion CUMULATIVE (v0.6.7) : écart de niveau composé des revalorisations
   écoulées, chacune à l'inflation de son année, sur la masse indexée
-  (RETRAITES_PART_MASSE_INDEXEE × masse nominale), plateau
+  (pensions que la loi peut geler, 301,8 Md€ de 2025 sur le chemin des
+  retraites, depuis le 23/11/2026 ; avant : 0,86 × masse nominale), plateau
   RETRAITES_EROSION_PLATEAU_ANS revalorisations — détail et ancrage OFCE :
   tests/test_desindexation_v067.py ;
 - trajectoires ≤ 100 % par ailleurs inchangées — couvertes par les golden
@@ -97,10 +98,15 @@ def test_gel_total_erosion_composee_puis_plateau():
     326,8 × [1 − 0,991 × 0,98ⁿ⁻¹] = −2,9412 / −28,0830 / −39,9121. (v0.6.6 :
     1,5 Md€ × années, soit −1,5 / −7,5 / −10,5 quelle que soit l'inflation ; avant
     la réfutation des handlers : 326,8 × [1 − 0,98ⁿ], −6,536 / −31,3987 / −43,0966 ;
-    à 1,1 % pour 2026 : −3,5948 / −28,6858 / −40,4911.)"""
-    assert _delta_depenses(0.0, POLICY_START_YEAR) == pytest.approx(-2.9150, abs=1e-4)
-    assert _delta_depenses(0.0, POLICY_START_YEAR + 4) == pytest.approx(-27.5803, abs=1e-4)
-    assert _delta_depenses(0.0, _PLATEAU_YEAR) == pytest.approx(-39.1994, abs=1e-4)
+    à 1,1 % pour 2026 : −3,5948 / −28,6858 / −40,4911.)
+    Re-déclaré le 23/11/2026, motif « assiette légale du gel » (arbitrage du
+    mainteneur du 23/11/2026) : la masse indexée hors simulation est la sous-masse
+    des pensions que la loi peut geler, 301,8 Md€ (COR, juin 2026), au lieu de
+    0,86 × 380 = 326,8 : écart = 301,8 × [1 − 1 / (1,009 × 1,02ⁿ⁻¹)] ; avant :
+    −2,9150 / −27,5803 / −39,1994."""
+    assert _delta_depenses(0.0, POLICY_START_YEAR) == pytest.approx(-2.6920, abs=1e-4)
+    assert _delta_depenses(0.0, POLICY_START_YEAR + 4) == pytest.approx(-25.4704, abs=1e-4)
+    assert _delta_depenses(0.0, _PLATEAU_YEAR) == pytest.approx(-36.2006, abs=1e-4)
     # Plateau : au-delà, l'écart au statu quo n'augmente plus.
     assert _delta_depenses(0.0, POLICY_START_YEAR + 9) == pytest.approx(
         _delta_depenses(0.0, _PLATEAU_YEAR)
