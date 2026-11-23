@@ -301,7 +301,8 @@ Champ de requête `profils`, à côté de `mesures`, en mode cadre seulement :
   jusque-là, un profil trop long était ignoré, le programme s'appliquant en plein dès le début) ;
 - `annee` : la valeur du programme l'année choisie seulement (dans [début ; 2032]), la référence
   avant et après ;
-- `valeurs` (v0.8.1, montants en Md€ seulement) : `{"forme": "valeurs", "valeurs": {"2028": 12.8,
+- `valeurs` (v0.8.1, montants en Md€ seulement ; depuis la vague de novembre 2026, aussi le point
+  d'indice, voir « Calendrier du point d'indice ») : `{"forme": "valeurs", "valeurs": {"2028": 12.8,
   "2029": 15.7, …}}`, le montant de CHAQUE année du début à une année ≤ 2032, sans lacune ni doublon,
   chacun dans le domaine du paramètre (une valeur datée ne contourne jamais la borne d'un curseur) ;
   après la dernière année écrite, la valeur du programme. Motif : un objectif écrit en part du PIB ou
@@ -326,8 +327,10 @@ Champ de requête `profils`, à côté de `mesures`, en mode cadre seulement :
 
 Référence : la valeur du droit en vigueur de l'année (celle du début, sauf valeur datée qui change
 ensuite) ; pour un levier absent du droit, son neutre ;
-pour un rendement en Md€ de mode exclusif (`rendement_*`), 0. Paramètres éligibles (38) : les
-montants en Md€, deux coefficients d'indexation (ci-dessous) et quatre taux ou niveaux qu'un programme écrit avec une montée progressive —
+pour un rendement en Md€ de mode exclusif (`rendement_*`), 0. Paramètres éligibles (40, le nombre
+d'éléments de `PROFILS_ELIGIBLES` ; ce texte écrivait 38, déjà faux avant la vague de novembre 2026,
+qui en comptait 39) : les montants en Md€, deux coefficients d'indexation (ci-dessous), le point
+d'indice (ci-dessous) et quatre taux ou niveaux qu'un programme écrit avec une montée progressive —
 baisse des cotisations salariales (points), taux des cotisations patronales, revalorisation des
 salaires des enseignants (%), budget chômage en montant (`engine/cadre.py`, `PROFILS_ELIGIBLES`,
 `PROFILS_TAUX_ET_NIVEAUX`) ; pour ces quatre, « plein » et « rampe » seulement (une réforme de
@@ -336,8 +339,22 @@ linéaire entre le droit en vigueur et la cible, cible exacte en 2032, effets po
 incréments (ouvert après revue adverse). Les autres taux et les durées basculent sans calendrier. La recette exceptionnelle n'admet que la forme « une seule année », à l'année de début
 par défaut, et elle est refusée en mode historique. Forme mal écrite : 422 dans les deux modes ; clé
 non éligible, année hors du mandat, mode historique : 422 en strict, entrée ignorée et
-`report.valid = false` en tolérant ; au plus 38 entrées. Un calendrier posé sur un montant égal à sa
-référence est sans effet : un avis le dit.
+`report.valid = false` en tolérant ; au plus 40 entrées (une par paramètre éligible). Un calendrier
+posé sur un montant égal à sa référence est sans effet : un avis le dit.
+
+**Calendrier du point d'indice** (arbitrage du mainteneur du 18/11/2026, vague du moteur de novembre
+2026, non publiée). La hausse du point d'indice de la fonction publique (`fonction_publique.point_indice`,
+`PROFILS_NIVEAUX_ANNUELS`) admet « plein », « rampe » et « valeurs » : un programme peut écrire une
+hausse qui monte par étapes. Chaque année, le moteur applique la hausse de cette année-là à la masse
+salariale de l'année, sans effet ponctuel à part. « Une seule année » est refusée, comme pour tout
+niveau. Le moteur accepte une valeur datée jusqu'à +10 % (domaine du paramètre) ; le curseur du
+registre s'arrête à +5 % : cette borne-là est celle de l'écran. Le SMIC suit : la part de sa hausse
+que le point couvre déjà pour les agents (règle « seul l'écart entre la hausse du SMIC et celle du
+point compte ») se lit sur le point de l'année. **Limite** : le SMIC (`smic.montant_brut`) reste sans
+calendrier ; un programme qui monte son SMIC par étapes s'encode à sa valeur finale, appliquée dès le
+début. Ouvrir ce calendrier demande d'abord de trancher comment se lit une montée (contre quelle
+référence, et en euros de quelle année) : sans cela, une montée se lirait la première année comme une
+hausse plus faible, voire une baisse.
 
 **Gel d'une année des pensions et des prestations** (décision du mainteneur du 12/11/2026). Les deux
 coefficients d'indexation, `retraites.indexation` et `prestations_indexation.taux_indexation`
@@ -1272,6 +1289,11 @@ lieu de −5,15 %). Propriétés verrouillées par `tests/test_fp_rampe_v067.py`
 delta_fp = max(0, hausse_smic - hausse_point_indice)
 ```
 Cela evite de compter deux fois la meme hausse si le point d'indice est deja revalorise au-dessus du SMIC.
+
+Le point lu est celui de l'année simulée (vague du moteur de novembre 2026, non publiée) : sous un
+calendrier du point d'indice (§ « Calendrier du point d'indice » du cadre temporel), la part de la
+hausse du SMIC déjà couverte suit chaque année la hausse du point de cette année-là. Sans calendrier,
+rien ne change. La règle `max(0, s − p)` elle-même est gardée (arbitrage du mainteneur du 18/11/2026).
 
 ### Impacts Macroeconomiques
 
