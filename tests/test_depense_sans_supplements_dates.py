@@ -31,6 +31,10 @@ def rythme_de_l_annee(sim, ligne, year):
 
 def _un_pas(year):
     sim = BudgetSimulatorV45(periods=1)
+    # Pas ISOLÉ depuis l'état de départ : sans trajectoire votée (re-déclaré le 23/11/2026, lot L7 : la table
+    # livrée porte la loi militaire, dont une année après 2030 exige le passage par 2030 ; le facteur organique
+    # mesuré ici n'en dépend pas).
+    sim._trajectoires_votees = ()
     sim._reset_state()
     sim.calculate_expenditures(3000.0, 0.015, 0.015, sim.base_params['chomage_base'], year, 0.0)
     return sim

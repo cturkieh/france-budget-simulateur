@@ -1,0 +1,120 @@
+"""Loi militaire et contribution à l'Union européenne DANS la dépense de base ; curseur défense en écart à la loi.
+
+Décisions du mainteneur des 22 et 23/11/2026 (plan de la vague du moteur, § 2.2 et § 2.3) :
+- la ligne ``defense_equipement`` suit la loi n° 2026-791 du 16 août 2026 actualisant la programmation militaire,
+  art. 3 (crédits de paiement de la mission « Défense », trajectoire actualisée, Md€ courants : 50,5 en 2025, puis
+  57,1 / 63,3 / 69,5 / 72,6 / 75,7 de 2026 à 2030) : composante votée S_t = LPM_t / I_t − LPM_2025 jusqu'en 2030,
+  puis volume stable ; rythme organique de la ligne 0 ;
+- la contribution à l'UE (sous-masse de « autres ») vaut 28,44 Md€ en 2026 (loi n° 2026-103 du 19 février 2026 de
+  finances pour 2026, art. 143 : 28 439 880 549 €), 30,9 en 2027 (annexe « Relations financières avec l'Union
+  européenne » du projet de loi de finances pour 2027), puis suit l'indice de prix des dépenses ;
+- le curseur ``defense.budget`` se lit en écart à la loi votée : 58 (droit en vigueur 2026 réajusté,
+  data/atterrissage_observe.json) = suivre la loi ; chaque Md€ au-dessus s'ajoute à la loi, chaque année.
+
+``I_t`` : indice de prix des dépenses de l'année (``indice_prix_depenses`` après ``calculate_expenditures``).
+Le « budget voté » est le droit en vigueur réajusté : programme vide en mode cadre (il en hérite), droit réajusté de
+2026 posé tel quel en mode historique.
+"""
+import pytest
+
+from budget_simulator.constants import CONTRIBUTION_UE_2025_MD
+from budget_simulator.depense import trajectoires as T
+from budget_simulator.depense.lignes import BASES_LIGNES_2025, SOUS_MASSES_2025
+from budget_simulator.depense.rythmes import RYTHMES_HORS_PRIX
+from budget_simulator.engine import cadre
+from budget_simulator.simulator import BudgetSimulatorV45
+
+# Loi n° 2026-791, art. 3 (tableau de l'article 4 de la loi n° 2023-703, trajectoire actualisée).
+LPM = {2025: 50.5, 2026: 57.1, 2027: 63.3, 2028: 69.5, 2029: 72.6, 2030: 75.7}
+UE_VOTEE = {2026: 28.44, 2027: 30.9}
+PIVOT_LOI = 58          # valeur du curseur qui suit la loi (droit en vigueur 2026 réajusté)
+
+
+def _budget_vote_historique():
+    droit = cadre.charger_droit_en_vigueur()
+    return cadre.droit_de_l_annee(droit.mesures, cadre.charger_atterrissage(), 2026, droit.valeurs_datees)
+
+
+CAS = {
+    'budget vote, cadre 2028': (lambda: {}, 2028),
+    'budget vote, historique': (_budget_vote_historique, None),
+    'statu quo sans mesure, historique': (lambda: {}, None),
+}
+
+
+class _Releve(BudgetSimulatorV45):
+    """Relève, après chaque appel DÉFINITIF de ``calculate_expenditures`` (hors passe « hors effet propre »), l'état
+    des lignes, et chaque évaluation du levier défense du chemin principal (hors décomposition isolée des
+    réajustements de l'atterrissage)."""
+
+    def _niveaux_hors_effet_propre(self, *args):
+        self.__dict__['_hors'] = True
+        try:
+            return super()._niveaux_hors_effet_propre(*args)
+        finally:
+            self.__dict__['_hors'] = False
+
+    def _solde_isole(self, *args, **kwargs):
+        self.__dict__['_isole'] = True
+        try:
+            return super()._solde_isole(*args, **kwargs)
+        finally:
+            self.__dict__['_isole'] = False
+
+    def calculate_expenditures(self, gdp, inflation, inflation_prev, unemployment, year, output_gap):
+        out = super().calculate_expenditures(gdp, inflation, inflation_prev, unemployment, year, output_gap)
+        if not self.__dict__.get('_hors'):
+            self.__dict__.setdefault('_lignes', []).append({
+                'annee': self.annee_base + year, 'I': self.indice_prix_depenses(), 'pib': gdp,
+                'niveau': self.depenses_primaires_precedentes, 'f': dict(self._spending_factors),
+                'S': dict(self._composantes_votees),
+                'masse_defense': self.masse_categorie_nominale('defense_equipement')})
+        return out
+
+    def _evaluer_formule(self, measure, parameters, year, gdp, inflation, unemployment):
+        out = super()._evaluer_formule(measure, parameters, year, gdp, inflation, unemployment)
+        if measure.get('id') == 'defense' and not self.__dict__.get('_isole'):
+            self.__dict__.setdefault('_defense', {}).setdefault(year, []).append(out[0])
+        return out
+
+
+def _simuler(mesures, annee_debut):
+    sim = _Releve(periods=10, mesures=mesures, annee_debut=annee_debut)
+    sim.simulate()
+    lignes = sim.__dict__['_lignes']
+    assert [r['annee'] for r in lignes] == list(range(2026, 2036))
+    return sim, lignes
+
+
+@pytest.fixture(scope='module', params=list(CAS))
+def deroule(request):
+    fabrique, annee_debut = CAS[request.param]
+    return (request.param,) + _simuler(fabrique(), annee_debut)
+
+
+def test_rythme_organique_de_la_defense_nul():
+    assert [r[1] for r in RYTHMES_HORS_PRIX['defense_equipement']] == [0.0]
+
+
+def test_la_defense_de_base_suit_la_loi(deroule):
+    """Masse de la ligne = base × I + LPM_t − LPM_2025 × I jusqu'en 2030 (défense 2030 du budget voté :
+    base × I + 75,7 − 50,5 × I), puis volume stable ; facteur organique 1 chaque année (rythme 0)."""
+    nom, _sim, lignes = deroule
+    base = BASES_LIGNES_2025['defense_equipement']
+    s2030 = None
+    for r in lignes:
+        a, I = r['annee'], r['I']
+        assert r['f']['defense_equipement'] == 1.0, (nom, a)
+        if a <= 2030:
+            attendu = base * I + LPM[a] - LPM[2025] * I
+            if a == 2030:
+                s2030 = r['S']['defense_equipement']
+        else:
+            assert r['S']['defense_equipement'] == s2030, (nom, a)
+            attendu = (base + s2030) * I
+        assert abs(r['masse_defense'] - attendu) <= 1e-9, (nom, a, r['masse_defense'], attendu)
+
+
+def test_le_plafond_de_60_pourcent_du_pib_ne_mord_pas(deroule):
+    nom, _sim, lignes = deroule
+    assert max(r['niveau'] / r['pib'] for r in lignes) < 0.60, nom
