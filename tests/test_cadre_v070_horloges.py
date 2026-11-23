@@ -111,13 +111,19 @@ def test_c_fraude_fiscale_increment_sur_l_horloge_du_programme():
 
 def test_c_sante_phasing_de_l_increment_redemarre():
     """Hôpital : droit 15, programme 30 — l'incrément suit 20/40/60/80/100 % à
-    partir de 2028, la part héritée garde son phasage de 2026."""
+    partir de 2028, la part héritée garde son niveau de la première année de
+    l'horloge 2026.
+
+    Re-déclaré le 23/11/2026 (effort de santé voté figé, décision du 22/11/2026,
+    arbitrage du mainteneur) : la part héritée ne suit plus 20/40/60/80/100 %
+    depuis 2026, elle reste à son phasage de 2026 (ph(0)) ; l'incrément, que ce
+    test garde, est inchangé."""
     struct = {0: 0.2, 1: 0.4, 2: 0.6, 3: 0.8}
     sante = dict(DROIT['sante'], effort_hopital=30)
     imp = impacts_par_annee(simuler(programme_sur_droit(sante=sante), annee_debut=DEBUT)[2])
     for an in range(DEBUT, 2036):
         ph = lambda e: struct.get(e, 1.0) if e >= 0 else 0.0
-        attendu = -13.0 * 0.15 * ph(an - 2026) + (-13.0 * 0.30 * ph(an - DEBUT) - (-13.0 * 0.15 * ph(an - DEBUT)))
+        attendu = -13.0 * 0.15 * ph(0) + (-13.0 * 0.30 * ph(an - DEBUT) - (-13.0 * 0.15 * ph(an - DEBUT)))
         assert imp[an]['sante']['hopital'] == pytest.approx(attendu, rel=1e-12), an
 
 
