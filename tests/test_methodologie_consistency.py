@@ -138,6 +138,9 @@ def _critical_constants() -> tuple[CriticalConstant, ...]:
             # Traînée de dette retirée (arbitrage du mainteneur du 23/11/2026) : le tendanciel de départ est le potentiel
             # officiel tel quel, 1,1 % (jusque-là 1,2285 %, potentiel officiel + traînée de la dette héritée).
             representations=("1,1%", "1,1 %"),
+            # Motif contextuel : « 1,1 % » nu figure une vingtaine de fois dans les docs pour d'autres raisons (faux-vert
+            # constaté par la réfutation du 23/11/2026). Garde négative sur l'ancienne valeur : test ci-dessous.
+            doc_patterns=("tendanciel de 1,1 %", "tendanciel de 1,1%", "tendanciel 1,1 %", "tendanciel 1,1%"),
             must_appear_in=_ALL_DOCS,
         ),
         CriticalConstant(
@@ -533,6 +536,14 @@ def test_critical_constants_appear_in_docs_ui():
             "que `python3 scripts/sync_public_docs.py` a été lancé après "
             "l'édition de `docs/`."
         )
+
+
+def test_l_ancien_tendanciel_n_apparait_plus_dans_les_docs():
+    """Garde négative : le tendanciel de 1,2285 % (potentiel officiel + traînée de la dette héritée) n'existe plus
+    depuis le retrait de la traînée (arbitrage du mainteneur du 23/11/2026) ; aucune doc UI ne doit encore l'écrire."""
+    trouves = {p.name: len(re.findall(r"(?<!\d)1,2285(?!\d)", p.read_text(encoding="utf-8")))
+               for p in _ALL_DOCS if p.exists()}
+    assert not {nom: n for nom, n in trouves.items() if n}, trouves
 
 
 # --- Tests de mutation (rouge automatisé) ---------------------------------
