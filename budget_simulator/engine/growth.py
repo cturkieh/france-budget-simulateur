@@ -511,7 +511,8 @@ class GrowthMixin:
         programmes les plus brutaux. La croissance n'est plus écrêtée (le
         domaine [−3,5 % ; +2,5 %] ne fait plus qu'un avis) ; l'effet est une
         convolution finie (6 ans) des impulsions, borné par
-        k_max × 1,15 × 1,3 × Σ|impulsions récentes|.
+        k_max × 1,3 × Σ|impulsions récentes| (1,3 : branche de la borne zéro
+        des taux, inerte).
         """
         if niveaux is None:
             niveaux = niveaux_du_budget(self._last_impacts, self.pib_nominal,

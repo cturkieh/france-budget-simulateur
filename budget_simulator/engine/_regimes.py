@@ -19,7 +19,7 @@ F − 1 est exact (lemme de Sterbenz) donc 1 + (F − 1) × 1,0 = F exactement.
 """
 from ..constants import REGIME_DEMI_LARGEUR_ECART
 
-__all__ = ['au_dessus', 'en_dessous', 'poids_recession', 'poids_expansion']
+__all__ = ['au_dessus', 'en_dessous']
 
 
 def au_dessus(x: float, seuil: float, demi_largeur: float = REGIME_DEMI_LARGEUR_ECART) -> float:
@@ -31,15 +31,3 @@ def au_dessus(x: float, seuil: float, demi_largeur: float = REGIME_DEMI_LARGEUR_
 def en_dessous(x: float, seuil: float, demi_largeur: float = REGIME_DEMI_LARGEUR_ECART) -> float:
     """Poids de la condition « x < seuil » (miroir de ``au_dessus``)."""
     return au_dessus(-x, -seuil, demi_largeur)
-
-
-def poids_recession(output_gap: float, unemployment_gap: float) -> float:
-    """Ex-« gap < −2 % OU écart de chômage > 2 pts » (multiplicateurs)."""
-    return max(en_dessous(output_gap, -0.02), au_dessus(unemployment_gap, 0.02))
-
-
-def poids_expansion(output_gap: float, unemployment_gap: float) -> float:
-    """Ex-« gap > 2 % ET écart de chômage < −1 pt » (multiplicateurs seuls ;
-    jusqu'à v0.9.1, même condition pour le régime « tensions » de l'inflation,
-    retiré le 23/11/2026, ``engine/inflation.py``)."""
-    return min(au_dessus(output_gap, 0.02), en_dessous(unemployment_gap, -0.01))

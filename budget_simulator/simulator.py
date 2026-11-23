@@ -43,7 +43,7 @@ from .engine.expenditures import ExpendituresMixin
 from .engine.micro_impacts import MicroImpactsMixin
 from .engine.growth import GrowthMixin
 from .engine.orchestrator import OrchestratorMixin
-from .engine._regimes import en_dessous, poids_expansion, poids_recession
+from .engine._regimes import en_dessous
 from .engine._param_domain import leviers_presents
 from .engine.cadre import reference_du_profil
 from .depense.lignes import BASES_LIGNES_2025
@@ -258,23 +258,20 @@ class FiscalMultipliers:
             }
         }
 
+        # Aucun facteur de conjoncture (limite déclarée ; arbitrage du mainteneur
+        # du 23/11/2026) : le multiplicateur ne dépend ni de l'écart de production
+        # ni de l'écart de chômage. La littérature est partagée — Auerbach &
+        # Gorodnichenko, « Measuring the Output Responses to Fiscal Policy », AEJ:
+        # Economic Policy 4(2), 2012, p. 1-27 : « large differences in the size of
+        # spending multipliers in recessions and expansions » ; Ramey & Zubairy,
+        # « Government Spending Multipliers in Good Times and in Bad », Journal of
+        # Political Economy 126(2), 2018, p. 850-901 : « no evidence that
+        # multipliers differ by the amount of slack in the economy » —, toutes deux
+        # sur la dépense publique américaine, et aucune ne donne de facteur commun
+        # à tous les instruments. Garde : tests/test_multiplicateurs_sans_conjoncture.py.
         self.adjustments = {
-            'recession': 1.15,
-            'expansion': 0.85,
             'high_debt': 0.95,
         }
-
-    def _facteur_conjoncturel(self, economic_state: Dict) -> float:
-        """Ajustement récession (×1,15) / expansion (×0,85), à transition CONTINUE
-        (v0.6.7, lot 3b ; engine/_regimes.py). Jusqu'en v0.6.6 : marches à gap
-        −2 % / écart de chômage +2 pts et à gap +2 % ET écart −1 pt — un millième
-        de point de gap valait jusqu'à 1,9 pt de dette 2035. Les deux poids ne
-        sont jamais non nuls ensemble (gap < −1 % ou écart > 1 pt contre gap > 1 %
-        et écart < 0)."""
-        gap = economic_state.get('output_gap', 0)
-        ecart = economic_state.get('unemployment_gap', 0)
-        return ((1 + (self.adjustments['recession'] - 1) * poids_recession(gap, ecart))
-                * (1 + (self.adjustments['expansion'] - 1) * poids_expansion(gap, ecart)))
 
     def get_multiplier(self, effort_type: str, composition: Dict,
                        economic_state: Dict, year: int, measure_id: str = None) -> float:
@@ -303,9 +300,6 @@ class FiscalMultipliers:
             # Multiplicateur modéré -0.40 (entre -0.70 et -0.50)
             mult_base = -0.40
             multiplier = mult_base
-
-            # Ajustements contextuels conservés
-            multiplier *= self._facteur_conjoncturel(economic_state)
 
             if economic_state.get('debt_ratio', 0) > 1.10:
                 multiplier *= self.adjustments['high_debt']
@@ -367,15 +361,12 @@ class FiscalMultipliers:
 
         multiplier = mult_base
 
-        # Ajustement conjoncturel (transition continue, v0.6.7)
-        multiplier *= self._facteur_conjoncturel(economic_state)
-
         # Effet Ricardo-Barro
         if economic_state.get('debt_ratio', 0) > 1.10:
             multiplier *= self.adjustments['high_debt']
 
-        # Effet ZLB — la condition de gap suit la même transition continue que la
-        # récession (v0.6.7). Inerte dans le moteur : le taux lu ici est
+        # Effet ZLB — la condition de gap est une transition continue autour de
+        # −2 % (engine/_regimes.py). Inerte dans le moteur : le taux lu ici est
         # `taux_interet_base` (2,00 %, constant), jamais < 2 %.
         if economic_state.get('interest_rate', 0.023) < 0.02:
             multiplier *= 1 + (1.3 - 1) * en_dessous(economic_state.get('output_gap', 0), -0.02)

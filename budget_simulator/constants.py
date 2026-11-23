@@ -369,10 +369,11 @@ OUTPUT_GAP_INITIAL = 0.002  # +0,2 % — écart de production 2025, avis HCFP-20
 OUTPUT_GAP_RAPPEL = 0.2
 
 # === RÉGIMES CONJONCTURELS — transition CONTINUE (v0.6.7, lot 3b) ===
-# Chaque dépendance du moteur à la conjoncture (multiplicateurs récession /
-# expansion / ZLB, hystérèses du chômage et du potentiel ; jusqu'à v0.9.1 aussi
-# les dépenses en volume et l'inflation déflation / tensions, retirées par la
-# vague du 23/11/2026) passe par un POIDS de régime w ∈ [0 ; 1] : rampe
+# Chaque dépendance du moteur à la conjoncture (multiplicateur à la borne zéro
+# des taux, hystérèses du chômage et du potentiel ; les facteurs récession /
+# expansion des multiplicateurs, des dépenses en volume et de l'inflation sont
+# retirés, arbitrages du mainteneur des 18, 22 et 23/11/2026) passe par un POIDS
+# de régime w ∈ [0 ; 1] : rampe
 # linéaire centrée sur le seuil historique (w = 0,5 au seuil), nulle à seuil − h,
 # pleine à seuil + h (engine/_regimes.py). Jusqu'en v0.6.6 c'étaient des MARCHES :
 # une variation infinitésimale d'un paramètre déplaçait la dette 2035 de 0,2 à

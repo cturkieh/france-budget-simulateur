@@ -180,10 +180,10 @@ vrai là où le retrait s'applique, après celui de la règle monétaire (mesure
 du 23/11/2026 sur le socle de la vague, rangs de la dette la plus basse à
 la plus haute) : en 2032, l'Institut Montaigne passe de la 5e à la 2e place
 (PS, Horizons et LFI reculent d'un rang) ; en 2035, LR et Horizons
-échangent les 3e et 4e places, le budget voté et LFI les 6e et 7e. Ce
-qui RESTE : ``poids_expansion`` et ``poids_recession`` dans les
-multiplicateurs (``simulator.FiscalMultipliers``), réglages techniques
-instruits à part. Gardes : ``tests/test_phillips_v061.py`` (linéarité de
+échangent les 3e et 4e places, le budget voté et LFI les 6e et 7e. Les
+multiplicateurs (``simulator.FiscalMultipliers``) n'ont plus de facteur de
+conjoncture non plus (arbitrage du mainteneur du 23/11/2026). Gardes :
+``tests/test_phillips_v061.py`` (linéarité de
 la fonction complète sur une grille qui traverse les anciens seuils ;
 écart de chômage sans effet au bit ; aucun poids de régime lu ici).
 
