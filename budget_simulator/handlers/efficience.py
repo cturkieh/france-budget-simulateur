@@ -525,7 +525,7 @@ class EfficienceMixin(_MixinBase):
         Sources: DGAFP 2024, INSEE 2024."""
 
         variation_effectifs = params.get('effectifs', 0)  # domaine : PARAM_DOMAINS (constants.py)
-        hausse_point_indice = params.get('point_indice', 0)  # -2% à +5%
+        hausse_point_indice = params.get('point_indice', 0)  # domaine : PARAM_DOMAINS, [-2 % ; +10 %]
 
         if variation_effectifs == 0 and hausse_point_indice == 0:
             return 0, 0, {}

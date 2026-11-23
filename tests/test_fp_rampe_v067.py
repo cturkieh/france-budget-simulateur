@@ -237,7 +237,8 @@ def test_reforme_et_curseur_valorisent_un_poste_au_meme_cout():
 # restaient en euros 2025 — la masse salariale du point d'indice (330 Md€), la
 # part FP de la hausse du SMIC (50 Md€, remplacée au lot SMIC par la paie publique
 # du Trésor, au PIB nominal de l'année) et les coûts de la réforme de l'État
-# (0,15 Md€ par point d'intensité, pénalité 0,3 Md€). Les économies d'une
+# (0,15 Md€ par point d'intensité ; la pénalité de 0,3 Md€ qui s'y ajoutait est
+# retirée depuis l'arbitrage du mainteneur du 18/11/2026). Les économies d'une
 # réduction d'effectifs étaient indexées, pas le coût d'une hausse de
 # rémunération : asymétrie résiduelle. Même indice pour tous.
 # ---------------------------------------------------------------------------

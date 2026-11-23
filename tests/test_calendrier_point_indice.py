@@ -19,6 +19,7 @@ import pytest
 
 import budget_simulator.constants as C
 import budget_simulator.engine.cadre as cadre
+from budget_simulator.simulator import BudgetSimulatorV45
 
 from cadre_harness import egalite_bit_a_bit, impacts_par_annee, simuler
 
@@ -109,3 +110,36 @@ def test_anti_double_compte_suit_le_point_de_chaque_annee(profil, points_par_ann
         assert _point_de_l_annee(sim, annee) == pytest.approx(point, rel=1e-12), annee
         attendu, _ = _paie_publique_attendue(sim, annee, point)
         assert impacts[annee]['smic']['fp'] == pytest.approx(attendu, rel=1e-9, abs=1e-12), annee
+
+
+class _ReleveDuPoint(BudgetSimulatorV45):
+    """Relève la SORTIE du handler ``fonction_publique`` à chacun de ses appels dans le monde du programme de la
+    composition : (année, dépense rendue, indice de prix des dépenses de l'appel)."""
+
+    def _apply_fonction_publique(self, measure, params, year, *args):
+        sortie = super()._apply_fonction_publique(measure, params, year, *args)
+        if self._monde_actif == 'programme':
+            self.__dict__.setdefault('releves', []).append((year, sortie[0], self.indice_prix_depenses()))
+        return sortie
+
+
+@pytest.mark.parametrize('profil, points_par_annee', [
+    ({'forme': 'rampe'}, {**{a: 6.0 * (a - DEBUT + 1) / 5 for a in range(DEBUT, 2032)},
+                          **{a: 6.0 for a in range(2032, 2036)}}),
+    ({'forme': 'valeurs', 'valeurs': {'2028': 1.0, '2029': 4.0, '2030': 2.5}},
+     {2028: 1.0, 2029: 4.0, 2030: 2.5, **{a: 6.0 for a in range(2031, 2036)}}),
+], ids=['rampe', 'valeurs'])
+def test_le_handler_applique_le_point_de_l_annee(profil, points_par_annee):
+    """Dépense de masse salariale rendue par le handler du point d'indice, année par année : point DE L'ANNÉE × 330
+    Md€ (masse de 2025 du handler) × indice de prix des dépenses de l'année. Effectifs du programme nuls : la dépense
+    du monde du programme est celle du seul point. Calendriers choisis pour que le point de l'année diffère, de 2028 à
+    2030 au moins, du point final ET du point de l'année précédente (deux mutations qui doivent rougir)."""
+    programme = {'fonction_publique': {'effectifs': 0, 'point_indice': 6.0}}
+    _, _, _, sim = simuler(programme, strict=True, classe=_ReleveDuPoint, annee_debut=DEBUT,
+                           profils={CLE: profil})
+    vus = set()
+    for annee, depense, indice in sim.releves:
+        point = points_par_annee[annee]
+        assert depense == pytest.approx(point / 100 * 330 * indice, rel=1e-12), (annee, point)
+        vus.add(annee)
+    assert vus == set(points_par_annee)
