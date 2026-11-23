@@ -254,13 +254,22 @@ def _primaire(sortie, annee):
 def _simuler_avec_totaux(programme, annee_debut, strict=False):
     """Simulation + total mesuré chaque année, |ΣΔdép| + |ΣΔrec| en % du PIB,
     lu sur les impacts que rend ``apply_measures`` (le total que compare le
-    plafond, contrat § 5.4)."""
+    plafond, contrat § 5.4).
+
+    Pour la simulation demandée seulement (re-déclaré le 24/11/2026) : depuis le
+    23/11/2026, un programme qui déplace le stock de recherche lance en cours de
+    route la simulation du programme vide qui donne le PIB de référence du canal
+    (f989b3e ; à la première année où le stock bouge depuis le délai de 6,5 ans,
+    2223570), autre instance de la même classe, dont les totaux écraseraient ceux du
+    programme année par année. Elle se reconnaît à ``_est_reference``."""
     totaux = {}
     vrai = BudgetSimulatorV45.apply_measures
 
     def espion(self, year, spending, revenues, gdp, inflation, unemployment):
         dep_apres, rec_apres, impacts = vrai(self, year, spending, revenues, gdp, inflation,
                                              unemployment)
+        if self._est_reference:
+            return dep_apres, rec_apres, impacts
         dep = sum(v.get('depenses', 0.0) for v in impacts.values() if isinstance(v, dict))
         rec = sum(v.get('recettes', 0.0) for v in impacts.values() if isinstance(v, dict))
         totaux[year] = (abs(dep) + abs(rec)) / gdp * 100
