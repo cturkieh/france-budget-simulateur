@@ -64,7 +64,7 @@ Ce document detaille les **hypotheses economiques** et les **mecanismes de calcu
 | Dette 2035 | 154,19 % | **153,42 %** |
 | Deficit 2035 | -8,71 % | **-8,47 %** |
 
-  **Re-mesures de la vague du moteur de novembre 2026** (`…-wt-vague-notes/L12/partie3/m02_baseline.py`).
+  **Re-mesures de la vague du moteur de novembre 2026.**
   Deux changements de sens par rapport aux chiffres d'avant (−5,30 / −5,39 ; 129,23 / 129,41 ; 151,32 /
   151,49 ; −9,06 / −9,04) : (1) le scénario de référence n'est plus au-dessus du statu quo nu, il est au
   même niveau de dette en 2030 et en dessous en 2035 ; (2) la dette 2030 passe AU-DESSUS du chiffre de la
@@ -728,11 +728,12 @@ publiques, provisoire) ; il suit le chemin de sa catégorie, le moteur ne projet
 dépense coupée deux fois.
 
 **Coupe du scénario de la note et écart à la note (limite déclarée).** Au taux de 8 %, premier budget en 2028, la
-coupe vaut 137,5 Md€ en 2029. La note chiffre 138 Md€ (graphique, p. 84) à 140 Md€ (texte, p. 83), soit 8 % de
-1 741 Md€ (139,3) : le moteur coupe un peu moins, de 0,5 à 2,5 Md€ en 2029. Son assiette 2029 vaut 1 719 Md€ au lieu de
-1 741 : ses propres projections de dépense et de PIB (3 178 Md€ en 2029 ; les 91 Md€ de défense de la note, pour 2,7 %
+coupe vaut 136,4 Md€ en 2029 (vague du moteur de novembre 2026 ;
+137,5 avant). La note chiffre 138 Md€ (graphique, p. 84) à 140 Md€ (texte, p. 83), soit 8 % de
+1 741 Md€ (139,3) : le moteur coupe un peu moins, de 1,6 à 3,6 Md€ en 2029. Son assiette 2029 vaut 1 705 Md€ au lieu de
+1 741 : ses propres projections de dépense et de PIB (3 173 Md€ en 2029 ; les 91 Md€ de défense de la note, pour 2,7 %
 du PIB, supposent un PIB de 3 370 Md€). Le périmètre n'est pas réglé pour retrouver la cible : l'écart est déclaré, pas
-corrigé. Enjeu : une coupe de 2 Md€ de plus par an, l'ordre de grandeur de l'écart, baisserait la dette 2032 du
+corrigé. Enjeu (mesure d'avant la vague) : une coupe de 2 Md€ de plus par an, l'ordre de grandeur de l'écart, baisserait la dette 2032 du
 scénario d'environ 0,01 point (mode cadre).
 
 ### Assemblage des Depenses (v4.0 — recurrence unique chainee)
@@ -2135,9 +2136,9 @@ l'emploi, par hypothèse de la source) et traite chacun selon sa nature :
   centime, se lit comme un SMIC de l'année d'application. En mode historique, l'année d'application est l'année
   de référence : la lecture est continue (1 900 € : hausse de 1,77 %). **Limite** : en mode cadre, tout montant
   compris entre la valeur du droit et la référence portée à l'année d'application est une baisse, et la lecture
-  saute à la valeur du droit. En 2028 (référence portée à 1 920,21 €) : 1 867,02 € donnent une hausse nulle,
-  1 867,03 € une baisse de 2,77 %, 1 900 € une baisse de 1,05 % ; la hausse ne devient positive qu'au-delà de
-  1 920,21 € (1 950 € : +1,55 %). Les programmes publiés sont encodés sur des points exacts de la règle (valeur du
+  saute à la valeur du droit. En 2028 (référence portée à 1 922,33 €) : 1 867,02 € donnent une hausse nulle,
+  1 867,03 € une baisse de 2,88 %, 1 900 € une baisse de 1,16 % ; la hausse ne devient positive qu'au-delà de
+  1 922,33 € (1 950 € : +1,44 %). Les programmes publiés sont encodés sur des points exacts de la règle (valeur du
   droit, ou montant de leur source).
 - **La référence** : le dernier SMIC brut mensuel paru au Journal officiel, 1 867,02 € (12,31 € de l'heure sur la
   base de 35 heures ; arrêté du 22 mai 2026, en vigueur au 1er juin 2026), année de référence 2026, soit environ
@@ -2156,9 +2157,9 @@ l'emploi, par hypothèse de la source) et traite chacun selon sa nature :
   pour une baisse, la paie publique n'est pas réduite et les quatre autres postes restent linéaires. Une baisse
   coûte donc au budget, 20 M€ de 2017 par point (prestations −110, impôt sur le revenu −70, cotisations des
   salariés −240, cotisations des employeurs nettes des allègements +400), et soutient l'activité : en 2028, à
-  ±2,60 % autour de la référence portée à l'année, PIB réel 2032 +0,018 % pour la hausse et +0,002 % pour la
-  baisse. Au minimum du curseur (1 400 €, baisse de 27,09 %), le solde direct du levier se dégrade de 4,0 Md€ sur
-  2028-2032, mais la dette 2032 baisse de 0,40 point, par l'effet direct sur le chômage (chômage 2032 plus bas
+  ±2,60 % autour de la référence portée à l'année, PIB réel 2032 +0,014 % pour la hausse et +0,002 % pour la
+  baisse. Au minimum du curseur (1 400 €, baisse de 27,17 %), le solde direct du levier se dégrade de 4,0 Md€ sur
+  2028-2032, mais la dette 2032 baisse de 0,46 point, par l'effet direct sur le chômage (chômage 2032 plus bas
   de 0,53 point) et les allocations économisées. Chiffres recalculés par `tests/test_smic_limites.py`.
 - **Recettes** : prélèvements des salariés, impôt sur le revenu et allègements forment un seul flux, au
   coefficient des impôts ; c'est exact parce que la hausse et la baisse d'impôts ont le même coefficient
@@ -2184,18 +2185,18 @@ l'emploi, par hypothèse de la source) et traite chacun selon sa nature :
      chiffre −0,0105 point de PIB par point de hausse (modèle statique, sans effet sur l'emploi) ; l'OFCE, −0,020
      (2012) à −0,024 (2024 : −0,3 point de PIB pour 12,4 %) point (modèle e-mod, dynamique, emploi compris, à un
      an). Si l'écart entre les deux sources était entièrement réel, ajouté chaque année en coût budgétaire pur,
-     sans effet sur la demande, la dette 2032 serait plus haute de 0,24 à 0,67 point (écart de l'OFCE 2012) et de
+     sans effet sur la demande, la dette 2032 serait plus haute de 0,23 à 0,67 point (écart de l'OFCE 2012) et de
      0,34 à 0,97 point (OFCE 2024).
      Aucune des deux sources n'est « la bonne » : l'une exclut l'emploi par hypothèse, l'autre est un seul modèle.
   2. *Effet direct sur le chômage au-dessus de l'effet net de l'OFCE* — sens contraire : défavorable aux
      programmes qui relèvent le SMIC. Le moteur ajoute 0,025 point de chômage par point de hausse ; l'effet net
      de l'OFCE, allègements compris, est de 0,007. Ramené à 0,007, le chômage 2032 serait plus bas de 0,06 à 0,16
-     point et la dette 2032 plus basse de 0,04 à 0,13 point (moins d'allocations).
+     point et la dette 2032 plus basse de 0,05 à 0,14 point (moins d'allocations).
   3. *Revenu des salariés du privé et coût du travail absents du PIB* — sens : plutôt favorable aux programmes qui
-     relèvent le SMIC, contraire à celui de la limite 2. Le salaire net en plus des salariés du privé (de 4,7 à
-     14,0 Md€ en 2032) ne soutient pas la demande dans le moteur, et la hausse du coût du travail n'y freine pas
+     relèvent le SMIC, contraire à celui de la limite 2. Le salaire net en plus des salariés du privé (de 4,6 à
+     13,8 Md€ en 2032) ne soutient pas la demande dans le moteur, et la hausse du coût du travail n'y freine pas
      l'activité. L'OFCE, tous canaux compris, en tire une perte nette d'environ 2 300 emplois par point de hausse à
-     un an, soit de 9 600 à 27 200 emplois pour ces programmes ; aucune source ne publie l'effet sur le PIB.
+     un an, soit de 9 300 à 26 900 emplois pour ces programmes ; aucune source ne publie l'effet sur le PIB.
 - **Ce qui disparaît** : le coefficient propre de 0,15 appliqué au solde du levier, qui ne venait d'aucune
   source ; une paie publique de 50 Md€ de masse (15 à 45 % au-dessus du Trésor) ; 12 Md€ de prestations qui
   montaient avec le SMIC (selon le Trésor, elles baissent) ; des cotisations à 45 % sur 2,7 millions de
@@ -2216,7 +2217,7 @@ Tests : `tests/test_smic_flux_tresor.py`, `tests/test_smic_reference_datee.py`, 
 **Curseur d'intensité — courbe continue (v0.6.7, audit externe Codex 10/2026, arbitrage du
 mainteneur du 07/10/2026)** : `recette totale = IFI + intensité × (ISF complet − IFI)`, donc écart au statu quo =
 `intensité × (ISF complet − IFI)`, où « ISF complet » est le point NFP ci-dessous (seuil 1,3 M EUR,
-taux 1 %, bonus vert 30 % : ≈ 10,07 Md EUR de recette nette en 2025, IFI déduit ; +8,31 Md EUR en 2030 en
+taux 1 %, bonus vert 30 % : ≈ 10,07 Md EUR de recette nette en 2025, IFI déduit ; +8,28 Md EUR en 2030 en
 mode cadre). L'IFI déduit vaut 2,714 Md EUR en 2025 (Insee, comptes nationaux ; 2 Md EUR jusqu'au lot 3).
 La recette de l'ISF et l'IFI déduit suivent tous deux le PIB nominal depuis 2025 (règle
 « un taux suit son assiette », comme l'impôt plancher). Jusqu'au lot 3, l'IFI croissait de 2 % par an
@@ -2842,7 +2843,7 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 | Hausse d'impôts (TAXES) | 0,65 | Gechert 2015 (même écart) ; Ramey 2019 « −2 to −3 » (États-Unis, chocs narratifs : non retenu comme central pour la France) | 0,52 (k = 0,50) | 0,65 (k = 0,615) | 0,05 / 0,44 | 0,65 (k = 0,674) ; 0,04 / 0,46 |
 | Baisse d'impôts (TAXES) | 0,65 | la même que la hausse : aucune asymétrie de signe établie (paragraphe ci-dessous) ; jusqu'au 07/10/2026, « asymétrie hausse/baisse du moteur conservée (0,35/0,50) », sans source | 0,33 (k = 0,35) | 0,65 (k = 0,63 ; 0,45 à k = 0,455 avant symétrie) | 0,02 / 0,43 | 0,65 (k = 0,674) ; 0,06 / 0,47 |
 
-**Colonne « Moteur actuel », vague du moteur de novembre 2026** (`…-wt-vague-notes/L12/partie3/m06_familles.py`). Un changement de sens : la rémunération publique à effectifs constants passe de 0,65 à **0,35** à 4 ans. C'est voulu par la règle unique de la paie publique (arbitrages du mainteneur du 17/11/2026) : sur un euro de rémunération, seule la part versée aux agents crée de la demande, le reste revenant aux administrations l'année même ; la cible de 0,65 s'applique à cette part. Les autres familles ne bougent qu'à la marge (coupe et hausse de dépense courante 0,79 → 0,80 à 4 ans).
+**Colonne « Moteur actuel », vague du moteur de novembre 2026.** Un changement de sens : la rémunération publique à effectifs constants passe de 0,65 à **0,35** à 4 ans. C'est voulu par la règle unique de la paie publique (arbitrages du mainteneur du 17/11/2026) : sur un euro de rémunération, seule la part versée aux agents crée de la demande, le reste revenant aux administrations l'année même ; la cible de 0,65 s'applique à cette part. Les autres familles ne bougent qu'à la marge (coupe et hausse de dépense courante 0,79 → 0,80 à 4 ans).
 
 > **Coefficient des transferts recalé (lot 1, release de paramètres, 15/11/2026, v0.9.0).** `MULT_TRANSFERTS`
 > 0,71 → **0,688**. Le 0,71 avait été calé (v0.6.7) sur une relance 100 % transferts SOUS éviction ; l'éviction
@@ -3721,8 +3722,8 @@ Sens économique : le **potentiel** g* est la vitesse de croisière ; un écart 
 **Distinction importante — ne pas confondre** :
 - Le **point fixe** (1,6%, `INFLATION_STRUCTURELLE`) est l'inflation vers laquelle le regime converge quand output gap = 0.
 - La **cible BCE** (2,0%, `BCE_CIBLE_INFLATION`) n'est plus lue par le moteur depuis la vague de novembre 2026 : le garde-fou de surchauffe qu'elle déclenchait est retiré (§ « Règles retirées » ci-dessus). Avant la v4.0, c'était un point de convergence forcée ; de la v4.0 à la v0.9.1, le seuil d'un freinage (blend 50/50).
-- **Vague du moteur de novembre 2026 : le sens change.** L'écart de production de départ étant désormais positif (+0,2 %, Gouvernement) et la pente de la courbe 0,33, le déflateur du statu quo n'est plus tiré SOUS le point fixe : il monte de 1,48 % en 2026 à environ 1,6 % ensuite (1,48 / 1,60 / 1,63 / 1,63 / 1,63 % de 2026 à 2030, écart de production légèrement positif chaque année, de +0,16 à +0,02 point ; `…-wt-vague-notes/L12/partie3/m04_inflation_statu_quo.py`). Corridor officiel visé : 1,3 / 1,6 / 1,6 / 1,5 / 1,5% (RAA 2026 Tableau n° 2 pour 2026-2029, mission IGF 07/2026 pour 2030) ; **réalisé du moteur sur le scénario de référence** : 1,48 / 1,58 / 1,59 / 1,58 / 1,57 %, **moyenne 2026-2030 = 1,560 %** (fourchette du dossier : 1,40-1,60). Le statu quo NU, lui, rend 1,48 / 1,60 / 1,63 / 1,63 / 1,63 % (`m02_baseline.py`). *Historique (avant la vague)* : l'écart de production négatif tirait le déflateur vers ~1,3-1,6 %, sous le point fixe ; scénario de référence 1,34 / 1,45 / 1,50 / 1,52 / 1,53 %, moyenne 1,468 % ; statu quo NU 1,34 / 1,44 / 1,49 / 1,51 / 1,53 %. (Re-mesure 07/10/2026, v0.6.7 : le bruit tiré graine 42 soutenait le déflateur, 1,498 % de moyenne avec lui.) Ces deux séries ne sont pas interchangeables : la page en publiait une troisième, celle du scénario de référence d'AVANT le lot 9, jusqu'au 26/08/2026. (Recalé 30/08/2026, v0.6.3 : graine 2025 aux comptes définitifs INSEE — déflateur 2025 réalisé 1,1 % — et inertie `rho` 0,50 -> 0,33, milieu de la fourchette déclarée, encadré par la direction Banque de France, Billet n° 335.)
-- **Marge a declarer** (re-mesure de la vague du moteur de novembre 2026 ; chiffres liés à la mesure par `tests/test_phillips_v061.py`) : moyenne du scenario servi 1,560 %, a 0,160 pt du plancher ; sensibilite a `rho` entre 0,25 et 0,50 : 0,064 pt ; a `rho` = 0,50, 1,510 %, au-dessus du plancher ; corridor de dette a 1,52 pt en 2030. **Le sens de la marge s'inverse** : jusque-là, le risque était de passer SOUS le plancher de la fourchette (1,40 %) quand l'inertie montait ; désormais, le déflateur est près du PLAFOND (1,60 %), et c'est une inertie plus FAIBLE qui le fait sortir : pour le statu quo nu, 1,618 % à `rho` = 0,20 et 1,608 % à 0,25, au-dessus du plafond ; 1,600 % à 0,30 ; 1,594 % au `rho` servi (0,33) ; le scénario servi reste dans la fourchette sur toute la plage (1,582 % à 0,20, 1,510 % à 0,50) (`…-wt-vague-notes/L12/partie3/m05_deflateur_rho.py`). Les deux gardes de propriété qui le constatent (`test_la_conformite_du_corridor_2026_2030_ne_depend_pas_de_l_inertie[0.2, 0.25]`) sont rouges : à trancher par le mainteneur, pas à élargir. Le corridor de DETTE (1,52 pt en 2030) est désormais un écart du moteur AU-DESSUS de la mission (§ « Calibration Baseline Validée »). *Historique, re-mesures antérieures* : re-mesure le 16/11/2026, lot 6, calendrier de l'impulsion, coefficients recales, profil de l'investissement cale sur le FMI, puis option du rythme de la depense courante, puis lot 5c, dotation pour moitie en investissement local : moyenne du scenario servi 1,468 %, a 0,068 pt du plancher ; sensibilite a `rho` entre 0,25 et 0,50 : 0,054 pt ; a `rho` = 0,50, 1,428 %, au-dessus du plancher ; corridor de dette a 1,09 pt en 2030 ; chiffres lies a la mesure par `tests/test_phillips_v061.py`. Lot 6, avant l'option : 1,474 %, 0,074 pt, 0,058 pt, 1,430 %, 1,32 pt. Lot 6, avant le calage du profil : 1,470 %, 0,070 pt, 0,056 pt, 1,430 %, 1,20 pt. Lot 6, equation seule : 1,468 %, 0,068 pt, 0,054 pt, 1,430 %, 1,18 pt. Lot 5, hausse de depense courante au coefficient de sa coupe : 1,470 %, 0,070 pt, 0,058 pt, 1,428 %, 1,27 pt. Lot 1, terme d'effort de l'inflation et eviction retires, coefficient des transferts recale : 1,470 %, 0,070 pt, 0,054 pt (0,056 avant le retrait de l'eviction), 1,428 %, 1,21 pt. Re-mesure du 12/11/2026, release P, moteur v0.8.1 : 1,474 %, 0,074 pt, 0,052 pt, 1,436 %, 1,28 pt. La suite du paragraphe date de la v0.6.7.) La moyenne du scenario servi est a 0,028 pt du plancher de la fourchette (0,098 avec le bruit tire, 0,014 avant le recalage v0.6.3), et la sensibilite du sentier au parametre d'inertie `rho` vaut 0,056 pt entre 0,25 et 0,50 depuis l'output gap en niveau (v0.6.7 ; 0,046 au 30/08/2026, 0,062 avant) — AU-DESSUS du < 0,05 demande par le brief, la fenetre 2026-2030 etant desormais transitoire. La conformite tient pour `rho` dans [0,20 ; 0,45] ; a 0,50, borne haute de la fourchette de travail, la moyenne tombe a 1,384 %, sous le plancher (marge que le tirage aleatoire tenait) : la plage TESTEE est restreinte a [0,20 ; 0,45] (arbitrage du 07/10/2026, `tests/test_phillips_v061.py`), `rho` servi (0,33) restant au milieu ; une valeur servie au-dela de 0,45 sortirait du corridor. En sens inverse, le corridor de DETTE est a 1,86 pt (2030) pour une tolerance portee de 1,6 a 2,0 (v0.6.7) : le PIB nominal etant desormais honnete, l'ecart revele le residu (b) que le PIB trop bas compensait — declare ici plutot que tu (chiffres complets : « Calibration Baseline Validee »).
+- **Vague du moteur de novembre 2026 : le sens change.** Le déflateur du statu quo n'est plus tiré SOUS le point fixe : il monte de 1,48 % en 2026 à environ 1,6 % ensuite (1,48 / 1,60 / 1,63 / 1,63 / 1,63 % de 2026 à 2030, écart de production légèrement positif chaque année, de +0,16 à +0,02 point). Corridor officiel visé : 1,3 / 1,6 / 1,6 / 1,5 / 1,5% (RAA 2026 Tableau n° 2 pour 2026-2029, mission IGF 07/2026 pour 2030) ; **réalisé du moteur sur le scénario de référence** : 1,48 / 1,58 / 1,59 / 1,58 / 1,57 %, **moyenne 2026-2030 = 1,560 %** (fourchette du dossier : 1,40-1,60). Le statu quo NU, lui, rend 1,48 / 1,60 / 1,63 / 1,63 / 1,63 %. *Historique (avant la vague)* : l'écart de production négatif tirait le déflateur vers ~1,3-1,6 %, sous le point fixe ; scénario de référence 1,34 / 1,45 / 1,50 / 1,52 / 1,53 %, moyenne 1,468 % ; statu quo NU 1,34 / 1,44 / 1,49 / 1,51 / 1,53 %. (Re-mesure 07/10/2026, v0.6.7 : le bruit tiré graine 42 soutenait le déflateur, 1,498 % de moyenne avec lui.) Ces deux séries ne sont pas interchangeables : la page en publiait une troisième, celle du scénario de référence d'AVANT le lot 9, jusqu'au 26/08/2026. (Recalé 30/08/2026, v0.6.3 : graine 2025 aux comptes définitifs INSEE — déflateur 2025 réalisé 1,1 % — et inertie `rho` 0,50 -> 0,33, milieu de la fourchette déclarée, encadré par la direction Banque de France, Billet n° 335.)
+- **Marge a declarer** (re-mesure de la vague du moteur de novembre 2026 ; chiffres liés à la mesure par `tests/test_phillips_v061.py`) : moyenne du scenario servi 1,560 %, a 0,160 pt du plancher ; sensibilite a `rho` entre 0,25 et 0,50 : 0,064 pt ; a `rho` = 0,50, 1,510 %, au-dessus du plancher ; corridor de dette a 1,52 pt en 2030. **Le sens de la marge s'inverse** : jusque-là, le risque était de passer SOUS le plancher de la fourchette (1,40 %) quand l'inertie montait ; désormais, le déflateur est près du PLAFOND (1,60 %), et c'est une inertie plus FAIBLE qui le fait sortir : pour le statu quo nu, 1,618 % à `rho` = 0,20 et 1,608 % à 0,25, au-dessus du plafond ; 1,600 % à 0,30 ; 1,594 % au `rho` servi (0,33) ; le scénario servi reste dans la fourchette sur toute la plage (1,582 % à 0,20, 1,510 % à 0,50) (mesure du moteur, vague de novembre 2026). Les deux gardes de propriété qui le constatent (`test_la_conformite_du_corridor_2026_2030_ne_depend_pas_de_l_inertie[0.2, 0.25]`) sont rouges : à trancher par le mainteneur, pas à élargir. Le corridor de DETTE (1,52 pt en 2030) est désormais un écart du moteur AU-DESSUS de la mission (§ « Calibration Baseline Validée »). *Historique, re-mesures antérieures* : re-mesure le 16/11/2026, lot 6, calendrier de l'impulsion, coefficients recales, profil de l'investissement cale sur le FMI, puis option du rythme de la depense courante, puis lot 5c, dotation pour moitie en investissement local : moyenne du scenario servi 1,468 %, a 0,068 pt du plancher ; sensibilite a `rho` entre 0,25 et 0,50 : 0,054 pt ; a `rho` = 0,50, 1,428 %, au-dessus du plancher ; corridor de dette a 1,09 pt en 2030 ; chiffres lies a la mesure par `tests/test_phillips_v061.py`. Lot 6, avant l'option : 1,474 %, 0,074 pt, 0,058 pt, 1,430 %, 1,32 pt. Lot 6, avant le calage du profil : 1,470 %, 0,070 pt, 0,056 pt, 1,430 %, 1,20 pt. Lot 6, equation seule : 1,468 %, 0,068 pt, 0,054 pt, 1,430 %, 1,18 pt. Lot 5, hausse de depense courante au coefficient de sa coupe : 1,470 %, 0,070 pt, 0,058 pt, 1,428 %, 1,27 pt. Lot 1, terme d'effort de l'inflation et eviction retires, coefficient des transferts recale : 1,470 %, 0,070 pt, 0,054 pt (0,056 avant le retrait de l'eviction), 1,428 %, 1,21 pt. Re-mesure du 12/11/2026, release P, moteur v0.8.1 : 1,474 %, 0,074 pt, 0,052 pt, 1,436 %, 1,28 pt. La suite du paragraphe date de la v0.6.7.) La moyenne du scenario servi est a 0,028 pt du plancher de la fourchette (0,098 avec le bruit tire, 0,014 avant le recalage v0.6.3), et la sensibilite du sentier au parametre d'inertie `rho` vaut 0,056 pt entre 0,25 et 0,50 depuis l'output gap en niveau (v0.6.7 ; 0,046 au 30/08/2026, 0,062 avant) — AU-DESSUS du < 0,05 demande par le brief, la fenetre 2026-2030 etant desormais transitoire. La conformite tient pour `rho` dans [0,20 ; 0,45] ; a 0,50, borne haute de la fourchette de travail, la moyenne tombe a 1,384 %, sous le plancher (marge que le tirage aleatoire tenait) : la plage TESTEE est restreinte a [0,20 ; 0,45] (arbitrage du 07/10/2026, `tests/test_phillips_v061.py`), `rho` servi (0,33) restant au milieu ; une valeur servie au-dela de 0,45 sortirait du corridor. En sens inverse, le corridor de DETTE est a 1,86 pt (2030) pour une tolerance portee de 1,6 a 2,0 (v0.6.7) : le PIB nominal etant desormais honnete, l'ecart revele le residu (b) que le PIB trop bas compensait — declare ici plutot que tu (chiffres complets : « Calibration Baseline Validee »).
 
 **Sources** : BCE Survey of Professional Forecasters T3 2026 ; Gouvernement, RAA 2026 du PSMT 2025-2029 (Tableau n° 2, note 6), avis HCFP n° 2026-3 ; INSEE, blog « Inflation : les deflateurs en comptabilite nationale » (sept. 2022) ; Banque de France, *Rue de la Banque* n° 56 (fev. 2018) et Billet de blog n° 335 (dec. 2023) ; BCE, ECB Working Paper n° 3133 (oct. 2025) ; FMI, *France: 2026 Article IV Consultation*, PR n° 26/255 ; BCE Strategy Review 2021 (cible symetrique 2%).
 
@@ -3846,8 +3847,10 @@ encadré du lot 5c). 10 Md€ par an, mesuré en
 v0.8.0 : −0,37 point de dette 2032 (mode cadre) contre −0,40 pour l'État, −0,63 contre −0,71 en 2035 (mode
 historique) ; le reste d'écart était la recette propre du levier de l'État, retirée au lot 2 : les deux leviers
 donnent désormais le même effet, au bit. Mesure du moteur actuel, 10 Md€ par an :
-−0,14 point de dette 2032 (mode cadre) contre −0,14 pour l'État, 0,07 contre 0,07 en 2035 (mode historique)
-(lot 1 : le terme d'effort de l'inflation, retiré, faisait baisser le ratio de toute relance par le dénominateur ;
+−0,35 point de dette 2032 (mode cadre) contre −0,35 pour l'État, −0,56 contre −0,56 en 2035 (mode historique).
+**Le sens change en 2035 avec la vague du moteur de novembre 2026** : 10 Md€ d'investissement de plus par an
+font désormais BAISSER la dette 2035 en mode historique, alors qu'ils la faisaient légèrement monter (+0,07 point,
+mesure d'avant la vague, avec −0,14 en 2032). Historique des re-mesures (lot 1 : le terme d'effort de l'inflation, retiré, faisait baisser le ratio de toute relance par le dénominateur ;
 lot 5 : la hausse de défense du droit en vigueur, présente dans toute simulation en mode cadre, prend le coefficient
 de la coupe de dépense courante ; lot 2 : retour fiscal propre de l'État retiré ; lot 6 : l'investissement agit dès
 l'année de son budget, son effet sur le PIB arrive un an plus tôt dans la fenêtre, et son coefficient est recalé,
@@ -3909,7 +3912,7 @@ attente, passe dédiée) :
   d'octobre 2014, ch. 3 : +1,5 % de PIB quatre ans après une hausse d'un point de PIB d'investissement public),
   qui contient déjà le surcroît de capacité de production ; le canal d'offre du moteur s'y ajoute. Mesure du
   moteur actuel, PIB réel par euro dépensé chaque année, quatre ans après le début (15 Md€ par an dès 2026, mode
-  historique) : 1,22 € pour une dépense de la famille investissement sans effet d'offre (le levier du banc de calage), 1,52 € pour l'investissement de l'État ou des collectivités, 4,15 € pour la recherche (1,65 € pour l'État tant que son levier gardait un retour fiscal propre, retiré au lot 2). Le sens est donc
+  historique) : 1,21 € pour une dépense de la famille investissement sans effet d'offre (le levier du banc de calage), 1,51 € pour l'investissement de l'État ou des collectivités, 4,13 € pour la recherche (1,65 € pour l'État tant que son levier gardait un retour fiscal propre, retiré au lot 2). Le sens est donc
   connu : pour ces leviers, le moteur compte une partie de l'effet d'offre deux fois, d'une ampleur inconnue pour
   la recherche, dont la dépense prend le coefficient de la famille investissement. C'est aussi pourquoi le
   plafond des canaux en flux est conservé : le retirer, ou donner au capital public une forme stock, ajouterait
@@ -3985,16 +3988,16 @@ n'a plus de borne fixe.
 
 | Écart de recherche du programme en 2032 | (i) Effet deux ans après la dépense | (ii) 30 % d'une hausse en salaires |
 |---|---|---|
-| +26,7 Md€ | +1,32 / −0,31 / −0,091 | +0,91 / −0,24 / −0,073 |
-| +10,7 Md€ | +0,70 / −0,16 / −0,049 | +0,49 / −0,13 / −0,040 |
+| +26,7 Md€ | +1,34 / −0,31 / −0,091 | +0,92 / −0,24 / −0,073 |
+| +10,7 Md€ | +0,71 / −0,16 / −0,049 | +0,50 / −0,13 / −0,040 |
 | +8,9 Md€ | +0,62 / −0,13 / −0,038 | +0,49 / −0,12 / −0,038 |
 | aucun (sept scénarios) | 0 | 0 |
-| droit en vigueur, +5 Md€ par an (version principale : −1,39 / +0,28 / +0,138) | +0,41 / −0,07 / −0,019 | +0,41 / −0,10 / −0,029 |
+| droit en vigueur, +5 Md€ par an (version principale : −1,51 / +0,29 / +0,138) | +0,42 / −0,07 / −0,019 | +0,42 / −0,10 / −0,029 |
 
 > **Ce que cela implique : une hausse de la recherche publique se rembourse dans le moteur avant la fin du
 > mandat, en part du PIB et en euros.** Mesure du moteur actuel, 5 Md€ de plus par an sur le droit en vigueur,
-> mode cadre (programme dès 2028) : dette 2032 plus basse de 1,39 point de PIB et de 11,7 Md€, solde 2032 meilleur
-> de 8,0 Md€ ; la dette en euros passe sous celle de la référence dès 2031. C'est la conséquence de l'étude
+> mode cadre (programme dès 2028) : dette 2032 plus basse de 1,51 point de PIB et de 12,3 Md€, solde 2032 meilleur
+> de 8,3 Md€ ; la dette en euros passe sous celle de la référence dès 2031. C'est la conséquence de l'étude
 > source, pas un excès du moteur : Fieldhouse & Mertens estiment qu'un euro de stock de recherche publique civile
 > rapporte 1,71 € de PIB par an (tableau 2 ; intervalle 1,07 à 2,22), plus que le rendement implicite du moteur :
 > 0,96 € en 2025, 1,14 € en 2032 (élasticité 0,06 × PIB ÷ stock de 187 Md€) ; seul le bas de leur intervalle
@@ -4641,7 +4644,7 @@ vote » : deficit -5,0 -> -6,76 %, dette 118,4 -> 130,5 %, charge de la dette
 | 2029 | 128,26 | 127,3 | 0,96 | −6,69 | −6,57 | −0,08 % |
 | 2030 | 132,02 | 130,5 | 1,52 | −7,02 | −6,76 | −0,09 % |
 
-**Re-mesuré sur la vague du moteur de novembre 2026** (`…-wt-vague-notes/L12/partie3/m03_mission.py`).
+**Re-mesuré sur la vague du moteur de novembre 2026.**
 **Le sens de l'écart s'inverse** : jusque-là, le moteur restait SOUS la mission chaque année (dette 2030
 −1,09 point, déficit moins lourd dès 2027, PIB nominal un peu plus haut) ; désormais il est AU-DESSUS
 chaque année (dette 2030 +1,52 point, déficit plus lourd chaque année, PIB nominal 2030 à −0,09 % de la
@@ -4649,7 +4652,7 @@ mission). Le moteur est donc maintenant un peu plus pessimiste que la mission su
 peu plus optimiste. La lecture qui suit (« solde primaire légèrement trop favorable ») décrit le moteur
 d'avant la vague.
 
-Re-mesurées le 12/11/2026 (release de paramètres P, moteur v0.8.1) : la référence ne compte plus la surtaxe d'IS votée pour 2026 seulement (0 dès 2027, valeur datée ; en mode historique, 0 dès 2026). Re-mesurées le 15/11/2026 (lot 1 : terme d'effort de l'inflation et éviction retirés, coefficient des transferts recalé ; 2027-2030 seulement, 2026 identique), puis au lot 5 (la hausse de défense du scénario prend le coefficient de la coupe de dépense courante ; 2027-2030 seulement). Re-mesurées le 16/11/2026 (lot 6, calendrier de l'impulsion : le budget de chaque année agit dès cette année ; 2026-2030), puis après le recalage des coefficients d'impact du même lot (release de paramètres), puis au lot 5c (la dotation du scénario, sous le défaut du moteur, a pour moitié le traitement de l'investissement local ; 2027-2030 seulement). Lecture : le PIB nominal est désormais honnête (niveau 2030 à +0,18 % de la mission, tolérance ±0,6) ; l'écart de dette (−1,09 pt en 2030) révèle un solde primaire du statu quo légèrement trop favorable — le résidu (b) décrit dans `tests/test_calibration_mission_v060.py`, que le PIB nominal trop bas compensait jusqu'ici. Chantier ouvert v0.6.8 (bloc dépenses). Statu quo NU (aucune mesure), vague de novembre 2026 : dette 2030 132,02 %, 2035 154,19 % (`m02_baseline.py`).
+Re-mesurées le 12/11/2026 (release de paramètres P, moteur v0.8.1) : la référence ne compte plus la surtaxe d'IS votée pour 2026 seulement (0 dès 2027, valeur datée ; en mode historique, 0 dès 2026). Re-mesurées le 15/11/2026 (lot 1 : terme d'effort de l'inflation et éviction retirés, coefficient des transferts recalé ; 2027-2030 seulement, 2026 identique), puis au lot 5 (la hausse de défense du scénario prend le coefficient de la coupe de dépense courante ; 2027-2030 seulement). Re-mesurées le 16/11/2026 (lot 6, calendrier de l'impulsion : le budget de chaque année agit dès cette année ; 2026-2030), puis après le recalage des coefficients d'impact du même lot (release de paramètres), puis au lot 5c (la dotation du scénario, sous le défaut du moteur, a pour moitié le traitement de l'investissement local ; 2027-2030 seulement). Lecture : le PIB nominal est désormais honnête (niveau 2030 à +0,18 % de la mission, tolérance ±0,6) ; l'écart de dette (−1,09 pt en 2030) révèle un solde primaire du statu quo légèrement trop favorable — le résidu (b) décrit dans `tests/test_calibration_mission_v060.py`, que le PIB nominal trop bas compensait jusqu'ici. Chantier ouvert v0.6.8 (bloc dépenses). Statu quo NU (aucune mesure), vague de novembre 2026 : dette 2030 132,02 %, 2035 154,19 %.
 
 | Indicateur | Valeur | Horizon |
 |------------|--------|---------|
