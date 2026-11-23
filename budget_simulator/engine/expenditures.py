@@ -47,7 +47,8 @@ reparte de la base 2025 en oubliant la croissance déjà actée.
   prix de l'année ; ``self._etat_trajectoires`` — mémoire de chaque
   trajectoire après sa dernière année votée. Volume d'une ligne : base ×
   facteur + composante ; les facteurs organiques n'en voient rien. Nulles et
-  vide à l'init/reset (la base de 2025 porte déjà le montant voté de 2025).
+  vide à l'init/reset (une composante ne compte que ce qui est voté AU-DELÀ de
+  2025 : nulle en 2025 par construction). Un volume de ligne négatif lève.
 
 Lecture seule : ``self.spending_categories_base``,
 ``self.rythmes_depense`` (ruptures datées par ligne ; ``spending_growth_rates``
@@ -119,6 +120,15 @@ class ExpendituresMixin:
             composantes[trajectoire.ligne] += composante_de_l_annee(
                 trajectoire, annee, indice, self._spending_factors[trajectoire.ligne],
                 self._etat_trajectoires.setdefault(trajectoire.id, {}))
+        # Une loi ne peut pas faire passer le volume d'une ligne sous zéro : erreur
+        # bruyante (ligne, année, montants) plutôt qu'une dépense négative en silence.
+        for ligne in {trajectoire.ligne for trajectoire in self._trajectoires_votees}:
+            organique = self.spending_categories_base[ligne] * self._spending_factors[ligne]
+            if organique + composantes[ligne] < 0:
+                raise RuntimeError(
+                    f"trajectoires votées : volume de la ligne {ligne!r} négatif en {annee} "
+                    f"(base × facteur {organique:.3f} + composante votée {composantes[ligne]:.3f} Md€ "
+                    f"de 2025) ; vérifier budget_simulator/data/trajectoires_votees.json")
         return composantes
 
     def calculate_expenditures(self, gdp: float, inflation: float, inflation_prev: float,

@@ -268,3 +268,51 @@ def test_deux_simulations_de_la_meme_instance_sont_identiques(deux_lois, annee_d
     sim._reset_state()
     assert all(v == 0.0 for v in sim._composantes_votees.values())
     assert sim._etat_trajectoires == {}
+
+
+# --- Formats acceptés en silence jusqu'au 23/11/2026 (réfutation) : désormais refusés bruyamment ---
+
+def test_deux_niveaux_pour_une_meme_sous_masse_sont_refuses(tmp_path):
+    """Deux trajectoires de niveau pour la même sous-masse fixeraient deux fois son
+    niveau (leurs composantes s'ajouteraient) : refusé au chargement."""
+    bis = dict(CONTRIBUTION_UE, id='ue_bis', source='essai')
+    with pytest.raises(RuntimeError, match='contribution_ue'):
+        T.lire_trajectoires(_fichier(tmp_path, [CONTRIBUTION_UE, bis]))
+
+
+@pytest.mark.parametrize('texte', [
+    '{"description": "a", "description": "b", "remplacement": "r", "trajectoires": []}',
+    ('{"description": "d", "remplacement": "r", "trajectoires": [{"id": "x", "ligne": "defense_equipement", '
+     '"mode": "hausses_sur_2025", "montants_md_eur_courants": {"2025": 50.5, "2026": 57.1, "2026": 60.0}, '
+     '"apres": "volume_stable", "source": "s"}]}'),
+    ('{"description": "d", "remplacement": "r", "trajectoires": [{"id": "x", "ligne": "defense_equipement", '
+     '"mode": "hausses_sur_2025", "montants_md_eur_courants": {"2025": 50.5, "2026": 57.1}, '
+     '"apres": "volume_stable", "apres": "prix", "source": "s"}]}'),
+], ids=['racine', 'montants', 'entree'])
+def test_une_cle_json_en_double_est_refusee(tmp_path, texte):
+    """Une clé JSON répétée (la dernière gagnait en silence) est refusée au chargement."""
+    chemin = tmp_path / 'double.json'
+    chemin.write_text(texte, encoding='utf-8')
+    with pytest.raises(RuntimeError, match='en double'):
+        T.lire_trajectoires(chemin)
+
+
+def test_un_volume_de_ligne_negatif_leve(tmp_path):
+    """Une loi qui ferait passer le volume d'une ligne sous zéro (base × f + S < 0)
+    lève au calcul, avec la ligne et l'année, au lieu de produire une dépense
+    négative en silence."""
+    baisse = dict(DEFENSE, id='baisse', ligne='education_fonct',
+                  montants_md_eur_courants={'2025': 100.0, '2026': 40.0}, source='essai')
+    sim = BudgetSimulatorV45(periods=1)
+    sim._trajectoires_votees = T.lire_trajectoires(_fichier(tmp_path, [baisse]))
+    sim._reset_state()
+    with pytest.raises(RuntimeError, match='education_fonct.*2026'):
+        sim.calculate_expenditures(*ENTREES[0][:4], 1, 0.0)
+
+
+def test_un_montant_de_2025_superieur_a_la_base_de_la_ligne_est_accepte(tmp_path):
+    """Cas réel avant le découpage des lignes : la loi militaire vaut 50,5 Md€ en
+    2025, la ligne defense_equipement 25. Accepté : la composante ne compte que la
+    hausse votée au-delà du montant de 2025 (masse = base × f × I + M_t − M_2025 × I)."""
+    assert LPM[2025] > BASES_LIGNES_2025['defense_equipement']
+    assert T.lire_trajectoires(_fichier(tmp_path, [DEFENSE]))
