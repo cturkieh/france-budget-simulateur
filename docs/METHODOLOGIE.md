@@ -1658,6 +1658,37 @@ sans passage retrouvé).
 Jusqu'ici +0,002 par point (« CSG légèrement régressive », OFCE 2024, passage
 non retrouvé) : le signe était inversé.
 
+### CSG, CRDS et Casa sur les prestations versées (vague du moteur de novembre 2026, non publiée)
+
+**Ce qui change** (arbitrage du mainteneur du 18/11/2026). Une pension ou une allocation est soumise à
+la CSG, à la CRDS et à la Casa. Quand un programme verse un euro de plus (ou de moins), une partie de cet
+euro revient aussitôt aux recettes publiques, et le ménage ne reçoit que le reste. Le moteur le compte
+désormais, l'année même, comme il le fait pour la paie publique : le prélèvement revient aux recettes,
+et la demande des ménages comme leur revenu disponible ne voient que le montant net. Le projet de loi de
+financement de la sécurité sociale fait de même pour ses propres mesures (PLFSS 2026, annexe 9, art. 44 ;
+PLFSS 2027, annexe 9, art. 35 : économies présentées « net des effets retour »), sans en publier le taux.
+
+**Les taux, par nature de prestation** (constantes `TAUX_PRELEVEMENTS_*` de `constants.py`) :
+
+| Nature | Taux retenu | D'où il vient |
+|---|---|---|
+| Pensions de retraite | ≈ 6,1 % | CSG collectée sur les retraites en 2025 (25,439 Md€, Commission des comptes de la sécurité sociale, octobre 2026) rapportée aux pensions et rentes déclarées (414 Md€, DGFiP) : calcul de France Budget. Le taux plein sur une pension vaut 9,1 % (CSG 8,3 + CRDS 0,5 + Casa 0,3) ; beaucoup de retraités paient moins ou rien |
+| Allocations de chômage | 0 | Faute de source : le taux moyen réel demande les comptes de l'Unédic, non rouverts (taux affiché : 6,2 %) |
+| Aides sociales (famille, logement) | ≈ 0,36 % | CRDS de 0,5 % sur les aides au logement et les prestations familiales (ordonnance n° 96-50, art. 14), rapportée à la ligne de 90 Md€ du moteur, où le RSA est exonéré |
+| RSA, AAH | 0 | Exonérés de CSG et de CRDS (service-public.fr, fiche F2971) |
+| Prestations en nature (santé : franchises, participations) | 0 | Comptées à 0 : ce ne sont pas des revenus versés aux ménages |
+
+**Limites déclarées.** Un seul taux par nature, le taux moyen d'aujourd'hui, appliqué à un euro de plus
+ou de moins (ni seuils de revenu, ni foyers), figé sur tout l'horizon. Le taux des pensions rapporte la
+CSG seule (sans CRDS ni Casa) à un revenu déclaré d'un autre périmètre : ordre de grandeur, biais de sens
+inconnu. Le taux des aides sociales dépend de la ligne de 90 Md€ et de sa composition, toutes deux sans
+source (à revoir avec le nouveau découpage des lignes, à venir). L'impôt sur le revenu des pensions et des
+allocations n'est pas compté. Le retour n'entre pas dans la recette publiée du levier : il est compté avec
+les mesures de l'année. L'effet sur les inégalités garde les montants bruts. La baisse des prestations
+que provoque une hausse du SMIC (prime d'activité, aides au logement, prestations familiales, d'après le
+Trésor) rend désormais le taux des aides sociales : environ 0,4 M€ par point de SMIC, en plus du tableau
+du Trésor.
+
 ---
 
 ## Competitivite des Entreprises
@@ -2382,6 +2413,24 @@ l'instrument (le signe dépend de l'instrument : § Méthode unique du Gini).
   version émettait +0,0027 par point de 6 Md€ (≈ +0,00045 par Md€, +0,062 au maximum), attribué à une source
   introuvable, quatre à sept fois au-dessus de cette estimation, et la note « Inégalités » saturait au-delà
   d'environ 15 points.
+- **Cotisations salariales : l'impôt sur le revenu qui revient** (arbitrage du mainteneur du 18/11/2026,
+  vague du moteur de novembre 2026, non publiée). Une cotisation salariale est déduite du revenu imposable
+  (CGI, art. 83) : quand un programme la baisse, le salaire imposable monte d'autant et l'impôt sur le
+  revenu aussi. Le moteur compte désormais ce retour, l'année même, à **17,1 %** du montant rendu (pour
+  une hausse de cotisations, l'impôt baisse de 17,1 % du montant) : c'est le taux marginal moyen d'imposition des salariés du privé
+  que le Gouvernement a retenu dans l'évaluation préalable de l'article 38 du projet de loi de finances
+  pour 2018 (PDF p. 206 : retour calculé « en appliquant […] un taux marginal d'imposition moyen » ; même
+  taux appliqué aux cotisations salariales supprimées par le rapport n° 273 de l'Assemblée nationale,
+  tome III). Constante `TAUX_RETOUR_IR_COTISATIONS_SALARIALES`. Le retour entre dans les recettes de
+  l'année et réduit d'autant le gain de revenu des ménages. **Limites** : taux de 2018 (un rapport
+  particulier du Conseil des prélèvements obligatoires de mai 2024, sur les données de 2019 et qui
+  « n'engage pas le CPO », donne 12,6 %) ; taux du privé appliqué à toute la masse (17,9 % pour le
+  secteur public dans la même source) ; appliqué au montant entier (la lecture « après l'abattement de
+  10 % » n'est pas retenue : la source ne tranche pas) ; aucun changement de tranche, même pour une très
+  grosse baisse ; calendrier depuis le prélèvement à la source non vérifié. **Rien pour la CSG** : sa part
+  déductible est fixée en points par la loi (CGI, art. 154 quinquies) et aucun programme n'écrit de loi
+  de déductibilité ; une hausse de CSG ne fait donc baisser aucun impôt. Le levier SMIC garde son propre
+  chiffrage de l'impôt (tableau du Trésor). L'effet sur les inégalités garde le montant brut rendu.
 - **TVA, assiette du taux normal** (corrigée au lot 3, équation) : un point du curseur `tva_rate` vaut le
   rendement net du seul taux de 20 %, 7,5 Md€ au PIB 2025 (DG Trésor, Trésor-Éco n° 371, septembre 2025, p. 4,
   tableau 2 ; net = après la TVA payée par les administrations sur leurs propres achats, que le moteur, qui compte le
