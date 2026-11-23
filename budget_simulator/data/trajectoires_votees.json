@@ -1,0 +1,5 @@
+{
+  "description": "Suppléments votés de la dépense de base : montants en euros courants fixés par une loi, chacun rattaché à une ligne de dépense (budget_simulator/depense/lignes.py) et calculé dans la chaîne des lignes. Format, modes et formules : budget_simulator/depense/trajectoires.py.",
+  "remplacement": "Fichier de données, remplaçable sans code : une trajectoire votée s'ajoute, se corrige ou se retire ici, avec sa source. Vide : la dépense de base suit les seuls rythmes des lignes (budget_simulator/depense/rythmes.py).",
+  "trajectoires": []
+}

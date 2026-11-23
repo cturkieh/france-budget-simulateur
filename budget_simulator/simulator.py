@@ -14,11 +14,10 @@ from .constants import (
     MULT_INVESTISSEMENT,
     MULT_TRANSFERTS,
     PIB_BASE_2025_MD_EUR, DETTE_RATIO_2025, RECETTES_BASE_MD_EUR,
-    DEPENSES_BASE_MD_EUR, CHOMAGE_BASE, CHOMAGE_DEPENSE_BASELINE_MD,
+    DEPENSES_BASE_MD_EUR, CHOMAGE_BASE,
     CHOMAGE_NAIRU, GINI_BASE,
     GINI_HARD_CEILING, GINI_SOFT_FLOOR,
     INFLATION_BASE, INFLATION_INERTIE, CROISSANCE_POTENTIELLE, CROISSANCE_2025,
-    MASSE_RETRAITES_2025_MD_EUR,
     OUTPUT_GAP_INITIAL,
     POLICY_START_YEAR,
     TAUX_INTERET_BASE, TAUX_PLAFOND_ABSOLU,
@@ -48,6 +47,9 @@ from .engine.orchestrator import OrchestratorMixin
 from .engine._regimes import en_dessous, poids_expansion, poids_recession
 from .engine._param_domain import leviers_presents
 from .engine.cadre import reference_du_profil
+from .depense.lignes import BASES_LIGNES_2025
+from .depense.rythmes import copie_des_rythmes, rythmes_premiere_periode
+from .depense.trajectoires import trajectoires_en_vigueur
 
 logger = logging.getLogger(__name__)
 
@@ -646,30 +648,11 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
             'taux_vieillissement': 0.003
         }
 
-        self.spending_categories_base = {
-            # PRESTATIONS SOCIALES
-            'retraites': MASSE_RETRAITES_2025_MD_EUR,  # Pensions (fusionné), constants.py
-            'sante': 250,                  # Remboursements + ALD (fusionné)
-            'chomage': CHOMAGE_DEPENSE_BASELINE_MD,  # périmètre RÉGIME entier ≠ base du canal taux (cf. constants.py)
-            'dependance': 35,              # APA + AAH (fusionné)
-            'minima_sociaux': 90,          # RSA + Prime activité + APL + Allocations famille (avant ASU)
-
-            # MASSES SALARIALES
-            'masse_salariale': 490,        # TOUTES les masses salariales regroupées
-
-            # FONCTIONNEMENT
-            'education_fonct': 25,         # Hors salaires enseignants
-            'defense_equipement': 25,      # Armement
-            'collectivites': 120,          # Dotations
-            'investissements': 60,         # Infrastructure + recherche
-
-            # SUBVENTIONS
-            'aides_entreprises': 35,       # CICE, CIR
-            'transition_eco': 15,          # MaPrimeRénov
-
-            # AUTRES
-            'autres': 84.3                 # Résiduelle ré-ancrée INSEE 2025 : primaire 1649,3 (=1714−64,7) − 1565 catégories identifiées = 84,3 EXACT (refonte 2026-06 : Σ catégories == primaire officiel, testé par test_baseline_properties::test_d)
-        }
+        # Lignes de la dépense primaire de 2025 (Md€ de 2025) : source unique
+        # budget_simulator/depense/lignes.py, lue ici sans recopie ; « autres »
+        # y est calculée (primaire INSEE 2025 − Σ des autres lignes), jamais
+        # tapée (Σ lignes == primaire officiel, test_baseline_properties::test_d).
+        self.spending_categories_base = dict(BASES_LIGNES_2025)
 
         # Facteurs de croissance réelle cumulés par catégorie. Depuis la refonte
         # « assemblage temporel » (2026-06), ils ne portent PLUS le niveau des
@@ -695,26 +678,23 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         # les années suivantes partent d'une base cohérente avec les mesures.
         self._spending_categories_base_initial = dict(self.spending_categories_base)
 
-        # Taux de croissance RÉELS par catégorie — calibrés sur littérature officielle :
-        # Cour des comptes (fév 2026), COR (juin 2025), OFCE, LPM 2024-2030, ONDAM
-        # La croissance réelle pondérée cible : +1.0 à +1.3%/an (observé +1.3% en 2025)
-        self.spending_growth_rates = {
-            'retraites': 0.016,            # v0.6.0 : mission IGF 07/2026, Tableau — dépenses retraites
-                                           # 354→401 Md€ 2026-2030 (+13 % nominal ≈ +1,6 %/an réel,
-                                           # hyp. COR : retraités +0,5 %/an, pension moyenne +0,5 %/an réel)
-            'sante': 0.020,                # ONDAM tendanciel haut, réel ~+2% (ex-0.018, re-pente tendanciel)
-            'chomage': -0.003,             # Stable, réforme assurance chômage compense
-            'dependance': 0.025,           # Baby-boomers 85+ d'ici 2030, plan autonomie
-            'minima_sociaux': 0.007,       # Indexation inflation pleine + montée prime activité (ex-0.005)
-            'masse_salariale': 0.006,      # GVT + point d'indice (réalisé > +0,3% ; ex-0.003)
-            'education_fonct': 0.005,      # Rénovation, numérique (ex-0.003)
-            'defense_equipement': 0.030,   # LPM 2024-2030 moyenne lissée (~+3%/an réel)
-            'collectivites': 0.008,        # Cour des comptes : dépense locale dynamique (ex-0.005)
-            'investissements': 0.010,      # France 2030, rythme stabilisé
-            'aides_entreprises': 0.000,    # CIR/CICE stables, pas de baisse programmée
-            'transition_eco': 0.025,       # MaPrimeRénov, croissance modérée post-montée en charge
-            'autres': 0.005                # Résiduelle alignée tendanciel (ex-0.002)
-        }
+        # Rythmes RÉELS (hors prix) par ligne, avec ruptures datées : source
+        # unique budget_simulator/depense/rythmes.py ; calculate_expenditures
+        # lit le rythme de l'année CIVILE simulée (rythmes_depense).
+        # spending_growth_rates en est DÉRIVÉ (rythme de la première rupture) pour
+        # ses lecteurs existants (indice de la masse salariale publique de base,
+        # engine/orchestrator.py) ; il n'est pas lu par la dépense de base.
+        self.rythmes_depense = copie_des_rythmes()
+        self.spending_growth_rates = rythmes_premiere_periode(self.rythmes_depense)
+
+        # Suppléments votés (budget_simulator/data/trajectoires_votees.json,
+        # depense/trajectoires.py) : composante votée de chaque ligne (volume,
+        # Md€ de 2025), DANS la chaîne des lignes (engine/expenditures.py), et
+        # mémoire de chaque trajectoire après sa dernière année votée. Les deux
+        # états repartent à zéro avec la simulation (_reset_state).
+        self._trajectoires_votees = trajectoires_en_vigueur()
+        self._composantes_votees = {cat: 0.0 for cat in self.spending_categories_base}
+        self._etat_trajectoires = {}
 
         self.public_service = {
             'effectifs': 5500000,
@@ -969,6 +949,10 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         self.spending_categories_base = dict(self._spending_categories_base_initial)
         self._spending_factors = {cat: 1.0 for cat in self.spending_categories_base}
         self.depenses_primaires_precedentes = sum(self.spending_categories_base.values())
+        # Suppléments votés : composantes nulles en 2025 (la base de 2025 porte
+        # déjà le montant voté de 2025), mémoire des trajectoires vidée.
+        self._composantes_votees = {cat: 0.0 for cat in self.spending_categories_base}
+        self._etat_trajectoires = {}
 
         # --- Attributs créés dynamiquement pendant la simulation ---
         if hasattr(self, '_chomage_params_prev'):
