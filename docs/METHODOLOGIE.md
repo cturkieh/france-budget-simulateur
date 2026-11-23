@@ -1263,6 +1263,26 @@ et par un meilleur ciblage, pas par une depense additionnelle.
 
 **Justification** : Mesures administratives (generiques, controles) deployables rapidement, mesures structurelles (fermetures, convergence) necessitent plusieurs annees.
 
+### Effort voté figé (arbitrage du mainteneur du 22/11/2026, vague du moteur de novembre 2026, non publiée)
+
+**La règle.** Le budget 2026 voté porte déjà un effort sur les trois curseurs de santé : 15 % sur
+l'hôpital, 20 % sur l'ambulatoire, 10 % sur la prévention et l'organisation (valeurs lues dans le droit
+en vigueur, `budget_simulator/data/droit_en_vigueur.json`, jamais recopiées dans le code). Cet effort
+voté reste désormais **au niveau qu'il atteint la première année**, chaque année ensuite : il ne monte
+plus en charge jusqu'en 2030 comme une réforme nouvelle. Seule la part d'un curseur **au-dessus** du
+voté suit le phasage du tableau ci-dessus ; un programme qui reste au voté, ou en dessous, garde son
+effort à son niveau de la première année. Les franchises et la prévention ne changent pas. La règle vaut
+dans les deux modes (historique et cadre 2027-2032). Elle suit la règle générale de la base : ce qui est
+voté est gardé tel quel ; seul ce qu'un programme ajoute est une mesure nouvelle (§ « Ce que la base
+contient »). Le tableau de phasage ci-dessus décrit donc désormais un effort NOUVEAU, au-dessus du voté.
+Garde : `tests/test_sante_effort_vote_fige.py`.
+
+**Limite déclarée.** Le montant figé est celui que le moteur calcule la première année de l'horloge du
+levier (son montant mesuré sera publié avec les chiffres de la version), pas
+un montant lu dans la loi de financement de la sécurité sociale pour 2026, qui n'a pas été rouverte. Si
+le droit en vigueur datait un jour ces curseurs (valeur différente selon l'année), la règle serait à
+relire : quel niveau figer.
+
 ### Impacts Macroeconomiques
 
 **NEUTRALITE TOTALE** : Mesures d'efficience pure
