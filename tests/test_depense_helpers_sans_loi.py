@@ -24,6 +24,7 @@ import test_continuite_regimes_v067 as continuite
 import test_depense_rythmes as rythmes_t
 import test_depense_sans_conjoncture as conjoncture
 import test_depense_sans_supplements_dates as supplements
+import test_depense_transition_sans_regle as transition
 import test_measures
 import test_simulator
 from test_depense_trajectoires import CONTRIBUTION_UE, DEFENSE
@@ -56,6 +57,7 @@ HELPERS = {
     'supplements-2033': lambda: dict(supplements._un_pas(8)._spending_factors),
     'rythmes-2031': lambda: rythmes_t._facteur_apres_un_pas(BudgetSimulatorV45(periods=1), 'retraites', 6),
     'continuite-seuil': lambda: continuite._depenses(-0.02),
+    'transition-2033': lambda: dict(transition._un_pas(8)._spending_factors),
 }
 
 

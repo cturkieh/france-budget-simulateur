@@ -12,10 +12,18 @@ from budget_simulator.depense.rythmes import rythme_de_l_annee
 from budget_simulator.simulator import BudgetSimulatorV45
 
 
-@pytest.mark.parametrize('year', range(1, 11))
-def test_le_rythme_de_la_transition_est_celui_de_l_annee(year):
+def _un_pas(year):
     sim = BudgetSimulatorV45(periods=1)
+    # Rythmes organiques seuls : table des trajectoires votées vidée (un pas isolé après
+    # la dernière année votée lève, depense/trajectoires.py ; tests/test_depense_helpers_sans_loi.py).
+    sim._trajectoires_votees = ()
     sim._reset_state()
     sim.calculate_expenditures(3000.0, 0.015, 0.015, sim.base_params['chomage_base'], year, 0.0)
+    return sim
+
+
+@pytest.mark.parametrize('year', range(1, 11))
+def test_le_rythme_de_la_transition_est_celui_de_l_annee(year):
+    sim = _un_pas(year)
     rythme = rythme_de_l_annee(sim.rythmes_depense['transition_eco'], sim.annee_base + year)
     assert sim._spending_factors['transition_eco'] == 1.0 + rythme
