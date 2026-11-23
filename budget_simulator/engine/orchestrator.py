@@ -1715,9 +1715,9 @@ class OrchestratorMixin:
                 # potentielle totale entre offre de travail et capital public.
                 'Bonus_Offre_Travail %': round(potentiel_annee.offre_travail * 100, 3),
                 # Somme consommée par la croissance, Okun et l'output gap de
-                # l'année : tendanciel + offre structurelle + offre de travail
-                # + traînée de dette (cette dernière sans colonne propre). Avec
-                # elle, (1 + gap_t) = (1 + gap_{t−1})(1 + g_t)/(1 + g*_t) se
+                # l'année : tendanciel + offre structurelle + offre de travail,
+                # les trois colonnes ci-dessus. Avec elle,
+                # (1 + gap_t) = (1 + gap_{t−1})(1 + g_t)/(1 + g*_t) se
                 # reconstruit depuis les seules sorties.
                 'Croissance_Potentielle_Totale %': round(potentiel_annee.total * 100, 2),
                 # Indice de pouvoir d'achat RDB-moteur (v0.6.8) : RDB nominal des

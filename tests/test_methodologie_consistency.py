@@ -135,10 +135,9 @@ def _critical_constants() -> tuple[CriticalConstant, ...]:
             name="CROISSANCE_POTENTIELLE",
             source="constants.CROISSANCE_POTENTIELLE",
             raw_value=constants.CROISSANCE_POTENTIELLE,
-            # v0.6.7 (lot 3b) : tendanciel DÉRIVÉ 1,228 % (v0.7.2 : 1,2285 %, dette 2025 à 115,7 %) (potentiel officiel 1,1 %
-            # + traînée de la dette héritée 0,128) — le « 1,1 % » des docs est
-            # désormais le potentiel TOTAL, pas cette constante.
-            representations=("1,2285%", "1,2285 %"),
+            # Traînée de dette retirée (arbitrage du mainteneur du 23/11/2026) : le tendanciel de départ est le potentiel
+            # officiel tel quel, 1,1 % (jusque-là 1,2285 %, potentiel officiel + traînée de la dette héritée).
+            representations=("1,1%", "1,1 %"),
             must_appear_in=_ALL_DOCS,
         ),
         CriticalConstant(
@@ -172,13 +171,7 @@ def _critical_constants() -> tuple[CriticalConstant, ...]:
             representations=("-1,31", "-1.31"),   # lot 6 (paramètres) : -1,20 avant
             must_appear_in=(METHODO, PUBLIC_METHODO),
         ),
-        CriticalConstant(
-            name="debt_drag coefficient",
-            source="economic_coeffs['debt_drag']",
-            raw_value=coeffs["debt_drag"],
-            representations=("-0,005", "-0.005"),
-            must_appear_in=(METHODO, PUBLIC_METHODO),
-        ),
+        # « debt_drag coefficient » (−0,005) : retiré avec la traînée de dette (arbitrage du mainteneur du 23/11/2026).
         # Coefficients retraites nommés le 2026-08-04 après dérive ×2 constatée
         # (code 16/4 vs doc et tooltips 8/2 pendant ~10 semaines, repo public).
         # v0.6.1 : les deux segments de la v0.6.0 fusionnent en UN coefficient

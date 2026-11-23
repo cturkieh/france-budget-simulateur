@@ -503,12 +503,27 @@ TAUX_PRELEVEMENTS_AUTOFINANCEMENT = 0.51  # recettes/PIB du moteur : seuil d'aut
 # vérifiait les deux garde-fous inertes en statu quo est remplacé
 # (tests/test_phillips_v061.py : la règle n'a plus aucun lecteur).
 BCE_PLANCHER_ACCOMMODANT = 0.008  # 0,8 % — seuil de la politique monétaire accommodante
-# --- Traînée de dette (Kumar & Woo 2010, IMF WP/10/174 ; effet d'OFFRE depuis
-# v0.6.7 B3, engine/growth.py) — source unique (v0.6.7, lot 3b ; était un
-# littéral dans simulator.py et growth.py, valeurs inchangées) :
-# traînée = DEBT_DRAG_COEFF × (dette/PIB − DEBT_DRAG_SEUIL) au-delà du seuil.
-DEBT_DRAG_COEFF = -0.005  # par unité de ratio : −0,05 pt de croissance par +10 pts ; compromis Reinhart-Rogoff −0,008 / Herndon-Ash-Pollin −0,003
-DEBT_DRAG_SEUIL = 0.9     # 90 % du PIB
+# --- Dette et croissance : AUCUN lien direct modélisé (limite déclarée ;
+# arbitrage du mainteneur du 23/11/2026). Le niveau de la dette ne freine ni la
+# croissance effective ni la croissance potentielle ; la dette pèse sur le solde
+# par la prime de taux (PRIME_TAUX_*) et par la charge d'intérêts. Raison : les
+# sources ne donnent pas de coefficient établi, et le moteur n'en pose pas sans
+# source. Heimberger, « Do Higher Public Debt Levels Reduce Economic Growth? »,
+# wiiw WP 211 (2021), Journal of Economic Surveys 37(4), 2023, p. 1061-1089
+# (méta-analyse de 826 estimations tirées de 48 études) : −0,14 point de
+# croissance annuelle par +10 points de dette/PIB en moyenne brute, mais « we
+# cannot reject a zero effect after correcting for publication bias », sans
+# seuil universel. Kumar & Woo, « Public Debt and Growth », FMI WP/10/174
+# (2010) : −0,15 à −0,2 point par +10 points de dette INITIALE dans les
+# économies avancées (corrélation entre pays). Pescatori, Sandri & Simon,
+# « Debt and Growth: Is There a Magic Threshold? », FMI, Working Paper du
+# 13/02/2014 : « no evidence of any particular debt threshold », la trajectoire
+# de la dette comptant autant que son niveau. Sever, « Government Debt and
+# Growth: The Role of R&D », FMI WP/25/36 (2025) : effet par les branches
+# intensives en recherche, aucun coefficient pour le PIB entier. Relevé :
+# docs/plans/suite-backlog-2026-11/reglages-techniques/
+# dette-croissance-sources-2026-11-23.md du dépôt parent. Garde :
+# tests/test_trainee_dette_retiree.py.
 
 # --- Éviction (« crowding-out ») : RETIRÉE au lot 1 des corrections d'équations
 # (15/11/2026 ; arbitrage du mainteneur du 21/10/2026, « option C »). Ses trois
@@ -519,29 +534,20 @@ DEBT_DRAG_SEUIL = 0.9     # 90 % du PIB
 # dette lue dépasse ce seuil, le facteur s'applique à tous les appels et il est
 # absorbé par la calibration des MULT_* ci-dessus. Aucune réduction des
 # multiplicateurs liée au niveau de dette n'est donc modélisée dans le domaine
-# publié ; la dette agit par la traînée sur le potentiel (DEBT_DRAG_*) et par la
-# prime de taux (PRIME_TAUX_*). Le facteur reste une marche à 110 %, inerte dans
+# publié ; la dette agit par la prime de taux (PRIME_TAUX_*), et sur aucune
+# croissance (bloc ci-dessus). Le facteur reste une marche à 110 %, inerte dans
 # ce domaine : dette de modèle déclarée. Garde : tests/test_eviction_retiree.py.
 
-# --- Croissance potentielle : ré-ancrage DÉRIVÉ (v0.6.7, lot 3b, option B
-# arbitrée le 07/10/2026) ---
+# --- Croissance potentielle de départ ---
 # La mission Jaravel/Ragot/Tavernier/Valla (07/2026) publie un potentiel TOTAL de
-# 1,2 / 1,2 / 1,0 / 1,0 % (2027-2030), moyenne 1,1 %. Une estimation officielle de
-# potentiel est faite sur l'économie OBSERVÉE : elle intègre déjà l'effet de la
-# dette héritée. Depuis B3, le potentiel total du moteur = tendanciel + traînée de
-# dette (croissance_potentielle_totale()). Pour que le statu quo démarre sur le
-# potentiel officiel, le tendanciel est donc le potentiel officiel AUGMENTÉ de la
-# traînée au niveau de dette de 2025 — un NIVEAU (la dette héritée), pas une
-# pente : la traînée supplémentaire due à la dette qui monte ENSUITE reste un
-# effet du modèle, appliqué comme avant.
-#   tendanciel = 1,1 % − (−0,005) × (1,157 − 0,9) = 1,1 + 0,1285 = 1,2285 %
-#   (v0.7.2 : dette 2025 recalée de 1,156 à 1,157, tendanciel 1,228 → 1,2285 %)
-# Jusqu'en v0.6.6 : 1,1 % (v0.5.1 : 1,0), la traînée frappant la croissance
-# EFFECTIVE. Calée sur rien d'autre : le corridor de la mission qui en résulte
-# (tests/test_calibration_mission_v060.py) est publié tel quel (METHODOLOGIE).
+# 1,2 / 1,2 / 1,0 / 1,0 % (2027-2030), moyenne 1,1 %. Le potentiel total du
+# moteur (croissance_potentielle_totale()) = tendanciel + offre structurelle +
+# offre de travail, ces deux dernières nulles au statu quo : le tendanciel de
+# départ est donc le potentiel officiel tel quel. Calé sur rien d'autre : le
+# corridor de la mission qui en résulte (tests/test_calibration_mission_v060.py)
+# est publié tel quel (METHODOLOGIE).
 CROISSANCE_POTENTIELLE_MISSION = 0.011  # potentiel TOTAL officiel, moyenne 2027-2030
-CROISSANCE_POTENTIELLE = (CROISSANCE_POTENTIELLE_MISSION
-                          - DEBT_DRAG_COEFF * (DETTE_RATIO_2025 - DEBT_DRAG_SEUIL))  # 1,2285 %
+CROISSANCE_POTENTIELLE = CROISSANCE_POTENTIELLE_MISSION  # tendanciel de départ : 1,1 %
 # Bornes de l'hystérèse du tendanciel, RELATIVES à sa valeur de départ (v0.6.7,
 # lot 3b) : jusqu'ici absolues [0,7 ; 1,2 %], soit −0,4 / +0,1 pt autour de
 # l'ancien 1,1 %. Gardées absolues avec un tendanciel à 1,228 %, elles auraient

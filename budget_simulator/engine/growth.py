@@ -2,7 +2,7 @@
 
 Méthodes couvertes :
 - ``calculate_growth`` : croissance réelle de l'année. Croissance
-  potentielle + écart de chômage + debt drag, puis multiplicateur
+  potentielle + écart de chômage, puis multiplicateur
   keynésien à profils temporels différenciés (v0.6.7 : une impulsion par
   levier, par flux et par année où son effort varie, profil du levier
   INVEST/TRANSFERS/TAXES — ``_stocker_impulsions``), clamp [-3,5 % ;
@@ -122,7 +122,6 @@ from ..constants import (
     CAPITAL_RD_PUBLIC_MD_EUR,
     CROISSANCE_FILET_MAX,
     CROISSANCE_FILET_MIN,
-    DEBT_DRAG_SEUIL,
     DEPRECIATION_RD_PUBLIQUE,
     ELASTICITE_PIB_CAPITAL_RD_PUBLIC,
     HYSTERESE_POTENTIEL_ECART_BAS,
@@ -159,13 +158,12 @@ class PotentielAnnee(NamedTuple):
     trois lecteurs de l'année (croissance, Okun, output gap) et AVANT
     ``update_potential_growth``, qui prépare l'année suivante. Taux annuels
     (0,01 = 1 %). ``total`` est la valeur du lecteur unique
-    ``croissance_potentielle_totale()`` — somme des quatre composantes,
+    ``croissance_potentielle_totale()`` — somme des trois composantes,
     dans cet ordre.
     """
     tendanciel: float          # base_params['croissance_potentielle'] (hystérèse)
     offre_structurelle: float  # _potential_growth_bonus (SUPPLY_EFFECTS : recherche hors plafond, canaux en flux ±0,20 pt)
     offre_travail: float       # _labour_supply_bonus (canal emploi seniors)
-    trainee_dette: float       # _debt_drag (au-delà de 90 % de dette/PIB)
     total: float               # croissance_potentielle_totale()
 
 
@@ -358,7 +356,6 @@ class GrowthMixin:
             tendanciel=float(self.base_params['croissance_potentielle']),
             offre_structurelle=float(self._potential_growth_bonus),
             offre_travail=float(self._labour_supply_bonus),
-            trainee_dette=float(self._debt_drag),
             total=float(self.croissance_potentielle_totale()),
         )
 
@@ -399,14 +396,9 @@ class GrowthMixin:
           v0.6.1) : INCRÉMENT annuel d'un effet de NIVEAU de PIB, produit par
           ``update_labour_supply``.
 
-        - ``_debt_drag`` (v0.6.7, B3) — traînée de dette, effet d'OFFRE :
-          ``debt_drag × (dette/PIB − 0,9)`` au-delà de 90 %, posé par
-          ``calculate_growth`` en tête d'année (premier des trois lecteurs).
-          Jusqu'en v0.6.6 il frappait la croissance EFFECTIVE sans toucher le
-          potentiel : la loi d'Okun le lisait comme un choc de demande et, avec
-          un output gap en niveau, il ouvrait un écart permanent (−2,0 pts
-          cumulés au statu quo en 2035). La littérature le place sur la
-          croissance de long terme (cf. constants.py, DEBT_DRAG_*).
+        Aucune composante ne lit la dette : le moteur ne modélise pas de lien
+        direct entre son niveau et la croissance (limite déclarée, sources dans
+        constants.py, « Dette et croissance »).
 
         Les deux bonus vivent hors du tendanciel À DESSEIN : les reverser
         dans ``base_params['croissance_potentielle']`` les ferait écrêter par
@@ -415,8 +407,7 @@ class GrowthMixin:
         """
         return (self.base_params['croissance_potentielle']
                 + self._potential_growth_bonus
-                + self._labour_supply_bonus
-                + self._debt_drag)
+                + self._labour_supply_bonus)
 
     def update_labour_supply(self, year: int) -> None:
         """Canal d'offre de travail seniors → croissance potentielle (v0.6.1, I7).
@@ -507,7 +498,8 @@ class GrowthMixin:
         si bien qu'au retrait le PIB passe SOUS la référence avant d'y revenir
         lentement. Mesuré (lot 3b) : +1 % du PIB de transferts pendant 4 ans →
         +0,8 % de PIB au pic, puis −0,46 % en 2033-2034 et −0,35 % en 2039, dont
-        ≈ 0,2 pt de traînée de la dette accumulée (−0,15 % sans elle). Un flux qui change de signe
+        ≈ 0,2 pt d'une traînée de la dette accumulée que le moteur n'a plus
+        (−0,15 % sans elle). Un flux qui change de signe
         dans l'année est scindé en zéro.
 
         Aucun plafond sur la taille : la littérature qui calibre ces
@@ -608,17 +600,12 @@ class GrowthMixin:
     def calculate_growth(self, year: int, economic_state: Dict) -> float:
         output_gap = economic_state['output_gap']
         unemployment_gap = economic_state['unemployment_gap']
+        # La dette n'est lue que par les multiplicateurs des impulsions
+        # (eco_state ci-dessous) : aucun lien direct entre son niveau et la
+        # croissance (limite déclarée, constants.py, « Dette et croissance »).
         debt_ratio = economic_state['debt_ratio']
         unemployment = economic_state.get('unemployment', 0.076)
         deficit_ratio = economic_state.get('deficit_ratio', -0.054)
-
-        # Traînée de dette = effet d'OFFRE (v0.6.7, B3) : elle abaisse le
-        # POTENTIEL de l'année, que lisent ensuite les trois lecteurs (croissance,
-        # Okun, output gap) — elle n'ouvre donc ni écart d'Okun ni output gap.
-        self._debt_drag = (self.economic_coeffs['debt_drag'] * (debt_ratio - DEBT_DRAG_SEUIL)
-                           if debt_ratio > DEBT_DRAG_SEUIL else 0.0)
-        if self._debt_drag:
-            _log_debug(self.debug_logs, f"Y{year}: Debt drag {self._debt_drag*100:.2f}% (potentiel)")
 
         croissance = self.croissance_potentielle_totale()
         croissance += self.economic_coeffs['chomage_gap_weight'] * unemployment_gap
@@ -719,8 +706,8 @@ class GrowthMixin:
         # publié, la dette lue dépasse ce seuil : le facteur s'applique à tous les
         # appels et il est absorbé par la calibration des coefficients d'impact.
         # Aucune réduction des multiplicateurs liée au niveau de dette n'est donc
-        # modélisée dans le domaine publié ; la dette agit par la traînée sur le
-        # potentiel et par la prime de taux (engine/debt.py). Le facteur reste une
+        # modélisée dans le domaine publié ; la dette agit par la prime de taux
+        # (engine/debt.py), sur aucune croissance. Le facteur reste une
         # marche à 110 %, inerte dans ce domaine : dette de modèle déclarée. La
         # croissance ne lit plus ni l'effort net ni la composition de l'expansion
         # (gardes : tests/test_eviction_retiree.py, dont celle qui rougit le jour
