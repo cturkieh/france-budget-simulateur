@@ -35,3 +35,21 @@ def test_le_canal_lit_le_stock_l_usure_et_l_elasticite_inchangee():
     assert cfg['deprec'] == C.DEPRECIATION_RD_PUBLIQUE
     assert cfg['elasticite'] == C.ELASTICITE_PIB_CAPITAL_RD_PUBLIC == 0.06
     assert cfg['delay'] == 0
+
+
+def test_en_simulation_le_canal_calcule_avec_le_stock_de_l_insee():
+    """Simulation complète (mode historique, 20 Md€ de recherche, soit 10 au-dessus du défaut dès 2026) : la
+    contribution de 2026 vaut ε × ln(1 + 10 / K_2026), K_2026 = 133,81 × PIB de référence de 2026 / PIB de 2025. Un
+    calcul qui garderait un autre stock en dur (186,7) en s'écartant de la constante rougit ici."""
+    import math
+
+    class _Releve(BudgetSimulatorV45):
+        def update_potential_growth(self, growth, year):
+            super().update_potential_growth(growth, year)
+            self.__dict__.setdefault('_contributions', []).append(self._supply_bonus_by_key.get('recherche_publique'))
+
+    sim = _Releve(periods=10, mesures={'recherche_publique': {'budget': 20.0}})
+    sim.simulate()
+    k_2026 = 133.81 * sim._pib_reference[2026] / sim.base_params['pib_base']
+    attendu = 0.06 * math.log1p(10.0 / k_2026)
+    assert sim.__dict__['_contributions'][0] == pytest.approx(attendu, rel=1e-12)

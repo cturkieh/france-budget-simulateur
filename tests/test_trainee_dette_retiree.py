@@ -73,6 +73,27 @@ def test_le_potentiel_publie_est_la_somme_de_ses_trois_composantes(pleine_precis
         assert r['Croissance_Potentielle_Totale %'] == pytest.approx(somme, abs=1e-12), (annee, r.to_dict())
 
 
+@pytest.mark.parametrize('mesures', [{}, {'transition_ecologique': {'investissement': 30.0}}],
+                         ids=['statu_quo', 'investissement_vert_30'])
+def test_en_simulation_complete_la_croissance_ne_depend_pas_de_la_dette_de_depart(pleine_precision, mesures):
+    """Simulation complète, dettes de départ de 115,7 % et de 140 % du PIB, toutes deux au-delà des 110 % du × 0,95
+    des multiplicateurs (seul le niveau de dette diffère) : croissance, PIB réel et potentiel publiés identiques au bit
+    chaque année ; la dette diffère (non-vacuité). Ferme la voie d'une traînée remise ailleurs que dans
+    ``calculate_growth`` (sur le tendanciel, ou sur la croissance du bloc « demande »). Mode historique : le mode cadre
+    impose la dette observée de 2026 (atterrissage)."""
+    sorties = []
+    for dette in (1.157, 1.40):
+        sim = BudgetSimulatorV45(periods=10, mesures=mesures)
+        sim.base_params['dette_ratio'] = dette
+        df, detail, _ = sim.simulate()
+        sorties.append((df, detail))
+    (df_a, det_a), (df_b, det_b) = sorties
+    assert list(df_a['Croissance %']) == list(df_b['Croissance %'])
+    assert list(det_a['PIB_Réel_Base2025']) == list(det_b['PIB_Réel_Base2025'])
+    assert list(det_a['Croissance_Potentielle_Totale %']) == list(det_b['Croissance_Potentielle_Totale %'])
+    assert df_b['Dette/PIB %'].iloc[-1] > df_a['Dette/PIB %'].iloc[-1] + 20
+
+
 def _identifiants(arbre):
     for n in ast.walk(arbre):
         if isinstance(n, ast.Name):

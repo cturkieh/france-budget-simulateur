@@ -98,6 +98,19 @@ def test_meme_depense_de_recherche_meme_contribution_quel_que_soit_le_reste_du_p
     assert avec.__dict__['_pib_releve'][2032] > 1.005 * seule.__dict__['_pib_releve'][2032]
 
 
+def test_la_reference_est_refaite_a_chaque_simulation():
+    """Deux simulate() successifs du même objet, le second dans un autre mode : la référence lue est celle du second
+    mode (jamais la référence gardée de la simulation précédente)."""
+    sim = BudgetSimulatorV45(periods=10, mesures={CLE: {'budget': 20.0}}, annee_debut=2031)
+    sim.simulate()
+    cadre_2031 = dict(sim._pib_reference)
+    sim.annee_debut = None
+    sim.simulate()
+    pib = _pib_de_reference('historique')
+    assert {a: v for a, v in sim._pib_reference.items()} == {a: v for a, v in pib.items() if a != 2025}
+    assert sim._pib_reference != cadre_2031
+
+
 def test_le_rendement_d_un_euro_de_stock_ne_croit_plus_avec_le_pib():
     """Pente à l'origine de la contribution, en € de PIB de référence par an et par euro de stock : ε × PIB_t / K_t =
     ε × PIB_2025 / K_2025 chaque année (≈ 1,34), et non ε × PIB_t / K_2025."""

@@ -18,11 +18,14 @@ from pathlib import Path
 
 import pytest
 
-from budget_simulator.simulator import FiscalMultipliers
+from budget_simulator.constants import OUTPUT_GAP_RAPPEL
+from budget_simulator.simulator import BudgetSimulatorV45, FiscalMultipliers
 
 RACINE = Path(__file__).resolve().parent.parent
 ECARTS_PRODUCTION = (-0.08, -0.04, -0.03, -0.021, -0.02, -0.01, 0.0, 0.01, 0.02, 0.021, 0.03, 0.06)
 ECARTS_CHOMAGE = (-0.04, -0.02, -0.011, -0.01, 0.0, 0.01, 0.02, 0.021, 0.03, 0.05)
+# Années passées à get_multiplier : rang de l'année simulée (ce que passe le moteur) et années civiles.
+ANNEES = (1, 2, 5, 10, 2026, 2030, 2031, 2035, 2040)
 COMPOSITIONS = (
     {'depenses': 0.0, 'recettes': 1.0, 'investissement': 0.0},
     {'depenses': 1.0, 'recettes': 0.0, 'investissement': 0.0},
@@ -41,14 +44,67 @@ def test_le_multiplicateur_ne_lit_pas_la_conjoncture(sens, mesure, dette):
     bit. Avant le retrait : × 1,15 en pleine récession, × 0,85 en pleine surchauffe."""
     fm = FiscalMultipliers()
     for composition in COMPOSITIONS:
-        def k(gap, ecart):
-            etat = {'output_gap': gap, 'unemployment_gap': ecart, 'debt_ratio': dette, 'interest_rate': 0.02}
-            return fm.get_multiplier(sens, composition, etat, 2030, mesure)
-        reference = k(0.0, 0.0)
-        assert reference != 0.0
-        ecarts = {(g, u): k(g, u) / reference - 1 for g in ECARTS_PRODUCTION for u in ECARTS_CHOMAGE
-                  if k(g, u) != reference}
-        assert not ecarts, (composition, ecarts)
+        for annee in ANNEES:
+            def k(gap, ecart):
+                etat = {'output_gap': gap, 'unemployment_gap': ecart, 'debt_ratio': dette, 'interest_rate': 0.02}
+                return fm.get_multiplier(sens, composition, etat, annee, mesure)
+            reference = k(0.0, 0.0)
+            assert reference != 0.0
+            ecarts = {(g, u): k(g, u) / reference - 1 for g in ECARTS_PRODUCTION for u in ECARTS_CHOMAGE
+                      if k(g, u) != reference}
+            assert not ecarts, (composition, annee, ecarts)
+
+
+class _Economie(BudgetSimulatorV45):
+    """Écart de production de départ imposé ; relève, à chaque appel de ``calculate_growth``, l'écart lu, la croissance
+    rendue et sa décomposition (potentiel total, rappel, somme des impulsions × k × profil)."""
+    ECART = 0.0
+
+    def _reset_state(self):
+        super()._reset_state()
+        self.output_gap_courant = self.ECART
+
+    def calculate_growth(self, year, economic_state):
+        g = super().calculate_growth(year, economic_state)
+        impulsions = sum(-k * d * p[year - an] for (an, _m, _c, _s), (d, k, p) in self._fiscal_impulses.items()
+                         if 0 <= year - an < len(p))
+        attendu = (self.croissance_potentielle_totale()
+                   + self.economic_coeffs['chomage_gap_weight'] * economic_state['unemployment_gap']
+                   - OUTPUT_GAP_RAPPEL * economic_state['output_gap'] + impulsions)
+        self.__dict__.setdefault('_releve', []).append((year, economic_state['output_gap'], g, attendu, impulsions))
+        return g
+
+
+def _economie(ecart):
+    classe = type('_Economie_%d' % round(ecart * 1000), (_Economie,), {'ECART': ecart})
+    sim = classe(periods=10, mesures={'transition_ecologique': {'investissement': 30.0}})
+    sim.simulate()
+    return sim
+
+
+@pytest.mark.parametrize('ecart', [-0.045, 0.0, 0.035])
+def test_en_simulation_complete_l_effet_des_impulsions_ne_lit_pas_la_conjoncture(ecart):
+    """Simulation complète (30 Md€ d'investissement vert dès 2026), écart de production de départ −4,5 %, 0 ou
+    +3,5 % : chaque année, la croissance rendue = potentiel total + rappel + Σ impulsions × k × profil, à 1e-15 ; aucun
+    facteur de récession ou de surchauffe sur l'effet des impulsions. Non-vacuité : en récession, plusieurs années
+    sous −2 % d'écart avec un effet d'impulsions non nul."""
+    releve = _economie(ecart).__dict__['_releve']
+    for annee, gap, g, attendu, _imp in releve:
+        assert g == pytest.approx(attendu, abs=1e-15), (annee, gap, g, attendu)
+    if ecart < 0:
+        assert sum(1 for _a, gap, _g, _t, imp in releve if gap < -0.02 and imp != 0.0) >= 2, releve
+
+
+def test_en_simulation_complete_le_coefficient_de_chaque_impulsion_ne_depend_pas_de_l_ecart():
+    """Mêmes impulsions stockées dans une économie en récession (−4,5 %) et à l'équilibre : pour chaque levier, flux
+    et sens, le coefficient k de chaque année est le même dans les deux (dette au-delà de 110 % dans les deux)."""
+    def coefficients(sim):
+        return {(an, m, c, s): k for (an, m, c, s), (_d, k, _p) in sim._fiscal_impulses.items()}
+    recession, equilibre = _economie(-0.045), _economie(0.0)
+    kr, ke = coefficients(recession), coefficients(equilibre)
+    communs = set(kr) & set(ke)
+    assert len(communs) >= 5, (sorted(kr), sorted(ke))
+    assert {c: (kr[c], ke[c]) for c in communs if kr[c] != ke[c]} == {}
 
 
 def test_les_ajustements_ne_gardent_que_la_dette_elevee():
