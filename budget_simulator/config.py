@@ -56,7 +56,10 @@ def load_default_values():
         'asu': {'asu_activation': 0, 'asu_plafonnement': 0.65},  # activation: 0/1, plafonnement: 0.5-0.7 (50-70% SMIC)
         'education': {'budget': 65, 'enseignants': 0, 'salaires': 0},
         'transition_ecologique': {'investissement': 0, 'taxe_carbone': 44.6, 'renovation': 0},
-        'defense': {'budget': 50},
+        # Pivot de la formule du levier (policy_measures.json, budget − 58) :
+        # 58 = suivre la loi de programmation militaire votée, déjà dans la
+        # dépense de base (arbitrage du mainteneur du 22/11/2026).
+        'defense': {'budget': 58},
         'collectivites': {'dotation': 120, 'investissement': 0},
         'fraude_fiscale': {'effort': 0},
         'fraude_sociale': {'effort': 0},

@@ -129,7 +129,7 @@ NOUVEAUX_ELIGIBLES = frozenset(
 
 # Référence du droit en vigueur au début du mandat (réajustements compris).
 DEF_REF = DROIT_REAJUSTE['defense']['budget']
-DEFENSE_DEFAUT_MOTEUR = load_default_values()['defense']['budget']   # formule p.get('budget', 50) - 50
+DEFENSE_DEFAUT_MOTEUR = load_default_values()['defense']['budget']   # formule p.get('budget', 58) - 58
 
 
 # ---------------------------------------------------------------------------
@@ -1469,7 +1469,10 @@ def test_w1_17_api_profils_acceptes_et_signature(client, monkeypatch, strict):
     assert (profil['forme'], profil['annee'], profil['origine']) == ('annee', 2030, 2030)
     imp = {y['Année']: y for y in corps['measure_impacts']}
     assert imp[2030]['defense']['depenses'] == pytest.approx(70 - DEFENSE_DEFAUT_MOTEUR)
-    assert imp[2029]['defense']['depenses'] == pytest.approx(DEF_REF - DEFENSE_DEFAUT_MOTEUR)
+    # Re-déclaré le 23/11/2026 (arbitrage du mainteneur du 22/11/2026 : le curseur se lit en écart à la loi
+    # votée) : au droit réajusté (DEF_REF = 58 = pivot), l'écart est nul et sous le seuil de publication des
+    # impacts (0,1 Md€) ; même lecture que ``_impact`` (absent = 0). Avant : 58 − 50 = 8, publié.
+    assert _impact(imp, 2029, 'defense', 'depenses') == pytest.approx(DEF_REF - DEFENSE_DEFAUT_MOTEUR)
     assert corps['report']['valid'] is True and corps['report']['corrections'] == []
     sans = api.post('/simulate', json={'mesures': {}, 'annee_debut': DEBUT}).json()
     assert sans['cadre']['profils'] == {} and _porte_la_signature_e(sans['cadre'])

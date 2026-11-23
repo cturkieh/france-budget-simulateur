@@ -15,8 +15,11 @@ Décisions du mainteneur des 22 et 23/11/2026 (plan de la vague du moteur, § 2.
 Le « budget voté » est le droit en vigueur réajusté : programme vide en mode cadre (il en hérite), droit réajusté de
 2026 posé tel quel en mode historique.
 """
+import re
+
 import pytest
 
+from budget_simulator.config import load_default_values, load_policy_config
 from budget_simulator.constants import CONTRIBUTION_UE_2025_MD
 from budget_simulator.depense import trajectoires as T
 from budget_simulator.depense.lignes import BASES_LIGNES_2025, SOUS_MASSES_2025
@@ -137,3 +140,78 @@ def test_contribution_ue_votee_puis_les_prix(deroule):
         sous_masse = (CONTRIBUTION_UE_2025_MD * r['f']['autres'] + r['S']['autres']) * I
         attendu = UE_VOTEE[a] if a in UE_VOTEE else UE_VOTEE[2027] * I / i2027
         assert abs(sous_masse - attendu) <= 1e-9, (nom, a, sous_masse, attendu)
+
+
+def test_le_budget_vote_ne_porte_aucun_supplement_de_curseur(deroule):
+    """Le budget voté suit la loi : le curseur défense (droit réajusté, 58) n'ajoute rien, chaque année, dans les deux
+    modes ; le statu quo sans mesure n'a pas de curseur."""
+    nom, sim, _lignes = deroule
+    appels = sim.__dict__.get('_defense', {})
+    if nom.startswith('statu quo'):
+        assert appels == {}
+        return
+    assert sorted(appels) == list(range(2026, 2036)), nom
+    assert all(v == 0.0 for vs in appels.values() for v in vs), (nom, appels)
+
+
+@pytest.mark.parametrize('budget,supplement', [(PIVOT_LOI, 0.0), (58.1, 0.1), (65, 7.0), (40, -18.0)])
+def test_le_curseur_se_lit_en_ecart_a_la_loi(budget, supplement):
+    """Formule du registre (policy_measures.json) : budget − 58 Md€ de dépense en plus de la loi."""
+    sim = BudgetSimulatorV45(periods=1)
+    dep, rec, _ = sim._evaluer_formule(sim.measure_registry['defense'], {'budget': budget}, 2026, 3000.0, 0.02,
+                                       0.075)
+    assert abs(dep - supplement) <= 1e-12 and rec == 0
+    dep, _rec, _ = sim._evaluer_formule(sim.measure_registry['defense'], {}, 2026, 3000.0, 0.02, 0.075)
+    assert dep == 0.0
+
+
+@pytest.mark.parametrize('budget,supplement', [(PIVOT_LOI, 0.0), (58.1, 0.1)])
+def test_un_programme_qui_suit_la_loi_n_ajoute_rien(budget, supplement):
+    """Mode cadre : un programme à 58 n'ajoute rien à la loi, LR à 58,1 garde son +0,1, chaque année du mandat
+    (avant le début, le droit réajusté : 0)."""
+    sim, _lignes = _simuler({'defense': {'budget': budget}}, 2028)
+    appels = sim.__dict__['_defense']
+    for annee in range(2026, 2036):
+        attendu = 0.0 if annee < 2028 else supplement
+        assert all(abs(v - attendu) <= 1e-12 for v in appels[annee]), (annee, appels[annee])
+
+
+def test_en_mode_historique_un_levier_a_65_ajoute_7():
+    sim, lignes = _simuler({'defense': {'budget': 65}}, None)
+    appels = sim.__dict__['_defense']
+    assert sorted(appels) == list(range(2026, 2036))
+    assert all(v == 7.0 for vs in appels.values() for v in vs), appels
+    base = BASES_LIGNES_2025['defense_equipement']
+    r2030 = next(r for r in lignes if r['annee'] == 2030)
+    # la loi reste entière dans la base : le levier s'y ajoute, il ne la remplace pas
+    assert abs(r2030['masse_defense'] - (base * r2030['I'] + LPM[2030] - LPM[2025] * r2030['I'])) <= 1e-9
+
+
+def _formule_defense():
+    """(défaut lu, pivot soustrait) de la formule du registre, « p.get('budget', d) - k », lus dans le fichier."""
+    formule = next(m for m in load_policy_config()['mesures'] if m['id'] == 'defense')['formule']
+    lu = re.fullmatch(r"p\.get\('budget', *([0-9.]+)\) *- *([0-9.]+)", formule.strip())
+    assert lu, f"forme inattendue de la formule défense : {formule!r}"
+    return float(lu.group(1)), float(lu.group(2))
+
+
+def test_un_seul_pivot_pour_le_curseur_defense():
+    """Défaut du code (``config.load_default_values``) = ``valeur_defaut`` du registre = défaut lu par la formule =
+    pivot qu'elle soustrait = défense du droit en vigueur réajusté de 2026 (le budget voté suit la loi). Un défaut
+    écarté du pivot ferait retirer ou ajouter, chaque année, l'écart à tout appelant « par défaut » (le statu quo de
+    ``/scenarios`` de l'API, par exemple)."""
+    defaut_formule, pivot = _formule_defense()
+    registre = next(m for m in load_policy_config()['mesures'] if m['id'] == 'defense')
+    valeur_defaut = registre['parametres']['budget']['valeur_defaut']
+    code = load_default_values()['defense']['budget']
+    droit_reajuste = _budget_vote_historique()['defense']['budget']
+    assert code == valeur_defaut == defaut_formule == pivot == droit_reajuste, (
+        code, valeur_defaut, defaut_formule, pivot, droit_reajuste)
+
+
+def test_simuler_les_defauts_n_ajoute_aucune_defense():
+    """Les défauts du code simulés tels quels (mode historique) : le curseur défense n'ajoute rien, chaque année."""
+    sim, _lignes = _simuler(load_default_values(), None)
+    appels = sim.__dict__['_defense']
+    assert sorted(appels) == list(range(2026, 2036))
+    assert all(v == 0.0 for vs in appels.values() for v in vs), appels
