@@ -22,12 +22,25 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 - **Retour d'impôt sur le revenu des cotisations salariales** (18/11/2026) : 17,1 % du montant, l'année même (PLF
   2018, évaluation préalable de l'article 38) ; rien pour la CSG. **CSG, CRDS et Casa des prestations en espèces**
   (18/11/2026) : retour aux recettes l'année même, demande et revenu disponible sur le net, taux moyen par nature
-  (pensions ≈ 6,1 %, chômage 0 faute de source, aides sociales ≈ 0,36 %, RSA et AAH 0). § Recettes en Md€ ; § CSG
-  des prestations.
+  (pensions ≈ 6,1 %, chômage 0 faute de source, aides sociales ≈ 0,36 %, RSA et AAH 0) ; un levier à plusieurs
+  natures déclare le MONTANT de ses prélèvements (clé d'impact `prelevements_sur_prestations`, en Md€, au lieu d'un
+  taux composé : retour continu quand deux natures se croisent ; émetteur non déclaré signalé en échec). § Recettes
+  en Md€ ; § CSG des prestations.
 - **Dépense de base** : trois suppléments datés retirés (retraites, santé, dépendance, 19/11/2026) ; lignes, rythmes
-  et rythmes datés lus depuis `budget_simulator/depense/` (neutre) ; composante votée dans la chaîne des lignes,
-  données dans `budget_simulator/data/trajectoires_votees.json` (table vide à ce stade, neutre) ; facteur de
-  conjoncture × 0,90 / × 1,02 retiré (22/11/2026). § « Ce que la base contient ».
+  et rythmes datés lus depuis `budget_simulator/depense/` ; composante votée dans la chaîne des lignes, données dans
+  `budget_simulator/data/trajectoires_votees.json` ; facteur de conjoncture × 0,90 / × 1,02 retiré et règle
+  × 1,5 / × 0,5 de la transition écologique retirée (22/11/2026). § « Ce que la base contient ».
+- **Loi de programmation militaire dans la base** (22/11/2026) : loi n° 2026-791, 57,1 / 63,3 / 69,5 / 72,6 /
+  75,7 Md€ de 2026 à 2030 (hausses sur les 50,5 de 2025), volume stable ensuite (hypothèse). **Curseur défense en
+  écart à la loi** (22/11/2026) : formule `budget − 58`, défaut 58 (= suivre la loi), bornes [40 ; 70] inchangées ;
+  à 58, l'impact défense vaut 0 et sort des impacts publiés.
+- **Contribution à l'Union européenne** (22/11/2026) : 28,44 Md€ en 2026 (voté), 30,9 en 2027 (prévision du projet
+  de budget), puis les prix ; partie nommée de la ligne « autres ».
+- **Nouveau découpage des lignes** (22 et 23/11/2026) : sommes de cases des comptes nationaux (montants 2025 déduits
+  de 2024) ; ligne nouvelle « handicap, invalidité, arrêts maladie » ; salaires des hôpitaux dans la santé, salaires
+  militaires dans la défense ; ligne « collectivités » à 0 ; total 1 649,3 Md€ inchangé.
+- **Gel des pensions** (23/11/2026) : assiette = pensions dont la loi fixe la revalorisation (301,8 Md€ en 2025, COR),
+  Gini compris, au lieu de 0,86 de la ligne.
 - **Effort de santé voté figé** (22/11/2026) : l'effort du budget 2026 sur les trois curseurs garde son niveau de la
   première année ; seule la part au-dessus du voté monte en charge. § Santé.
 - **Réforme de l'État** : pénalité de « dégradation du service » (fusion au-delà de 70 % avec numérique sous 30 %)
@@ -35,8 +48,9 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 - **Calendrier ouvert sur le point d'indice** (18/11/2026) : formes plein, rampe et valeurs ; l'anti-double compte
   du SMIC lit le point de l'année ; 40 paramètres éligibles (`PROFILS_ELIGIBLES`). Le SMIC reste sans calendrier
   (lecture d'une montée non tranchée). Contrat de l'API : `profils` accepte une clé de plus, aucune clé retirée.
-- **Rabot uniforme** : assiette lue par un adaptateur « en attente » (lignes de la v0.9.1 sur leur facteur
-  organique), neutre au bit.
+- **Rabot uniforme et désindexation des aides sociales** : assiettes « en attente » (le rabot sur les treize lignes
+  de la v0.9.1, chacune sur le chemin de la ligne de même nom, sans loi militaire ni contribution européenne ; la
+  désindexation sur 90 Md€), en attendant une décision.
 
 **Paramètres**
 - Paie publique (17/11/2026, avec sa règle, jamais l'une sans l'autre) : coupe en dépense courante, SMIC brut,
@@ -45,17 +59,25 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 - Pente de la courbe de Phillips 0,33 (DG Trésor, *Trésor-Éco* n° 233), au lieu de 0,20 (18/11/2026).
 - Écart de production de départ +0,2 % (Gouvernement, avis HCFP-2026-5, tableau 17), au lieu de −0,7 % (18/11/2026).
 - Rythmes hors prix : retraites 1,6 % jusqu'en 2030 puis 0,9 % dès 2031 (COR, juin 2026, 19/11/2026) ; santé 1,9 %
-  (20/11/2026) ; dépendance 2,1 % (HCSP, 21/11/2026) ; calculs de France Budget pour la santé et la dépendance.
+  (20/11/2026) ; personnes âgées 2,1 % (HCSP, 21/11/2026) ; handicap, invalidité, arrêts maladie 1,9 %, au rythme
+  de la santé (23/11/2026) ; salaires publics hors santé et armées 0,3 % (moyenne 2026-2032 du profil du COR,
+  22/11/2026) ; investissements, éducation hors salaires, environnement et « autres » hors contribution européenne
+  0 %, les prix seuls (règle des enveloppes, 22 et 23/11/2026) ; défense 0 % hors de la loi ; rythme du chômage
+  (−0,3 %, jamais lu) retiré. Calculs de France Budget pour la santé, les personnes âgées et les salaires publics.
+
+**Contrat lu par le site** : défense (formule, défaut 58) ; clé d'impact des prélèvements sur prestations renommée
+et passée en montant ; `profils` accepte le point d'indice ; aucun levier ajouté ni retiré.
 
 **Documentation** : METHODOLOGIE et EXPLICATION mises d'accord avec ce qui précède (garde-fous BCE, inertie 0,33,
-partage 0,54 / 0,46 déclaré calibration, salaires publics et prix, limites déclarées de la vague) ; commentaires de
-code des constantes devenues sans lecteur.
+partage 0,54 / 0,46 déclaré calibration, salaires publics et prix, ce que la base contient, découpage des lignes et
+carte des salaires publics, loi militaire, contribution européenne, assiettes, limites déclarées de la vague) ;
+commentaires de code des constantes devenues sans lecteur.
 
-**Pas encore dans cette branche** (décidés, à assembler) : loi de programmation militaire et contribution à l'Union
-européenne dans la base, curseur défense en écart à la loi, nouveau découpage des lignes, rythmes de la masse
-salariale, des investissements, de l'environnement, de l'éducation, du handicap et des « autres », garde-fou de la
-dépense de base après 2030. **En attente d'une décision, non inclus** : vivier des départs de la fonction publique,
-règle de la TVA dans les prix, calendrier du SMIC.
+**Assemblé** : tout ce qui précède. **En cours** : la garde de la dépense de base (fourchette de la mission jusqu'en
+2030, photo des valeurs ensuite). **En attente d'une décision, non inclus** : règle de la TVA dans les prix,
+calendrier du SMIC, vivier des départs de la fonction publique, loi de programmation de la recherche, prélèvement sur
+les collectivités de 2026, curseur « dotations », assiettes du rabot uniforme et de la désindexation des aides
+sociales.
 
 **Effets mesurés** : à écrire à l'intégration, sur la branche complète (dette, déficit, rangs des dix scénarios).
 
