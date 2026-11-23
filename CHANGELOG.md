@@ -79,7 +79,27 @@ calendrier du SMIC, vivier des départs de la fonction publique, loi de programm
 les collectivités de 2026, curseur « dotations », assiettes du rabot uniforme et de la désindexation des aides
 sociales.
 
-**Effets mesurés** : à écrire à l'intégration, sur la branche complète (dette, déficit, rangs des dix scénarios).
+**Effets mesurés** (mode cadre 2027-2032, contrat du site ; v0.9.1 contre la branche assemblée, même mesure des
+deux moteurs) : la dette 2032 monte pour les dix scénarios, de +0,49 à +5,77 point ; les rangs de dette 2032
+changent (1 = la dette la plus basse).
+
+| Scénario | Dette 2032, v0.9.1 → vague | Rang | Déficit 2032, v0.9.1 → vague |
+|---|---|---|---|
+| Budget 2026 voté | 138,51 → 140,97 (+2,46) | 6 → 5 | −7,34 → −7,43 |
+| RN | 136,37 → 138,33 (+1,96) | 2 → 1 | −7,15 → −7,19 |
+| LFI | 138,34 → 138,83 (+0,49) | 5 → 2 | −8,87 → −8,43 |
+| Renaissance | 138,62 → 141,20 (+2,58) | 7 → 7 | −7,36 → −7,47 |
+| Horizons | 136,89 → 139,96 (+3,07) | 3 → 4 | −6,69 → −6,87 |
+| LR | 138,75 → 142,50 (+3,75) | 8 → 9 | −5,54 → −5,87 |
+| PS | 136,96 → 139,20 (+2,24) | 4 → 3 | −7,61 → −7,66 |
+| Les Écologistes | 139,55 → 141,17 (+1,62) | 9 → 6 | −8,25 → −7,94 |
+| Institut Montaigne | 136,33 → 142,10 (+5,77) | 1 → 8 | −5,01 → −5,73 |
+| Nouvelle Énergie | 142,64 → 144,22 (+1,58) | 10 → 10 | −9,95 → −9,71 |
+
+Ce qui change de sens : l'Institut Montaigne passe de la dette 2032 la plus basse au 8e rang ; LFI passe du 5e au
+2e rang et les Écologistes du 9e au 6e ; trois programmes voient leur déficit 2032 se réduire (LFI, Écologistes,
+Nouvelle Énergie) quand les sept autres le voient s'alourdir. L'attribution de ces écarts décision par décision reste
+à écrire (oracles de l'assemblage, une étape par décision).
 
 ## [v0.9.1] — 2026-11-16 — cotisations salariales : le point suit son assiette
 
