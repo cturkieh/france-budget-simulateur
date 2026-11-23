@@ -578,9 +578,10 @@ CROISSANCE_2025 = 0.008  # +0,8 % en volume — INSEE Première n° 2105, 29/05/
 TAUX_INTERET_BASE = 0.0200  # amorce 2026 du taux moyen du stock hérité, périmètre
                             # TOUTES APU — recalée v0.6.0 sur le taux apparent 2026
                             # de la mission Jaravel/Ragot/Tavernier/Valla (2,2 %,
-                            # Tableau 6) : blend 84,1 % × 2,00 + 15,9 % × 3,47 %
+                            # Tableau 6) : blend 84,1 % × 2,00 + 15,9 % × taux marginal
                             # (repricing linéaire demi-vie 4 ans, cf. engine/debt.py)
-                            # ≈ 2,23 %. Distinct du taux moyen 2025 périmètre ÉTAT
+                            # ≈ 2,23 % au calage d'août 2026 (3,47 %), ≈ 2,26 % depuis
+                            # la mise à jour de novembre 2026 (3,64 %) ; amorce non recalée. Distinct du taux moyen 2025 périmètre ÉTAT
                             # (~1,87 % = 64,7 Md€ / 3 457 Md€, Cour des comptes) :
                             # le périmètre APU intègre des dettes plus chères
                             # (Cades, hôpitaux, locales).
@@ -589,9 +590,14 @@ TAUX_INTERET_BASE = 0.0200  # amorce 2026 du taux moyen du stock hérité, péri
 # Architecture : toute la littérature estime l'effet de la dette sur le SPREAD,
 # jamais sur le taux total. Le moteur ne prévoit pas la politique monétaire :
 # l'ancre zone euro est une constante exogène datée (choix de design assumé).
-ANCRE_TAUX_ZONE_EURO = 0.0265  # Bund 10 ans 3,24 % − 59 pb de coin de maturité (calage 08/2026)
-# Point d'ancrage OBSERVÉ : taux moyen pondéré des émissions MLT France 3,47 %
-# au ratio de dette 117,6 % (AFT, août 2026) → spread 82 pb sur l'ancre.
+ANCRE_TAUX_ZONE_EURO = 0.0282  # calage 08/2026 (Bund 10 ans 3,24 % − 59 pb de coin de maturité = 2,65 %) + 17 pb : lecture 1, la hausse de la mesure AFT portée par l'ancre
+# Point d'ancrage OBSERVÉ : « Taux Moyen Pondéré OAT (moyenne des émissions
+# annuelles 2026) », 3,64 % au 31/10/2026 (AFT, chiffres clefs de
+# https://www.aft.gouv.fr/fr, relu le 17/11/2026), lu au ratio de dette 117,6 %.
+# Seule la SOMME ancre + écart est mesurée ; leur partage est une construction
+# (aucune source ne le publie, cf. METHODOLOGIE § Taux). Règle : à chaque version
+# du moteur, reprendre le dernier chiffre publié de cette même mesure — garde :
+# tests/test_taux_reference_aft.py.
 SPREAD_ANCRAGE_DETTE = 1.176
 SPREAD_ANCRAGE = 0.0082
 # Pentes du spread, en fraction de taux par point de dette/PIB (1 pt = 0.01) :
@@ -620,8 +626,9 @@ TAUX_PLAFOND_ABSOLU = 0.080
 # asymétriques sourcés : bonus −45 pb mission, malus +60 pb), amplifiée par
 # la dette au-delà de 90 % (ACL,
 # BCE WP 411 : non-linéarité de la dette, la forme est sourcée, la
-# paramétrisation est un choix). Falaise +100 pb v0.5.1 SUPPRIMÉE (toute la
-# crise politique française 2024-2026 = +21 pb de spread).
+# paramétrisation est un choix). Falaise +100 pb v0.5.1 SUPPRIMÉE : aucune source
+# pour un saut à un seuil d'effort donné (cf. engine/debt.py, motif mis à jour en
+# 11/2026 — l'ancien « +21 pb de spread 2024-2026 » est dépassé par l'automne 2026).
 PRIME_TAUX_PAR_PT_EFFORT = 0.0020
 PRIME_TAUX_SEUIL_DETTE = 0.90
 PRIME_TAUX_PENTE_DETTE = 1.00

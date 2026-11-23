@@ -60,14 +60,25 @@ class DebtMixin:
         """Taux marginal des émissions nouvelles = ancre zone euro + spread France.
 
         v0.6.0 (audit externe 08/2026) : ré-ancrage sur le marché observé —
-        3,47 % à 117,6 % de dette (AFT 08/2026) contre 1,99 % pour l'ancienne
-        courbe, pentes de spread sourcées (Laubach, Pamies, ACL — cf.
-        constants.py), prime d'effort continue et symétrique. Supprimés, avec
-        source : remise BCE inconditionnelle (le TPI exige de ne PAS être en
-        procédure de déficit excessif — la France y est, BCE 21/07/2022),
-        terme calendaire ``year > 5`` (aucune source), falaise +100 pb (vécu
-        France 2024-2026 : +21 pb). Monotone STRICT en dette jusqu'au plafond
-        de stress (8 %), vérifié par test-propriété.
+        la moyenne pondérée des émissions de l'année publiée par l'AFT, lue à
+        117,6 % de dette (3,47 % au calage d'août 2026 contre 1,99 % pour
+        l'ancienne courbe ; reprise à chaque version, valeur et date dans
+        constants.py et tests/test_taux_reference_aft.py), pentes de spread
+        sourcées (Laubach, Pamies, ACL — cf. constants.py), prime d'effort
+        continue et symétrique. Supprimés, avec source : remise BCE
+        inconditionnelle (le TPI exige de ne PAS être en procédure de déficit
+        excessif — la France y est, BCE 21/07/2022), terme calendaire
+        ``year > 5`` (aucune source), falaise +100 pb : aucune source pour un
+        saut à un seuil d'effort donné. Le motif d'origine (« vécu France
+        2024-2026 : +21 pb ») est dépassé : l'écart à 10 ans France-Allemagne
+        est passé de 78 pb (moyenne de juillet 2026) à 147 pb (moyenne
+        d'octobre 2026) — BCE, taux longs de convergence, séries
+        IRS.M.FR/IRS.M.DE.L.L40.CI.0000.EUR.N.Z — soit +69 pb en trois mois.
+        Un tel épisode de marché n'est pas un saut lié à l'effort budgétaire
+        simulé : le moteur ne le modélise pas (l'ancre est une constante
+        datée), il le reprend par la mise à jour de la mesure AFT. Monotone
+        STRICT en dette jusqu'au plafond de stress (8 %), vérifié par
+        test-propriété.
         Le paramètre ``year`` n'entre plus dans le calcul (signature conservée
         pour les appels existants).
         """
@@ -84,7 +95,8 @@ class DebtMixin:
             return x * 100.0
 
         # --- Spread France : segments intégrés depuis le point d'ancrage AFT ---
-        # spread(90 %) dérivé de l'ancre : 82 pb − 3 pb × (117,6 − 90) ≈ −0,8 pb
+        # spread(90 %) dérivé de l'ancre : SPREAD_ANCRAGE − 3 pb × (117,6 − 90)
+        # (82 pb − 82,8 pb ≈ −0,8 pb tant que l'écart d'ancrage vaut 82 pb)
         spread_90 = SPREAD_ANCRAGE - SPREAD_PENTE_90_120 * (_pts(SPREAD_ANCRAGE_DETTE) - 90.0)
         spread_120 = spread_90 + SPREAD_PENTE_90_120 * 30.0
         spread_150 = spread_120 + SPREAD_PENTE_120_150 * 30.0
