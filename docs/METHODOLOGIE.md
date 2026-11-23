@@ -3316,7 +3316,7 @@ soit, pour un output gap constant, un point fixe `pi = 1,6% + 0,33 x gap`.
 > d'inflation après un choc permanent, réponse des prix symétrique pour les transferts ; chiffres « mesure du
 > moteur actuel » du banc et comparaison aux deux modèles français recalculés et cherchés dans ce texte).
 
-**Output gap initial** : le niveau **gap initial de -0,7%** est pose sur l'annee de base (`OUTPUT_GAP_INITIAL`). Sources : Gouvernement, RAA 2026, **Tableau n° 2 p. 20** (avis HCFP n° 2026-3 du 17/04/2026) : -0,7 en 2027 et 2028, -0,5 en 2029 ; variante documentee FMI, *Article IV* PR n° 26/255 du 22/07/2026, Table 1 : -0,4. La v4.0 partait de -1,5%, soit 2 a 4 fois plus bas que les deux estimations officielles, **sans aucune source dans le code**.
+**Output gap initial** : le niveau **gap initial de +0,2%** est pose sur l'annee de base 2025 (`OUTPUT_GAP_INITIAL`, arbitrage du mainteneur du 18/11/2026). Source : Gouvernement, avis du HCFP n° HCFP-2026-5 du 25/09/2026, § 121 et **tableau 17** (memes valeurs dans les tableaux du RESF 2027, fiche 7) ; le meme tableau donne pour 2025 FMI -0,1, Rexecode -0,2, OFCE -0,4, OCDE -0,4, Commission -0,6 : le Gouvernement est le haut de la fourchette. Jusqu'en novembre 2026 le moteur posait -0,7 %, valeur que le RAA 2026 (Tableau n° 2 p. 20) donnait pour 2027 et 2028, pas pour l'annee de base. La v4.0 partait de -1,5%, soit 2 a 4 fois plus bas que les deux estimations officielles, **sans aucune source dans le code**.
 
 **Output gap en NIVEAU, rappel vers le potentiel (v0.6.7, B3 — arbitrage du mainteneur (07/10/2026), audit externe Codex 10/2026, bloc A constat 3)** — deux équations :
 
