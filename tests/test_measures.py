@@ -261,9 +261,13 @@ def test_calculate_inflation_deflation(simulator):
     # RE-DÉCLARÉ (vague du moteur, 23/11/2026 ; arbitrage du mainteneur du
     # 18/11/2026) : la règle monétaire ``rappel_bce`` est retirée. Son plancher
     # accommodant (poids 5/12 ici) portait 0,0085 à 0,0094375 ; il ne joue plus.
-    expected = 0.0085
+    # RE-DÉCLARÉ (même vague, même arbitrage du 18/11/2026) : les régimes
+    # « déflation » et « tensions » sont retirés. Le facteur 0,85 ci-dessus ne
+    # joue plus : l'inflation est la courbe seule, 0,0100, et le journal
+    # « Pressions déflationnistes » n'est plus jamais émis.
+    expected = 0.0100
     assert abs(inflation - expected) < 1e-9, f"Expected ~{expected:.7f}, got {inflation:.7f}"
-    assert any("Y1: Pressions déflationnistes" in s for s in simulator.debug_logs), "Log déflation attendu manquant"
+    assert not any("Pressions déflationnistes" in s for s in simulator.debug_logs), "Régime de déflation retiré"
 
 def test_simulate_multiple_measures(default_simulator):
     """Uses default_simulator fixture which has all base_params."""
@@ -295,9 +299,13 @@ def test_calculate_inflation_restrictive(simulator):
     # RE-DÉCLARÉ (vague du moteur, 23/11/2026 ; arbitrage du mainteneur du
     # 18/11/2026) : la règle monétaire ``rappel_bce`` est retirée. Son rappel de
     # surchauffe (0,50 × 0,0230472 + 0,50 × 0,020 = 0,0215236) ne joue plus.
-    expected = 0.0230472
+    # RE-DÉCLARÉ (même vague, même arbitrage du 18/11/2026) : les régimes
+    # « déflation » et « tensions » sont retirés. Le × 1,08 ci-dessus ne joue
+    # plus : l'inflation est la courbe seule, 0,02134, et le journal
+    # « Tensions inflationnistes » n'est plus jamais émis.
+    expected = 0.02134
     assert abs(inflation - expected) < 1e-9, f"Expected ~{expected:.7f}, got {inflation:.7f}"
-    assert any("Y1: Tensions inflationnistes" in s for s in simulator.debug_logs), "Log tensions manquant"
+    assert not any("Tensions inflationnistes" in s for s in simulator.debug_logs), "Régime de tensions retiré"
 
 def test_apply_subventions_entreprises(simulator):
     # 'subventions_entreprises' was renamed to 'subventions_tge' in the registry
@@ -358,6 +366,9 @@ def test_calculate_inflation_deflation_forte(simulator):
     # ×0,80 de déflation, plancher accommodant 0,7 × π + 0,3 × π* = −0,56 %).
     # Vague du moteur (23/11/2026) : sans le plancher accommodant de la règle
     # monétaire retirée, la courbe donne −1,90 % ; la borne −0,3 % tient.
+    # RE-DÉCLARÉ (même vague, arbitrage du mainteneur du 18/11/2026) : sans le
+    # régime de déflation (× 0,80), la courbe seule donne −2,38 % ; la borne
+    # −0,3 % tient, et le journal « Pressions déflationnistes » n'existe plus.
     economic_state = {
         'output_gap': -0.25,  # Déflation extrême (essai du filet, pas un état plausible)
         'unemployment_gap': 0.05,
@@ -367,7 +378,7 @@ def test_calculate_inflation_deflation_forte(simulator):
     inflation = simulator.calculate_inflation(year=1, economic_state=economic_state)
     expected = -0.003  # Clip à min
     assert abs(inflation - expected) < 1e-12, f"Expected ~{expected:.4f}, got {inflation:.4f}"
-    assert any("Y1: Pressions déflationnistes" in s for s in simulator.debug_logs), "Log déflation forte manquant"
+    assert not any("Pressions déflationnistes" in s for s in simulator.debug_logs), "Régime de déflation retiré"
 
 def test_simulate_domar_crisis(default_simulator, monkeypatch):
     """Uses default_simulator fixture which has all base_params."""

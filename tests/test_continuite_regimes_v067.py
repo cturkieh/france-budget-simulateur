@@ -73,6 +73,10 @@ def _inflation(**etat):
     return s.calculate_inflation(year=3, economic_state={**base, **etat})
 
 
+# Vague du moteur (23/11/2026) : les régimes « déflation » et « tensions » de
+# l'inflation sont retirés (arbitrage du mainteneur du 18/11/2026 ; gardes de la
+# courbe linéaire dans test_phillips_v061.py). Ce test garde désormais l'absence
+# de saut aux anciens seuils.
 @pytest.mark.parametrize('etat,cle', [
     ({'output_gap': -0.025, 'unemployment_gap': 0.03}, 'output_gap'),     # déflation (gap)
     ({'output_gap': -0.05, 'unemployment_gap': 0.01}, 'unemployment_gap'),  # déflation (chômage)

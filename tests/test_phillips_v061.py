@@ -369,6 +369,82 @@ def test_symetrie_de_la_courbe(x):
     assert (haut - pi_etoile) == pytest.approx(-(bas - pi_etoile), abs=1e-12)
 
 
+# --- Vague du moteur (23/11/2026) : plus de régimes d'amplification -------
+# Arbitrage du mainteneur du 18/11/2026 : les régimes « déflation » (× 0,80 si
+# écart de production < −2,5 % ET écart de chômage > +1 point) et « tensions »
+# (× 1,08 plafonné à 3 % si écart > +2 % ET écart de chômage < −1 point) sont
+# retirés ensemble, facteurs et seuils sans source. Reste la courbe linéaire
+# (Trésor-Éco n° 233, 2018 : « une équation linéaire est pertinente »). Ce qui
+# se garde : la symétrie ci-dessus valait pour le NOYAU ; elle vaut désormais
+# pour ``calculate_inflation`` complet, sur toute la grille, aux deux anciens
+# bords compris (la propriété rougissait aux deux avant le retrait).
+
+_GRILLE_ECART = (-0.045, -0.035, -0.026, -0.025, -0.024, -0.015, 0.0,
+                 0.015, 0.019, 0.020, 0.021, 0.030, 0.045)
+_GRILLE_CHOMAGE = (-0.030, -0.020, -0.011, -0.010, -0.009, 0.0,
+                   0.009, 0.010, 0.011, 0.020, 0.030)
+
+
+def _inflation_etat(sim, output_gap, unemployment_gap, precedente):
+    sim.inflation_precedente = precedente
+    etat = {'output_gap': output_gap, 'unemployment_gap': unemployment_gap, 'tva_impact': 0.0}
+    return sim.calculate_inflation(year=1, economic_state=etat)
+
+
+def test_la_courbe_complete_est_lineaire_sur_toute_la_grille():
+    """π − π* = κ × écart à 1e-12, au point fixe de chaque écart de production,
+    pour tout écart de chômage de la grille (qui traverse −2,5 % et +2 %, et
+    ±1 point de chômage)."""
+    sim = BudgetSimulatorV45(periods=1)
+    pi_etoile, kappa = constants.INFLATION_STRUCTURELLE, constants.PHILLIPS_PENTE_MT
+    hors_courbe = []
+    for gap in _GRILLE_ECART:
+        for ecart_chomage in _GRILLE_CHOMAGE:
+            pi = _inflation_etat(sim, gap, ecart_chomage, pi_etoile + kappa * gap)
+            residu = (pi - pi_etoile) - kappa * gap
+            if abs(residu) > 1e-12:
+                hors_courbe.append((gap, ecart_chomage, residu))
+    assert not hors_courbe, (
+        f"{len(hors_courbe)} état(s) hors de la courbe linéaire (écart, écart de chômage, "
+        f"résidu) : {hors_courbe[:6]}")
+
+
+def test_l_ecart_de_chomage_n_entre_plus_dans_l_inflation():
+    """La Phillips du moteur est en écart de production seulement (docstring du
+    module : l'écart de chômage, corrélé par Okun, ferait double compte). Il
+    n'entrait plus que par les deux régimes : à écart de production et
+    inflation passée donnés, l'inflation est désormais identique AU BIT pour
+    tout écart de chômage."""
+    sim = BudgetSimulatorV45(periods=1)
+    for gap in _GRILLE_ECART:
+        for precedente in (0.005, 0.011, 0.020):
+            valeurs = {_inflation_etat(sim, gap, u, precedente) for u in _GRILLE_CHOMAGE}
+            assert len(valeurs) == 1, (gap, precedente, sorted(valeurs))
+
+
+def test_les_regimes_ne_vivent_plus_que_dans_les_multiplicateurs():
+    """engine/inflation.py ne lit plus aucun poids de régime ; ``poids_expansion``
+    reste lu par les multiplicateurs (``simulator.FiscalMultipliers``, × 0,85 en
+    expansion : réglage technique instruit à part, non touché)."""
+    import ast
+    import budget_simulator.simulator as simulator_mod
+    poids = {'au_dessus', 'en_dessous', 'poids_expansion', 'poids_recession'}
+
+    def _noms_lus(module):
+        arbre = ast.parse(pathlib.Path(module.__file__).read_text(encoding='utf-8'))
+        lus = set()
+        for noeud in ast.walk(arbre):
+            if isinstance(noeud, ast.Name) and not isinstance(noeud.ctx, ast.Store):
+                lus.add(noeud.id)
+            elif isinstance(noeud, ast.alias):
+                lus.add(noeud.name)
+            elif isinstance(noeud, ast.ImportFrom) and noeud.module and '_regimes' in noeud.module:
+                lus.add('_regimes')
+        return lus
+    assert not (_noms_lus(inflation_mod) & (poids | {'_regimes'})), _noms_lus(inflation_mod) & poids
+    assert 'poids_expansion' in _noms_lus(simulator_mod)
+
+
 # --- Vague du moteur (23/11/2026) : plus de règle monétaire ---------------
 # RE-DÉCLARÉ (arbitrage du mainteneur du 18/11/2026 : règle ``rappel_bce``
 # retirée, poids et seuils sans source ; la France ne fixe pas la politique

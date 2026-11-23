@@ -2,9 +2,10 @@
 
 Méthode couverte :
 - ``calculate_inflation`` : inflation de l'année à partir de l'état
-  économique (output gap, unemployment gap, impact TVA), bornée à
-  [−0,3 % ; 3 %]. Déterministe (bruit tiré retiré en v0.6.7). Aucune règle
-  monétaire (retirée le 23/11/2026 : voir « RETIRÉ » ci-dessous).
+  économique (output gap, impact TVA), bornée à [−0,3 % ; 3 %].
+  Déterministe (bruit tiré retiré en v0.6.7). Ni règle monétaire, ni
+  régimes « déflation » et « tensions » (retirés le 23/11/2026 : voir
+  « RETIRÉ » ci-dessous) ; l'écart de chômage n'y est plus lu.
   La politique budgétaire n'y entre que par l'écart de production et par
   le passage de la TVA dans les prix (terme d'effort retiré, lot 1 :
   voir « RETIRÉ » ci-dessous).
@@ -156,6 +157,28 @@ de calcul, réglage technique distinct, instruit à part. Gardes :
 ``tests/test_phillips_v061.py`` (au-dessus de 2 % et autour de 0,8 %,
 l'inflation est la courbe seule ; aucun lecteur de la règle).
 
+--------------------------------------------------------------------------
+RETIRÉS (vague du moteur, 23/11/2026) : régimes « déflation » et « tensions »
+--------------------------------------------------------------------------
+Arbitrage du mainteneur du 18/11/2026, les deux ensemble. Jusqu'à v0.9.1,
+la courbe était multipliée par 0,80 en « déflation » (écart de production
+< −2,5 % ET écart de chômage > +1 point) et par 1,08, plafonnée à 3 %, en
+« tensions » (écart > +2 % ET écart de chômage < −1 point), à transition
+continue (``engine/_regimes.py``, v0.6.7). Facteurs et seuils sans source,
+et contraires à la forme déclarée ci-dessus (Phillips en écart de
+production seul : l'écart de chômage n'y entrait que par ces régimes).
+Il reste la courbe linéaire : la DG Trésor (Trésor-Éco n° 233, 2018) teste
+une pente différente sous −1,5 point d'écart, rejette ce résultat comme
+fragile et conclut qu'« une équation linéaire est pertinente ». Mesuré le
+18/11/2026 sur le moteur d'alors (deux mesures concordantes) : quatre
+programmes touchés, la déflation pour LR et l'Institut Montaigne, les
+tensions pour Nouvelle Énergie et LFI ; aucun rang de dette déplacé. Ce
+qui RESTE : ``poids_expansion`` et ``poids_recession`` dans les
+multiplicateurs (``simulator.FiscalMultipliers``), réglages techniques
+instruits à part. Gardes : ``tests/test_phillips_v061.py`` (linéarité de
+la fonction complète sur une grille qui traverse les anciens seuils ;
+écart de chômage sans effet au bit ; aucun poids de régime lu ici).
+
 État partagé ``self.inflation_precedente`` :
 - Lu en entrée (terme d'inertie ``inflation_inertia *
   inflation_precedente``) puis réécrit par la DERNIÈRE instruction de
@@ -183,7 +206,6 @@ from typing import Dict
 import numpy as np
 
 from .._logging import _log_debug
-from ._regimes import au_dessus, en_dessous, poids_expansion
 from ..constants import (
     INFLATION_STRUCTURELLE,
     PHILLIPS_PENTE_MT,
@@ -205,9 +227,8 @@ class InflationMixin:
     """Bloc moteur — Inflation (courbe de Phillips ancrée)."""
 
     def calculate_inflation(self, year: int, economic_state: Dict) -> float:
-        """Courbe de Phillips ancrée + ajustements + TVA, bornée (aucune règle monétaire)."""
+        """Courbe de Phillips ancrée + passage de la TVA, bornée (ni règle monétaire ni régimes)."""
         output_gap = economic_state['output_gap']
-        unemployment_gap = economic_state['unemployment_gap']
         tva_impact = economic_state.get('tva_impact', 0)
 
         # Phillips ANCRÉE (forme output_gap uniquement, évite le double-comptage
@@ -230,19 +251,9 @@ class InflationMixin:
             inertia * self.inflation_precedente
         )
 
-        # Régimes déflation (×0,80 : gap < −2,5 % ET écart de chômage > 1 pt) et
-        # tensions (×1,08 plafonné à 3 % : gap > 2 % ET écart < −1 pt), à
-        # transition CONTINUE (v0.6.7, engine/_regimes.py) : la réponse est la
-        # moyenne des deux régimes pondérée par w. C'étaient des marches (LFI :
-        # jusqu'à +0,55 pt de dette 2035 pour un SMIC déplacé d'un millionième).
-        w_deflation = min(en_dessous(output_gap, -0.025), au_dessus(unemployment_gap, 0.01))
-        w_tensions = poids_expansion(output_gap, unemployment_gap)
-        if w_deflation > 0:
-            inflation *= 1 + (0.80 - 1) * w_deflation
-            _log_debug(self.debug_logs, f"Y{year}: Pressions déflationnistes (poids {w_deflation:.2f})")
-        if w_tensions > 0:
-            inflation = (1 - w_tensions) * inflation + w_tensions * min(inflation * 1.08, 0.030)
-            _log_debug(self.debug_logs, f"Y{year}: Tensions inflationnistes (poids {w_tensions:.2f})")
+        # Ni régime « déflation » ni régime « tensions » : retirés (vague du
+        # moteur, 23/11/2026, docstring du module, « RETIRÉS ») ; la courbe
+        # reste linéaire et l'écart de chômage n'est pas lu.
 
         # Pass-through TVA — gate temporel UNIQUE (l'orchestrateur transmet la
         # valeur sans condition d'année). Depuis la refonte 2026-06, l'inflation
