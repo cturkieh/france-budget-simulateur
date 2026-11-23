@@ -31,9 +31,13 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   `budget_simulator/data/trajectoires_votees.json` ; facteur de conjoncture × 0,90 / × 1,02 retiré et règle
   × 1,5 / × 0,5 de la transition écologique retirée (22/11/2026). § « Ce que la base contient ».
 - **Loi de programmation militaire dans la base** (22/11/2026) : loi n° 2026-791, 57,1 / 63,3 / 69,5 / 72,6 /
-  75,7 Md€ de 2026 à 2030 (hausses sur les 50,5 de 2025), volume stable ensuite (hypothèse). **Curseur défense en
-  écart à la loi** (22/11/2026) : formule `budget − 58`, défaut 58 (= suivre la loi), bornes [40 ; 70] inchangées ;
-  à 58, l'impact défense vaut 0 et sort des impacts publiés.
+  75,7 Md€ de 2026 à 2030 (hausses sur les 50,5 de 2025), volume stable ensuite (hypothèse) ; **2026 à l'exécuté**,
+  57,8 Md€ = 57,1 + 0,7 Md€ ouverts par le projet de loi de finances de fin de gestion n° 3434, la loi dès 2027
+  (23/11/2026). **Curseur défense en écart à la loi** (22/11/2026) : formule `budget − 58`, défaut 58 (= suivre la
+  trajectoire votée), bornes [40 ; 70] inchangées ; à 58, l'impact défense vaut 0 et sort des impacts publiés.
+  Droit en vigueur non réajusté : 57 → 57,3 (le voté de 2026 sur l'échelle du curseur, 23/11/2026) ; le
+  réajustement de l'atterrissage 2026 ajoute les 0,7 Md€ (−0,7 au lieu de −1,0). § « Ce que la base contient »,
+  § « L'atterrissage 2026 ».
 - **Contribution à l'Union européenne** (22/11/2026) : 28,44 Md€ en 2026 (voté), 30,9 en 2027 (prévision du projet
   de budget), puis les prix ; partie nommée de la ligne « autres ».
 - **Nouveau découpage des lignes** (22 et 23/11/2026) : sommes de cases des comptes nationaux (montants 2025 déduits
@@ -51,6 +55,35 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 - **Rabot uniforme et désindexation des aides sociales** : assiettes « en attente » (le rabot sur les treize lignes
   de la v0.9.1, chacune sur le chemin de la ligne de même nom, sans loi militaire ni contribution européenne ; la
   désindexation sur 90 Md€), en attendant une décision.
+- **Traînée de dette retirée** (23/11/2026) : le niveau de la dette ne freine plus ni la croissance effective ni le
+  potentiel (le coefficient −0,005 au-delà de 90 % n'avait pas de source établie : Heimberger 2023, méta-analyse,
+  effet nul non rejeté) ; le tendanciel de départ redevient le potentiel officiel, 1,1 %, au lieu de 1,2285 %. La
+  dette pèse par la prime de taux et la charge d'intérêts. § Inflation et Courbe de Phillips, « Dette et croissance ».
+- **Multiplicateurs sans conjoncture** (23/11/2026) : × 1,15 en récession et × 0,85 en expansion retirés ensemble
+  (Auerbach & Gorodnichenko 2012 contre Ramey & Zubairy 2018, aucun facteur commun à tous les instruments). Le
+  facteur × 0,95 au-delà de 110 % de dette et le régime de taux plancher, inertes, restent (nettoyage non fait : il
+  change des sorties au bit). § Régimes conjoncturels.
+- **Croissance potentielle année par année** (23/11/2026, au soir) : tendanciel de 1,1 % en 2026, 1,2 % en 2027 et
+  2028, 1,0 % à partir de 2029 (prévision du Gouvernement, RAA 2026, reprise et jugée plausible par la mission de
+  juillet 2026, prolongée comme elle), au lieu de 1,1 % chaque année. § Inflation et Courbe de Phillips.
+- **Recherche publique** (23/11/2026) : le stock de référence suit le PIB en valeur du programme vide du même mode
+  (en mode cadre, le budget voté), simulé à part seulement si le programme déplace le stock ; la productivité suit
+  la dépense de **6,5 ans** (Jones & Summers, NBER WP 27863, 2020, p. 14 : moyenne de toute la recherche américaine ;
+  un délai plus long serait défendable pour la recherche des administrations, limite écrite) ; une erreur du canal
+  ou de la simulation de référence remonte nommée (HTTP 500) au lieu d'éteindre les effets d'offre de tous les
+  programmes, la garde générale restant pour les autres canaux. § Croissance Potentielle Supply-Side.
+- **Loi de programmation de la recherche dans la base** (23/11/2026) : loi n° 2020-1674, art. 2, lue comme le texte
+  (programmes 172 et 193, incidence sur le 150) ; 2026 au budget voté (la loi de finances de l'année prime) ;
+  10,83 / 12,02 / 12,62 / 13,22 / 13,82 Md€ de 2026 à 2030, volume stable ensuite ; ligne de l'investissement ;
+  en dépense seulement, jamais au stock de recherche ajouté (double compte sinon). **Curseur recherche publique en
+  écart au voté** : 10 = suivre la trajectoire votée, loi comprise. § « Ce que la base contient ».
+- **TVA dans les prix** (18 et 23/11/2026) : une seule règle, celle du pouvoir d'achat (1,0 d'une hausse, 0,5 d'une
+  baisse, sans plafond), au lieu de 30 % d'une hausse plafonnés à 0,2 point et rien pour une baisse ; la TVA est
+  comptée une fois dans le prix de la consommation (sa part dans le prix du PIB en est retirée, le coin fiscal la
+  porte) et une fois dans le prix du PIB (sans prolongement par l'inertie des prix : Banque de France, *Bulletin*
+  n° 194, « impact direct », effets « transitoires ») ; taux réduits lus en niveau, retours au prorata. Limites :
+  calendrier (l'année qui suit), second ordre, borne, recettes et prestations au prix qui porte la TVA, TVA sur
+  l'énergie jamais dans le prix du PIB. § Inflation et Courbe de Phillips, « TVA dans les prix ».
 
 **Paramètres**
 - Paie publique (17/11/2026, avec sa règle, jamais l'une sans l'autre) : coupe en dépense courante, SMIC brut,
@@ -58,6 +91,12 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 - Taux des émissions nouvelles : ancre 0,0282, point observé 3,64 % au 31/10/2026 (AFT), au lieu de 3,47 % (17/11/2026).
 - Pente de la courbe de Phillips 0,33 (DG Trésor, *Trésor-Éco* n° 233), au lieu de 0,20 (18/11/2026).
 - Écart de production de départ +0,2 % (Gouvernement, avis HCFP-2026-5, tableau 17), au lieu de −0,7 % (18/11/2026).
+- Recherche publique (23/11/2026) : stock des administrations 133,81 Md€ fin 2025 et usure 26,17 / 130,50 (≈ 20 %)
+  de l'Insee (comptes de patrimoine 2025, tableaux 8.204 et 8.214), au lieu d'un stock calculé (≈ 187 Md€, usure
+  15 %) ; `INVESTISSEMENT_RD_APU_MD_EUR` retirée ; délai de 6,5 ans (`DELAI_EFFET_RD_PUBLIQUE_ANNEES`).
+- Plafond de la remise de taux accordée à la consolidation : 40 pb au lieu de 45 (mission de juillet 2026, encadré 4 :
+  « une baisse des taux de l'ordre de 0,4 % » ; 23/11/2026, au soir) ; pénalité 60 pb, pente et amplification par
+  la dette inchangées (choix du moteur). § Taux d'Intérêt.
 - Rythmes hors prix : retraites 1,6 % jusqu'en 2030 puis 0,9 % dès 2031 (COR, juin 2026, 19/11/2026) ; santé 1,9 %
   (20/11/2026) ; personnes âgées 2,1 % (HCSP, 21/11/2026) ; handicap, invalidité, arrêts maladie 1,9 %, au rythme
   de la santé (23/11/2026) ; salaires publics hors santé et armées 0,3 % (moyenne 2026-2032 du profil du COR,
@@ -66,19 +105,34 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   (−0,3 %, jamais lu) retiré. Calculs de France Budget pour la santé, les personnes âgées et les salaires publics.
 
 **Contrat lu par le site** : défense (formule, défaut 58) ; clé d'impact des prélèvements sur prestations renommée
-et passée en montant ; `profils` accepte le point d'indice ; aucun levier ajouté ni retiré.
+et passée en montant ; `profils` accepte le point d'indice ; aucun levier ajouté ni retiré. Ajouts du 23/11/2026,
+aucune clé retirée : `par_levier` dans chaque groupe de `measure_impacts` (montant de chaque levier sur le solde,
+somme = effet du groupe ; demande du mainteneur ; § « Sorties publiées ») ; colonne `Part_TVA_Prix_PIB` du détail
+(part de la TVA dans le prix du PIB, pour rejouer le prix de la consommation depuis les sorties publiques) ;
+`recherche_publique.budget` garde sa formule (`budget − 10`) mais se lit en écart au voté, loi de programmation
+comprise ; une erreur du canal de la recherche répond HTTP 500 au lieu d'un résultat « valide ».
 
 **Documentation** : METHODOLOGIE et EXPLICATION mises d'accord avec ce qui précède (garde-fous BCE, inertie 0,33,
 partage 0,54 / 0,46 déclaré calibration, salaires publics et prix, ce que la base contient, découpage des lignes et
 carte des salaires publics, loi militaire, contribution européenne, assiettes, limites déclarées de la vague) ;
-commentaires de code des constantes devenues sans lecteur.
+commentaires de code des constantes devenues sans lecteur. Décisions des 23 et 24/11/2026 : traînée de dette,
+multiplicateurs sans conjoncture, potentiel année par année, défense 2026 à l'exécuté, recherche publique (stock de
+l'Insee, stock de référence, délai, loi de programmation), remise de taux, TVA dans les prix, sorties `par_levier` et
+`Part_TVA_Prix_PIB`, formule du prix à la consommation avec F ; limites 26 à 35 de « Limites et Précautions »
+(revalorisation des pensions pas encore selon la loi, sujets reportés, TVA, garde de l'effet d'offre, nettoyage non
+fait, dette et croissance, multiplicateurs, recherche, potentiel, prime de taux) ; registre M36 et M37.
 
-**Assemblé** : tout ce qui précède. **En cours** : la garde de la dépense de base (fourchette de la mission jusqu'en
-2030, photo des valeurs ensuite). **En attente d'une décision, non inclus** : règle de la TVA dans les prix,
-calendrier du SMIC, vivier des départs de la fonction publique, loi de programmation de la recherche, prélèvement sur
-les collectivités de 2026, curseur « dotations », assiettes du rabot uniforme et de la désindexation des aides
-sociales.
+**Assemblé** : tout ce qui précède. **En cours** : l'âge de la retraite (lot décrit à son assemblage) ; la garde de
+la dépense de base (fourchette de la mission jusqu'en 2030, photo des valeurs ensuite ; 2026 mesuré à 1,4095 %
+depuis la défense à l'exécuté, au-dessus du plafond de 1,4 % : à trancher). **Reporté** (choix du mainteneur du
+23/11/2026) : revalorisation des pensions selon la loi (après la promulgation de la loi de financement de la sécurité
+sociale pour 2027), calendrier du SMIC, taille des curseurs « Fusion des agences » et « Numérique » avec le vivier
+des départs de la fonction publique, quatre petits réglages ; limites écrites (27). **En attente d'une décision, non
+inclus** : prélèvement sur les collectivités de 2026, curseur « dotations », assiettes du rabot uniforme et de la
+désindexation des aides sociales, part de la recette de la TVA sur l'énergie qui passerait dans le prix du PIB.
 
+<!-- À MESURER (temps 2) : tableau ci-dessous et phrase qui suit, sur la tête assemblée (décisions des 23 et
+24/11/2026 et âge de la retraite comprises) ; attribution décision par décision. -->
 **Effets mesurés** (mode cadre 2027-2032, contrat du site ; v0.9.1 contre la branche assemblée, même mesure des
 deux moteurs) : la dette 2032 monte pour les dix scénarios, de +0,49 à +5,77 point ; les rangs de dette 2032
 changent (1 = la dette la plus basse).
