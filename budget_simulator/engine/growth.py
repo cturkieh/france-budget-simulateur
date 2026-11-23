@@ -818,7 +818,13 @@ class GrowthMixin:
         PIB en valeur par ses autres leviers. PIB interne : celui de tous les
         ratios que lit le moteur ; le PIB publié (effet prix des rémunérations
         publiques en plus) n'est calculé qu'à l'écriture des sorties. Année
-        absente de la référence : ``PibDeReferenceIndisponible``."""
+        absente de la référence : ``PibDeReferenceIndisponible``.
+
+        Limite : la ligne d'investissement de la dépense de base, qui porte la
+        recherche immobilisée des administrations, suit les prix seuls
+        (``depense/rythmes.py``, ``'investissements'``, rythme 0,0 ;
+        ``depense/lignes.py``), quand ce stock de base suit le PIB en valeur :
+        les deux ne grandissent pas au même rythme."""
         if annee == self.annee_base:
             return cfg['stock']
         reference = self._pib_de_reference()

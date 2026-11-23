@@ -46,8 +46,9 @@ def test_la_croissance_et_le_potentiel_ne_lisent_pas_la_dette():
 
 
 def test_le_tendanciel_de_depart_est_le_potentiel_de_la_mission():
-    """Sans traînée, la formule de ré-ancrage rend le potentiel officiel tel quel : 1,1 % (mission
-    Jaravel/Ragot/Tavernier/Valla, 07/2026, moyenne 2027-2030), et non 1,1 % + 0,005 × (1,157 − 0,9) = 1,2285 %."""
+    """Sans traînée, la formule de ré-ancrage rend le potentiel tel quel : 1,1 % (moyenne 2027-2030 de la prévision
+    du rapport annuel d'avancement 2026, que la mission Jaravel/Ragot/Tavernier/Valla de 07/2026 juge plausible), et
+    non 1,1 % + 0,005 × (1,157 − 0,9) = 1,2285 %."""
     assert constants.CROISSANCE_POTENTIELLE == constants.CROISSANCE_POTENTIELLE_MISSION == 0.011
     assert BudgetSimulatorV45(periods=1).base_params['croissance_potentielle'] == 0.011
 

@@ -540,28 +540,32 @@ BCE_PLANCHER_ACCOMMODANT = 0.008  # 0,8 % — seuil de la politique monétaire a
 # ce domaine : dette de modèle déclarée. Garde : tests/test_eviction_retiree.py.
 
 # --- Croissance potentielle de départ ---
-# La mission Jaravel/Ragot/Tavernier/Valla (07/2026) publie un potentiel TOTAL de
-# 1,2 / 1,2 / 1,0 / 1,0 % (2027-2030), moyenne 1,1 %. Le potentiel total du
-# moteur (croissance_potentielle_totale()) = tendanciel + offre structurelle +
-# offre de travail, ces deux dernières nulles au statu quo : le tendanciel de
-# départ est donc le potentiel officiel tel quel. Calé sur rien d'autre : le
-# corridor de la mission qui en résulte (tests/test_calibration_mission_v060.py)
-# est publié tel quel (METHODOLOGIE).
-CROISSANCE_POTENTIELLE_MISSION = 0.011  # potentiel TOTAL officiel, moyenne 2027-2030
+# Prévision de croissance potentielle du rapport annuel d'avancement (RAA) 2026 du
+# Gouvernement : 1,2 % en 2027 et 2028, puis 1,0 % à partir de 2029 ; la mission
+# Jaravel/Ragot/Tavernier/Valla (07/2026) la reprend et « juge plausible ce
+# scénario » (docs/plans/suite-backlog-2026-11/sources-rythmes-base/pdf/mission.txt
+# du dépôt parent). Moyenne 2027-2030 : 1,1 %, que le moteur applique à plat
+# jusqu'à la fin de l'horizon (convention du moteur : le ralentissement de la
+# prévision n'est pas repris). Le potentiel total du moteur
+# (croissance_potentielle_totale()) = tendanciel + offre structurelle + offre de
+# travail, ces deux dernières nulles au statu quo : le tendanciel de départ est
+# donc cette moyenne telle quelle. Calé sur rien d'autre : le corridor de la
+# mission qui en résulte (tests/test_calibration_mission_v060.py) est publié tel
+# quel (METHODOLOGIE).
+CROISSANCE_POTENTIELLE_MISSION = 0.011  # potentiel TOTAL, moyenne 2027-2030 de la prévision du RAA 2026
 CROISSANCE_POTENTIELLE = CROISSANCE_POTENTIELLE_MISSION  # tendanciel de départ : 1,1 %
-# Bornes de l'hystérèse du tendanciel, RELATIVES à sa valeur de départ (v0.6.7,
-# lot 3b) : jusqu'ici absolues [0,7 ; 1,2 %], soit −0,4 / +0,1 pt autour de
-# l'ancien 1,1 %. Gardées absolues avec un tendanciel à 1,228 %, elles auraient
-# rendu l'hystérèse POSITIVE impossible (tendanciel déjà au-dessus du plafond)
-# tout en laissant la négative : asymétrie défavorable aux seuls programmes
-# expansifs. Relatives, elles conservent exactement la marge de la v0.6.6.
+# Bornes de l'hystérèse du tendanciel, RELATIVES à sa valeur de départ : −0,4 /
+# +0,1 point, soit [0,7 ; 1,2 %] pour un tendanciel de 1,1 %. Absolues, elles
+# rendraient l'hystérèse POSITIVE impossible dès qu'un tendanciel de départ
+# dépasse le plafond, tout en laissant la négative : asymétrie défavorable aux
+# seuls programmes expansifs.
 HYSTERESE_POTENTIEL_MARGE_BASSE = 0.004
 HYSTERESE_POTENTIEL_MARGE_HAUTE = 0.001
 # Hystérèses lues sur la croissance CYCLIQUE (v0.6.7, lot 3b) : écart de la
 # croissance au potentiel TOTAL, comme la loi d'Okun depuis la correction I6.
-# Lues sur le NIVEAU de croissance, elles comptaient la croissance d'OFFRE comme un
-# boom : avec le tendanciel ré-ancré à 1,228 % et un bonus d'offre, un choc d'offre
-# faisait baisser le chômage (propriété P1, tests/test_okun_potentiel_v061.py).
+# Lues sur le NIVEAU de croissance, elles compteraient la croissance d'OFFRE comme
+# un boom : un choc d'offre (bonus au-dessus du tendanciel) ferait baisser le
+# chômage (propriété P1, tests/test_okun_potentiel_v061.py).
 # Seuils historiques en croissance (chômage −1,5 / +2,0 % ; potentiel ±2,0 %)
 # ré-exprimés en écart au potentiel officiel (1,1 %) : identiques en valeur pour
 # une économie à son potentiel officiel.
