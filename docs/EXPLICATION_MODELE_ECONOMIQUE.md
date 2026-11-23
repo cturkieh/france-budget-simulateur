@@ -565,7 +565,7 @@ dotation comme de l'investissement public et l'autre moitié comme une dépense 
 compris quand la baisse vient du rabot uniforme : une
 baisse durable de 10 Md€ alourdit la dette 2032 de 0,25 point de plus qu'avant. Le budget 2026 voté place déjà
 la dotation 3,4 Md€ sous la valeur de base du moteur, si bien que toute simulation en mode cadre bouge un peu
-(+0,14 point de dette 2032 pour la référence). Pour l'effet sur la capacité de production, le moteur part de la
+(+0,16 point de dette 2032 pour la référence). Pour l'effet sur la capacité de production, le moteur part de la
 dotation du budget voté, afin de ne pas prêter au statu quo un effet qu'il n'a pas ; le mode historique, qui
 n'applique pas ce budget, ne compte donc pas cet effet (METHODOLOGIE, encadré du lot 5c).
 
