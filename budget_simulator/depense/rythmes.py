@@ -56,6 +56,12 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                         "MaPrimeRénov, croissance modérée post-montée en charge"),),
     'autres': ((PREMIERE_ANNEE_SIMULEE, 0.005,
                 "Résiduelle alignée tendanciel (ex-0.002)"),),
+    # Ligne nouvelle du découpage du 23/11/2026 (depense/lignes.py).
+    'handicap': ((PREMIERE_ANNEE_SIMULEE, 0.021,
+                  "Au rythme de la dépendance des personnes âgées (2,1 %, arbitrage du mainteneur du "
+                  "21/11/2026, calcul de France Budget sur le HCSP, document de travail n° 2026-01, p. 48), "
+                  "en attendant le rythme propre du bloc handicap, invalidité et arrêts maladie (arbitrage "
+                  "du mainteneur du 23/11/2026), posé par un commit de paramètres distinct"),),
 })
 
 

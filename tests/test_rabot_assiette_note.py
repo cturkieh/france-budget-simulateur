@@ -7,10 +7,18 @@ s'élever à 8 % sur l'ensemble des services publics et prestations sociales ».
 
 Avant : l'assiette était en VOLUME (base 2025 × facteurs de volume, qui « ne portent que le volume ») :
 un rabot de 8 % ne valait qu'environ 7,4 % des dépenses de l'année en 2032. Désormais : masses nominales
-de l'année (``masse_categorie_nominale``) ; l'AAH, part en espèces de « dépendance », à la même assiette.
+de l'année ; l'AAH, part en espèces de « dépendance », à la même assiette.
+
+Re-déclaré le 23/11/2026 (nouveau découpage des lignes, arbitrages du mainteneur des 22 et 23/11/2026) : les
+masses que coupe le rabot sont celles de son adaptateur EN ATTENTE (question Q2 du plan de la vague du moteur) —
+les treize lignes de la version 0.9.1 × facteur organique de la ligne homonyme × indice de prix des dépenses
+(``ASSIETTES_RABOT_V091_2025_EN_ATTENTE``), recalculées ici sans passer par l'adaptateur ; jusque-là, les masses
+des lignes du moteur (``masse_categorie_nominale``), qui étaient ces mêmes lignes. Ce que gardent les tests ne
+change pas : assiette en euros de l'année, exclusions de la défense et de la contribution européenne, Gini.
 """
 import pytest
 
+from budget_simulator.depense.lignes import ASSIETTES_RABOT_V091_2025_EN_ATTENTE as ASSIETTES
 from budget_simulator.simulator import BudgetSimulatorV45
 
 
@@ -24,7 +32,8 @@ def _coupes(mesures, annee_debut=2028):
         out = original(measure, params, year, gdp, inflation, unemployment)
         if out[2]:
             coupes[year] = out[2]['rabot_details']['total_coupe']
-            masses = {c: sim.masse_categorie_nominale(c) for c in sim.spending_categories_base}
+            indice = sim.indice_prix_depenses()
+            masses = {c: b * sim._spending_factors[c] * indice for c, b in ASSIETTES.items()}
             contexte[year] = {'gdp': gdp, 'masses': masses, 'phasing': out[2]['rabot_details']['phasing'],
                               'facteur_autres': sim._spending_factors['autres'],
                               'indice_prix': sim.indice_prix_depenses(),
@@ -117,7 +126,7 @@ def test_gini_du_rabot_sur_la_part_coupee(monkeypatch, part, exclure_defense, ex
     params = {'taux_reduction': 0.08, 'exclure_defense': exclure_defense, 'exclure_ue': exclure_ue}
     _, _, imp = sim._apply_rabot_uniforme({}, params, C.POLICY_START_YEAR, float(C.PIB_BASE_2025_MD_EUR),
                                           0.016, 0.075)
-    base = dict(sim.spending_categories_base)
+    base = dict(ASSIETTES)          # bases de 2025 du rabot (re-déclaré le 23/11/2026, voir l'en-tête)
     if exclure_ue:
         base['autres'] -= min(base['autres'], C.CONTRIBUTION_UE_2025_MD)
     if exclure_defense:

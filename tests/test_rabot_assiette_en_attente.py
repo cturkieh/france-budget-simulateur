@@ -8,6 +8,10 @@ européenne). C'est la vue « facteur organique » du banc qui a chiffré la bas
 par une loi n'entre pas dans l'assiette d'un rabot, et la défense comme la contribution européenne exclues le sont
 sur leur seul chemin organique.
 
+Depuis le nouveau découpage des lignes (arbitrages du mainteneur des 22 et 23/11/2026), les lignes que coupe le
+rabot sont, en attendant Q2, les treize lignes de la version 0.9.1 (``ASSIETTES_RABOT_V091_2025_EN_ATTENTE``),
+chacune sur le facteur organique de la ligne homonyme du découpage.
+
 Les trajectoires de ces tests sont chargées d'un fichier TEMPORAIRE (le fichier livré peut être vide).
 """
 import json
@@ -16,6 +20,7 @@ import pytest
 
 from budget_simulator.constants import CONTRIBUTION_UE_2025_MD, MONTAIGNE_DEFENSE_PART_PIB
 from budget_simulator.depense import trajectoires as T
+from budget_simulator.depense.lignes import ASSIETTES_RABOT_V091_2025_EN_ATTENTE as ASSIETTES
 from budget_simulator.simulator import BudgetSimulatorV45
 
 # Formules de la loi de programmation militaire (loi n° 2026-791, art. 3) et de la contribution à l'UE (loi
@@ -52,7 +57,8 @@ def trois_lois(tmp_path_factory):
 
 def _releve(params, trajectoires=None):
     """Simulation (mode historique) avec un rabot ; relevé de chaque année où il coupe : coupe et Gini du
-    handler, masses ORGANIQUES des lignes (base × f × indice), composantes votées, PIB et phasage."""
+    handler, assiettes ORGANIQUES du rabot (base d'avant × f de la ligne homonyme × indice), volumes organiques
+    des lignes du découpage, composantes votées, PIB et phasage."""
     sim = BudgetSimulatorV45(periods=10, mesures={'rabot_uniforme': dict(params)})
     if trajectoires is not None:
         sim._trajectoires_votees = trajectoires
@@ -67,8 +73,9 @@ def _releve(params, trajectoires=None):
                 'coupe': out[2]['rabot_details']['total_coupe'], 'gini': out[2]['gini'],
                 'phasing': out[2]['rabot_details']['phasing'], 'gdp': gdp, 'indice': indice,
                 'f': dict(sim._spending_factors), 'S': dict(sim._composantes_votees),
-                'organique': {c: b * sim._spending_factors[c] * indice
-                              for c, b in sim.spending_categories_base.items()},
+                'organique': {c: b * sim._spending_factors[c] * indice for c, b in ASSIETTES.items()},
+                'lignes': {c: b * sim._spending_factors[c] * indice
+                           for c, b in sim.spending_categories_base.items()},
                 'masses': {c: sim.masse_categorie_nominale(c) for c in sim.spending_categories_base}}
         return out
 
@@ -78,16 +85,20 @@ def _releve(params, trajectoires=None):
     return releve
 
 
-def test_avec_la_table_vide_l_adaptateur_redonne_la_masse_de_chaque_ligne():
-    """Table de trajectoires vide (fichier livré) : l'assiette de l'adaptateur est, au bit, la masse de la ligne
-    (``masse_categorie_nominale``) ; la coupe ne change donc pas."""
+def test_avec_la_table_vide_l_adaptateur_lit_les_lignes_d_avant_sur_le_chemin_organique():
+    """Table de trajectoires vide (fichier livré) : l'assiette de l'adaptateur est la base de la version 0.9.1 ×
+    facteur organique de la ligne homonyme × indice de prix de l'année, dans l'ordre des lignes d'avant ; les
+    bases du Gini sont celles d'avant. (Avant le découpage, ces lignes étaient celles du moteur : assiette égale
+    au bit à la masse de la ligne, tests/test_depense_decoupage.py.)"""
     sim = BudgetSimulatorV45(periods=3, mesures={})
     sim.simulate()
     assert all(s == 0.0 for s in sim._composantes_votees.values())
-    assiettes, _bases = sim.assiettes_rabot_en_attente()
-    assert list(assiettes) == list(sim.spending_categories_base)
-    for c, m in assiettes.items():
-        assert m == sim.masse_categorie_nominale(c), c
+    assiettes, bases = sim.assiettes_rabot_en_attente()
+    assert list(assiettes) == list(ASSIETTES)
+    assert dict(bases) == dict(ASSIETTES)
+    indice = sim.indice_prix_depenses()
+    for c, b in ASSIETTES.items():
+        assert assiettes[c] == pytest.approx(b * sim._spending_factors[c] * indice, rel=1e-15), c
 
 
 @pytest.mark.parametrize('annee', [2027, 2029, 2032, 2035])
@@ -96,8 +107,8 @@ def test_sans_exclusion_la_coupe_porte_sur_le_seul_chemin_organique(trois_lois, 
     rel = _releve({'taux_reduction': TAUX, 'exclure_defense': 0, 'exclure_ue': 0}, trois_lois)[annee]
     votee = sum(s for s in rel['S'].values()) * rel['indice']
     assert votee > 5.0, votee                     # l'état porte bien des montants votés cette année
+    assert sum(rel['masses'].values()) == pytest.approx(sum(rel['lignes'].values()) + votee, rel=1e-12)
     organique = sum(rel['organique'].values())
-    assert sum(rel['masses'].values()) == pytest.approx(organique + votee, rel=1e-12)
     assert rel['coupe'] == pytest.approx(TAUX * rel['phasing'] * organique, rel=1e-12)
 
 

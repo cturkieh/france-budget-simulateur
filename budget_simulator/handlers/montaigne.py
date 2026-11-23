@@ -40,6 +40,7 @@ from ..constants import (
     PIB_BASE_2025_MD_EUR,
 )
 from .._logging import _log_debug
+from ..depense.lignes import ASSIETTES_RABOT_V091_2025_EN_ATTENTE
 from ..engine.prelevements_prestations import CLE_TAUX as CLE_TAUX_PRELEVEMENTS
 from ..engine.prelevements_prestations import EXONEREE, NATURE_DES_CATEGORIES, taux_compose
 from ._phasing import _year_phasing
@@ -82,10 +83,15 @@ class MontaigneMixin(_MixinBase):
         militaire, contribution à l'Union européenne, ``depense/trajectoires.py``)
         n'entre pas dans l'assiette du rabot, comme dans la vue « facteur
         organique » du banc qui a chiffré la base B18. Les bases de 2025
-        servent au Gini du rabot (montant d'année pleine). Lignes : celles de
-        la dépense de base, dans leur ordre (les sommes en virgule flottante
-        en dépendent au dernier chiffre près)."""
-        bases = self.spending_categories_base
+        servent au Gini du rabot (montant d'année pleine). Lignes : les treize
+        lignes de la version 0.9.1 (``ASSIETTES_RABOT_V091_2025_EN_ATTENTE``,
+        ``depense/lignes.py``), dans leur ordre (les sommes en virgule
+        flottante en dépendent au dernier chiffre près), chacune sur le facteur
+        organique de la ligne homonyme du découpage du 23/11/2026 : la ligne
+        « Dotations » (120 Md€) suit le facteur de la ligne « collectivites »,
+        de base nulle, et la ligne « dépendance » (35 Md€, APA et AAH) celui de
+        la ligne « dépendance » des personnes âgées."""
+        bases = ASSIETTES_RABOT_V091_2025_EN_ATTENTE
         return {c: self.masse_organique_nominale(c, b) for c, b in bases.items()}, bases
 
     def _apply_rabot_uniforme(self, measure: Dict, params: Dict, year: int, gdp: float, inflation: float, unemployment: float) -> Tuple[float, float, ImpactsDict]:
@@ -222,7 +228,10 @@ class MontaigneMixin(_MixinBase):
         # taux », réémis chaque année, composait −7,6 pts d'indice en 2035
         # pour un rabot de 7,5 %.
         # AAH : part en espèces de « dépendance », même assiette (euros de l'année,
-        # même part coupée que sa catégorie).
+        # même part coupée que sa catégorie). Assiette en attente (Q2) : l'AAH suit
+        # le facteur de la ligne « dépendance » (personnes âgées) comme la ligne
+        # de 35 Md€ d'avant le découpage, alors qu'elle est désormais une
+        # sous-masse de la ligne « handicap » (depense/lignes.py) : limite déclarée.
         coupe_aah = (AAH_2025_MD_EUR * self._spending_factors.get('dependance', 1.0)
                      * self.indice_prix_depenses() * part_coupee * taux_reduction * phasing)
         coupes_prestations = (sum(details_coupes.get(c, 0.0) for c in _CATEGORIES_ESPECES)

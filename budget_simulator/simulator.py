@@ -506,8 +506,10 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         return total
 
     # Lot 5c (réfutation M1) : leviers qui COUPENT la ligne « Dotations » des dépenses
-    # (``spending_categories_base['collectivites']``, la même ligne de 120 Md€ que
-    # déplace le curseur ``collectivites.dotation``) : la part investie de leur coupe
+    # (la même ligne de 120 Md€ que déplace le curseur ``collectivites.dotation`` ;
+    # depuis le découpage du 23/11/2026, la ligne « collectivites » a une base nulle
+    # et les 120 Md€ ne vivent plus que dans l'assiette EN ATTENTE du rabot,
+    # ``ASSIETTES_RABOT_V091_2025_EN_ATTENTE``) : la part investie de leur coupe
     # est publiée dans leur impact (``depenses_investissement``, impulsion) et,
     # en mode cadre, nourrit le canal d'offre du capital public local, depuis une
     # référence nulle (le statu quo ne porte pas cette coupe).

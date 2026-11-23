@@ -40,6 +40,7 @@ import pytest
 
 from budget_simulator import constants as C
 from budget_simulator.engine import cadre as cadre_mod
+from budget_simulator.depense.lignes import ASSIETTES_RABOT_V091_2025_EN_ATTENTE
 from budget_simulator.simulator import BudgetSimulatorV45
 
 S = BudgetSimulatorV45
@@ -415,24 +416,40 @@ def test_ce_qui_bouge_et_decomposition_lies_a_la_mesure():
 
 def test_le_rabot_coupe_la_meme_ligne_que_le_curseur_de_dotation():
     """Périmètre (M1) : la catégorie « collectivites » des dépenses, que coupe le rabot uniforme, est la ligne
-    « Dotations » que déplace le curseur ``collectivites.dotation`` (même montant de base, son défaut)."""
+    « Dotations » que déplace le curseur ``collectivites.dotation`` (même montant de base, son défaut).
+
+    Re-déclaré le 23/11/2026, motif « nouveau découpage des lignes » (arbitrages du mainteneur des 22 et
+    23/11/2026) : la ligne « collectivites » des dépenses a une base nulle (un transfert entre administrations
+    n'est pas une dépense consolidée) ; la ligne « Dotations » de 120 Md€ que coupe le rabot vit dans son assiette
+    EN ATTENTE (``ASSIETTES_RABOT_V091_2025_EN_ATTENTE``, question Q2 du plan de la vague du moteur), et c'est elle
+    qui reste égale au défaut du curseur (curseur « dotations » non tranché, inchangé)."""
     sim = S()
-    assert sim.spending_categories_base['collectivites'] == DEFAUT_DOTATION
+    assert sim.spending_categories_base['collectivites'] == 0.0
+    assert ASSIETTES_RABOT_V091_2025_EN_ATTENTE['collectivites'] == DEFAUT_DOTATION
+    assert sim.assiettes_rabot_en_attente()[1]['collectivites'] == DEFAUT_DOTATION
     assert S.COUPES_DE_DOTATION == {'rabot_uniforme'}
 
 
 def _part_coupee_du_rabot(sim, gdp, exclure_defense=True, exclure_ue=True):
     """Part coupée des catégories autres que l'équipement de défense (lot 3) : la défense exclue (part du PIB de
     l'année, au-delà de l'équipement) est retirée au prorata ; 1 sans exclusion. Recalculée ici sur les masses
-    nominales de l'année, contribution à l'UE retirée de « autres » si elle est exclue, indépendamment du handler."""
+    nominales de l'année, contribution à l'UE retirée de « autres » si elle est exclue, indépendamment du handler.
+    Re-déclaré le 23/11/2026 (nouveau découpage des lignes) : masses de l'assiette EN ATTENTE du rabot."""
     if not exclure_defense:
         return 1.0
-    masses = {c: sim.masse_categorie_nominale(c) for c in sim.spending_categories_base}
+    masses = {c: _masse_du_rabot(sim, c) for c in ASSIETTES_RABOT_V091_2025_EN_ATTENTE}
     if exclure_ue:
         masses['autres'] -= min(masses['autres'], C.CONTRIBUTION_UE_2025_MD * sim._spending_factors.get('autres', 1.0)
                                 * sim.indice_prix_depenses())
     surplus = max(0.0, C.MONTAIGNE_DEFENSE_PART_PIB * gdp - masses['defense_equipement'])
     return 1.0 - surplus / sum(v for c, v in masses.items() if c != 'defense_equipement')
+
+
+def _masse_du_rabot(sim, c):
+    """Masse de l'année que coupe le rabot sur la ligne ``c`` de son assiette EN ATTENTE (re-déclaré le
+    23/11/2026, nouveau découpage des lignes) : base de la version 0.9.1 × facteur organique de la ligne homonyme
+    × indice de prix des dépenses ; jusque-là, la masse de la ligne du moteur (``masse_categorie_nominale``)."""
+    return ASSIETTES_RABOT_V091_2025_EN_ATTENTE[c] * sim._spending_factors[c] * sim.indice_prix_depenses()
 
 
 class _Rabot(BudgetSimulatorV45):
@@ -445,7 +462,7 @@ class _Rabot(BudgetSimulatorV45):
             d = imp['rabot_details']
             # Lot 3 : le rabot coupe la masse NOMINALE de l'année (masse_categorie_nominale), à la part coupée
             # que laisse la défense exclue.
-            coupe = (self.masse_categorie_nominale('collectivites')
+            coupe = (_masse_du_rabot(self, 'collectivites')
                      * _part_coupee_du_rabot(self, gdp, d['exclusions']['defense'], d['exclusions']['ue']) * d['taux'] * d['phasing'])
             self.__dict__.setdefault('_coupes', []).append((coupe, imp['depenses_investissement']))
         return dep, rec, imp
@@ -490,7 +507,7 @@ class _Rabot_par_annee(BudgetSimulatorV45):
             # Lot 3 : le rabot coupe la masse NOMINALE de l'année (masse_categorie_nominale), à la part coupée
             # que laisse la défense exclue.
             self.__dict__.setdefault('_coupe_par_an', {})[year] = (
-                self.masse_categorie_nominale('collectivites')
+                _masse_du_rabot(self, 'collectivites')
                 * _part_coupee_du_rabot(self, gdp, d['exclusions']['defense'], d['exclusions']['ue']) * d['taux'] * d['phasing'])
         return dep, rec, imp
 

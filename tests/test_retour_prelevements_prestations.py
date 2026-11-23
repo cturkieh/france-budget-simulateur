@@ -29,6 +29,7 @@ import pytest
 
 import budget_simulator.constants as C
 import budget_simulator.engine.orchestrator as orch
+from budget_simulator.depense.lignes import ASSIETTES_RABOT_V091_2025_EN_ATTENTE
 from budget_simulator.engine import growth as growth_mod
 from budget_simulator.engine import rdb as rdb_mod
 from budget_simulator.handlers import montaigne as montaigne_mod
@@ -260,7 +261,11 @@ def test_rabot_uniforme_au_taux_des_prestations_coupees():
     class _Espion(_Capture):
         def _apply_rabot_uniforme(self, *args):
             sortie = super()._apply_rabot_uniforme(*args)
-            m = {c: self.masse_categorie_nominale(c) for c in ('retraites', 'chomage', 'minima_sociaux')}
+            # Re-déclaré le 23/11/2026 (nouveau découpage des lignes) : masses de l'assiette EN ATTENTE du rabot
+            # (lignes de la version 0.9.1 × facteur organique × indice, question Q2 du plan de la vague du moteur).
+            indice = self.indice_prix_depenses()
+            m = {c: ASSIETTES_RABOT_V091_2025_EN_ATTENTE[c] * self._spending_factors[c] * indice
+                 for c in ('retraites', 'chomage', 'minima_sociaux')}
             m['aah'] = C.AAH_2025_MD_EUR * self._spending_factors.get('dependance', 1.0) * self.indice_prix_depenses()
             masses.append((sortie[2], m))
             return sortie
