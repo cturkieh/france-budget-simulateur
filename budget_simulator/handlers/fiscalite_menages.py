@@ -292,6 +292,8 @@ class FiscaliteMenagesMixin(_MixinBase):
             'gini': gini,
             'competitivite': competitivite,
             'menages': canaux_menages(prelevements_directs=delta_revenue),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : tranche supérieure et décote.
+            'par_levier': {'taux_superieur': delta_taux + 0.0, 'decote': delta_decote + 0.0},
         }
         return 0, delta_revenue, impacts
 
@@ -396,6 +398,8 @@ class FiscaliteMenagesMixin(_MixinBase):
             'chomage': impact_emploi_progressif,
             'competitivite': impact_competitivite,
             'menages': canaux_menages(prelevements_directs=delta_recettes),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : le taux seul ; la progressivité, neutre en recettes, n'a pas de montant.
+            'par_levier': {'taux': delta_recettes + 0.0},
         }
 
         # Logs détaillés

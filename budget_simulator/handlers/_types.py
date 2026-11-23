@@ -16,6 +16,9 @@ Les handlers peuvent ajouter des clés additionnelles à des fins de
 traçabilité (ex: ``fp``, ``aides_sociales``, ``cotisations`` dans
 ``_apply_smic``) — elles sont conservées dans le retour mais ignorées
 par l'agrégation macro. Toutes les clés sont optionnelles.
+``par_levier`` (23/11/2026) : sous-dict {paramètre : Md€ sur le solde}, montant de
+chaque levier d'un groupe, dont la somme vaut ``recettes − depenses`` ; publié
+pour le site, lu par aucun calcul (contrat : ``engine/par_levier.py``).
 
 Tolérance ponctuelle : ``rabot_details`` dans ``_apply_rabot_uniforme``
 est un sous-dict métadonnée qui s'écarte du contrat ``Dict[str, float]``.

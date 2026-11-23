@@ -120,5 +120,7 @@ class PrestationsMenagesMixin(_MixinBase):
             # retour aux recettes, la demande et le revenu disponible.
             CLE_MONTANT_PRELEVEMENTS: montant_compose(((SOLIDARITE, float(solidarite)),
                                                        (PENSION, float(pensions)))),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : les deux montants (le retour des prélèvements sur prestations est hors de recettes − dépenses).
+            'par_levier': {'solidarite': 0.0 - float(solidarite), 'pensions': 0.0 - float(pensions)},
         }
         return delta_depenses, 0.0, impacts

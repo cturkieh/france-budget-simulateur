@@ -565,6 +565,15 @@ class DepensesMixin(_MixinBase):
             'gini': gini,
             'competitivite': competitivite,
             'menages': canaux_menages(prestations=delta_spending),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : les trois termes
+            # additionnés ci-dessus, âge net de sa fuite sociale.
+            'par_levier': {
+                'age_depart': 0.0 - (economie_brute_age * phasing_age * FUITE_SOCIALE_RESIDUELLE
+                                     - economie_brute_age * phasing_age),
+                'duree_cotisation': 0.0 - (-RETRAITES_COEFF_DUREE_MD_EUR
+                                           * (duration - RETRAITES_REF_DUREE_ANS) * phasing),
+                'indexation': 0.0 - (-masse_indexee * ecart_indexation),
+            },
         }
         return delta_spending, 0, impacts
 
@@ -756,6 +765,15 @@ class DepensesMixin(_MixinBase):
             'gini': gini,
             'competitivite': competitivite,
             'menages': canaux_menages(prestations=delta_franchise),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : l'opposé des
+            # composantes ci-dessus, curseur par curseur.
+            'par_levier': {
+                'effort_hopital': 0.0 - econ_hopital,
+                'effort_ambu': 0.0 - econ_ambu,
+                'effort_prev_org': 0.0 - econ_prev_org,
+                'franchise_participation_taux': 0.0 - delta_franchise,
+                'prevention_budget': 0.0 - delta_prevention,
+            },
         }
 
         # Debug
@@ -825,9 +843,11 @@ class DepensesMixin(_MixinBase):
             # contrat de l'AST — `params[...]` publiait « requis (KeyError
             # si absent) », faux pour un paramètre optionnel (revue).
             taux_remplacement = params.get('taux_remplacement', TAUX_REF)
+            cle_taux = 'taux_remplacement'  # nom du canal taux dans par_levier (engine/par_levier.py)
         else:
             # Mode legacy : Montant direct en Md€ (à durée de référence)
             taux_remplacement = TAUX_REF * (params.get('montant', MONTANT_REF) / MONTANT_REF)
+            cle_taux = 'montant'
         montant = MONTANT_REF * (taux_remplacement / TAUX_REF)
 
         # Détecter si paramètres ont changé (première année activation)
@@ -969,6 +989,9 @@ class DepensesMixin(_MixinBase):
             'competitivite': competitivite,
             'chomage': impact_chomage,
             'menages': canaux_menages(prestations=delta_spending),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : les deux canaux,
+            # dégressivité comprise (sans clé propre) ; le taux prend le nom du mode lu ci-dessus.
+            'par_levier': {cle_taux: 0.0 - delta_montant, 'duree': 0.0 - delta_duree},
         }
         _log_debug(self.debug_logs, f"Y{year}: Chômage - taux={taux_remplacement*100:.0f}%, durée={duree}m, montant={montant:.1f}Md€, delta={delta_spending:.1f}Md€")
         return delta_spending, 0, impacts

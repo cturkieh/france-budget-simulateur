@@ -119,6 +119,7 @@ from .cadre import (
 from .growth import niveaux_du_budget
 from .growth import au_pib_publie
 from . import paie_publique
+from . import par_levier
 from . import prelevements_prestations
 from .rdb import borner_canaux, rdb_annee
 from ._param_domain import (
@@ -375,7 +376,45 @@ class OrchestratorMixin:
             measure_impacts = {'depenses': delta_spending, 'recettes': delta_revenue}
         else:
             raise RuntimeError(f"formule {measure.get('id')} : cible {measure.get('cible')!r} inconnue")
+        detail = self._par_levier_formule(measure, parameters, context, delta_revenue - delta_spending)
+        if detail is not None:
+            measure_impacts[par_levier.CLE] = detail
         return delta_spending, delta_revenue, measure_impacts
+
+    def _par_levier_formule(self, measure, parameters, context, net):
+        """Montant de chaque paramètre d'une formule du registre à plusieurs paramètres (engine/par_levier.py) :
+        la formule évaluée avec ce seul paramètre, moins la formule sans paramètre, signé sur le solde selon la
+        cible. Les formules concernées (collectivités, immigration, dépenses publiques en montant) sont des sommes
+        d'un terme par paramètre : les montants somment au total. Sinon (formule non additive, évaluation en échec),
+        aucun détail, journalisé une fois : jamais un partage inventé. Rapport seulement, aucun calcul changé."""
+        noms = list(measure.get('parametres') or {})
+        if len(noms) < 2 or not isinstance(parameters, dict):
+            return None
+
+        def evaluer(p):
+            self.aeval.symtable = {**context, 'p': p}
+            valeur = self.aeval(measure['formule'])
+            if self.aeval.error:
+                self.aeval.error = []
+                raise RuntimeError('évaluation en échec')
+            return 0 if valeur is None else valeur
+
+        signe = {'depenses': -1.0, 'recettes': 1.0, 'mixte': 0.4 - 0.6}[measure.get('cible')]
+        try:
+            sans = evaluer({})
+            detail = {nom: float(signe * (evaluer({nom: parameters[nom]} if nom in parameters else {}) - sans)) + 0.0
+                      for nom in noms}
+        except Exception as e:  # noqa: BLE001 — rapport seulement : le calcul du levier a déjà réussi
+            detail, motif = None, str(e)
+        else:
+            motif = f"somme {sum(detail.values())!r} contre {net!r}"
+            if abs(sum(detail.values()) - net) > par_levier.TOLERANCE_MD:
+                detail = None
+        averti = self.__dict__.setdefault('_domain_clamp_warned', set())
+        if detail is None and (measure['id'], 'PAR_LEVIER_FORMULE') not in averti:
+            averti.add((measure['id'], 'PAR_LEVIER_FORMULE'))
+            logger.error("Formule %s : montant par levier non publié (%s)", measure['id'], motif)
+        return detail
 
     def _solde_isole(self, measure_id, params, year, gdp, inflation, unemployment, mesures):
         """Effet d'UN levier sur le solde (Δrec − Δdép, Md€), évalué hors de la
@@ -715,6 +754,20 @@ class OrchestratorMixin:
                         (measure_id, 'CLIP_5'),
                         f"{measure_id} : impact plafonné à 5 % du PIB par "
                         f"mesure (plafond du modèle, FMI 2010), dès {year}")
+                # Montant par levier (engine/par_levier.py) : raboté du même rapport que le total,
+                # ou retiré si le groupe a deux côtés dont un seul est raboté. Rapport seulement.
+                if par_levier.CLE in measure_impacts:
+                    detail = par_levier.au_plafond_par_mesure(
+                        measure_impacts[par_levier.CLE], delta_spending, delta_revenue, clip_dep, clip_rec)
+                    if detail is None:
+                        del measure_impacts[par_levier.CLE]
+                        if (measure_id, 'PAR_LEVIER_PLAFOND') not in self._domain_clamp_warned:
+                            self._domain_clamp_warned.add((measure_id, 'PAR_LEVIER_PLAFOND'))
+                            logger.warning(
+                                "%s : plafond de 5 %% du PIB sur un seul côté d'un groupe à dépenses et "
+                                "recettes, montant par levier (par_levier) non publié dès %d", measure_id, year)
+                    else:
+                        measure_impacts[par_levier.CLE] = detail
                 delta_spending, delta_revenue = clip_dep, clip_rec
                 # Propager le clip aux measure_impacts (sinon multiplicateur calculé sur valeur
                 # non-clip mais budget appliqué sur valeur clip → incohérence interne)
@@ -874,6 +927,9 @@ class OrchestratorMixin:
                 if 'menages' in impacts[measure_id]:
                     impacts[measure_id]['menages'] = borner_canaux(
                         impacts[measure_id]['menages'], scaling_factor, scaling_factor)
+                if par_levier.CLE in impacts[measure_id]:
+                    impacts[measure_id][par_levier.CLE] = par_levier.raboter(
+                        impacts[measure_id][par_levier.CLE], scaling_factor)
             _log_debug(self.debug_logs, f"Y{year}: Mesures plafonnées à 10% PIB")
         # Mise à jour des dépenses et recettes
         spending += delta_spending_total

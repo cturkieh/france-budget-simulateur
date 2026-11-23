@@ -177,6 +177,8 @@ class RecettesMontantsMixin(_MixinBase):
             'recettes_tva': tva_ciblee,
             'menages': canaux_menages(prelevements_indirects=(
                 tva_ciblee + PART_CONSOMMATION_MENAGES_TVA_TOTALE * accises_energie)),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : les deux montants.
+            'par_levier': {'tva_ciblee': float(tva_ciblee) + 0.0, 'accises_energie': float(accises_energie) + 0.0},
         }
 
         niveau = {'tva_ciblee': tva_ciblee, 'accises_energie': accises_energie}

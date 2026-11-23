@@ -631,6 +631,8 @@ class EfficienceMixin(_MixinBase):
             'gini': gini,
             'competitivite': competitivite,
             'menages': canaux_menages(remunerations_publiques=impact_point_indice + prix_postes),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : les deux termes additionnés ci-dessus.
+            'par_levier': {'effectifs': 0.0 - impact_effectifs, 'point_indice': 0.0 - impact_point_indice},
         }
         if volume_postes:
             impacts['emplois_publics'] = volume_postes

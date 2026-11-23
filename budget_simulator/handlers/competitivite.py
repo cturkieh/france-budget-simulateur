@@ -338,7 +338,10 @@ class CompetitiviteMixin(_MixinBase):
             'niches_reduction': delta_niches,
             'taux': delta_taux,
             'menages': canaux_menages(),
-            'competitivite': competitivite
+            'competitivite': competitivite,
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : les deux termes
+            # ci-dessus, sous les noms des paramètres.
+            'par_levier': {'taux': float(delta_taux) + 0.0, 'niches': float(delta_niches) + 0.0},
         }
 
         if recession_factor < 1.0:

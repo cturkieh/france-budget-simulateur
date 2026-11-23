@@ -402,6 +402,8 @@ class RecettesTauxMixin(_MixinBase):
             'gini': self._effet_ponctuel('impot_plancher_patrimoine', niveau, _effet_plancher_gini),
             'competitivite': self._effet_ponctuel(
                 'impot_plancher_patrimoine_competitivite', niveau, _effet_plancher_competitivite),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : le taux seul ; l'évitement le module, sans montant propre.
+            'par_levier': {'taux': delta_revenue + 0.0},
         }
         if taux > 0 and impots_deductibles_releves(self.mesures):
             _noter_avis_z_ter(getattr(self, '_avis', None), getattr(self, '_monde_actif', None))
@@ -489,6 +491,7 @@ class RecettesTauxMixin(_MixinBase):
                       'taux_is': taux_is_du_programme(self.mesures),
                       'rendement_tsn_md': params['rendement_tsn_md']}
             recette_tsn = variation_tsn_hors_indice(niveau)
+            cle_tsn = 'rendement_tsn_md'  # nom de la taxe numérique dans par_levier
         else:
             lus = {
                 'benefices_recuperes': benefices_recuperes,
@@ -502,13 +505,20 @@ class RecettesTauxMixin(_MixinBase):
             niveau = {**lus, 'taux_is': taux_is_du_programme(self.mesures)}
             recette_tsn = (variation_tsn_hors_indice(niveau)
                            * self._indice_pib_source(ANNEE_SOURCE_TSN, gdp))
-        delta_revenue = benefices_au_taux_is(niveau) + recette_tsn
+            cle_tsn = 'taux_tsn'
+        recette_benefices = benefices_au_taux_is(niveau)
+        delta_revenue = recette_benefices + recette_tsn
         impacts = {
             'recettes': delta_revenue,
             'menages': canaux_menages(),
             'gini': 0.0,
             'competitivite': self._effet_ponctuel(
                 'multinationales_competitivite', niveau, _effet_multinationales_competitivite),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : bénéfices récupérés et taxe numérique (clé du mode envoyé ; l'érosion la module).
+            'par_levier': {
+                'benefices_recuperes': float(recette_benefices) + 0.0,
+                cle_tsn: float(recette_tsn) + 0.0,
+            },
         }
 
         _log_debug(self.debug_logs, f"Y{year}: Multinationales {niveau} → {delta_revenue:+.2f} Md€")
@@ -538,6 +548,7 @@ class RecettesTauxMixin(_MixinBase):
             niveau = {'rendement_ttf_md': params['rendement_ttf_md'],
                       'rachats_actions': rachats_actions, 'crypto_actifs': crypto_actifs}
             recette_ttf = variation_ttf_hors_indice(niveau)
+            cle_ttf = 'rendement_ttf_md'  # nom de la taxe sur les transactions dans par_levier
         else:
             niveau = {
                 'taux_ttf': params.get('taux_ttf', NEUTRES_RELEASE_E['operations_financieres']['taux_ttf']),
@@ -552,6 +563,7 @@ class RecettesTauxMixin(_MixinBase):
                 return 0.0, 0.0, {}
             recette_ttf = (variation_ttf_hors_indice(niveau)
                            * self._indice_pib_source(ANNEE_SOURCE_TTF, gdp))
+            cle_ttf = 'taux_ttf'
         delta_revenue = recette_ttf + (rachats_actions + crypto_actifs)
         impacts = {
             'recettes': delta_revenue,
@@ -559,6 +571,12 @@ class RecettesTauxMixin(_MixinBase):
             'gini': 0.0,
             'competitivite': self._effet_ponctuel(
                 'operations_financieres_competitivite', niveau, _effet_operations_competitivite),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : taxe sur les transactions (clé du mode envoyé ; l'élasticité la module), rachats, crypto-actifs.
+            'par_levier': {
+                cle_ttf: float(recette_ttf) + 0.0,
+                'rachats_actions': float(rachats_actions) + 0.0,
+                'crypto_actifs': float(crypto_actifs) + 0.0,
+            },
         }
 
         _log_debug(self.debug_logs, f"Y{year}: Opérations financières {niveau} → {delta_revenue:+.2f} Md€")

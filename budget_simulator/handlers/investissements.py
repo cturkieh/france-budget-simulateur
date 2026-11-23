@@ -183,6 +183,12 @@ class InvestissementsMixin(_MixinBase):
             'gini': gini,
             'competitivite': competitivite,
             'menages': canaux_menages(remunerations_publiques=revalorisation_salaires + prix_postes),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : les trois termes de la dépense ci-dessus.
+            'par_levier': {
+                'budget': 0.0 - (budget - 65),
+                'enseignants': 0.0 - cout_postes,
+                'salaires': 0.0 - salaries * 0.01 * BASE_REMUNERATIONS_ENSEIGNANTS_MD_EUR,
+            },
         }
         if volume_postes:
             impacts['emplois_publics'] = volume_postes
@@ -336,6 +342,12 @@ class InvestissementsMixin(_MixinBase):
             'competitivite': competitivite,
             'menages': canaux_menages(prelevements_indirects=(
                 PART_MENAGES_COMPOSANTE_CARBONE * recettes_carbone)),
+            # Montant de chaque levier sur le solde (engine/par_levier.py) : deux dépenses et la recette de la taxe carbone.
+            'par_levier': {
+                'investissement': 0.0 - investment,
+                'renovation': 0.0 - renovation,
+                'taxe_carbone': recettes_carbone + 0.0,
+            },
         }
 
         _log_debug(self.debug_logs,
