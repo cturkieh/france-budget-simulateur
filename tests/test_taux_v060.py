@@ -90,9 +90,10 @@ def test_consolidation_reduit_le_taux_a_dette_egale(sim):
     de bonus pour un effort soutenu. NB : le fait Grèce < France (2026) n'est
     PAS reproductible par une courbe assise sur le ratio COURANT — les marchés
     pricent la trajectoire anticipée ; limite documentée (METHODOLOGIE § design),
-    le plafond de bonus −45 pb (mission 07/2026) prime sur ce fait de niveau."""
+    le plafond de bonus −40 pb (mission 07/2026, encadré 4 ; −45 pb jusqu'au
+    23/11/2026) prime sur ce fait de niveau."""
     bonus = _rate(sim, 1.435, effort=0.025) - _rate(sim, 1.435, effort=0.0)
-    assert -0.0045 <= bonus <= -0.0040
+    assert bonus == pytest.approx(-0.0040, abs=1e-12)
 
 
 # === Prime d'effort : continue, symétrique, bornée ===
@@ -120,11 +121,12 @@ def test_prime_continue_pas_de_falaise(sim):
 
 
 def test_prime_bornes(sim):
-    """Cap malus +60 pb (≈ 2× le pic France 2024-2026) ; plafond bonus −45 pb
-    (mission 07/2026 : −0,4 pt sans repasser sous le point bas 2021)."""
+    """Cap malus +60 pb (≈ 2× le pic France 2024-2026) ; plafond bonus −40 pb
+    (mission 07/2026, encadré 4 : « une baisse des taux de l'ordre de 0,4 % » ;
+    −45 pb jusqu'au 23/11/2026)."""
     base = _rate(sim, 1.30)
     assert _rate(sim, 1.30, -0.10) - base <= 0.0060 + 1e-9
-    assert _rate(sim, 1.30, 0.10) - base >= -0.0045 - 1e-9
+    assert _rate(sim, 1.30, 0.10) - base >= -0.0040 - 1e-9
 
 
 def test_prime_amplifiee_par_la_dette(sim):

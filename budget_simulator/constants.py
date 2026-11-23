@@ -631,7 +631,7 @@ TAUX_PLAFOND_ABSOLU = 0.080
 # 20 pb par point de PIB d'effort — FMI WEO oct. 2010 ch. 3 ; Furceri,
 # Goncalves & Li 2025 (20-30 pb) ; Laubach 2009 (25 pb) ; vécu France
 # 2024-2026 : 15-21 pb/pt (OMFIF). Symétrique JUSQU'AUX PLAFONDS (caps
-# asymétriques sourcés : bonus −45 pb mission, malus +60 pb), amplifiée par
+# asymétriques : remise −40 pb, mission ; pénalité +60 pb), amplifiée par
 # la dette au-delà de 90 % (ACL,
 # BCE WP 411 : non-linéarité de la dette, la forme est sourcée, la
 # paramétrisation est un choix). Falaise +100 pb v0.5.1 SUPPRIMÉE : aucune source
@@ -641,8 +641,13 @@ PRIME_TAUX_PAR_PT_EFFORT = 0.0020
 PRIME_TAUX_SEUIL_DETTE = 0.90
 PRIME_TAUX_PENTE_DETTE = 1.00
 PRIME_TAUX_CAP_MALUS = 0.0060   # ~2× le pic France 2024-2026 (32 pb, OMFIF)
-PRIME_TAUX_CAP_BONUS = 0.0045   # mission 07/2026, encadré 4 : −0,4 pt max,
-                                # sans repasser sous le point bas 2021 (~30-35 pb)
+# Plafond de la REMISE : mission Jaravel/Ragot/Tavernier/Valla (07/2026), encadré 4 :
+# « La mission pose l'hypothèse favorable que l'engagement dans une stratégie de
+# consolidation pourrait conduire à une baisse des taux de l'ordre de 0,4 %, à 3,3 % »
+# (docs/plans/suite-backlog-2026-11/sources-rythmes-base/pdf/mission.txt du dépôt
+# parent, l. 1160-1164 ; arbitrage du mainteneur du 23/11/2026). La pénalité (60 pb),
+# la pente et l'amplification par la dette sont des choix du moteur, à part.
+PRIME_TAUX_CAP_BONUS = 0.0040   # 40 pb
 
 # Semi-élasticité du solde public au PIB — constante de CONTRÔLE, pas de calcul.
 # Le moteur la produit par CONSTRUCTION (ELASTICITE_PO_PIB = 1,0 + dépenses
