@@ -154,11 +154,23 @@ def test_lignes_des_scenarios_publies_liees_a_la_mesure():
 
 
 def test_variantes_hors_de_la_version_principale():
-    """Garde : la version principale n'a ni décalage ni part salariale (``delay`` 0 ; une hausse entre en
-    entier au stock)."""
-    assert BudgetSimulatorV45.SUPPLY_EFFECTS['recherche_publique']['delay'] == 0
+    """Garde : la version principale n'a ni le décalage de la variante (i) ni de part salariale (une hausse entre en
+    entier au stock). Re-déclaré le 24/11/2026 (décision du 23/11/2026, 2223570) : le décalage de la version
+    principale n'est plus 0 mais celui du délai de 6,5 ans (5,5 : moitié de la dépense 5 ans après, moitié 6 ans
+    après), différent de celui de la variante (1) ; la hausse entre en entier, pour moitié la sixième année
+    (2 Md€ pour 4), sans part salariale (1,4 Md€ sinon). PIB de référence posé : appel direct hors simulate()
+    (6a077ee, règle stricte gardée)."""
+    from budget_simulator import constants as C
+    delai = BudgetSimulatorV45.SUPPLY_EFFECTS['recherche_publique']['delay']
+    assert delai == C.DELAI_EFFET_RD_PUBLIQUE_ANNEES - 1 == 5.5
+    with _variante('deux_ans'):
+        assert BudgetSimulatorV45.SUPPLY_EFFECTS['recherche_publique']['delay'] != delai
     s = BudgetSimulatorV45(periods=10, mesures={'recherche_publique': {'budget': DEFAUT + 4}})
-    s.update_potential_growth(0.01, 1)
-    assert s._supply_stock['recherche_publique'] == 4
+    s._pib_reference = {s.annee_base + r: s.base_params['pib_base'] * 1.03 ** r for r in range(8)}
+    for annee in range(1, 6):
+        s.update_potential_growth(0.01, annee)
+        assert s._supply_stock['recherche_publique'] == 0.0
+    s.update_potential_growth(0.01, 6)
+    assert s._supply_stock['recherche_publique'] == 0.5 * 4
     texte = ' '.join(re.sub(r'\n>\s?', ' ', (RACINE / 'docs' / 'METHODOLOGIE.md').read_text(encoding='utf-8')).split())
     assert 'en sensibilité seulement' in texte

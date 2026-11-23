@@ -94,8 +94,17 @@ def test_regime_recession_amplifie_les_deux_sens(sim):
 # long terme d'une consolidation ; Fieldhouse & Mertens 2025 appliquent leurs
 # rendements R&D aux coupes) ===
 
+def _poser_la_reference(s, annees=10):
+    # Appel direct hors simulate() : la référence du canal recherche n'existe pas et sa lecture est une erreur
+    # nommée (6a077ee, règle stricte gardée, décision de la session du 24/11/2026) ; le test pose le PIB en valeur de
+    # référence qu'établirait la simulation, chemin de laboratoire à +3 % l'an depuis le PIB de 2025 du moteur.
+    pib = s.base_params['pib_base']
+    s._pib_reference = {s.annee_base + r: pib * 1.03 ** r for r in range(annees + 1)}
+    return s
+
+
 def _bonus_apres(mesures, annees=7):
-    s = BudgetSimulatorV45(periods=10, mesures=mesures)
+    s = _poser_la_reference(BudgetSimulatorV45(periods=10, mesures=mesures))
     for y in range(1, annees + 1):
         s.update_potential_growth(0.01, y)
     return s._potential_growth_bonus
@@ -113,9 +122,13 @@ def test_offre_symetrique():
     `delta > 0.1` à sens unique). Lot 2 (16/11/2026, recherche en forme stock
     logarithmique) : le stock d'une coupe est exactement l'opposé de celui d'une
     hausse ; l'effet, logarithmique, pèse un peu plus pour la coupe (jusque-là,
-    égalité exacte). L'égalité exacte reste vérifiée sur un canal en flux."""
-    s_hausse = BudgetSimulatorV45(periods=10, mesures={'recherche_publique': {'budget': 18}})
-    s_coupe = BudgetSimulatorV45(periods=10, mesures={'recherche_publique': {'budget': 2}})
+    égalité exacte). L'égalité exacte reste vérifiée sur un canal en flux.
+    Re-déclaré le 24/11/2026 (décisions du 23/11/2026) : PIB de référence posé
+    (appel direct) ; depuis le délai de 6,5 ans (2223570), la dépense entre au
+    stock 5 et 6 ans après : à l'année 7, le stock vaut 0,5 × 8 × (1 − δ) + 8 ;
+    rapport mesuré 1,098 (stock plus petit devant le stock de base)."""
+    s_hausse = _poser_la_reference(BudgetSimulatorV45(periods=10, mesures={'recherche_publique': {'budget': 18}}))
+    s_coupe = _poser_la_reference(BudgetSimulatorV45(periods=10, mesures={'recherche_publique': {'budget': 2}}))
     for y in range(1, 8):
         s_hausse.update_potential_growth(0.01, y)
         s_coupe.update_potential_growth(0.01, y)
@@ -123,7 +136,8 @@ def test_offre_symetrique():
     assert bonus > 0 > malus
     assert s_coupe._supply_stock['recherche_publique'] == -s_hausse._supply_stock['recherche_publique']
     # Contribution de l'année 7 : la dérivée du logarithme est 1 / (K + A), plus forte
-    # quand le stock baisse ; avec ±8 Md€ pendant sept ans, ≈ 1,5 fois.
+    # quand le stock baisse ; avec ±8 Md€ pendant sept ans, ≈ 1,5 fois avant le délai
+    # de 6,5 ans, 1,098 depuis (moins de stock entré à l'année 7).
     assert 1 < -malus / bonus < 1.6
     flux_hausse = _bonus_apres({'collectivites': {'investissement': 8}})
     flux_coupe = _bonus_apres({'collectivites': {'investissement': -8}})

@@ -68,6 +68,18 @@ pèse un peu plus pour une coupe : contrat dans
 ``tests/test_offre_recherche_stock.py``), la borne du gros programme (la
 recherche s'ajoute au-delà du plafond), la constante ``OFFRE_PENTE_RD_PUBLIQUE``
 retirée (pente à l'origine ε / K dérivée ici).
+
+Re-déclaré le 24/11/2026 (décisions du mainteneur du 23/11/2026), même exigence :
+- recherche, stock et usure de l'Insee (14a73c4) : pente à l'origine ε / K = 4,48e-4, soit +0,045 point par Md€
+  (+0,032 avec l'ancien stock de 187 Md€) ;
+- recherche, stock de base qui suit le PIB en valeur de RÉFÉRENCE (f989b3e), K_t = K_2025 × PIB_ref_t / PIB_2025 :
+  les attendus de la forme stock lisent K_t ; hors de simulate(), la référence n'existe pas et sa lecture est une
+  erreur nommée (6a077ee ; règle stricte gardée, décision de la session du 24/11/2026) : les appels directs posent
+  leur PIB de référence, chemin de laboratoire à +3 % l'an (``_poser_la_reference``) ; les simulations complètes
+  relèvent le PIB du programme vide du même mode lancé à part (``_pib_de_reference``), par une autre voie que le code ;
+- recherche, délai de 6,5 ans (2223570) : la dépense de l'année t entre au stock pour moitié 5 ans après, pour
+  moitié 6 ans après (``DELAIS`` : 5,5 ; ``ENTREE_RD``) ; au contrat du site (cadre 2028), le premier gain est
+  consommé en 2034, après le mandat (W6-11).
 """
 import contextlib
 import json
@@ -128,9 +140,16 @@ CANAUX = {
     'collectivites_invest': ('collectivites', 'investissement'),
 }
 # Lot 2 : recherche 5 → 0 (forme stock, décalage dépense → stock ; effet consommé l'année qui suit).
-DELAIS = {'recherche_publique': 0, 'transition_invest': 3, 'transition_renovation': 2, 'education': 15,
+# 23/11/2026 (2223570) : recherche 0 → 5,5 = 6,5 − 1 (la productivité suit la dépense de 6,5 ans ; le stock de fin
+# d'année t sert la productivité de t + 1) ; décalage réel : moitié 5 ans, moitié 6 ans (ENTREE_RD).
+DELAIS = {'recherche_publique': 5.5, 'transition_invest': 3, 'transition_renovation': 2, 'education': 15,
           'collectivites_invest': 3}
 FORME_STOCK = {'recherche_publique'}
+# La décision du 23/11/2026 écrite en clair (le moteur la déduit de DELAI_EFFET_RD_PUBLIQUE_ANNEES) : (retard en
+# années, part de la dépense qui entre au stock).
+ENTREE_RD = ((5, 0.5), (6, 0.5))
+# Chemin de laboratoire du PIB en valeur de référence des appels directs : +3 % l'an depuis le PIB de 2025 du moteur.
+CROISSANCE_REFERENCE_LABO = 0.03
 # Recherche publique : usure de 2025 de l'Insee (tableau 8.214, N1171 : 26,17 / 130,50 ; arbitrage du mainteneur du
 # 23/11/2026, jusque-là 0,15).
 DEPRECIATIONS = {'recherche_publique': 26.17 / 130.50, 'transition_invest': 0.05,
@@ -178,22 +197,45 @@ def _bonus_attendu(contributions, stock=0.0):
     return stock + p * math.tanh(sum(contributions) / p)
 
 
-def _pas_rd(avant, apres):
-    """Contribution d'un pas du stock de recherche : ε × [ln(K + A_t) − ln(K + A_{t−1})] (lot 2)."""
-    k = _c('CAPITAL_RD_PUBLIC_MD_EUR')
-    return _c('ELASTICITE_PIB_CAPITAL_RD_PUBLIC') * (math.log(k + apres) - math.log(k + avant))
+def _pas_rd(avant, apres, k_avant, k_apres):
+    """Contribution d'un pas du stock de recherche : ε × [ln(1 + A_t / K_t) − ln(1 + A_{t−1} / K_{t−1})] (lot 2 ;
+    23/11/2026, f989b3e : K_t, le stock de base de l'année, suit le PIB en valeur de référence)."""
+    return _c('ELASTICITE_PIB_CAPITAL_RD_PUBLIC') * (math.log1p(apres / k_apres) - math.log1p(avant / k_avant))
+
+
+def _stocks_rd(ecarts):
+    """Stock ajouté après chaque année, ``ecarts`` = écart de dépense de chaque année depuis la première : inventaire
+    permanent A_t = (1 − δ) A_{t−1} + Σ part × Δ_{t − retard} (ENTREE_RD, 23/11/2026)."""
+    stock, out = 0.0, []
+    for i in range(len(ecarts)):
+        entree = sum(w * (ecarts[i - k] if i >= k else 0.0) for k, w in ENTREE_RD)
+        stock = (1 - DEPRECIATIONS['recherche_publique']) * stock + entree
+        out.append(stock)
+    return out
+
+
+def _k_labo(rang):
+    """Stock de base de l'année ``2025 + rang`` sur le chemin de laboratoire des appels directs."""
+    return _c('CAPITAL_RD_PUBLIC_MD_EUR') * (1 + CROISSANCE_REFERENCE_LABO) ** rang
+
+
+def _poser_la_reference(s, annees=40):
+    """Appel direct hors simulate() : pose le PIB en valeur de référence qu'établirait la simulation (chemin de
+    laboratoire, +3 % l'an depuis le PIB de 2025 du moteur)."""
+    pib = s.base_params['pib_base']
+    s._pib_reference = {s.annee_base + r: pib * (1 + CROISSANCE_REFERENCE_LABO) ** r for r in range(annees + 1)}
+    return s
 
 
 def _contribution_attendue(cle, delta, annees):
     """Contribution d'un canal après ``annees`` années d'un programme constant
     d'écart ``delta``. Flux : ``pente × Δ`` dès que ``annees ≥ délai`` (compteur
-    d'années actives). Stock (lot 2) : contribution du pas du stock de l'année,
-    stock d'un programme constant ``Δ × (1 − (1 − δ)^n) / δ`` (inventaire
-    permanent sans décalage), forme logarithmique."""
+    d'années actives). Stock (lot 2 ; 23/11/2026) : contribution du pas du stock de
+    l'année, inventaire permanent à l'entrée décalée (``_stocks_rd``), forme
+    logarithmique sur le stock de base du chemin de laboratoire (``_k_labo``)."""
     if cle in FORME_STOCK:
-        d = DEPRECIATIONS[cle]
-        stock = [delta * (1 - (1 - d) ** n) / d for n in (annees - 1, annees)]
-        return _pas_rd(*stock)
+        stocks = [0.0] + _stocks_rd([delta] * annees)
+        return _pas_rd(stocks[annees - 1], stocks[annees], _k_labo(annees - 1), _k_labo(annees))
     return _pentes()[cle] * delta if annees >= DELAIS[cle] else 0.0
 
 
@@ -223,12 +265,16 @@ def _sans_effet_d_offre():
 def _bonus_consommes(mesures, annee_debut=None, rampe=None, strict=False):
     """{année: offre structurelle CONSOMMÉE par l'année} (photographie
     ``potentiel_de_l_annee``, celle que lisent croissance, Okun et output gap),
-    sans arrondi."""
+    sans arrondi. Pour la simulation demandée seulement : depuis le 23/11/2026
+    (f989b3e), un programme qui déplace le stock de recherche lance en cours de
+    route la simulation du programme vide (``_est_reference``), autre instance de
+    la même classe que l'espion de classe verrait aussi."""
     journal = []
 
     def espion(self):
         photo = GrowthMixin.potentiel_de_l_annee(self)
-        journal.append(photo.offre_structurelle)
+        if not self._est_reference:
+            journal.append(photo.offre_structurelle)
         return photo
 
     with pytest.MonkeyPatch.context() as mp:
@@ -262,7 +308,7 @@ def _identiques_au_bit(a, b, contexte):
 # ===========================================================================
 
 def _bonus_apres(mesures, annees=7):
-    s = BudgetSimulatorV45(periods=10, mesures=mesures)
+    s = _poser_la_reference(BudgetSimulatorV45(periods=10, mesures=mesures))
     for y in range(1, annees + 1):
         s.update_potential_growth(0.01, y)
     return s._potential_growth_bonus
@@ -299,10 +345,11 @@ def test_pentes_derivees_des_elasticites_et_des_stocks():
     assert _c('CAPITAL_RD_PUBLIC_MD_EUR') == 133.81
     assert _c('OFFRE_PENTE_RENOVATION') == 0.0
     # Ordres de grandeur sourcés : +0,005 pt par Md€/an de capital public,
-    # +0,03 pt par Md€ ajouté au stock de R&D publique (pente à l'origine de sa
-    # forme logarithmique ; lot 2 : la constante OFFRE_PENTE_RD_PUBLIQUE est retirée).
+    # +0,045 pt par Md€ ajouté au stock de R&D publique (pente à l'origine de sa
+    # forme logarithmique ; lot 2 : la constante OFFRE_PENTE_RD_PUBLIQUE est retirée ;
+    # 23/11/2026, 14a73c4 : stock de l'Insee 133,81 Md€, ε / K ≈ 4,5e-4, jusque-là +0,03).
     assert 4e-5 < _c('OFFRE_PENTE_CAPITAL_PUBLIC') < 6e-5
-    assert 2.5e-4 < _pente_rd_a_l_origine() < 4e-4
+    assert 4e-4 < _pente_rd_a_l_origine() < 5e-4
     assert not hasattr(C, 'OFFRE_PENTE_RD_PUBLIQUE')
     assert _plafond() == 0.002
 
@@ -368,7 +415,7 @@ def test_borne_par_le_plafond_sans_marche():
     p = _plafond()
     gros = _bonus_apres({'transition_ecologique': {'investissement': 50, 'renovation': 40},
                          'recherche_publique': {'budget': 20}})
-    rd = _contribution_attendue('recherche_publique', 10, 7)
+    rd = _contribution_attendue('recherche_publique', 10, 7)   # 7 ans : la dépense est entrée au stock (délai)
     assert 0.8 * p < gros - rd < p and rd > 0
     assert gros == pytest.approx(_bonus_attendu([_c('OFFRE_PENTE_CAPITAL_PUBLIC') * 50], stock=rd), abs=1e-15)
     coupe = _bonus_apres({'transition_ecologique': {'investissement': 0, 'renovation': 0},
@@ -631,10 +678,12 @@ def test_w6_4_ordres_de_grandeur_publies_par_le_plan():
     Md€/an ; mi-plafond 22 Md€/an et 90 % du plafond à 59 Md€/an de capital
     public), chaque seuil recalculé depuis les constantes : x = plafond × atanh(f)
     / pente. Lot 2 : les seuils de la recherche (3,4 et 9 Md€/an) n'existent plus,
-    elle est hors du plafond."""
+    elle est hors du plafond. 23/11/2026 (14a73c4, stock de R&D de l'Insee) : la
+    recherche passe de +0,032 à +0,045 pt par Md€ (pente à l'origine, sur le stock
+    de 2025)."""
     p = _plafond()
     pc, prd = _c('OFFRE_PENTE_CAPITAL_PUBLIC'), _pente_rd_a_l_origine()
-    assert round(100 * pc, 3) == 0.005 and round(100 * prd, 3) == 0.032
+    assert round(100 * pc, 3) == 0.005 and round(100 * prd, 3) == 0.045
     assert round(p * math.atanh(0.5) / pc) == 22
     assert round(p * math.atanh(0.9) / pc) == 59
 
@@ -849,23 +898,61 @@ def test_w6_10_droit_en_vigueur_sans_effet_d_offre(annee_debut):
 def _premiere_annee(cle, debut):
     """Première année où l'offre d'un canal est consommée, pour un programme qui
     commence en ``debut``. Flux : le compteur atteint le délai à la fin de
-    ``debut + délai − 1``. Stock (lot 2) : la dépense de ``debut`` entre au stock
-    en fin d'année. Dans les deux cas, la contribution est consommée l'année
-    suivante."""
-    return debut + DELAIS[cle] + (1 if cle in FORME_STOCK else 0)
+    ``debut + délai − 1``. Stock (lot 2 ; 23/11/2026) : la dépense de ``debut``
+    entre au stock (pour moitié) en fin d'année ``debut + 5``. Dans les deux cas,
+    la contribution est consommée l'année suivante."""
+    if cle in FORME_STOCK:
+        return debut + min(k for k, _ in ENTREE_RD) + 1
+    return debut + DELAIS[cle]
 
 
-def _attendu_par_annee(cle, valeur_de_l_annee, debut, annees):
+class _ReleveDuPib(BudgetSimulatorV45):
+    """Relève le PIB en valeur du chemin principal de chaque année (bloc « demande », hors effet propre)."""
+
+    def _niveaux_hors_effet_propre(self, *args):
+        self.__dict__['_hors'] = True
+        try:
+            return super()._niveaux_hors_effet_propre(*args)
+        finally:
+            self.__dict__['_hors'] = False
+
+    def _demande_de_l_annee(self, year, *args, **kwargs):
+        demande = super()._demande_de_l_annee(year, *args, **kwargs)
+        if not self.__dict__.get('_hors'):
+            self.__dict__.setdefault('_pib_releve', {})[year] = demande.gdp_nominal
+        return demande
+
+
+_CACHE_REFERENCE = {}
+
+
+def _pib_de_reference(annee_debut):
+    """PIB en valeur de RÉFÉRENCE, année par année : celui du programme vide du même mode, lancé à part et relevé sur
+    le bloc « demande » (autre voie que celle du code ; 2025 : PIB de base du moteur)."""
+    if annee_debut not in _CACHE_REFERENCE:
+        ref = _ReleveDuPib(periods=10, mesures={}, annee_debut=annee_debut)
+        ref.simulate()
+        _CACHE_REFERENCE[annee_debut] = {ref.annee_base: ref.base_params['pib_base'], **ref.__dict__['_pib_releve']}
+    return _CACHE_REFERENCE[annee_debut]
+
+
+def _attendu_par_annee(cle, valeur_de_l_annee, debut, annees, annee_debut=None):
     """Offre consommée attendue pour UN canal dont l'écart ne s'annule pas après
     ``debut`` : la contribution posée en fin d'année a est consommée en a + 1.
-    Flux : pente × Δ de l'année a, une fois le délai atteint. Stock (lot 2) : pas
-    du stock de l'année a, inventaire permanent des écarts depuis ``debut``."""
+    Flux : pente × Δ de l'année a, une fois le délai atteint. Stock (lot 2 ;
+    23/11/2026) : pas du stock de l'année a, inventaire permanent des écarts
+    depuis ``debut`` à l'entrée décalée, stock de base K_a sur le PIB de
+    référence du mode."""
     pente, defaut = _pentes()[cle], _defauts()[cle]
     if cle in FORME_STOCK:
-        stock, pas = 0.0, {}
-        for a in range(debut, max(annees) + 1):
-            avant, stock = stock, (1 - DEPRECIATIONS[cle]) * stock + (valeur_de_l_annee(a) - defaut)
-            pas[a] = _pas_rd(avant, stock)
+        pib = _pib_de_reference(annee_debut)
+        part = _c('CAPITAL_RD_PUBLIC_MD_EUR') / pib[min(pib)]
+        premiere = debut
+        ecarts = [valeur_de_l_annee(a) - defaut for a in range(premiere, max(annees) + 1)]
+        stocks = dict(zip(range(premiere, max(annees) + 1), _stocks_rd(ecarts)))
+        stocks[premiere - 1] = 0.0
+        pas = {a: _pas_rd(stocks[a - 1], stocks[a], part * pib[a - 1], part * pib[a])
+               for a in range(premiere, max(annees) + 1)}
         return {a: (_bonus_attendu([], stock=pas[a - 1]) if a - 1 in pas else 0.0) for a in annees}
     premiere = _premiere_annee(cle, debut)
     return {a: (_bonus_attendu([pente * (valeur_de_l_annee(a - 1) - defaut)]) if a >= premiere else 0.0)
@@ -879,7 +966,7 @@ def _verifier_profil(cle, mesures, annee_debut=None, rampe=None, valeur_de_l_ann
         def valeur_de_l_annee(a):
             return mesures[levier][param]
     obtenu = _bonus_consommes(mesures, annee_debut, rampe)
-    attendu = _attendu_par_annee(cle, valeur_de_l_annee, debut, obtenu)
+    attendu = _attendu_par_annee(cle, valeur_de_l_annee, debut, obtenu, annee_debut)
     for a in obtenu:
         assert obtenu[a] == pytest.approx(attendu[a], abs=1e-15), (cle, a, obtenu[a], attendu[a])
     return obtenu
@@ -903,15 +990,19 @@ def test_w6_11_cadre_rien_avant_le_debut_du_programme_plus_le_delai():
     assert min(a for a, v in b.items() if v) == 2028 + DELAIS['transition_invest']
 
 
-def test_w6_11_cadre_recherche_dans_le_mandat():
+def test_w6_11_cadre_recherche_apres_le_delai_de_six_ans_et_demi():
     """Mode cadre dès 2028. Jusqu'au lot 2, le canal R&D (délai 5) n'était consommé
     qu'à partir de 2033, après la dernière année du mandat (``ANNEE_DEBUT_MAX``) :
     il ne pesait sur aucun chiffre publié 2028-2032. Re-déclaré (lot 2, forme
-    stock) : consommé dès 2029, chaque année du mandat."""
+    stock) : consommé dès 2029, chaque année du mandat. Re-déclaré le 24/11/2026
+    (décision du 23/11/2026, 2223570 : la productivité suit la dépense de 6,5 ans) :
+    consommé dès 2034, après le mandat ; la dette 2032 ne porte aucun effet d'offre
+    de la recherche (constat D4 du 23/11/2026). Profil exact sur le PIB de référence
+    du mode (``_verifier_profil``)."""
     b = _verifier_profil('recherche_publique', {'recherche_publique': {'budget': 20}}, annee_debut=2028)
-    assert _premiere_annee('recherche_publique', 2028) == 2029 <= ANNEE_DEBUT_MAX
-    assert all(v == 0.0 for a, v in b.items() if a <= 2028)
-    assert all(v > 0 for a, v in b.items() if a >= 2029)
+    assert _premiere_annee('recherche_publique', 2028) == 2034 > ANNEE_DEBUT_MAX
+    assert all(v == 0.0 for a, v in b.items() if a <= 2033)
+    assert all(v > 0 for a, v in b.items() if a >= 2034) and max(b) >= 2034
 
 
 def test_w6_11_rampe_bonus_lineaire_dans_le_niveau_de_l_annee():
@@ -1026,7 +1117,7 @@ def _verifier_effet_macro_compte_une_fois():
         annees = [int(x) for x in df_on['Année']]
         # Lot 2 : bonus consommé attendu année par année (constant pour un canal en
         # flux, pas du stock pour la recherche), niveau = produit des (1 + b).
-        consomme = _attendu_par_annee(cle, lambda a: mesures[levier][param], debut, annees)
+        consomme = _attendu_par_annee(cle, lambda a: mesures[levier][param], debut, annees, annee_debut)
         niveau = 0.0
         for i, a in enumerate(annees):
             if a < premiere:

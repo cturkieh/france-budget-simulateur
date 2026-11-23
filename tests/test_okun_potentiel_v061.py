@@ -260,12 +260,18 @@ def test_convergence_nairu_ne_derive_plus_pour_un_levier_offre_existant():
     Le bonus est construit par le VRAI chemin de code
     (``update_potential_growth`` appelée sept années de suite sur
     ``SUPPLY_EFFECTS['recherche_publique']`` ; jusqu'au lot 2, le temps d'épuiser
-    son délai de 5 ans, en forme stock depuis), pas injecté à la main.
+    son délai de 5 ans, en forme stock depuis ; depuis le 23/11/2026, la dépense
+    entre au stock 5 et 6 ans après, sept années suffisent encore), pas injecté
+    à la main.
     On itère ensuite la récurrence du chômage jusqu'à convergence, avec une
     croissance égale au potentiel total : le seul moteur de dérive possible
     est l'écart d'Okun mal mesuré.
     """
     sim = BudgetSimulatorV45(periods=1, mesures={'recherche_publique': {'budget': 20.0}})
+    # Appel direct hors simulate() : la référence du canal recherche n'existe pas et sa lecture est une erreur
+    # nommée (6a077ee, règle stricte gardée, décision de la session du 24/11/2026) ; le test pose le PIB en valeur de
+    # référence qu'établirait la simulation, chemin de laboratoire à +3 % l'an depuis le PIB de 2025 du moteur.
+    sim._pib_reference = {sim.annee_base + r: sim.base_params['pib_base'] * 1.03 ** r for r in range(8)}
     for annee in range(1, 8):
         sim.update_potential_growth(0.012, annee)
 

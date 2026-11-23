@@ -30,6 +30,17 @@ Verrouillé : forme exacte, aucun plafond fixe pour la recherche, niveau acquis
 égal à ε × ln(1 + A/K) (positif après une dépense d'une seule année), rendements décroissants doux, coupe un peu
 plus lourde qu'une hausse du même montant, stock de départ jamais épuisé sur le domaine du levier. Aucune donnée
 du dépôt parent n'est lue.
+
+Re-déclaré le 24/11/2026 sur les décisions du 23/11/2026, même exigence (formes exactes, à 1e-15) :
+- le stock de base suit le PIB en valeur de RÉFÉRENCE (f989b3e), K_t = K_2025 × PIB_ref_t / PIB_2025, avec le stock
+  et l'usure de l'Insee (14a73c4 : 133,81 Md€, 26,17 / 130,50) ; hors de simulate(), la référence n'existe pas et sa
+  lecture est une erreur nommée (6a077ee, règle stricte gardée par décision de la session du 24/11/2026) : les appels
+  directs de ce fichier POSENT donc leur PIB de référence, un chemin de laboratoire à +3 % l'an depuis le PIB de 2025
+  du moteur, et calculent K_t eux-mêmes depuis ce chemin ;
+- la productivité suit la dépense de 6,5 ans (2223570) : la dépense de l'année t entre au stock pour moitié 5 ans
+  après, pour moitié 6 ans après ; plus d'effet « dès l'année qui suit ».
+Les chiffres publiés de l'asymétrie (4 / 20 / 45 %, 22 % après cinq ans) sont ceux de l'ancienne règle : leur test
+(test_asymetrie_publiee_dans_la_methodologie) attend la réécriture de la Documentation.
 """
 import math
 
@@ -45,30 +56,51 @@ DEFAUT = load_default_values()['recherche_publique']['budget']
 
 
 EPS, K0 = C.ELASTICITE_PIB_CAPITAL_RD_PUBLIC, C.CAPITAL_RD_PUBLIC_MD_EUR
+# La décision du 23/11/2026, écrite en clair (le moteur la déduit de DELAI_EFFET_RD_PUBLIQUE_ANNEES = 6,5) : la
+# dépense d'une année entre au stock pour moitié 5 ans après, pour moitié 6 ans après.
+ENTREE = ((5, 0.5), (6, 0.5))
+PREMIERE_ENTREE = min(k for k, _ in ENTREE)
+# Chemin de laboratoire du PIB en valeur de référence : +3 % l'an depuis le PIB de 2025 du moteur.
+CROISSANCE_REFERENCE = 0.03
 
 
-def _contribution(avant, apres):
-    """Contribution d'un pas de stock à la croissance potentielle : ε × [ln(K + A_t) − ln(K + A_{t−1})]."""
-    return EPS * (math.log(K0 + apres) - math.log(K0 + avant))
+def _k(rang):
+    """Stock de base de l'année ``2025 + rang`` sur le chemin de laboratoire : K_2025 × PIB_ref / PIB_2025."""
+    return K0 * (1 + CROISSANCE_REFERENCE) ** rang
 
 
-def _bonus(somme):
-    """Bonus d'un programme de recherche seule : sa contribution, hors plafond (lot 2)."""
-    return somme
+def _poser_la_reference(sim, annees=80):
+    """Pose le PIB en valeur de référence qu'établirait simulate() (appel direct hors simulation)."""
+    pib = sim.base_params['pib_base']
+    sim._pib_reference = {sim.annee_base + r: pib * (1 + CROISSANCE_REFERENCE) ** r for r in range(annees + 1)}
+    return sim
 
 
-def _suite_attendue(budgets):
-    """Bonus attendu après chaque année quand le budget de recherche suit ``budgets``."""
-    stock, out = 0.0, []
+def _niveau(stock, rang):
+    return EPS * math.log1p(stock / _k(rang))
+
+
+def _stocks_attendus(budgets):
+    """Stock ajouté après chaque année : A_t = (1 − δ) A_{t−1} + 0,5 Δ_{t−5} + 0,5 Δ_{t−6}."""
+    deltas, stock, out = [], 0.0, []
     for b in budgets:
-        avant, stock = stock, (1 - C.DEPRECIATION_RD_PUBLIQUE) * stock + (b - DEFAUT)
-        out.append(_bonus(_contribution(avant, stock)))
+        deltas.append(b - DEFAUT)
+        i = len(deltas) - 1
+        entree = sum(w * (deltas[i - k] if i >= k else 0.0) for k, w in ENTREE)
+        stock = (1 - C.DEPRECIATION_RD_PUBLIQUE) * stock + entree
+        out.append(stock)
     return out
 
 
+def _suite_attendue(budgets):
+    """Bonus attendu après chaque année (rang 1, 2, …) : ε × [ln(1 + A_t / K_t) − ln(1 + A_{t−1} / K_{t−1})]."""
+    stocks = [0.0] + _stocks_attendus(budgets)
+    return [_niveau(stocks[r], r) - _niveau(stocks[r - 1], r - 1) for r in range(1, len(stocks))]
+
+
 def _suite_obtenue(budgets):
-    """Bonus du moteur après chaque année, le budget de recherche suivant ``budgets``."""
-    s = BudgetSimulatorV45(periods=10, mesures={})
+    """Bonus du moteur après chaque année, le budget de recherche suivant ``budgets`` (référence posée)."""
+    s = _poser_la_reference(BudgetSimulatorV45(periods=10, mesures={}), annees=len(budgets) + 1)
     out = []
     for y, b in enumerate(budgets, start=1):
         s.mesures = {'recherche_publique': {'budget': b}}
@@ -78,12 +110,15 @@ def _suite_obtenue(budgets):
 
 
 def _offre_consommee(mesures, annee_debut=None):
-    """{année: offre structurelle CONSOMMÉE par l'année} (photographie ``potentiel_de_l_annee``)."""
+    """{année: offre structurelle CONSOMMÉE par l'année} (photographie ``potentiel_de_l_annee``), pour la simulation
+    demandée seulement : la simulation de référence (programme vide, ``_est_reference``) est une autre instance de la
+    même classe, que l'espion de classe verrait aussi."""
     journal = []
 
     def espion(self):
         photo = GrowthMixin.potentiel_de_l_annee(self)
-        journal.append(photo.offre_structurelle)
+        if not self._est_reference:
+            journal.append(photo.offre_structurelle)
         return photo
 
     with pytest.MonkeyPatch.context() as mp:
@@ -92,10 +127,12 @@ def _offre_consommee(mesures, annee_debut=None):
     return dict(zip((int(a) for a in df['Année']), journal))
 
 
-def test_canal_recherche_en_forme_stock_sans_delai_ajoute():
+def test_canal_recherche_en_forme_stock_au_delai_de_la_decision():
+    """Forme stock, décalage d'entrée = 6,5 − 1 ans (2223570 : le stock de fin d'année t sert la productivité de
+    t + 1), usure de l'Insee. Jusqu'au 23/11/2026 : aucun délai ajouté (``delay == 0``)."""
     cfg = BudgetSimulatorV45.SUPPLY_EFFECTS[CLE]
     assert cfg['forme'] == 'stock'
-    assert cfg['delay'] == 0
+    assert cfg['delay'] == C.DELAI_EFFET_RD_PUBLIQUE_ANNEES - 1 == sum(k * w for k, w in ENTREE)
     assert cfg['deprec'] == C.DEPRECIATION_RD_PUBLIQUE == 26.17 / 130.50   # Insee 2025 (arbitrage du 23/11/2026)
     assert (cfg['measure_id'], cfg['param']) == ('recherche_publique', 'budget')
     # Les autres canaux restent dans le flux : leur dépréciation et leur délai, en forme stock, n'ont pas
@@ -105,48 +142,54 @@ def test_canal_recherche_en_forme_stock_sans_delai_ajoute():
 
 
 @pytest.mark.parametrize('budgets', [
-    [DEFAUT + 10] * 10,                                   # hausse soutenue
-    [DEFAUT - 6] * 10,                                    # coupe soutenue
-    [DEFAUT + 4, DEFAUT + 9, DEFAUT + 15, DEFAUT + 15, DEFAUT, DEFAUT, DEFAUT - 3, DEFAUT, DEFAUT, DEFAUT],
+    [DEFAUT + 10] * 12,                                   # hausse soutenue
+    [DEFAUT - 6] * 12,                                    # coupe soutenue
+    [DEFAUT + 4, DEFAUT + 9, DEFAUT + 15, DEFAUT + 15, DEFAUT, DEFAUT, DEFAUT - 3, DEFAUT, DEFAUT, DEFAUT,
+     DEFAUT, DEFAUT],
 ])
 def test_inventaire_permanent_exact(budgets):
-    """Chaque année : A_t = (1 − δ) A_{t−1} + Δ_t, bonus = contribution du pas de stock (saturée par la
-    forme commune du moteur), au bit près à 1e-15."""
+    """Chaque année : A_t = (1 − δ) A_{t−1} + 0,5 Δ_{t−5} + 0,5 Δ_{t−6}, bonus = contribution du pas de stock sur le
+    stock de base de l'année (K_t sur le PIB de référence), à 1e-15."""
     obtenu, s = _suite_obtenue(budgets)
     assert obtenu == pytest.approx(_suite_attendue(budgets), abs=1e-15)
-    stock = 0.0
-    for b in budgets:
-        stock = (1 - C.DEPRECIATION_RD_PUBLIQUE) * stock + (b - DEFAUT)
-    assert s._supply_stock[CLE] == pytest.approx(stock, abs=1e-12)
+    assert s._supply_stock[CLE] == pytest.approx(_stocks_attendus(budgets)[-1], abs=1e-12)
+    assert obtenu[:PREMIERE_ENTREE] == [0.0] * PREMIERE_ENTREE        # rien avant que la dépense entre au stock
+    assert all(b != 0.0 for b in obtenu[PREMIERE_ENTREE:])
 
 
 def test_une_seule_annee_donne_un_gain_temporaire():
-    """Une hausse d'une seule année : gain dès l'année suivante, puis le stock s'use (contributions
-    négatives) et le niveau acquis s'efface au rythme de la dépréciation. Jusqu'au lot 2 : aucun effet
-    (délai de cinq ans)."""
-    obtenu, s = _suite_obtenue([DEFAUT + 10] + [DEFAUT] * 9)
-    assert obtenu[0] > 0
-    assert all(b < 0 for b in obtenu[1:]), obtenu
-    assert s._supply_stock[CLE] == pytest.approx(10 * (1 - C.DEPRECIATION_RD_PUBLIQUE) ** 9, rel=1e-12)
-    assert sum(obtenu) < obtenu[0]
+    """Une hausse d'une seule année : rien pendant cinq ans, un gain les deux années où la dépense entre au stock
+    (6 et 7 ans après la dépense, 6,5 en moyenne), puis le stock s'use (contributions négatives) et le niveau acquis
+    s'efface au rythme de la dépréciation."""
+    obtenu, s = _suite_obtenue([DEFAUT + 10] + [DEFAUT] * 11)
+    gain = obtenu[PREMIERE_ENTREE:PREMIERE_ENTREE + len(ENTREE)]
+    assert obtenu[:PREMIERE_ENTREE] == [0.0] * PREMIERE_ENTREE
+    assert all(b > 0 for b in gain), obtenu
+    assert all(b < 0 for b in obtenu[PREMIERE_ENTREE + len(ENTREE):]), obtenu
+    d = C.DEPRECIATION_RD_PUBLIQUE
+    assert s._supply_stock[CLE] == pytest.approx(((1 - d) * 5 + 5) * (1 - d) ** 5, rel=1e-12)
+    assert sum(obtenu) < sum(gain)
 
 
 def test_coupe_et_hausse_en_miroir_sur_le_stock():
-    hausse, sh = _suite_obtenue([DEFAUT + 7] * 6)
-    coupe, sc = _suite_obtenue([DEFAUT - 7] * 6)
+    hausse, sh = _suite_obtenue([DEFAUT + 7] * 8)
+    coupe, sc = _suite_obtenue([DEFAUT - 7] * 8)
     assert sc._supply_stock[CLE] == -sh._supply_stock[CLE] != 0
-    assert all(b > 0 for b in hausse) and all(b < 0 for b in coupe)
+    assert hausse[:PREMIERE_ENTREE] == coupe[:PREMIERE_ENTREE] == [0.0] * PREMIERE_ENTREE
+    assert all(b > 0 for b in hausse[PREMIERE_ENTREE:]) and all(b < 0 for b in coupe[PREMIERE_ENTREE:])
 
 
 @pytest.mark.parametrize('annee_debut', [None, 2028], ids=['historique', 'cadre2028'])
-def test_effet_des_l_annee_qui_suit_le_debut_du_programme(annee_debut):
-    """Le programme commence en 2026 (historique) ou en 2028 (cadre) : rien n'est consommé jusqu'à
-    cette année incluse, l'offre est positive dès l'année suivante, et chaque année ensuite jusqu'à
-    2035. Jusqu'au lot 2 : rien avant 2031 (historique) ni avant 2033 (cadre, après le mandat)."""
+def test_effet_6_ans_et_demi_apres_le_debut_du_programme(annee_debut):
+    """Le programme commence en 2026 (historique) ou en 2028 (cadre) : rien n'est consommé jusqu'à début + 5
+    incluse (la dépense entre au stock pour moitié 5 ans après, consommée l'année suivante), l'offre est positive
+    chaque année ensuite jusqu'à 2035. Jusqu'au 23/11/2026 (2223570) : positive dès l'année qui suit le début."""
     debut = annee_debut or C.POLICY_START_YEAR
     b = _offre_consommee({'recherche_publique': {'budget': DEFAUT + 10}}, annee_debut)
-    assert all(v == 0.0 for a, v in b.items() if a <= debut), b
-    assert all(v > 0 for a, v in b.items() if a > debut), b
+    assert max(b) == 2035
+    assert all(v == 0.0 for a, v in b.items() if a <= debut + PREMIERE_ENTREE), b
+    assert any(a > debut + PREMIERE_ENTREE for a in b), b
+    assert all(v > 0 for a, v in b.items() if a > debut + PREMIERE_ENTREE), b
 
 
 def test_budget_par_defaut_stock_nul():
@@ -180,20 +223,22 @@ def test_forme_logarithmique_du_canal():
 
 
 def test_aucun_plafond_fixe():
-    """La recherche sort du plafond ±0,20 pt : une forte hausse donne, la première année, le gain de sa
-    forme, au-delà de 0,20 pt (0,81 pt pour la borne haute du levier). Le plafond reste celui des seuls canaux
-    en flux : avec une forte hausse d'investissement en plus, la part de ces canaux reste sous ±0,20 pt et la
-    recherche s'y ajoute."""
+    """La recherche sort du plafond ±0,20 pt : la borne haute du levier donne, la première année où la dépense entre
+    au stock (moitié de l'écart de la première année), le gain de sa forme, au-delà de 0,20 pt. Le plafond reste
+    celui des seuls canaux en flux : avec une forte hausse d'investissement en plus, la part de ces canaux reste
+    sous ±0,20 pt et la recherche s'y ajoute."""
     assert not hasattr(C, 'OFFRE_PENTE_RD_PUBLIQUE')
     from budget_simulator.engine._param_domain import PARAM_DOMAINS
     haut = PARAM_DOMAINS['recherche_publique']['budget'][1]
-    obtenu, _ = _suite_obtenue([haut])
-    assert obtenu[0] == pytest.approx(EPS * math.log1p((haut - DEFAUT) / K0), abs=1e-15)
-    assert obtenu[0] > C.OFFRE_PLAFOND
-    s = BudgetSimulatorV45(periods=10, mesures={})
+    obtenu, _ = _suite_obtenue([haut] * (PREMIERE_ENTREE + 1))
+    premier = obtenu[PREMIERE_ENTREE]
+    assert premier == pytest.approx(EPS * math.log1p(0.5 * (haut - DEFAUT) / _k(PREMIERE_ENTREE + 1)), abs=1e-15)
+    assert premier > C.OFFRE_PLAFOND
+    s = _poser_la_reference(BudgetSimulatorV45(periods=10, mesures={}))
     for y in range(1, 8):
         s.mesures = {'recherche_publique': {'budget': haut}, 'transition_ecologique': {'investissement': 50}}
         s.update_potential_growth(0.01, y)
+    assert s._supply_bonus_by_key[CLE] > C.OFFRE_PLAFOND
     flux = s._potential_growth_bonus - s._supply_bonus_by_key[CLE]
     assert 0 < flux < C.OFFRE_PLAFOND
     assert flux == pytest.approx(C.OFFRE_PLAFOND * math.tanh(C.OFFRE_PENTE_CAPITAL_PUBLIC * 50 / C.OFFRE_PLAFOND),
@@ -202,17 +247,18 @@ def test_aucun_plafond_fixe():
 
 def test_niveau_acquis_egal_a_l_elasticite_du_stock():
     """Les contributions s'additionnent sans écrêtage : le niveau acquis après n années vaut
-    ε × ln(1 + A_n / K) (somme télescopique), positif après une dépense d'une seule année. Dans l'état du
-    premier commit, la saturation du pas annuel le rendait négatif."""
-    budgets = [DEFAUT + 10] + [DEFAUT] * 9
+    ε × ln(1 + A_n / K_n) (somme télescopique, K_n le stock de base de l'année n), positif après une dépense d'une
+    seule année. Dans l'état du premier commit du lot 2, la saturation du pas annuel le rendait négatif."""
+    budgets = [DEFAUT + 10] + [DEFAUT] * 11
     obtenu, s = _suite_obtenue(budgets)
-    assert sum(obtenu) == pytest.approx(EPS * math.log1p(s._supply_stock[CLE] / K0), abs=1e-15)
-    assert 0 < sum(obtenu) < obtenu[0]
+    assert sum(obtenu) == pytest.approx(_niveau(s._supply_stock[CLE], len(budgets)), abs=1e-15)
+    gain = obtenu[PREMIERE_ENTREE] + obtenu[PREMIERE_ENTREE + 1]
+    assert 0 < sum(obtenu) < gain
 
 
 def test_rendements_decroissants_doux_sans_borne_fixe():
-    """Niveau de long terme d'une hausse soutenue de x Md€ : ε × ln(1 + x / (δK)). Croissant en x, mais
-    moins que proportionnellement, et jamais ramené à une borne commune."""
+    """Niveau après 40 ans d'une hausse soutenue de x Md€ : ε × ln(1 + A_40 / K_40). Croissant en x, mais moins que
+    proportionnellement, et jamais ramené à une borne commune."""
     def niveau(x, annees=40):
         obtenu, _ = _suite_obtenue([DEFAUT + x] * annees)
         return sum(obtenu)
@@ -223,22 +269,34 @@ def test_rendements_decroissants_doux_sans_borne_fixe():
 
 
 def test_une_coupe_pese_plus_qu_une_hausse_du_meme_montant():
-    """Stock exactement en miroir ; effet logarithmique asymétrique (concavité de ln) : la perte d'une
-    coupe dépasse le gain d'une hausse du même montant, d'autant plus que le montant est grand. À long terme
-    (stock ajouté x / δ), l'écart vaut −ln(1 − x / (δK)) / ln(1 + x / (δK)) − 1 : 4 % pour 1 Md€ par an,
-    20 % pour 5 Md€, 45 % pour 10 Md€ (la plus forte coupe du levier), chiffres de METHODOLOGIE."""
-    hausse, sh = _suite_obtenue([DEFAUT + 7] * 6)
-    coupe, sc = _suite_obtenue([DEFAUT - 7] * 6)
-    assert sc._supply_stock[CLE] == -sh._supply_stock[CLE]
-    assert 1 < -sum(coupe) / sum(hausse) < 1.2
+    """Stock exactement en miroir ; effet logarithmique asymétrique (concavité de ln) : la perte d'une coupe dépasse
+    le gain d'une hausse du même montant, exactement −ln(1 − A_n / K_n) / ln(1 + A_n / K_n) fois (sommes
+    télescopiques), d'autant plus que le stock ajouté est grand devant le stock de base."""
+    n = PREMIERE_ENTREE + 3
+    hausse, sh = _suite_obtenue([DEFAUT + 7] * n)
+    coupe, sc = _suite_obtenue([DEFAUT - 7] * n)
+    a = sh._supply_stock[CLE]
+    assert sc._supply_stock[CLE] == -a and a > 0
+    rapport = -sum(coupe) / sum(hausse)
+    assert rapport == pytest.approx(-math.log1p(-a / _k(n)) / math.log1p(a / _k(n)), rel=1e-12)
+    assert rapport > 1
+    petit, _ = _suite_obtenue([DEFAUT + 1] * n)
+    petite_coupe, _ = _suite_obtenue([DEFAUT - 1] * n)
+    assert 1 < -sum(petite_coupe) / sum(petit) < rapport
+
+
+def test_asymetrie_publiee_dans_la_methodologie():
+    """Chiffres publiés de l'asymétrie, ANCIENNE règle (stock de 187 Md€ figé, usure 15 %, aucun délai) : 4 % pour
+    1 Md€ par an, 20 % pour 5 Md€, 45 % pour 10 Md€ ; 22 % après cinq ans pour la plus forte coupe. ROUGE ATTENDU
+    jusqu'à la réécriture de la Documentation (stock et usure de l'Insee, stock de base sur le PIB de référence,
+    délai de 6,5 ans : après cinq ans, rien n'est encore entré au stock). Séparé le 24/11/2026 du test de la
+    propriété (test_une_coupe_pese_plus_qu_une_hausse_du_meme_montant), qui est vert."""
     dk = C.DEPRECIATION_RD_PUBLIQUE * K0
     ecarts = {x: round(100 * (-math.log1p(-x / dk) / math.log1p(x / dk) - 1)) for x in (1, 5, 10)}
     assert ecarts == {1: 4, 5: 20, 10: 45}, ecarts
     assert DEFAUT == 10   # « 10 Md€, la plus forte coupe du levier » : budget ramené à 0
     a5 = 10 * (1 - (1 - C.DEPRECIATION_RD_PUBLIQUE) ** 5) / C.DEPRECIATION_RD_PUBLIQUE   # stock après cinq ans
-    coupe5, hausse5 = _suite_obtenue([0.0] * 5)[0], _suite_obtenue([20.0] * 5)[0]
     assert round(100 * (-math.log1p(-a5 / K0) / math.log1p(a5 / K0) - 1)) == 22
-    assert round(100 * (-sum(coupe5) / sum(hausse5) - 1)) == 22
     from pathlib import Path
     import re
     texte = (Path(__file__).absolute().parent.parent / 'docs' / 'METHODOLOGIE.md').read_text(encoding='utf-8')
@@ -248,12 +306,16 @@ def test_une_coupe_pese_plus_qu_une_hausse_du_meme_montant():
 
 
 def test_stock_de_depart_jamais_epuise_sur_le_domaine():
-    """Coupe maximale du levier (budget à la borne basse) soutenue 60 ans : le stock ajouté tend vers
-    −défaut / δ, au-dessus de −K ; la forme reste définie et le bonus fini."""
+    """Coupe maximale du levier (budget à la borne basse) soutenue 60 ans : le stock ajouté tend vers −défaut / δ,
+    au-dessus de −K_t chaque année ; la forme reste définie, le bonus fini, le niveau acquis négatif."""
     from budget_simulator.engine._param_domain import PARAM_DOMAINS
     bas = PARAM_DOMAINS['recherche_publique']['budget'][0]
-    obtenu, s = _suite_obtenue([bas] * 60)
+    budgets = [bas] * 60
+    obtenu, s = _suite_obtenue(budgets)
+    stocks = _stocks_attendus(budgets)
     assert (bas - DEFAUT) / C.DEPRECIATION_RD_PUBLIQUE > -K0
-    assert K0 + s._supply_stock[CLE] > 0
-    assert all(math.isfinite(b) and b < 0 for b in obtenu)
-
+    assert all(_k(r) + a > 0 for r, a in enumerate(stocks, start=1))
+    assert s._supply_stock[CLE] == pytest.approx(stocks[-1], abs=1e-12)
+    assert all(math.isfinite(b) for b in obtenu)
+    assert obtenu[:PREMIERE_ENTREE] == [0.0] * PREMIERE_ENTREE and obtenu[PREMIERE_ENTREE] < 0
+    assert sum(obtenu) == pytest.approx(_niveau(stocks[-1], len(budgets)), abs=1e-15) and sum(obtenu) < 0
