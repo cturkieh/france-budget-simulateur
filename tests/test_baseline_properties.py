@@ -5,8 +5,10 @@ propriétés définissent ce qu'un scénario « à politique inchangée » DOIT 
 conformément aux pratiques institutionnelles (CBO/OBR/DG Trésor/HCFP) :
 
   (a) croissance RÉELLE des dépenses primaires dans [0,8 % ; 1,4 %] CHAQUE année
-      (tendanciel officiel +1,0-1,2 %/an ; « chaque année » car une moyenne masque
-      une année d'austérité fantôme compensée par une bosse) ;
+      de 2026 à 2030, horizon des prévisions « à politique inchangée » officielles
+      (« chaque année » car une moyenne masque une année d'austérité fantôme
+      compensée par une bosse) ; après 2030, photo des valeurs mesurées
+      (non-régression, sans fourchette : arbitrage du mainteneur du 23/11/2026) ;
   (b) aucune marche du ratio dépenses PRIMAIRES/PIB > 0,3 pt entre années
       adjacentes (raccord Y0→Y1 inclus) — le ratio primaire isole l'assemblage de
       la boule de neige des intérêts, légitime en fin d'horizon ;
@@ -57,27 +59,94 @@ def statu_quo():
     return results, details
 
 
-def test_a_croissance_reelle_depenses_primaires_chaque_annee(statu_quo):
-    """Statu quo : dépenses primaires en VOLUME entre +0,8 % et +1,4 % chaque année.
+def _croissance_reelle_primaire(statu_quo):
+    """{année civile: croissance réelle des dépenses primaires}, statu quo.
 
     Volume = nominal de l'année N déflaté par l'inflation de l'année N (déflateur
-    contemporain, symétrique du PIB). Le tendanciel officiel « politique
-    inchangée » France est +1,0-1,2 %/an (LPFP/Commission) ; les ajustements
-    démographiques du moteur (vieillissement, dépendance) restent dans [0,8 ; 1,4].
+    contemporain, symétrique du PIB). Lu dans les sorties publiées du moteur :
+    dépense au dixième de milliard, inflation au centième de point.
     """
     results, details = statu_quo
     primary = [PRIMARY_SPENDING_2025] + [
         float(details.iloc[i]['Dépenses_Totales']) for i in range(1, 11)
     ]
-    violations = []
+    croissance = {}
     for i in range(1, 11):
         infl = float(results.iloc[i]['Inflation %']) / 100
-        real_growth = (primary[i] / primary[i - 1]) / (1 + infl) - 1
-        if not (0.008 <= real_growth <= 0.014):
-            violations.append(f"Y{i} ({2025 + i}) : {real_growth * 100:+.2f} % réel")
+        croissance[2025 + i] = (primary[i] / primary[i - 1]) / (1 + infl) - 1
+    return croissance
+
+
+def test_a_croissance_reelle_depenses_primaires_chaque_annee(statu_quo):
+    """Statu quo : dépenses primaires en VOLUME entre +0,8 % et +1,4 % chaque année
+    de 2026 à 2030.
+
+    Repère : la mission sur la transparence des finances publiques, « Situation
+    tendancielle des finances publiques à horizon 2030 » (juillet 2026), publie
+    une trajectoire « à politique inchangée » jusqu'en 2030 et pas au-delà (dette
+    « jusqu'à atteindre 130 % en 2030 », synthèse p. 1 ; solde de −5,9 % à −6,8 %
+    de 2027 à 2030, Tableau 2 p. 9 ; dette de 118,4 % en 2026 à 130,5 % en 2030,
+    Tableau 5 p. 14). La fourchette s'applique donc là où une prévision
+    officielle existe. Après 2030, voir la photo ci-dessous : la base ne prolonge
+    que ce qui est voté, et grandit donc moins vite que les prévisions officielles
+    habituelles ; aucune source ne fixe une fourchette pour ces années-là.
+    Arbitrage du mainteneur du 23/11/2026.
+    """
+    croissance = _croissance_reelle_primaire(statu_quo)
+    violations = [
+        f"{annee} : {g * 100:+.2f} % réel"
+        for annee, g in croissance.items()
+        if annee <= 2030 and not (0.008 <= g <= 0.014)
+    ]
     assert not violations, (
-        "Croissance réelle des dépenses primaires hors [0,8 % ; 1,4 %] : "
+        "Croissance réelle des dépenses primaires hors [0,8 % ; 1,4 %] de 2026 à 2030 : "
         + " ; ".join(violations)
+    )
+
+
+# Photo du 23/11/2026 (lot L10 de la vague du moteur), en % réel : mesurée sur
+# la base qui ne prolonge que ce qui est voté (rythmes de novembre 2026, ligne
+# handicap au rythme de la santé). C'est une non-régression : elle dit « la
+# dépense de base n'a pas bougé », pas « cette croissance est plausible ».
+PHOTO_CROISSANCE_REELLE_APRES_2030_PCT = {
+    2031: 0.7466,
+    2032: 0.7481,
+    2033: 0.7433,
+    2034: 0.7620,
+    2035: 0.7594,
+}
+# Tolérance d'arrondi, en point de pourcentage. Le test lit des sorties
+# arrondies : inflation au centième de point (±0,005 pt, soit ±0,0049 pt sur la
+# croissance) et deux niveaux de dépense au dixième de milliard (±0,05 Md€ sur
+# 1 890 à 2 130 Md€, soit au plus ±0,0027 pt chacun) : erreur de lecture d'au
+# plus ±0,0102 pt (2031, année la plus exposée). Deux lectures peuvent cumuler
+# deux erreurs : 0,0204, arrondi à 0,021 pt. La photo est écrite à 0,0001 pt
+# près (±0,00005). Un écart plus grand ne vient pas des arrondis : le moteur
+# calcule autre chose (exemple mesuré : +0,1 point au rythme des retraites
+# après 2030 déplace la croissance de +0,022 à +0,031 pt selon l'année).
+TOLERANCE_PHOTO_PT = 0.021
+
+
+def test_a_photo_croissance_reelle_apres_2030(statu_quo):
+    """Statu quo : croissance réelle des dépenses primaires de 2031 à 2035 égale
+    à la photo du 23/11/2026, à l'arrondi de lecture près.
+
+    La base ne prolonge que ce qui est voté (arbitrage du mainteneur du
+    23/11/2026) : après 2030, sans prévision officielle ni texte voté, aucune
+    fourchette de plausibilité n'est posée. Ce test est une non-régression : un
+    écart dit que le calcul de la dépense de base a changé ; il se corrige en
+    expliquant l'écart, puis en reprenant la photo si le changement est voulu.
+    """
+    croissance = _croissance_reelle_primaire(statu_quo)
+    ecarts = [
+        f"{annee} : {croissance[annee] * 100:.4f} % réel mesuré, photo {photo:.4f}"
+        for annee, photo in PHOTO_CROISSANCE_REELLE_APRES_2030_PCT.items()
+        if abs(croissance[annee] * 100 - photo) > TOLERANCE_PHOTO_PT
+    ]
+    assert set(PHOTO_CROISSANCE_REELLE_APRES_2030_PCT) == {a for a in croissance if a > 2030}
+    assert not ecarts, (
+        f"Croissance réelle des dépenses primaires après 2030 hors de la photo "
+        f"(tolérance {TOLERANCE_PHOTO_PT} pt) : " + " ; ".join(ecarts)
     )
 
 
@@ -88,28 +157,25 @@ def test_b_aucune_marche_ratio_primaire(statu_quo):
     d'intérêts) : la boule de neige de la dette est une dynamique légitime qui
     peut dépasser 0,3 pt/an en fin d'horizon sur le ratio total.
 
-    Deux fenêtres de tolérance (décomposition exécutée 2026-06-10, post-refonte) :
-    - transitions jusqu'à Y6→Y7 : ≤ 0,35 pt (v0.6.0 : la dérive retraites
-      recalée sur la mission IGF — 0,016 réel/an + marche vieillissement Y5 —
-      porte la marche Y5→Y6 à +0,30 pt mesuré, marge 0,05) — zone où la
-      démographie du moteur
-      est quasi linéaire ; tout dépassement = artefact d'ASSEMBLAGE (l'objet du
-      test : l'ancien moteur faisait −0,39 puis −1,31 pt aux raccords) ;
-    - transitions Y7→Y8 et suivantes : ≤ 0,60 pt — le vieillissement programmé
-      accélère (retraites +0,2 pt ≥ Y5, dépendance +0,3, santé jusqu'à +0,5 :
-      ajustements COR/ONDAM du moteur) face à une croissance bridée par le debt
-      drag (~0,35-0,55 % réel mesuré) : marches +0,37/+0,48 pt économiquement
-      VOULUES (scénario vieillissement non financé), sans aucun terme de prix
-      ou de couture (inflation stable ~1,5 % sur la fenêtre depuis le recalage
-      Phillips v0.6.1 — ce test porte sur les MARCHES du ratio, pas sur son
-      niveau : un déflateur plus haut déplace numérateur et dénominateur
-      ensemble et ne crée aucune marche).
+    Ce test garde les artefacts d'ASSEMBLAGE (l'ancien moteur faisait −0,39 puis
+    −1,31 pt aux raccords), pas le niveau du ratio : un déflateur plus haut
+    déplace numérateur et dénominateur ensemble et ne crée aucune marche.
 
-    Note du 23/11/2026 : les trois suppléments datés cités ci-dessus
-    (retraites +0,2 pt dès Y5, dépendance +0,3, santé jusqu'à +0,5) ne sont
-    plus dans le moteur (arbitrage du mainteneur du 19/11/2026) ; ils ne
-    justifient plus la fenêtre tardive, gardée telle quelle en attendant sa
-    re-déclaration avec le garde-fou de la dépense de base (test_a).
+    Deux fenêtres de tolérance, bornes inchangées depuis 2026-06-10 :
+    - transitions jusqu'à Y6→Y7 : [−0,30 ; +0,35] pt ;
+    - transitions Y7→Y8 et suivantes : [−0,30 ; +0,60] pt.
+
+    Re-déclaration du 23/11/2026 (avec le garde-fou de la dépense de base,
+    test_a). Les deux fenêtres avaient été élargies pour des hausses
+    démographiques programmées dans le moteur : la marche de vieillissement de
+    Y5 (marge 0,05 sur +0,30 pt mesuré) et les suppléments datés des retraites
+    (+0,2 pt dès Y5), de la dépendance (+0,3) et de la santé (jusqu'à +0,5). Ces
+    suppléments ne sont plus dans le moteur (arbitrage du mainteneur du
+    19/11/2026) ; la base ne prolonge désormais que ce qui est voté. Mesuré le
+    23/11/2026 sur cette base : marches de −0,14 à +0,17 pt, toutes dans
+    [−0,30 ; +0,30]. Les bornes sont gardées telles quelles (le test reste vert
+    et garde ce qu'il gardait) ; elles n'ont plus de motif démographique propre,
+    et un resserrement à la borne de principe de 0,3 pt reste à décider.
     """
     results, details = statu_quo
     ratios = [PRIMARY_SPENDING_2025 / PIB_BASE_2025_MD_EUR * 100] + [
