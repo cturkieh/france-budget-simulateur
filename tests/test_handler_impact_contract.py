@@ -31,11 +31,11 @@ CANONICAL_KEYS = frozenset({
     # la correction des recettes organiques de l'orchestrateur, et réduit par les plafonds avec la dépense.
     'emplois_publics',
     # Prélèvements sociaux sur les prestations en espèces (arbitrage du mainteneur du 18/11/2026,
-    # engine/prelevements_prestations.py ; ajouté le 23/11/2026, lot L2) : taux composé de l'année des
-    # prestations d'un levier à plusieurs natures (prestations aux ménages, rabot uniforme), lu par le
-    # retour aux recettes, la demande (flux_par_levier) et le revenu disponible (rdb) ; un taux, pas un
-    # montant : les plafonds ne le réduisent pas.
-    'taux_prelevements_prestations',
+    # engine/prelevements_prestations.py ; ajouté le 23/11/2026, lot L2, puis déclaré en montant le même jour
+    # après réfutation) : MONTANT (Md€) des prélèvements de l'année sur les prestations d'un levier à plusieurs
+    # natures (prestations aux ménages, rabot uniforme), lu par le retour aux recettes, la demande
+    # (flux_par_levier) et le revenu disponible (rdb), réduit par les plafonds avec la dépense.
+    'prelevements_sur_prestations',
 })
 
 # Clés de traçabilité / métadonnée émises par certains handlers, conservées

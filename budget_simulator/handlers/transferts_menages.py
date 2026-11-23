@@ -17,9 +17,10 @@ Calcul, chaque année d'application :
 - canal ménages : ``prestations = Δdép`` (une hausse est un revenu versé aux
   ménages, une baisse un revenu retiré) ;
 - prélèvements sociaux sur ces prestations (arbitrage du mainteneur du
-  18/11/2026) : taux composé de l'année, ``(solidarite × τ_solidarité +
-  pensions × τ_pensions) / Δdép`` (clé ``taux_prelevements_prestations``,
-  ``engine/prelevements_prestations.py``), 0 si les deux montants s'annulent ;
+  18/11/2026) : montant du retour de l'année, ``solidarite × τ_solidarité +
+  pensions × τ_pensions`` en Md€ (clé ``prelevements_sur_prestations``,
+  ``engine/prelevements_prestations.py``), continu même quand les deux montants
+  s'annulent ;
 - Gini, effet PONCTUEL en incrément (``_effet_ponctuel``, clé
   ``prestations_menages``) : ``GINI_SOLIDARITE_PAR_MD × solidarite +
   GINI_PENSIONS_PAR_MD × pensions``, constantes SIGNÉES du socle (effet d'un
@@ -48,8 +49,8 @@ Aucune autre lecture ni écriture d'attribut d'instance.
 from typing import TYPE_CHECKING, Dict, Tuple
 
 from ..constants import GINI_PENSIONS_PAR_MD, GINI_SOLIDARITE_PAR_MD, NEUTRES_RELEASE_E
-from ..engine.prelevements_prestations import CLE_TAUX as CLE_TAUX_PRELEVEMENTS
-from ..engine.prelevements_prestations import PENSION, SOLIDARITE, taux_compose
+from ..engine.prelevements_prestations import CLE_MONTANT as CLE_MONTANT_PRELEVEMENTS
+from ..engine.prelevements_prestations import PENSION, SOLIDARITE, montant_compose
 from ._types import ImpactsDict, canaux_menages
 
 
@@ -114,10 +115,10 @@ class PrestationsMenagesMixin(_MixinBase):
             'competitivite': 0.0,
             'menages': canaux_menages(prestations=delta_depenses),
             # Prélèvements sociaux sur ces prestations (arbitrage du mainteneur du
-            # 18/11/2026, engine/prelevements_prestations.py) : taux composé de
+            # 18/11/2026, engine/prelevements_prestations.py) : MONTANT du retour de
             # l'année, solidarité et pensions chacune à son taux, que lisent le
             # retour aux recettes, la demande et le revenu disponible.
-            CLE_TAUX_PRELEVEMENTS: taux_compose(((SOLIDARITE, float(solidarite)),
-                                                 (PENSION, float(pensions)))),
+            CLE_MONTANT_PRELEVEMENTS: montant_compose(((SOLIDARITE, float(solidarite)),
+                                                       (PENSION, float(pensions)))),
         }
         return delta_depenses, 0.0, impacts

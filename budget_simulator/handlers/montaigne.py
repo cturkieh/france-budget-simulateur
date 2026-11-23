@@ -40,8 +40,8 @@ from ..constants import (
     PIB_BASE_2025_MD_EUR,
 )
 from .._logging import _log_debug
-from ..engine.prelevements_prestations import CLE_TAUX as CLE_TAUX_PRELEVEMENTS
-from ..engine.prelevements_prestations import EXONEREE, NATURE_DES_CATEGORIES, taux_compose
+from ..engine.prelevements_prestations import CLE_MONTANT as CLE_MONTANT_PRELEVEMENTS
+from ..engine.prelevements_prestations import EXONEREE, NATURE_DES_CATEGORIES, montant_compose
 from ._phasing import _year_phasing
 from ._types import ImpactsDict, canaux_menages
 
@@ -228,11 +228,12 @@ class MontaigneMixin(_MixinBase):
         coupes_prestations = (sum(details_coupes.get(c, 0.0) for c in _CATEGORIES_ESPECES)
                               + coupe_aah)
         # Prélèvements sociaux sur ces prestations (arbitrage du mainteneur du 18/11/2026,
-        # engine/prelevements_prestations.py) : taux composé des natures coupées, pondéré par
-        # leurs coupes de l'année — pensions, chômage, minima sociaux (solidarité) ; AAH exonérée.
-        taux_prelevements = taux_compose(
-            [(NATURE_DES_CATEGORIES[c], details_coupes.get(c, 0.0)) for c in _CATEGORIES_ESPECES]
-            + [(EXONEREE, coupe_aah)])
+        # engine/prelevements_prestations.py) : montant du retour de l'année, chaque coupe à
+        # son taux — pensions, chômage, minima sociaux (solidarité) ; AAH exonérée. Les coupes
+        # sont des prestations retirées (montants négatifs) : le retour est négatif.
+        prelevements_coupes = montant_compose(
+            [(NATURE_DES_CATEGORIES[c], -details_coupes.get(c, 0.0)) for c in _CATEGORIES_ESPECES]
+            + [(EXONEREE, -coupe_aah)])
 
         # 3. Impact Croissance
         # NOTE: L'impact croissance du rabot est capturé via le multiplicateur Keynésien
@@ -257,7 +258,7 @@ class MontaigneMixin(_MixinBase):
             'gini': impact_gini,
             'competitivite': impact_competitivite,
             'menages': canaux_menages(prestations=-coupes_prestations),
-            CLE_TAUX_PRELEVEMENTS: taux_prelevements,
+            CLE_MONTANT_PRELEVEMENTS: prelevements_coupes,
             # Lot 5c (réfutation M1) : la coupe de la ligne « Dotations » (la même que
             # celle du curseur collectivites.dotation) a sa part investie, comme une
             # baisse de dotation : flux d'investissement (impulsion) et, en mode

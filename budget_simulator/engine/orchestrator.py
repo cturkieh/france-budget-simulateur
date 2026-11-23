@@ -200,8 +200,11 @@ def _borner_variation(valeur: float, borne: float) -> tuple[float, bool]:
 # réduite avec la dépense par les plafonds.
 # 'emplois_publics' : coût des postes en volume d'un levier (règle unique de la
 # paie publique, engine/paie_publique.py), réduit avec la dépense dont il fait partie.
+# CLE_MONTANT (prélèvements sociaux sur les prestations d'un levier à composition,
+# engine/prelevements_prestations.py) : un montant, réduit avec la dépense qui porte
+# la prestation.
 _BUDGET_KEYS = frozenset({'depenses', 'recettes', 'recettes_tva', 'depenses_investissement',
-                          'emplois_publics'})
+                          'emplois_publics', prelevements_prestations.CLE_MONTANT})
 _ABSENT = object()
 
 
@@ -378,17 +381,23 @@ class OrchestratorMixin:
         """Effet d'UN levier sur le solde (Δrec − Δdép, Md€), évalué hors de la
         simulation : monde jetable (traqueurs vierges, horloge 2026, lectures
         croisées sur ``mesures``), sans plafonds. Sert la décomposition des
-        réajustements de l'atterrissage (lot E)."""
+        réajustements de l'atterrissage (lot E). Les retours directs que la
+        trajectoire ajoute aux recettes y sont comptés aussi (correctif du
+        23/11/2026) : prélèvements sociaux sur les prestations et retour de la paie
+        publique. La correction des recettes organiques des postes en volume (ρ ×
+        coût, état de l'année), elle, n'y est pas : elle n'est pas un retour du levier."""
         measure = self.measure_registry[measure_id]
         if measure_id in self.measure_handlers:
             from .cadre import Monde
             monde = Monde('isole', mesures, {}, traqueur={})
             with self._dans_le_monde(monde):
-                dep, rec, _ = self._apply_complex_measure(measure, params, year, gdp,
-                                                          inflation, unemployment)
+                dep, rec, impact = self._apply_complex_measure(measure, params, year, gdp,
+                                                               inflation, unemployment)
         else:
-            dep, rec, _ = self._evaluer_formule(measure, params, year, gdp, inflation, unemployment)
-        return rec - dep
+            dep, rec, impact = self._evaluer_formule(measure, params, year, gdp, inflation, unemployment)
+        retours = (prelevements_prestations.retour_du_levier(measure_id, impact)
+                   + paie_publique.retour_direct({measure_id: impact})[0])
+        return rec - dep + retours
 
     def _effet_reajustements(self, year, gdp, inflation, unemployment):
         """Effet des réajustements du droit en vigueur sur le solde de ``year``
@@ -626,6 +635,11 @@ class OrchestratorMixin:
                     if (delta_spending or delta_revenue) and 'menages' not in measure_impacts:
                         raise RuntimeError(
                             f"handler {measure_id} sans canaux ménages (clé 'menages')")
+                    # Même contrat pour les prélèvements sociaux sur les prestations
+                    # (engine/prelevements_prestations.py) : une prestation en espèces
+                    # sans nature déclarée, ou un levier à composition sans le montant
+                    # de son retour, serait comptée sans prélèvement SANS le dire.
+                    prelevements_prestations.verifier_declaration(measure_id, measure_impacts)
                 elif measure.get('type') == 'formule':
                     # Fall back to ASTEVAL formula (évaluation : _evaluer_formule)
                     delta_spending, delta_revenue, measure_impacts = self._evaluer_formule(
@@ -710,6 +724,12 @@ class OrchestratorMixin:
                 # Même chose pour le coût des postes en volume (règle unique de la paie publique).
                 if 'emplois_publics' in measure_impacts and clip_dep != measure_impacts['depenses']:
                     measure_impacts['emplois_publics'] *= (
+                        clip_dep / measure_impacts['depenses'] if measure_impacts['depenses'] else 0.0)
+                # Et pour le montant des prélèvements sur les prestations d'un levier à
+                # composition (la prestation, part de la dépense, l'est par borner_canaux).
+                cle_prelevements = prelevements_prestations.CLE_MONTANT
+                if cle_prelevements in measure_impacts and clip_dep != measure_impacts['depenses']:
+                    measure_impacts[cle_prelevements] *= (
                         clip_dep / measure_impacts['depenses'] if measure_impacts['depenses'] else 0.0)
                 measure_impacts['depenses'] = delta_spending
                 measure_impacts['recettes'] = delta_revenue
