@@ -364,7 +364,7 @@ pas une montée progressive du coefficient). Le moteur garde le coefficient de C
 écoulée : un gel en 2028 suivi d'une revalorisation normale laisse l'écart de niveau de 2028, appliqué
 ensuite à la masse revalorisée de chaque année ; aucun rattrapage. L'économie de l'année t ≥ 2028 vaut
 donc assiette × π₂₀₂₇ / (1 + π₂₀₂₇) (pensions : depuis la vague de novembre 2026, les pensions dont la
-loi fixe la revalorisation, 301,8 Md€ en 2025 portés à l'année t, et non plus 0,86 de la masse de la
+loi fixe la revalorisation, environ 302 Md€ en 2025, portées à l'année t, et non plus 0,86 de la masse de la
 ligne ; prestations : l'assiette en attente de 90 Md€, § « Ce que la base contient »), la même que celle
 d'un gel permanent en 2028. Au statu quo, un gel
 total des deux en 2028 rend 6,1 Md€ en 2028, puis 6,3, 6,5, 6,7 et 6,9 Md€ de 2029 à 2032 (inflation
@@ -623,9 +623,9 @@ hospitalier compris).
 partie nommée de cette ligne, jamais la ligne entière sans le dire :
 
 - **Gel des pensions** (arbitrage du mainteneur du 23/11/2026) : l'économie se lit sur les pensions dont
-  la loi fixe la revalorisation, **301,8 Md€ en 2025** (régime général et alignés, fonctionnaires,
-  régimes spéciaux, non-salariés ; hors régimes complémentaires, 120,4 Md€, revalorisés par leurs propres
-  instances ; COR, juin 2026, figure 2.6, calcul de France Budget). L'effet sur les inégalités lit la même
+  la loi fixe la revalorisation, **environ 302 Md€ en 2025** (301,8 Md€ dans le tableur du COR : régime
+  général et alignés, fonctionnaires, régimes spéciaux, non-salariés ; hors régimes complémentaires,
+  120,4 Md€, revalorisés par leurs propres instances ; tableur du COR : rapport annuel de juin 2026, fichier de données de la partie 2, feuille « Fig 2.6 », hors transferts internes, parts du PIB converties en euros par France Budget). L'effet sur les inégalités lit la même
   assiette. Limite : ce montant comprend des frais de gestion et l'action sociale.
 - **En attente d'une décision** (questions ouvertes au mainteneur, pas des choix) : le **rabot uniforme**
   coupe encore l'ancien découpage (les treize lignes de la v0.9.1, chacune sur le chemin de la ligne de
@@ -785,7 +785,7 @@ trois lignes (limite).
 |-----------|-----------|--------|
 | Age legal | le DROIT EN VIGUEUR de l'annee simulee : 62,75 ans (62 ans 9 mois) en 2026-2027, puis +3 mois par an jusqu'a 64,0 ans en 2032 | bareme PLAT et SYMETRIQUE : +/-6,0 Md EUR par annee d'age d'ecart a la reference, sur tout le domaine 60-67 ans ; phasing cohortes 5 ans |
 | Duree cotisation | 42,5 ans (170 trimestres) | +/-2 Md EUR par semestre (+/-4 Md EUR par annee, phasing 5 ans) |
-| Indexation | 100% inflation | v0.6.7 : écart de niveau composé des revalorisations évitées (chacune à l'inflation de l'année précédente, N−1) sur 0,86 de la masse nominale des pensions, SYMETRIQUE au premier ordre, plateau 7 ans |
+| Indexation | 100% inflation | v0.6.7 : écart de niveau composé des revalorisations évitées (chacune à l'inflation de l'année précédente, N−1) sur les pensions dont la loi fixe la revalorisation (environ 302 Md€ en 2025 ; jusqu'à la vague de novembre 2026 : 0,86 de la masse nominale des pensions), SYMETRIQUE au premier ordre, plateau 7 ans |
 
 ### Hypotheses Economiques
 
@@ -1089,13 +1089,14 @@ ligne, elle est citee **par son relais**, jamais comme source de premiere main.
 - Base : 17 millions de retraites x pension moyenne
 - Indexation 100% = maintien pouvoir d'achat (statu quo legal, impact budgetaire nul)
 - **Assiette depuis la vague de novembre 2026** (arbitrage du mainteneur du 23/11/2026) : la masse qui
-  porte l'économie est celle des pensions dont la loi fixe la revalorisation, 301,8 Md€ en 2025
+  porte l'économie est celle des pensions dont la loi fixe la revalorisation, environ 302 Md€ en 2025
   (régimes de base et pensions publiques ; hors régimes complémentaires, revalorisés par leurs propres
-  instances ; COR, juin 2026, calcul de France Budget), sur le chemin de la ligne des retraites ; l'effet
-  sur les inégalités lit la même assiette. La part indexée 0,86 décrite ci-dessous n'est plus lue par le
-  moteur (elle était dérivée de l'ancienne ligne de 380 Md€) ; le reste de la formule est inchangé.
-- Erosion CUMULATIVE (v0.6.7, audit externe Codex 10/2026) : `économie(t) = 0,86 de la masse
-  nominale des pensions de l'année × [1 − Π_s (1 + (1 − δ) × π⁺_{s−1}) / (1 + π⁺_{s−1})]`,
+  instances ; tableur du COR : rapport annuel de juin 2026, fichier de données de la partie 2, feuille « Fig 2.6 », hors transferts internes, parts du PIB converties en euros par France Budget), portées à l'année par le chemin de la ligne des retraites ; l'effet sur les
+  inégalités lit la même assiette. La part indexée 0,86 décrite ci-dessous n'est plus lue par le moteur
+  (elle était dérivée de l'ancienne ligne de 380 Md€) ; le reste de la formule est inchangé.
+- Erosion CUMULATIVE (v0.6.7, audit externe Codex 10/2026) : `économie(t) = masse de l'année des
+  pensions dont la loi fixe la revalorisation × [1 − Π_s (1 + (1 − δ) × π⁺_{s−1}) / (1 + π⁺_{s−1})]`
+  (jusqu'à la vague de novembre 2026 : 0,86 de la masse nominale des pensions de l'année),
   π⁺ = max(π, 0), δ = 1 − indexation, une revalorisation par an dès 2026, sept au plus (plateau
   7 ans) — le stock de pensions erode se renouvelle (nouvelles pensions liquidees sur les salaires,
   extinction des cohortes anciennes) ; l'écart constitué subsiste ensuite, sans se rembourser.
@@ -1126,14 +1127,20 @@ ligne, elle est citee **par son relais**, jamais comme source de premiere main.
   2026 a déjà eu lieu : c'est un fait, `REVALORISATION_PENSIONS_2026` = **0,9 %** (coefficient 1,009,
   art. L161-25 CSS, gel du PLFSS rejeté — service-public.fr, « Pensions de retraite de base : quelle
   revalorisation au 1er janvier 2026 ? » ; circulaire Cnav 2025/29). Un gel total 2026 évite donc
-  0,9 % / 1,009 de la masse indexée revalorisée : **3,0 Md EUR**. La part indexée 0,86 ne change pas : elle reste déduite du
-  point OFCE avec l'hypothèse de l'OFCE (1,1 % → 3,7 Md EUR, soit 336 Md EUR), seul le taux évité
-  diffère. Le moteur revalorisait à l'inflation de l'année COURANTE (1,33 % en 2026) : le même gel
+  0,9 % / 1,009 de l'assiette de l'année : **2,8 Md€** depuis la vague de novembre 2026 (3,0 Md EUR avec
+  l'ancienne part indexée 0,86, déduite du point OFCE : 1,1 % → 3,7 Md EUR, soit 336 Md EUR) ; seul le
+  taux évité diffère du chiffrage de l'OFCE. Le moteur revalorisait à l'inflation de l'année COURANTE (1,33 % en 2026) : le même gel
   valait 4,48 Md EUR. Les prestations, revalorisées au 1er avril, gardent pour 2026 l'inflation 2025
   réalisée (`INFLATION_BASE`, 1,1 %) : leur taux effectif n'a pas été vérifié. Effet de la correction
   sur la dette 2035 : Renaissance +0,07 pt (inflation N−1) puis +0,02 (taux 2026 effectif),
   IM-compétitivité +0,04 puis +0,02.
-- Part indexée 0,86 : la masse que porte une désindexation décidée par la loi (régimes de base
+- Écart à l'OFCE depuis la vague de novembre 2026 (garde : `tests/test_desindexation_v067.py`) : à
+  l'hypothèse de l'OFCE (1,1 %), le gel d'un an rend 3,38 Md€ contre 3,7 Md EUR, soit −0,32 : −0,28
+  d'assiette (310,5 Md€ de pensions dont la loi fixe la revalorisation en 2026, contre 336,4 Md€ que
+  suppose le chiffre de l'OFCE, 3,7 / 1,1 % — le billet chiffre les pensions avec son modèle de
+  micro-simulation Ines et ne publie pas la masse gelée) et −0,04 de rapport exact (1,1 % / 1,011 au lieu
+  de 1,1 %).
+- Jusqu'à la vague de novembre 2026, part indexée 0,86 : la masse que porte une désindexation décidée par la loi (régimes de base
   et pensions publiques ; l'Agirc-Arrco est revalorisé par les partenaires sociaux), calée sur
   l'OFCE — P. Madec, « Impôts et prestations : quels effets attendre d'une « année blanche » ? »,
   blog de l'OFCE, 30/06/2025 : gel au 1er janvier 2026 d'une revalorisation de 1,1 % = **3,7 Md EUR**,
