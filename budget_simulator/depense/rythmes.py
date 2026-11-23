@@ -11,15 +11,22 @@ scalaires ``spending_growth_rates`` du simulateur en est DÉRIVÉ (rythme de la
 première rupture), pour ses lecteurs existants ; il n'est pas lu par le calcul
 de la dépense de base.
 
-La ligne ``chomage`` n'a pas besoin de rythme : son facteur de volume suit le
-taux de chômage (rapport au taux de base). Sa valeur de la version 0.9.1 est
-gardée telle quelle, jamais lue par la dépense de base.
+La ligne ``chomage`` n'a pas de rythme : son facteur de volume suit le taux de
+chômage (rapport au taux de base). Le rythme de −0,3 % de la version 0.9.1,
+jamais lu, est retiré (arbitrage du mainteneur du 23/11/2026, sans effet sur
+les calculs).
 
 Valeurs de la version 0.9.1, déplacées sans changement depuis ``simulator.py``
 avec leurs justifications d'origine (aucune source primaire relue pour ce
 déplacement), dans l'ordre de la version 0.9.1. Exceptions, chacune avec sa
-source sur sa rupture : retraites, santé et dépendance (arbitrages du mainteneur
-de novembre 2026).
+source sur sa rupture : retraites, santé, dépendance, masse salariale,
+éducation hors salaires, défense, investissements, transition écologique et
+« autres » (arbitrages du mainteneur de novembre 2026).
+
+Règle des enveloppes (arbitrage du mainteneur du 22/11/2026) : une dépense
+votée chaque année en valeur, sans texte qui fixe ses montants au-delà de
+l'année, suit les prix seuls (rythme hors prix nul) ; un programme l'augmente
+ou la réduit par ses leviers.
 """
 import math
 from types import MappingProxyType
@@ -44,8 +51,6 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                "de 2026 à 2030, soit ≈ 3,5 %/an prix compris, moins ≈ 1,58 %/an de prix (hypothèses de la "
                "mission : 2,7 %/an en valeur, croissance potentielle 1,2 / 1,2 / 1,0 / 1,0 %) = 1,87 %, "
                "arrondi à 1,9 % ; aucune source ne décrit de rupture après 2030"),),
-    'chomage': ((PREMIERE_ANNEE_SIMULEE, -0.003,
-                 "Stable, réforme assurance chômage compense (jamais lu : le facteur suit le taux de chômage)"),),
     'dependance': ((PREMIERE_ANNEE_SIMULEE, 0.021,
                     "Arbitrage du mainteneur du 21/11/2026, calcul de France Budget : HCSP, « Finances "
                     "publiques à l'horizon 2050 », document de travail n° 2026-01 (09/2026), p. 48 — aide à "
@@ -54,24 +59,46 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                     "2025-2050 ; périmètre personnes âgées seulement (poste du moteur APA + AAH)"),),
     'minima_sociaux': ((PREMIERE_ANNEE_SIMULEE, 0.007,
                         "Indexation inflation pleine + montée prime activité (ex-0.005)"),),
-    'masse_salariale': ((PREMIERE_ANNEE_SIMULEE, 0.006,
-                         "GVT + point d'indice (réalisé > +0,3% ; ex-0.003)"),),
-    'education_fonct': ((PREMIERE_ANNEE_SIMULEE, 0.005,
-                         "Rénovation, numérique (ex-0.003)"),),
+    'masse_salariale': ((PREMIERE_ANNEE_SIMULEE, 0.003,
+                         "Arbitrage du mainteneur du 22/11/2026, calcul de France Budget : hypothèse de la "
+                         "direction du budget reprise par le COR, rapport annuel de juin 2026 (le salaire moyen "
+                         "par tête des fonctionnaires « évolue comme l'inflation » en 2026 et 2027, puis converge "
+                         "vers celui de l'ensemble de l'économie de 2028 à 2032 ; effectifs de titulaires "
+                         "« quasiment stables jusqu'en 2037 ») ; tableur des hypothèses du COR "
+                         "(hypo_Salaires_Prix_PIB_2026, onglet SMPT_FPE, scénario Sc_0,7 %) : 0,00 / 0,00 / 0,05 / "
+                         "0,23 / 0,41 / 0,60 / 0,78 % hors prix de 2026 à 2032, moyenne 0,30 %. Rythme constant, "
+                         "pas le profil année par année ; aucune embauche nouvelle supposée"),),
+    'education_fonct': ((PREMIERE_ANNEE_SIMULEE, 0.0,
+                         "Aucun texte voté au-delà de l'année : les prix seuls (crédits votés chaque année en "
+                         "valeur, aucune loi de programmation de l'enseignement en vigueur) ; arbitrage du "
+                         "mainteneur du 22/11/2026. L'ancien rythme (0,5 %, « Rénovation, numérique ») n'avait "
+                         "pas de source"),),
     'defense_equipement': ((PREMIERE_ANNEE_SIMULEE, 0.0,
                             "Rythme hors prix nul : la ligne suit la loi n° 2026-791 actualisant la "
                             "programmation militaire (trajectoire votée, data/trajectoires_votees.json, "
                             "volume stable après 2030) ; arbitrage du mainteneur du 22/11/2026"),),
     'collectivites': ((PREMIERE_ANNEE_SIMULEE, 0.008,
                        "Cour des comptes : dépense locale dynamique (ex-0.005)"),),
-    'investissements': ((PREMIERE_ANNEE_SIMULEE, 0.010,
-                         "France 2030, rythme stabilisé"),),
+    'investissements': ((PREMIERE_ANNEE_SIMULEE, 0.0,
+                         "Aucun texte voté au-delà de l'année : les prix seuls (règle des enveloppes) ; "
+                         "arbitrage du mainteneur du 22/11/2026. L'ancien motif (1 %, « France 2030, rythme "
+                         "stabilisé ») est contredit par la mission sur la transparence des finances publiques "
+                         "(07/2026), p. 8 : les dépenses de France 2030 sont « supposées s'éteindre "
+                         "progressivement », sans « reconduction tacite »"),),
     'aides_entreprises': ((PREMIERE_ANNEE_SIMULEE, 0.000,
                            "CIR/CICE stables, pas de baisse programmée"),),
-    'transition_eco': ((PREMIERE_ANNEE_SIMULEE, 0.025,
-                        "MaPrimeRénov, croissance modérée post-montée en charge"),),
-    'autres': ((PREMIERE_ANNEE_SIMULEE, 0.005,
-                "Résiduelle alignée tendanciel (ex-0.002)"),),
+    'transition_eco': ((PREMIERE_ANNEE_SIMULEE, 0.0,
+                        "Aucun texte voté au-delà de l'année : les prix seuls (crédits votés chaque année en "
+                        "valeur, aucune loi de programmation de cette dépense) ; arbitrage du mainteneur du "
+                        "22/11/2026. L'ancien rythme (2,5 %, « MaPrimeRénov, croissance modérée post-montée "
+                        "en charge ») n'avait pas de source"),),
+    'autres': ((PREMIERE_ANNEE_SIMULEE, 0.0,
+                "« Autres » hors contribution à l'Union européenne : aucun texte voté au-delà de l'année, "
+                "les prix seuls (règle des enveloppes du 22/11/2026, appliquée à cette ligne par arbitrage du "
+                "mainteneur du 23/11/2026). La contribution à l'UE, sous-masse de la ligne, suit sa "
+                "trajectoire votée (data/trajectoires_votees.json, niveau de la sous-masse), que ce rythme "
+                "ne change pas. L'ancien rythme (0,5 %, « Résiduelle alignée tendanciel ») n'avait pas de "
+                "source"),),
 })
 
 
