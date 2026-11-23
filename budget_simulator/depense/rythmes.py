@@ -18,9 +18,9 @@ gardée telle quelle, jamais lue par la dépense de base.
 Valeurs de la version 0.9.1, déplacées sans changement depuis ``simulator.py``
 avec leurs justifications d'origine (aucune source primaire relue pour ce
 déplacement), dans l'ordre de la version 0.9.1. Exceptions, chacune avec sa
-source sur sa rupture : retraites, santé, dépendance, masse salariale, défense,
-investissements et transition écologique (arbitrages du mainteneur de novembre
-2026).
+source sur sa rupture : retraites, santé, dépendance, masse salariale,
+éducation hors salaires, défense, investissements et transition écologique
+(arbitrages du mainteneur de novembre 2026).
 
 Règle des enveloppes (arbitrage du mainteneur du 22/11/2026) : une dépense
 votée chaque année en valeur, sans texte qui fixe ses montants au-delà de
@@ -69,8 +69,11 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                          "(hypo_Salaires_Prix_PIB_2026, onglet SMPT_FPE, scénario Sc_0,7 %) : 0,00 / 0,00 / 0,05 / "
                          "0,23 / 0,41 / 0,60 / 0,78 % hors prix de 2026 à 2032, moyenne 0,30 %. Rythme constant, "
                          "pas le profil année par année ; aucune embauche nouvelle supposée"),),
-    'education_fonct': ((PREMIERE_ANNEE_SIMULEE, 0.005,
-                         "Rénovation, numérique (ex-0.003)"),),
+    'education_fonct': ((PREMIERE_ANNEE_SIMULEE, 0.0,
+                         "Aucun texte voté au-delà de l'année : les prix seuls (crédits votés chaque année en "
+                         "valeur, aucune loi de programmation de l'enseignement en vigueur) ; arbitrage du "
+                         "mainteneur du 22/11/2026. L'ancien rythme (0,5 %, « Rénovation, numérique ») n'avait "
+                         "pas de source"),),
     'defense_equipement': ((PREMIERE_ANNEE_SIMULEE, 0.0,
                             "Rythme hors prix nul : la ligne suit la loi n° 2026-791 actualisant la "
                             "programmation militaire (trajectoire votée, data/trajectoires_votees.json, "
