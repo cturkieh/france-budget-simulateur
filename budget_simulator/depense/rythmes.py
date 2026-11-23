@@ -20,8 +20,8 @@ Valeurs de la version 0.9.1, déplacées sans changement depuis ``simulator.py``
 avec leurs justifications d'origine (aucune source primaire relue pour ce
 déplacement), dans l'ordre de la version 0.9.1. Exceptions, chacune avec sa
 source sur sa rupture : retraites, santé, dépendance, masse salariale,
-éducation hors salaires, défense, investissements, transition écologique et
-« autres » (arbitrages du mainteneur de novembre 2026).
+éducation hors salaires, défense, investissements, transition écologique,
+« autres » et handicap (arbitrages du mainteneur de novembre 2026).
 
 Règle des enveloppes (arbitrage du mainteneur du 22/11/2026) : une dépense
 votée chaque année en valeur, sans texte qui fixe ses montants au-delà de
@@ -100,11 +100,13 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                 "ne change pas. L'ancien rythme (0,5 %, « Résiduelle alignée tendanciel ») n'avait pas de "
                 "source"),),
     # Ligne nouvelle du découpage du 23/11/2026 (depense/lignes.py).
-    'handicap': ((PREMIERE_ANNEE_SIMULEE, 0.021,
-                  "Au rythme de la dépendance des personnes âgées (2,1 %, arbitrage du mainteneur du "
-                  "21/11/2026, calcul de France Budget sur le HCSP, document de travail n° 2026-01, p. 48), "
-                  "en attendant le rythme propre du bloc handicap, invalidité et arrêts maladie (arbitrage "
-                  "du mainteneur du 23/11/2026), posé par un commit de paramètres distinct"),),
+    'handicap': ((PREMIERE_ANNEE_SIMULEE, 0.019,
+                  "Au rythme de la santé (1,9 %, ligne 'sante' ci-dessus : arbitrage du mainteneur du "
+                  "20/11/2026, calcul de France Budget sur la mission sur la transparence des finances "
+                  "publiques (07/2026), Tableau 4 p. 13, Ondam 273 → 313 Md€ de 2026 à 2030, moins les prix "
+                  "de la mission). Limite : ce bloc (handicap, invalidité, arrêts maladie) relève de "
+                  "l'assurance maladie ; il suit le rythme de la santé par arbitrage du mainteneur du "
+                  "23/11/2026 ; aucune source ne donne un rythme propre au bloc"),),
 })
 
 
