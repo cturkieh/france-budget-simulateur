@@ -359,8 +359,11 @@ def test_limite_du_filet_la_premiere_annee_declaree_et_liee_aux_instantanes():
     total_cadre, cadre = au_filet('golden_master_cadre_2028.json', 3)
     assert total == total_cadre == 10
     assert historique >= 1, 'NON_VACUITE'
+    # Accord du verbe sur le compte (23/11/2026, lot L11) : « un seul … en sort dès sa première année »,
+    # « deux … en sortent dès leur première année » ; ce qui est compté ne change pas.
+    verbe = 'en sort dès sa' if historique == 1 else 'en sortent dès leur'
     attendu = (f'En mode historique (non publié), {NOMBRES[historique]} des dix programmes publiés '
-               f"en sortent dès leur première année (2026)")
+               f"{verbe} première année (2026)")
     assert attendu in texte, attendu
     assert f'en mode cadre (publié), {NOMBRES[cadre]}.' in texte, cadre
 
