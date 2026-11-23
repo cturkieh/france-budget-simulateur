@@ -1799,15 +1799,24 @@ PLFSS 2027, annexe 9, art. 35 : économies présentées « net des effets retour
 |---|---|---|
 | Pensions de retraite | ≈ 6,1 % | CSG collectée sur les retraites en 2025 (25,439 Md€, Commission des comptes de la sécurité sociale, octobre 2026) rapportée aux pensions et rentes déclarées (414 Md€, DGFiP) : calcul de France Budget. Le taux plein sur une pension vaut 9,1 % (CSG 8,3 + CRDS 0,5 + Casa 0,3) ; beaucoup de retraités paient moins ou rien |
 | Allocations de chômage | 0 | Faute de source : le taux moyen réel demande les comptes de l'Unédic, non rouverts (taux affiché : 6,2 %) |
-| Aides sociales (famille, logement) | ≈ 0,36 % | CRDS de 0,5 % sur les aides au logement et les prestations familiales (ordonnance n° 96-50, art. 14), rapportée à la ligne de 90 Md€ du moteur, où le RSA est exonéré |
+| Aides sociales (famille, logement) | ≈ 0,36 % | CRDS de 0,5 % sur les aides au logement et les prestations familiales (ordonnance n° 96-50, art. 14), rapportée à l'ancienne ligne de 90 Md€ du moteur (assiette en attente), où le RSA est exonéré |
 | RSA, AAH | 0 | Exonérés de CSG et de CRDS (service-public.fr, fiche F2971) |
 | Prestations en nature (santé : franchises, participations) | 0 | Comptées à 0 : ce ne sont pas des revenus versés aux ménages |
+
+**Un montant déclaré par chaque levier** (correctif du 23/11/2026). Un levier qui verse ou coupe
+plusieurs natures à la fois (prestations aux ménages, rabot uniforme) déclare le **montant** des
+prélèvements qui reviennent, en milliards d'euros (somme, nature par nature, du taux par le montant ;
+clé d'impact `prelevements_sur_prestations`). Ainsi deux natures de sens contraire se compensent
+exactement, et un levier qui verse une prestation sans déclarer sa nature est signalé en échec au lieu
+d'être compté à zéro en silence. Les montants sont bornés par les mêmes plafonds que la dépense qui les
+porte.
 
 **Limites déclarées.** Un seul taux par nature, le taux moyen d'aujourd'hui, appliqué à un euro de plus
 ou de moins (ni seuils de revenu, ni foyers), figé sur tout l'horizon. Le taux des pensions rapporte la
 CSG seule (sans CRDS ni Casa) à un revenu déclaré d'un autre périmètre : ordre de grandeur, biais de sens
-inconnu. Le taux des aides sociales dépend de la ligne de 90 Md€ et de sa composition, toutes deux sans
-source (à revoir avec le nouveau découpage des lignes, à venir). L'impôt sur le revenu des pensions et des
+inconnu. Le taux des aides sociales dépend de l'ancienne ligne de 90 Md€ et de sa composition, toutes deux sans
+source ; la nouvelle ligne des aides sociales vaut 109,3 Md€, mais ce taux et l'assiette de la
+désindexation restent sur les 90 Md€ en attendant une décision. L'impôt sur le revenu des pensions et des
 allocations n'est pas compté. Le retour n'entre pas dans la recette publiée du levier : il est compté avec
 les mesures de l'année. L'effet sur les inégalités garde les montants bruts. La baisse des prestations
 que provoque une hausse du SMIC (prime d'activité, aides au logement, prestations familiales, d'après le
