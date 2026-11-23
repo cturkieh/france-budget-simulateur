@@ -243,8 +243,9 @@ INFLATION_BASE = 0.011  # graine inertie année 0 = déflateur PIB 2025 réalis�
 # ancrée — π_t = (1−ρ)·(π* + κ·gap_t) + ρ·π_{t−1}. Paramètre de VITESSE de
 # convergence vers l'ancrage, PAS de niveau (le point fixe n'en dépend pas).
 #
-# ⚠️ CHOIX DE CALIBRATION ENCADRÉ, PAS UNE ESTIMATION (même statut que
-# PHILLIPS_PENTE_MT) : aucune institution ne publie de coefficient de
+# ⚠️ CHOIX DE CALIBRATION ENCADRÉ, PAS UNE ESTIMATION (la pente
+# PHILLIPS_PENTE_MT, elle, est une estimation publiée depuis le 18/11/2026) :
+# aucune institution ne publie de coefficient de
 # pass-through des anticipations — vérifié 30/08/2026 contre BCE, blog
 # « From peak back to target » (Böninghausen, Gosselin, Schupp, Vladu,
 # 31/03/2026), qui documente l'ancrage à 2,0 % SANS en publier l'élasticité.
@@ -310,36 +311,27 @@ INFLATION_STRUCTURELLE = 0.016  # 1,6 % — point fixe Phillips, DÉFLATEUR du P
 # un multiplicateur caché : la grandeur homologue de la littérature valait en
 # réalité 0,35/0,50 = 0,70, jamais écrite et sans source.
 #
-# ⚠️ CHOIX DE CALIBRATION ENCADRÉ, PAS UNE ESTIMATION FRANCE (§B.2 item 14
-# du dossier v0.6.1) : il n'existe aucune estimation publiée de la pente de
-# Phillips sur la France seule et sur l'output gap. Les bornes :
-#  - haut ≈ 0,40 : Banque de France, Berson, de Charsonville, Diev, Faubert,
-#    Ferrara, Guilloux-Nefussi, Kalantzis, Lalliard, Matheron, Mogliani
-#    (2018), « La courbe de Phillips existe-t-elle encore ? », Rue de la
-#    Banque n° 56, fév. 2018, T1 et graphique G3 — pente de moyen terme
-#    définie par la BdF elle-même comme 4·c₂/(1−c₁), soit 4×0,07/(1−0,27)
-#    = 0,38, « stable […] significativement non nulle » (zone euro, IPCH,
-#    trimestriel 1999-2017) ;
-#  - bas ≈ 0,065 : BCE, Beschin, Paredes, Polichetti, Renault (2025), « The
-#    slope of the euro area price Phillips curve: evidence from regional
-#    data », ECB Working Paper n° 3133, oct. 2025 — −0,19 brut, −0,12 avec
-#    anticipations, −0,02 avec effets fixes pays×temps, soit ≈ 0,065 / 0,041
-#    / 0,007 une fois converti sur l'output gap.
-#  - qualitatif France : Banque de France, Dubois, Ducoudré, Martin,
-#    Petronevich, Seghini, Thubin, Turunen (2026), « Re-estimated FR-BDF »,
-#    WP n° 1044, 13/05/2026 — « a steeper price Phillips curve along with a
-#    flatter wage Phillips curve », COEFFICIENTS NON PUBLIÉS (§B.2 item 15).
-# Motif du 0,20 : dans les scénarios français de référence l'output gap est
-# négatif sur tout l'horizon, donc sur le segment PLAT au sens de Benigno &
-# Eggertsson (NBER WP 31197) — régime où les estimations à anticipations
-# contrôlées (0,05-0,12) sont les plus pertinentes. Retenir 0,40 (valeur
-# tous régimes) sur-punirait la conjoncture basse.
-# NEUTRALITÉ (§C.5) : aplatir la pente retire aux programmes d'EXPANSION une
-# part de leur pénalité inflationniste ET aux programmes de CONSOLIDATION
-# leur prime désinflationniste implicite. La forme reste LINÉAIRE, donc
-# symétrique par construction (la non-linéarité en L inversé, elle, serait
-# asymétrique : plate en bas, raide en haut — hors v0.6.1, cf. §C.4).
-PHILLIPS_PENTE_MT = 0.20  # pente de moyen terme sur l'output gap (fourchette de travail 0,15-0,25)
+# SOURCE (arbitrage du mainteneur du 18/11/2026) : l'estimation France de la
+# DG Trésor — R. Faquet, « Le lien entre inflation et position dans le cycle
+# depuis cinq ans », Trésor-Éco n° 233, décembre 2018, § 1.2 et encadré 2 :
+# équation estimée sur 1997T1-2016T4, « D'après l'estimation, cette pente est
+# 0,33 à moyen terme » ; la littérature converge « vers une pente de Phillips à
+# l'écart de production de +0,3 pt pour la France ». L'ancienne justification
+# du 0,20 (« aucune estimation publiée » pour la France, coefficients de
+# FR-BDF « non publiés ») était fausse : elle est retirée.
+# Écarts de forme (limites déclarées, pas des corrections) : l'étude porte sur
+# l'IPC total en trimestriel ; le moteur applique la pente au déflateur du PIB,
+# en annuel, avec l'écart de production de l'année précédente. La formule de
+# la note 5 appliquée aux coefficients arrondis donne 0,315. L'encadré 3
+# signale une pente non significative sous −1,5 point d'écart (méthode à
+# seuils), résultat que la DG Trésor juge fragile : « une équation linéaire
+# est pertinente ». Étendue des valeurs publiées : ≈ 0,065 (BCE, ECB WP
+# n° 3133, oct. 2025, converti sur l'écart de production) à ≈ 0,65 (Banque de
+# France, « Re-estimated FR-BDF », WP n° 1044, mai 2026, tableau 3.2.1,
+# bloc de court terme, converti) ; zone euro ≈ 0,38 (Rue de la Banque n° 56).
+# NEUTRALITÉ (§C.5) : la forme reste LINÉAIRE, donc symétrique par
+# construction (même pente au-dessus et au-dessous du potentiel).
+PHILLIPS_PENTE_MT = 0.33  # pente de moyen terme sur l'output gap — Trésor-Éco n° 233 (2018), estimation France
 
 # OUTPUT_GAP_INITIAL : niveau de l'output gap posé sur l'année de BASE (2025),
 # donc la valeur que lit la courbe de Phillips de la PREMIÈRE année simulée
