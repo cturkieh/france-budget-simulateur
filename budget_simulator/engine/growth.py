@@ -151,6 +151,13 @@ from .prelevements_prestations import retour_du_levier
 logger = logging.getLogger(__name__)
 
 
+class PibDeReferenceIndisponible(RuntimeError):
+    """Le PIB en valeur de référence (programme vide du même mode,
+    ``_simuler_le_pib_de_reference``) manque pour une année que lit le stock de
+    base du canal recherche : défaut du moteur ou appel hors simulation, jamais
+    remplacé par un stock figé."""
+
+
 class PotentielAnnee(NamedTuple):
     """Croissance potentielle CONSOMMÉE par une année simulée (v0.6.10, V2-02).
 
@@ -784,33 +791,42 @@ class GrowthMixin:
         'collectivites_invest':  {'pente': OFFRE_PENTE_CAPITAL_PUBLIC,  'delay': 3,  'deprec': 0.05, 'param': 'investissement',  'measure_id': 'collectivites'},
     }
 
+    def _pib_de_reference(self) -> Dict[int, float]:
+        """PIB nominal de référence de la simulation en cours, {année : Md€} :
+        celui du programme vide du même mode (``_simuler_le_pib_de_reference``,
+        simulator.py), calculé à la première lecture et gardé jusqu'au
+        ``simulate()`` suivant."""
+        if getattr(self, '_pib_reference', None) is None:
+            self._pib_reference = self._simuler_le_pib_de_reference()
+        return self._pib_reference
+
     def _stock_de_base_du_canal(self, cfg: Dict, annee: int) -> float:
         """Stock de base d'un canal en forme stock à la fin de l'année civile
-        ``annee`` : ``K_t = K_2025 × PIB_t / PIB_2025`` (K_2025 = ``cfg['stock']``),
-        PIB en valeur de la simulation en cours. Le stock net de R&D des APU est
-        une part stable du PIB (4,42 à 4,55 % chaque année de 2010 à 2025 hors
-        2020-2021 : Eurostat, nama_10_nfa_bs, S13, N1171N, et nama_10_gdp ;
-        arbitrage du mainteneur du 23/11/2026) : figé à sa valeur de 2025, il
-        ferait rapporter à chaque euro de stock ajouté de plus en plus à mesure
-        que le PIB grandit.
+        ``annee`` : ``K_t = K_2025 × PIB_ref_t / PIB_2025`` (K_2025 =
+        ``cfg['stock']``). Le stock net de R&D des APU est une part stable du PIB
+        (4,42 à 4,55 % chaque année de 2010 à 2025 hors 2020-2021 : Eurostat,
+        nama_10_nfa_bs, S13, N1171N, et nama_10_gdp ; arbitrage du mainteneur du
+        23/11/2026) : figé à sa valeur de 2025, il ferait rapporter à chaque euro
+        de stock ajouté de plus en plus à mesure que le PIB grandit.
 
-        Série lue : le PIB nominal INTERNE de l'année, celui que ``apply_measures``
-        enregistre (``_pib_nominal_par_annee``) sur le chemin principal, égal au
-        ``gdp_nominal`` de la boucle de ``simulate()`` ; rapporté au PIB de 2025
-        du moteur (``base_params['pib_base']``). C'est le PIB du scénario simulé,
-        celui de tous les ratios que lit le moteur et de l'indice d'assiette des
-        impôts à taux (``_indice_pib_source``), et il est connu quand l'année se
-        clôt ; le PIB publié (effet prix des rémunérations publiques en plus) n'est
-        calculé qu'à l'écriture de la ligne de sortie. Année non encore simulée :
-        ``RuntimeError``, jamais un stock figé en silence."""
+        Série lue : le PIB nominal INTERNE de RÉFÉRENCE, celui du programme vide
+        du même mode (``_pib_de_reference`` ; en mode cadre, le budget voté),
+        rapporté au PIB de 2025 du moteur (``base_params['pib_base']``). Le même
+        pour tous les programmes : la même dépense de recherche rapporte la même
+        chose quel que soit le reste du programme ; lu sur le PIB du programme,
+        un euro de recherche rapporterait moins dans un programme qui relève le
+        PIB en valeur par ses autres leviers. PIB interne : celui de tous les
+        ratios que lit le moteur ; le PIB publié (effet prix des rémunérations
+        publiques en plus) n'est calculé qu'à l'écriture des sorties. Année
+        absente de la référence : ``PibDeReferenceIndisponible``."""
         if annee == self.annee_base:
             return cfg['stock']
-        pib = self._pib_nominal_par_annee.get(annee)
+        reference = self._pib_de_reference()
+        pib = reference.get(annee)
         if pib is None:
-            raise RuntimeError(
-                f"PIB nominal de l'année {annee} non encore enregistré (années connues : "
-                f"{sorted(self._pib_nominal_par_annee)}) — stock de base du canal "
-                f"{cfg.get('measure_id')} lu avant que l'année ait été simulée")
+            raise PibDeReferenceIndisponible(
+                f"PIB en valeur de référence de l'année {annee} absent (années connues : "
+                f"{sorted(reference)}) — stock de base du canal {cfg.get('measure_id')}")
         return cfg['stock'] * pib / self.base_params['pib_base']
 
     def _contribution_du_stock(self, key: str, cfg: Dict, delta: float, annee: int) -> float:
@@ -822,16 +838,16 @@ class GrowthMixin:
         ``cfg['delay']``), puis contribution à la croissance potentielle de
         l'année suivante ``ε × [ln(1 + A_t / K_t) − ln(1 + A_{t−1} / K_{t−1})]``
         (ε = ``cfg['elasticite']``, K_t le stock de base de l'année, qui suit le
-        PIB en valeur : ``_stock_de_base_du_canal``) : la
+        PIB en valeur de référence : ``_stock_de_base_du_canal``) : la
         productivité suit le STOCK, sans délai propre, à élasticité constante
         (lot 2, arbitrage du mainteneur du 16/11/2026 : la forme que la même
         étude donne pour calibrer un modèle, p. PDF 31 ; rendements décroissants
         doux ; une coupe pèse plus qu'une hausse du même montant, d'autant plus
         que le stock ajouté est grand devant le stock de base ; aucun plafond
         fixe). Conséquence déclarée (METHODOLOGIE) : une hausse de recherche se
-        rembourse avant la fin du mandat ; rendement du moteur ε × PIB_t / K_t,
-        en € de PIB par an et par euro de stock : ε × PIB_2025 / K_2025 ≈ 1,34
-        chaque année, contre 1,71 dans l'étude.
+        rembourse avant la fin du mandat ; rendement du moteur ε × PIB_ref_t /
+        K_t, en € de PIB de référence par an et par euro de stock : ε × PIB_2025
+        / K_2025 ≈ 1,34 chaque année, contre 1,71 dans l'étude.
         C'est l'équation structurelle de Fieldhouse &
         Mertens (Dallas Fed WP 2305, rév. 11/2024, éq. (6) : Δtfp_t = ϕ Δk_t,
         k_t log du stock de R&D publique), dont le moteur tire déjà l'élasticité ;

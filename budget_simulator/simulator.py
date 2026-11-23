@@ -41,7 +41,7 @@ from .engine.revenues import RevenuesMixin
 from .engine.debt import DebtMixin
 from .engine.expenditures import ExpendituresMixin
 from .engine.micro_impacts import MicroImpactsMixin
-from .engine.growth import GrowthMixin
+from .engine.growth import GrowthMixin, PibDeReferenceIndisponible
 from .engine.orchestrator import OrchestratorMixin
 from .engine._regimes import en_dessous
 from .engine._param_domain import leviers_presents
@@ -811,6 +811,12 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         # l'a calculé cette année-là (lot SMIC) : référence du SMIC portée à
         # l'année d'origine du levier (handlers/additionnels._smic_de_reference).
         self._indice_prix_par_annee: Dict[int, float] = {}
+        # PIB nominal de RÉFÉRENCE (programme vide du même mode), lu par le stock
+        # de base du canal recherche (_pib_de_reference) ; calculé à la première
+        # lecture de chaque simulation. _est_reference : vrai pour la simulation
+        # de référence elle-même, qui se lit alors elle-même (jamais remis à zéro).
+        self._pib_reference: Dict[int, float] | None = None
+        self._est_reference = False
 
         self.output_gap_courant = OUTPUT_GAP_INITIAL  # source unique (constants.py)
         self.debt_structure = {
@@ -894,6 +900,7 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         # --- Mémoire inter-années ---
         self._inflation_par_annee = {}
         self._pib_nominal_par_annee = {}
+        self._pib_reference = None
         self._indice_prix_par_annee = {}
         self.inflation_precedente = self.base_params['inflation_base']
         # TVA à taux réduits (release E, contre-vérification I1) : recette déjà
@@ -1056,6 +1063,43 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
                 f"(années connues : {sorted(self._pib_nominal_par_annee)}) — "
                 "indice d'assiette lu avant que l'année ait été simulée")
         return gdp / pib_source
+
+    def _simuler_le_pib_de_reference(self) -> Dict[int, float]:
+        """PIB nominal interne, année par année, du programme VIDE simulé dans le
+        même mode, avec le même début de cadre et le même horizon que la
+        simulation en cours. En mode cadre, le programme vide est le budget voté
+        (droit en vigueur réajusté : identique au bit à « Budget 2026 voté » du
+        site pour les débuts 2027, 2028 et 2032) ; en mode historique, qui ne lit
+        pas le droit en vigueur, c'est son statu quo. Une référence commune :
+        le canal recherche en tire son stock de base (_stock_de_base_du_canal),
+        pour que la même dépense de recherche rapporte la même chose quel que
+        soit le reste du programme (arbitrage du mainteneur du 23/11/2026).
+
+        Calculée par une simulation complète, à la demande : seulement quand le
+        programme déplace le stock de recherche, une fois par simulation
+        (environ 23 ms pour dix ans, la durée d'une simulation). Aucune lecture
+        de l'avenir de la simulation en cours : la référence est un chemin
+        exogène, dont le canal ne lit que l'année qui se clôt et la précédente.
+        La simulation de référence se lit elle-même (_est_reference) : un droit
+        en vigueur qui déplacerait un jour le stock de recherche ne ferait pas
+        boucler le calcul. Hors simulation (aucun mode établi) ou en échec :
+        PibDeReferenceIndisponible, jamais un stock figé en silence."""
+        cadre_temporel = getattr(self, '_cadre', None)
+        if cadre_temporel is None:
+            raise PibDeReferenceIndisponible(
+                "PIB en valeur de référence indisponible : aucun mode établi (appel hors de simulate())")
+        if self._est_reference:
+            return self._pib_nominal_par_annee
+        debut = cadre_temporel.annee_debut if cadre_temporel.actif else None
+        reference = BudgetSimulatorV45(periods=self.periods, mesures={}, annee_debut=debut)
+        reference._est_reference = True
+        try:
+            reference.simulate()
+        except Exception as e:
+            raise PibDeReferenceIndisponible(
+                f"PIB en valeur de référence indisponible : la simulation du programme vide "
+                f"(début {debut or 'historique'}, {self.periods} ans) a échoué ({e!r})") from e
+        return dict(reference._pib_nominal_par_annee)
 
     def _mode_cadre(self) -> bool:
         """Vrai pendant une simulation en mode cadre (v0.7.0, engine/cadre.py) :
