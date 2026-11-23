@@ -234,11 +234,18 @@ def test_reajustements_du_droit_en_vigueur_deux_temps():
         # ABSENT du programme ; poser défense 57 (le voté) l'imposerait.
         sans_defense = {k: v for k, v in copy.deepcopy(DROIT).items() if k != 'defense'}
         df, _, rapport, sim = simuler(sans_defense, annee_debut=DEBUT)
-        _, _, rapport_def, _ = simuler(dict(copy.deepcopy(DROIT), defense={'budget': 45}),
-                                       annee_debut=DEBUT)
+        _, _, rapport_def, sim_def = simuler(dict(copy.deepcopy(DROIT), defense={'budget': 45}),
+                                             annee_debut=DEBUT)
+    # Re-déclaré le 23/11/2026 (arbitrage du mainteneur du 22/11/2026 : le curseur se lit en écart à la loi
+    # votée, formule budget − 58). Le levier réajusté à 58 est hérité chaque année (lu dans les mesures de
+    # l'année) ; à 58, son effet est nul : il sort des impacts PUBLIÉS (seuil de 0,1 Md€ de l'orchestrateur),
+    # alors qu'il valait 58 − 50 = 8 avant.
+    assert all(sim._cadre.mesures_de_l_annee(an)['defense'] == {'budget': 58} for an in range(2026, 2036))
     imp = {y['Année']: y for y in rapport['measure_impacts_by_year']}
-    assert all(imp[an]['defense']['depenses'] == 58 - 50 for an in range(2026, 2036))
+    assert all('defense' not in imp[an] for an in range(2026, 2036))
     d = _bloc(rapport)['annees']['2026']['decomposition']
+    # La décomposition du réajustement de 2026 ne dépend pas du pivot : voté 57 → −1, réajusté 58 → 0 (avant :
+    # 7 et 8) ; +1 Md€ de dépense, −1 Md€ de solde.
     assert d['deficit']['reajustements_md_eur'] == pytest.approx(-1.0, abs=1e-9)
     assert d['deficit']['ecart_md_eur'] == pytest.approx(d['deficit']['reajustements_md_eur']
                                                        + d['deficit']['residuel_md_eur'])
@@ -247,8 +254,9 @@ def test_reajustements_du_droit_en_vigueur_deux_temps():
     # Un programme qui fixe la défense à 45 : son niveau prime à partir du début
     # (droit réajusté avant ; le réajustement ne s'ajoute pas au niveau encodé).
     imp_def = {y['Année']: y for y in rapport_def['measure_impacts_by_year']}
-    assert imp_def[2027]['defense']['depenses'] == 58 - 50
-    assert imp_def[DEBUT]['defense']['depenses'] == 45 - 50
+    assert sim_def._cadre.mesures_de_l_annee(2027)['defense'] == {'budget': 58}
+    assert 'defense' not in imp_def[2027]                       # 58 − 58 = 0 (avant : 58 − 50)
+    assert imp_def[DEBUT]['defense']['depenses'] == 45 - 58     # avant : 45 − 50
     assert 'defense' in rapport_def['cadre']['leviers_modifies']
 
 

@@ -1,5 +1,23 @@
 {
   "description": "Suppléments votés de la dépense de base : montants en euros courants fixés par une loi, chacun rattaché à une ligne de dépense (budget_simulator/depense/lignes.py) et calculé dans la chaîne des lignes. Format, modes et formules : budget_simulator/depense/trajectoires.py.",
   "remplacement": "Fichier de données, remplaçable sans code : une trajectoire votée s'ajoute, se corrige ou se retire ici, avec sa source. Vide : la dépense de base suit les seuls rythmes des lignes (budget_simulator/depense/rythmes.py).",
-  "trajectoires": []
+  "trajectoires": [
+    {
+      "id": "loi_programmation_militaire",
+      "ligne": "defense_equipement",
+      "mode": "hausses_sur_2025",
+      "montants_md_eur_courants": {"2025": 50.5, "2026": 57.1, "2027": 63.3, "2028": 69.5, "2029": 72.6, "2030": 75.7},
+      "apres": "volume_stable",
+      "source": "Loi n° 2026-791 du 16 août 2026 actualisant la programmation militaire pour les années 2024 à 2030 (JORF du 18/08/2026), art. 3 : tableau de l'article 4 de la loi n° 2023-703, crédits de paiement de la mission « Défense », trajectoire actualisée, en milliards d'euros courants. Le montant de 2025 est déjà dans la base : seules les hausses s'ajoutent. Après 2030, dernière année de la loi : volume stable (arbitrage du mainteneur du 22/11/2026 ; hypothèse, la loi s'arrête en 2030). Une loi de programmation n'oblige pas les budgets annuels."
+    },
+    {
+      "id": "contribution_union_europeenne",
+      "ligne": "autres",
+      "mode": "niveau_sous_masse",
+      "sous_masse": "contribution_ue",
+      "montants_md_eur_courants": {"2026": 28.44, "2027": 30.9},
+      "apres": "prix",
+      "source": "Prélèvement sur les recettes de l'État au profit de l'Union européenne. 2026 : loi n° 2026-103 du 19 février 2026 de finances pour 2026 (JORF du 20/02/2026), art. 143 : 28 439 880 549 €, arrondi à 28,44 Md€. 2027 : annexe « Relations financières avec l'Union européenne » du projet de loi de finances pour 2027 : prévision « à date » de 30,9 Md€, pas un montant voté. Ensuite, le montant suit l'indice de prix des dépenses (arbitrage du mainteneur du 22/11/2026)."
+    }
+  ]
 }

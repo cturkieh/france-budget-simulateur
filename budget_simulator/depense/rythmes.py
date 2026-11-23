@@ -58,8 +58,10 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                          "GVT + point d'indice (réalisé > +0,3% ; ex-0.003)"),),
     'education_fonct': ((PREMIERE_ANNEE_SIMULEE, 0.005,
                          "Rénovation, numérique (ex-0.003)"),),
-    'defense_equipement': ((PREMIERE_ANNEE_SIMULEE, 0.030,
-                            "LPM 2024-2030 moyenne lissée (~+3%/an réel)"),),
+    'defense_equipement': ((PREMIERE_ANNEE_SIMULEE, 0.0,
+                            "Rythme hors prix nul : la ligne suit la loi n° 2026-791 actualisant la "
+                            "programmation militaire (trajectoire votée, data/trajectoires_votees.json, "
+                            "volume stable après 2030) ; arbitrage du mainteneur du 22/11/2026"),),
     'collectivites': ((PREMIERE_ANNEE_SIMULEE, 0.008,
                        "Cour des comptes : dépense locale dynamique (ex-0.005)"),),
     'investissements': ((PREMIERE_ANNEE_SIMULEE, 0.010,

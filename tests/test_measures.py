@@ -91,15 +91,16 @@ def test_apply_impot_patrimoine(simulator):
     assert impacts['fiscalite_patrimoine'].get('recettes', 0) != 0, "Recettes fiscalité patrimoine nulles"
 
 def test_apply_defense(simulator):
-    # Defense formula is now just: p.get('budget', 50) - 50
-    params = {'budget': 55}
+    # Formule : p.get('budget', 58) - 58 (re-déclaré le 23/11/2026, arbitrage du mainteneur du 22/11/2026 : le
+    # curseur se lit en écart à la loi votée ; 58 = suivre la loi). Même écart de +5 Md€ qu'avant (55 − 50).
+    params = {'budget': 63}
     year = 2026
     gdp = 2994
     inflation = 0.01
     unemployment = 0.076
     simulator.mesures = {'defense': params}
     spending, revenues, impacts = simulator.apply_measures(year, 1698, 1545, gdp, inflation, unemployment)
-    expected_spending = 55 - 50  # = 5 Md€
+    expected_spending = 63 - 58  # = 5 Md€
     assert 'defense' in impacts, "Defense non appliqué"
     assert abs(impacts['defense']['depenses'] - 5) < 0.01, f"Expected ~5 Md€, got {impacts['defense']['depenses']:.2f}"
     assert any("Mesure defense" in s for s in simulator.debug_logs), "Log defense manquant"

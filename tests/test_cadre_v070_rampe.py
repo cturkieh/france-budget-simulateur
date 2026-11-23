@@ -29,6 +29,7 @@ from fastapi.testclient import TestClient
 
 import budget_simulator.engine.cadre as cadre
 from budget_simulator import EntreeInvalide
+from budget_simulator.config import load_policy_config
 
 from cadre_harness import DROIT, DROIT_REAJUSTE, egalite_bit_a_bit, impacts_par_annee, programme_sur_droit, simuler
 
@@ -43,6 +44,9 @@ def _cadre(programme, rampe, debut=DEBUT):
 # Référence d'une rampe : le droit en vigueur EFFECTIF (réajustements de
 # l'atterrissage compris : défense 58 au lieu de 57 votés).
 DEF_REF = cadre.CadreTemporel.preparer({}, DEBUT).etat.mesures_droit['defense']['budget']
+# Pivot du curseur défense (budget − pivot), lu au registre (policy_measures.json).
+PIVOT_DEFENSE = next(m for m in load_policy_config()['mesures']
+                     if m['id'] == 'defense')['parametres']['budget']['valeur_defaut']
 
 
 # ---------------------------------------------------------------------------
@@ -79,9 +83,14 @@ def test_c_rampe_dans_le_moteur_increments_egaux():
     """Défense (formule linéaire) : l'écart au budget voté monte par cinquièmes."""
     imp = impacts_par_annee(simuler(programme_sur_droit(defense={'budget': 70}), annee_debut=DEBUT,
                            rampe={'annees': 5, 'leviers': ['defense.budget']})[2])
+    # Re-déclaré le 23/11/2026 (arbitrage du mainteneur du 22/11/2026 : le curseur se lit en écart à la loi
+    # votée, formule budget − 58, pivot = droit réajusté DEF_REF) : avant, (DEF_REF − 50) + … et 8 en 2027.
+    assert DEF_REF == PIVOT_DEFENSE
     for k, an in enumerate(range(DEBUT, DEBUT + 5), start=1):
-        assert imp[an]['defense']['depenses'] == pytest.approx((DEF_REF - 50) + (70 - DEF_REF) * k / 5, rel=1e-12)
-    assert imp[2027]['defense']['depenses'] == DEF_REF - 50
+        assert imp[an]['defense']['depenses'] == pytest.approx((DEF_REF - PIVOT_DEFENSE) + (70 - DEF_REF) * k / 5,
+                                                               rel=1e-12)
+    # 2027 (droit réajusté) : écart nul, sous le seuil de publication des impacts (0,1 Md€).
+    assert 'defense' not in imp[2027]
 
 
 def test_c_rampe_sans_levier_modifie_est_neutre():

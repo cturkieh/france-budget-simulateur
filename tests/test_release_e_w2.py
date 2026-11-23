@@ -60,8 +60,8 @@ from budget_simulator.constants import HANDLER_FAILED_KEY
 from budget_simulator.handlers._types import CANAUX_MENAGES, canaux_menages
 from budget_simulator.simulator import BudgetSimulatorV45, FiscalMultipliers
 
-from cadre_harness import (DROIT, DROIT_REAJUSTE, PROGRAMME_MIXTE, bases_g1, droit_sans_valeurs_datees, pib_interne,
-                           pleine_precision, tracer_pib_interne)
+from cadre_harness import (DROIT, DROIT_REAJUSTE, PROGRAMME_MIXTE, atterrissage, bases_g1, droit_sans_valeurs_datees,
+                           pib_interne, pleine_precision, tracer_pib_interne)
 from effets_directs import SansRetroactionKeynesienne
 
 RACINE = Path(__file__).absolute().parent.parent
@@ -1209,11 +1209,24 @@ def test_w2_11_f4_coupe_en_mode_cadre_sens_differents_meme_effet():
     test documentait l'écart et sa cause. Lot 5 (15/11/2026) : une dépense
     courante prend le même coefficient dans les deux sens ; les sens diffèrent
     toujours (vérifié ici), les résultats sont identiques (cas « cadre-5 » du test
-    précédent)."""
+    précédent).
+
+    Re-déclaré le 23/11/2026 (arbitrage du mainteneur du 22/11/2026 : le curseur
+    défense se lit en écart à la loi votée, formule budget − 58) : le droit
+    réajusté livré (58) EST désormais le défaut du levier, et une défense ramenée
+    de 58 à 53 est une consolidation, comme la coupe des crédits. Pour garder le
+    cas « sens différents, même effet », le droit de la défense est réajusté à
+    défaut + 10 par un atterrissage de TEST (seul réajustement, aucune cible),
+    commun aux deux simulations : une défense ramenée de 68 à 63 reste au-dessus
+    de son défaut (58). Simulations hors du cache ``_sim`` (dont les entrées sont
+    calculées sous l'atterrissage livré)."""
     debut, x = MODES['cadre2028'], -5.0
-    credits = _sim({'depenses_publiques': {'credits_etat': x}}, debut)
-    defense = _sim({'defense': {'budget': D0_CADRE + x}}, debut)
-    assert D0_CADRE + x > D0_HISTORIQUE
+    droit_defense = D0_HISTORIQUE + 10
+    with atterrissage({}, reajustements={2026: {'defense': {'budget': droit_defense}}}):
+        credits = _simuler_brut({'depenses_publiques': {'credits_etat': x}}, debut, False, PERIODES)
+        defense = _simuler_brut({'defense': {'budget': droit_defense + x}}, debut, False, PERIODES)
+    assert D0_CADRE == D0_HISTORIQUE                 # droit livré = défaut (pivot de la formule)
+    assert droit_defense + x > D0_HISTORIQUE
     # Clés du stock d'impulsions : (rang de l'année depuis l'année de base,
     # levier, flux, sens) ; l'impulsion du budget de t est stockée en t+1.
     rang = debut - (C.POLICY_START_YEAR - 1)

@@ -276,13 +276,13 @@
       "id": "defense",
       "categorie": "depenses",
       "nom": "Défense nationale",
-      "description": "Budget défense (objectif LPM : 2% PIB soit ~65 Md€ en 2030)",
+      "description": "Budget défense en écart à la loi de programmation militaire votée (loi n° 2026-791, déjà dans la dépense de base) : 58 Md€ (budget 2026 exécuté) = suivre la loi ; chaque Md€ au-dessus s'ajoute à la loi, chaque année",
       "type": "formule",
-      "formule": "p.get('budget', 50) - 50",
+      "formule": "p.get('budget', 58) - 58",
       "cible": "depenses",
       "parametres": {
         "budget": {
-          "valeur_defaut": 50,
+          "valeur_defaut": 58,
           "min": 40,
           "max": 70,
           "step": 2,

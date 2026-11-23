@@ -52,7 +52,7 @@ from pathlib import Path
 import pytest
 
 from budget_simulator.constants import INTENSITE_DOMAINS, PARAM_DOMAINS
-from budget_simulator.engine.cadre import LEVIERS_REFUSES_EN_MODE_HISTORIQUE, charger_droit_en_vigueur
+from budget_simulator.engine.cadre import LEVIERS_REFUSES_EN_MODE_HISTORIQUE, CadreTemporel
 from budget_simulator.simulator import BudgetSimulatorV45, FiscalMultipliers
 
 S = BudgetSimulatorV45
@@ -432,9 +432,18 @@ def test_curseur_defense_en_miroir(pleine_precision, etat, horizon, tolerance):
       avant le lot (mode cadre 2028 : 1,0091 et 1,0111 aux horizons 3 et 4). Le même
       levier en part FIXE du PIB (banc générique ci-dessus, ±0,33 point) reste sous 0,2 % la 5e
       année. 1,5 % couvre cette dérive connue et rougit toujours l'asymétrie de coefficient que la
-      garde vise (1,089 et 1,031 avant le lot 5)."""
-    ref = 50.0 if ETATS[etat]['annee_debut'] is None else float(
-        charger_droit_en_vigueur().mesures['defense']['budget'])
+      garde vise (1,089 et 1,031 avant le lot 5).
+
+    Re-déclaré le 23/11/2026 (arbitrage du mainteneur du 22/11/2026 : le curseur se lit en écart à
+    la loi votée, formule budget − 58) : la référence historique est le défaut du registre (58, au
+    lieu de 50 écrit ici) ; en mode cadre, le droit en vigueur RÉAJUSTÉ du début (58), lu dans le
+    cadre, au lieu du droit voté brut (57). Les deux références valent le pivot : ±10 Md€ sont une
+    hausse et une coupe pures (plus de scission du flux en zéro dans ce test)."""
+    if ETATS[etat]['annee_debut'] is None:
+        ref = float(BudgetSimulatorV45(periods=1).measure_registry['defense']['parametres']['budget']
+                    ['valeur_defaut'])
+    else:
+        ref = float(CadreTemporel.preparer({}, ETATS[etat]['annee_debut']).etat.mesures_droit['defense']['budget'])
     i = _indice(etat, horizon)
     y0 = _pib_reel(_simulateur(etat, mesures={'defense': {'budget': ref}}))
     yh = _pib_reel(_simulateur(etat, mesures={'defense': {'budget': ref + 10}}))
