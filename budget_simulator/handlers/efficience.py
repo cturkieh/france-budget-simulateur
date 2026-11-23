@@ -18,8 +18,10 @@ Mesures couvertes (5 handlers) :
   gains via non-remplacement : somme de cohortes annuelles de départs
   (157 k/an × taux fonction de l'intensité × efficacité de l'année de la
   cohorte, 0,3 → 1,0, huit cohortes au plus), valorisées au coût complet
-  ``COUT_MOYEN_AGENT_FP_EUR``. Pénalité dégradation service si ``fusion``
-  > 7 et ``digitalisation`` < 3.
+  ``COUT_MOYEN_AGENT_FP_EUR``. Aucune pénalité de « dégradation du
+  service » : celle de 0,3 Md€ par an (fusion > 70 % et numérisation < 30 %),
+  convention sans source qui faisait une marche aux deux seuils, est retirée
+  (arbitrage du mainteneur du 18/11/2026).
 - ``fonction_publique`` : effectifs (±) et point d'indice. Base 5,5 M
   agents, masse salariale 330 Md€, coût moyen 60 k€/agent. La cible
   d'effectifs est atteinte par une rampe linéaire de MANDAT jusqu'en 2032
@@ -453,8 +455,8 @@ class EfficienceMixin(_MixinBase):
         fusion = params.get('fusion_agences', 0) / 10
         digitalisation = params.get('digitalisation', 0) / 10
         # Horloge du levier (v0.7.0) : 1 = première année d'application (2026 en
-        # mode historique, « year - 2025 » écrit en dur jusqu'ici). Les gains et
-        # la pénalité suivent les COHORTES (horloge de mandat, cf.
+        # mode historique, « year - 2025 » écrit en dur jusqu'ici). Les gains
+        # suivent les COHORTES (horloge de mandat, cf.
         # _reforme_fp_reduction_cumulee) : à partir de leur première année.
         origine = self._origine('fonction_publique_reforme')
         year_idx = year - origine + 1
@@ -466,8 +468,8 @@ class EfficienceMixin(_MixinBase):
         delta_spending = 0
         economie_cumulee = 0.0
 
-        # Montants calés en euros 2025 → euros de l'année (v0.6.7) : coûts,
-        # pénalité et économies au même indice de prix des dépenses.
+        # Montants calés en euros 2025 → euros de l'année (v0.6.7) : coûts et
+        # économies au même indice de prix des dépenses.
         indice = self.indice_prix_depenses()
 
         # PHASE 1: COÛTS INITIAUX (2026-2029)
@@ -494,17 +496,17 @@ class EfficienceMixin(_MixinBase):
                 f"(cumul), économies: -{economie_cumulee:.1f} Md€"
             )
 
-        # Impact qualité service si intensité excessive sans digitalisation
-        if fusion > 7 and digitalisation < 3 and year >= premiere_cohorte + 1:
-            penalite = 0.3 * indice  # Dégradation service public (0,3 Md€ en euros 2025)
-            delta_spending += penalite
-            _log_debug(self.debug_logs, f"Y{year}: Pénalité dégradation service: +{penalite:.1f} Md€")
+        # Aucune pénalité de « dégradation du service » (arbitrage du mainteneur
+        # du 18/11/2026) : l'ancienne (+0,3 Md€ par an en euros 2025 si fusion >
+        # 70 % et numérisation < 30 %, dès la deuxième cohorte) n'avait pas de
+        # source et faisait une marche aux deux seuils
+        # (tests/test_reforme_etat_sans_penalite.py).
 
         # EFFICIENCE : Optimisation administrative, pas d'impact économique réel → impacts macro = 0
         # Règle unique de la paie publique (engine/paie_publique.py) : les postes non remplacés sont des
         # postes en moins, rangés selon le service qu'ils rendent — la part des services individuels au
         # canal des rémunérations (un prix, comme une baisse de salaire), le reste en volume
-        # (``emplois_publics``) ; les coûts de la réforme et la pénalité restent de la dépense courante.
+        # (``emplois_publics``) ; les coûts de la réforme restent de la dépense courante.
         prix_postes, volume_postes = repartir_postes('fonction_publique_reforme', -economie_cumulee)
         impacts = {
             'depenses': delta_spending,
