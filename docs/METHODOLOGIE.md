@@ -3581,10 +3581,12 @@ d'offre du capital public (`SUPPLY_EFFECTS`), ensemble, l'atteignent pour un lev
   pour un choc de 1,5 %. (3) Leviers : le profil est commun à toutes les dépenses d'investissement ; seul un levier
   dont le canal d'offre agit dans les quatre ans reproduit le tableau (transition écologique, part investissement
   des collectivités). L'éducation (délai de son canal d'offre : 15 ans) et la rénovation (canal nul) n'ont, sur
-  cet horizon, que la demande seule : 1,26 et 1,28 les deux dernières années, contre 1,39 et 1,54. La recherche,
-  en forme stock depuis le lot 2, a un canal d'offre actif dès l'année qui suit la dépense, hors du plafond : son
-  total dépasse le tableau : 3,19 et 3,62 les deux dernières années, pour une demande seule de 1,26 et 1,28 (le
-  double compte de la demande et de l'offre déclaré au lot 2). Conséquence du calage, pas règle choisie : à instruire. Enjeu, mesuré à la
+  cet horizon, que la demande seule : 1,26 et 1,28 les deux dernières années, contre 1,39 et 1,54. La recherche
+  n'agit sur la productivité que 6,5 ans après la dépense depuis le 23/11/2026 : sur cet horizon de cinq ans, elle
+  n'a, elle aussi, que la demande seule (jusque-là, son canal d'offre, actif dès l'année qui suivait la dépense,
+  portait son total au-dessus du tableau : 3,19 et 3,62 les deux dernières années).
+  <!-- À MESURER (temps 2) : les valeurs de ce banc (1,26 / 1,28 ; 1,39 / 1,54) sur la tête assemblée. -->
+  Conséquence du calage, pas règle choisie : à instruire. Enjeu, mesuré à la
   revue du lot (un profil propre donnant à leur demande seule le total du FMI) : la dette 2032 baisserait de 0,2 à
   0,3 point pour les deux programmes publiés qui relèvent le plus ces dépenses, de 0,07 point au plus pour les
   autres, sans changer aucun rang de dette. Ce qui trancherait : la classification comptable de chaque levier
@@ -3664,6 +3666,13 @@ Lot 6 (release de paramètres, arbitrage du mainteneur) : les cinq premiers term
 ### Taux d'Interet (v0.6.0 : ancre + spread, audit externe 08/2026)
 
 **Architecture** : `taux_marginal(dette, effort) = ancre_zone_euro + spread_France`.
+
+**En clair** (décision du mainteneur du 23/11/2026, « taux d'emprunt inchangé ») : le taux d'une émission nouvelle =
+taux de la zone euro (l'ancre) + un supplément lié au niveau de la dette française + une remise d'effort (au plus
+40 pb) ou une pénalité (au plus 60 pb). Il ne lit pas l'inflation française (limite 19 de « Limites et
+Précautions »). <!-- À MESURER (temps 2) : exemple 2032 sur la tête assemblée, sans nommer de programme pour
+expliquer la règle : ancre + supplément ± remise = taux, pour le budget voté, et l'étendue des dix scénarios
+(au 23/11 : budget voté 2,82 + 1,83 − 0,06 = 4,59). -->
 Toute la litterature estime l'effet de la dette sur le SPREAD, jamais sur le
 taux total ; l'ancre zone euro (2,82 % depuis la vague de novembre 2026 ; 2,65 % au calage d'août
 2026 = Bund 10 ans 3,24 % - 59 pb de coin de maturite) est une constante exogene datee — le moteur ne
@@ -4169,6 +4178,24 @@ lot 2 : pas avant 2033), donc après le mandat ; le capital public (délai 3 ans
 > <!-- À MESURER (temps 2) : effet de ces quatre changements sur les programmes qui relèvent la recherche (dette 2032
 > et 2035), levier 10 → 37 seul, et dette 2035 avec 10 ans au lieu de 6,5 (mesuré le 23/11 : +0,38 à +0,78). -->
 >
+>
+> **Variantes, en sensibilité seulement** (aucune n'entre dans la version principale ; décision de la session du
+> 24/11/2026, mandat du mainteneur). (i) **Délai prudent** : 10 ans au lieu de 6,5, la version que la même source
+> donne pour prudente (Jones & Summers, p. 14 : « a conservative estimate would be 10 years ») ; elle remplace
+> l'ancienne variante « effet deux ans après la dépense » (OCDE, Guellec & van Pottelsberghe 2001), devenue plus
+> RAPIDE que la version principale depuis le délai de 6,5 ans, et donc sans objet comme sensibilité prudente.
+> (ii) **Hausse absorbée par les salaires** : 30 % d'une hausse partent en salaires des chercheurs et n'entrent pas
+> au stock, au délai principal (Goolsbee 1998, ci-dessous) ; elle garde son sens avec le délai, puisqu'elle réduit
+> ce qui entre au stock, quel que soit le moment où il entre. Les deux sont publiées **en 2035** : au contrat du
+> site, aucune dépense de recherche n'agit sur la productivité avant 2034, si bien qu'en 2032 l'une et l'autre ne
+> s'écartent pas de la version principale. Écart à la version principale, mode cadre 2028, en points : dette 2035 /
+> déficit 2035 / croissance moyenne 2031-2035. Garde : `tests/test_offre_recherche_variantes.py` (à re-déclarer
+> sur ces deux variantes).
+>
+> | Écart de recherche du programme en 2032 | (i) Délai de 10 ans | (ii) 30 % d'une hausse en salaires |
+> |---|---|---|
+> | <!-- À MESURER (temps 2) : une ligne par programme qui relève la recherche (écart au voté en 2032), une ligne « aucun (n scénarios) | 0 | 0 », une ligne « droit en vigueur, +5 Md€ par an (version principale : dette 2035 / déficit 2035 / croissance) » --> | | |
+>
 > Les deux encadrés du lot 2 qui suivent décrivent la forme stock et la forme logarithmique telles qu'elles ont été
 > posées le 16/11/2026 : la forme reste ; le stock calculé de 187 Md€, l'usure de 15 %, l'effet l'année qui suit la
 > dépense et les chiffres qu'ils mesurent sont remplacés par l'encadré ci-dessus.
@@ -4218,8 +4245,9 @@ lot 2 : pas avant 2033), donc après le mandat ; le capital public (délai 3 ans
 > ouvert). **Ce qui bouge** (mode cadre 2028, dix scénarios publiés, par rapport au commit précédent) : les trois
 > programmes qui augmentent la recherche, dette 2032 de −1,59 à −0,31 point, déficit 2032 de +0,09 à +0,43,
 > croissance moyenne 2028-2032 de +0,026 à +0,134 point ; les sept autres sont identiques au bit ; deux rangs de
-> dette 2032, deux de déficit et deux de croissance changent. **Variantes, en sensibilité seulement** (aucune
-> n'entre dans la version principale) : (i) effet deux ans après la dépense, hypothèse de l'OCDE (Guellec & van
+> dette 2032, deux de déficit et deux de croissance changent. **Variantes du lot 2, remplacées le 24/11/2026**
+> (encadré « Recherche publique depuis la vague de novembre 2026 » ci-dessus ; texte et tableau gardés comme
+> historique, mesurés avec l'effet l'année qui suit la dépense) : (i) effet deux ans après la dépense, hypothèse de l'OCDE (Guellec & van
 > Pottelsberghe 2001 : retard de deux ans posé a priori pour la recherche publique) ; (ii) « hausse rapide » :
 > 30 % d'une hausse partent en salaires des chercheurs et n'entrent pas au stock. Goolsbee (1998, États-Unis)
 > estime que les études usuelles surestiment l'effet de la recherche publique de « 30 to 50% » : sur la hausse de
@@ -4275,12 +4303,26 @@ lot 2 : pas avant 2033), donc après le mandat ; le capital public (délai 3 ans
 > à −5,2 à −2,5 pt après pour les six qui investissent, de +3,2 à +2,9 pt pour celui qui coupe ; dette 2032 en
 > mode cadre : de 0 à +1,48 pt ; le scénario de référence, les deux autres programmes et le statu quo sont
 > identiques au bit. Le sens est le même pour tous : chaque programme reçoit l'offre de son montant. **Le curseur
-> d'investissement tiré seul ne fait plus baisser le ratio de dette 2035, même pour les petits montants** (droit en
-> vigueur, c'est-à-dire le budget 2026 voté tel que le moteur le tient, mode historique : 149,54 → 149,62 à
-> 10 Md€/an ; mesure du moteur actuel ; +0,01 point dès le premier Md€) : le coût l'emporte dès le début du
-> curseur, de plus en plus par Md€ : 0 → 50 Md€/an, 149,54 → 151,81 (canal d'offre coupé : 156,49) ; le canal
-> d'offre réduit donc nettement la hausse du ratio sans l'annuler, et l'élasticité centrale (FMI WP 15/95 : « the
-> public-debt-to-GDP ratio may actually decline ») ne suffit plus à faire baisser le ratio. Avec le seul lot 6
+> d'investissement tiré seul fait de nouveau baisser le ratio de dette 2035** (vague du moteur de novembre 2026 ;
+> droit en vigueur, c'est-à-dire le budget 2026 voté tel que le moteur le tient, mode historique)
+> <!-- À MESURER (temps 2) : série 0 → 10 / 20 / 50 Md€/an, canal d'offre coupé, et la même à prix gelés -->.
+> **C'est un effet de prix, pas d'activité** (diagnostic du 23/11/2026, mesuré sur le moteur assemblé de la
+> vague). L'investissement fait tourner l'économie un peu au-dessus de son rythme ; la courbe de Phillips, dont la
+> pente vaut 0,33 depuis le 18/11/2026 (estimation France de la DG Trésor), relève alors les prix, donc le PIB en
+> euros, qui est le dénominateur du ratio ; et le taux auquel l'État emprunte ne lit pas l'inflation française
+> (décisions du mainteneur des 21 et 23/11/2026, « taux d'emprunt inchangé ») : la dette en euros ne paie pas cette
+> hausse des prix. À prix gelés sur le sentier du budget voté, le même investissement **coûte** de la dette, autant
+> qu'avant la vague ; le changement de signe vient, pour l'essentiel (environ 90 %), de la pente des prix, le reste
+> surtout de la loi militaire dans la base (une dette de base plus haute grossit l'effet d'un même pourcentage de
+> prix). Ce n'est donc pas l'investissement qui est devenu plus rentable : c'est l'inflation qu'il provoque qui
+> allège le ratio. Le même canal joue pour toute relance, et en sens inverse pour toute consolidation (limite 19 de
+> « Limites et Précautions »). Les modèles français de référence font leurs variantes à taux d'intérêt réel
+> inchangé (Mésange, document de travail Insee G2017/04, note 73, p. 103) ; mesuré le 23/11/2026, si le taux des
+> emprunts nouveaux suivait l'inflation française (lecture écartée par le mainteneur), l'investissement redeviendrait
+> un coût. L'élasticité centrale du FMI (WP 15/95 : « the public-debt-to-GDP ratio may actually decline ») annonce
+> une baisse possible par l'activité, politique monétaire historique comprise, pas par une inflation sans réaction
+> des taux. *Historique* : jusqu'à la vague, le coût l'emportait dès le premier Md€ (149,54 → 149,62 à 10 Md€/an,
+> 151,81 à 50 Md€/an ; canal d'offre coupé : 156,49). Avec le seul lot 6
 > entier (sans le lot 2), le ratio baissait jusqu'à 10 Md€/an (149,43 → 149,41) puis le coût l'emportait entre 10
 > et 20 Md€/an (151,21 à 50 Md€/an ; 155,87 sans le canal d'offre) ; sur la pile, avant le calage du profil de
 > l'investissement sur le tableau du FMI (plus de demande les premières années), le ratio baissait sur tout le
@@ -4341,6 +4383,24 @@ documente ici parce que la correction ci-dessus le rend visible.
 ---
 
 ## Notes Methodologiques Generales
+
+### Une économie et la dette en part du PIB, à cinq ans (décision du mainteneur du 23/11/2026)
+
+**Les effets d'une dépense ou d'une économie ordinaire sont gardés tels quels** (décision du mainteneur du
+23/11/2026 au soir, « effets des dépenses ordinaires gardés tels quels » : aucun calcul changé, une explication).
+Une économie réduit la dette en euros ; mais elle réduit aussi un peu l'activité et les prix, donc le PIB en euros,
+qui est le dénominateur du ratio. Avec une dette d'environ 140 % du PIB, 1 % de PIB en moins pèse à lui seul
+1,4 point de ratio. C'est pourquoi une économie fait **peu** baisser la dette en part du PIB à cinq ans, et
+**davantage ensuite**, quand l'activité est revenue vers son rythme et que la dette en euros plus basse continue de
+peser moins d'intérêts. Ce n'est pas propre au moteur : le modèle de référence de l'Insee et de la DG Trésor
+(Mésange, document de travail G2017/04, p. 105) donne, posé sur la trajectoire du moteur, un effet plus fort dans
+le même sens à cinq ans (une coupe d'un point de PIB y laisse le ratio plus HAUT pendant cinq ans, alors que la dette
+en euros baisse ; calcul de France Budget, Mésange ne publiant pas la dette), avec un gain net à dix ans. Mésange
+fait ses variantes à taux d'intérêt réel inchangé ; le moteur, lui, garde un taux qui ne lit pas l'inflation
+française (limite 19 de « Limites et Précautions »). Pour lire l'effet d'un programme d'économies, regarder aussi
+la dette en euros et l'horizon 2035.
+<!-- À MESURER (temps 2) : un exemple sur la tête assemblée (économies d'efficacité de l'ordre de 70 Md€ par an :
+dette en Md€ et en points de PIB en 2032, et en 2035), sans nommer de programme. -->
 
 ### Effets NIVEAU vs FLUX
 
@@ -5177,7 +5237,13 @@ la règle est décrite ; la liste les rassemble.
     WP 736, p. 12). La charge de la dette ne suit pas non plus l'inflation sur les titres indexés
     (encours d'environ 300 Md€ d'après le projet annuel de performances du programme 117 pour 2027,
     p. 34 ; environ un quart indexé sur l'inflation française, le reste sur celle de la zone euro,
-    d'après le rapport sur la dette annexé au PLF 2027, p. 28) : limite.
+    d'après le rapport sur la dette annexé au PLF 2027, p. 28) : limite. **Conséquence** (décision du mainteneur
+    du 23/11/2026, « taux d'emprunt inchangé ») : un programme qui fait monter les prix français allège son ratio
+    de dette sans coût de taux, et un programme qui les fait baisser l'alourdit, puisque les prix relèvent ou
+    abaissent le PIB en euros, dénominateur du ratio. C'est ce qui fait baisser le ratio de dette 2035 quand on tire
+    seul le curseur d'investissement : un effet de prix, pas d'activité (§ Croissance Potentielle Supply-Side,
+    encadré « Corrigé en v0.8.0 »). Le taux d'une émission nouvelle se construit ainsi : taux de la zone euro, plus
+    un supplément lié à la dette, plus ou moins une remise ou une pénalité d'effort (§ Taux d'Intérêt).
 20. **Prix à la consommation et prix du PIB** : le moteur n'a qu'une variable d'inflation, calée sur le
     prix du PIB ; l'écart restant avec les prix à la consommation est déclaré, pas corrigé (§ « Ce que
     mesure la variable inflation » ; arbitrage du mainteneur du 18/11/2026).
@@ -5262,7 +5328,7 @@ la règle est décrite ; la liste les rassemble.
     les années après 2029 prolongent 1,0 % comme le fait la mission.
 35. **Prime de taux** : seul le plafond de la remise (40 pb) vient d'une source (mission IGF, encadré 4) ; la
     pénalité de 60 pb, la pente de 20 pb par point d'effort et son amplification par la dette sont des choix du
-    moteur (§ Taux d'Intérêt).
+    moteur (§ Taux d'Intérêt). Le taux ne lit pas l'inflation française : limite 19.
 
 ---
 
