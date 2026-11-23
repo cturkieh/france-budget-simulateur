@@ -129,11 +129,18 @@ def test_handler_lit_le_nom_et_plus_le_litteral(handler, noms, motifs):
 
 
 def test_simulator_lit_la_masse_des_retraites():
+    """Re-déclaré le 23/11/2026 : les lignes de la dépense de base vivent dans
+    ``budget_simulator/depense/lignes.py`` (source unique) et ``simulator.py``
+    ne fait que les lire. Ce que le test garde ne change pas : la ligne des
+    retraites LIT la constante (chaîne exacte, dans le module des lignes) et
+    le simulateur la reçoit telle quelle, entière."""
+    import budget_simulator.depense.lignes as mod_lignes
     sim = BudgetSimulatorV45(periods=1)
     masse = sim.spending_categories_base['retraites']
     assert masse == C.MASSE_RETRAITES_2025_MD_EUR and type(masse) is int
-    source = inspect.getsource(BudgetSimulatorV45.__init__)
+    source = inspect.getsource(mod_lignes)
     assert "'retraites': MASSE_RETRAITES_2025_MD_EUR" in source
+    assert 'BASES_LIGNES_2025' in inspect.getsource(BudgetSimulatorV45.__init__)
 
 
 # --- Mutation : le handler LIT la constante (pas une copie locale) ----------

@@ -14,11 +14,10 @@ from .constants import (
     MULT_INVESTISSEMENT,
     MULT_TRANSFERTS,
     PIB_BASE_2025_MD_EUR, DETTE_RATIO_2025, RECETTES_BASE_MD_EUR,
-    DEPENSES_BASE_MD_EUR, CHOMAGE_BASE, CHOMAGE_DEPENSE_BASELINE_MD,
+    DEPENSES_BASE_MD_EUR, CHOMAGE_BASE,
     CHOMAGE_NAIRU, GINI_BASE,
     GINI_HARD_CEILING, GINI_SOFT_FLOOR,
     INFLATION_BASE, INFLATION_INERTIE, CROISSANCE_POTENTIELLE, CROISSANCE_2025,
-    MASSE_RETRAITES_2025_MD_EUR,
     OUTPUT_GAP_INITIAL,
     POLICY_START_YEAR,
     TAUX_INTERET_BASE, TAUX_PLAFOND_ABSOLU,
@@ -48,6 +47,7 @@ from .engine.orchestrator import OrchestratorMixin
 from .engine._regimes import en_dessous, poids_expansion, poids_recession
 from .engine._param_domain import leviers_presents
 from .engine.cadre import reference_du_profil
+from .depense.lignes import BASES_LIGNES_2025
 
 logger = logging.getLogger(__name__)
 
@@ -646,30 +646,11 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
             'taux_vieillissement': 0.003
         }
 
-        self.spending_categories_base = {
-            # PRESTATIONS SOCIALES
-            'retraites': MASSE_RETRAITES_2025_MD_EUR,  # Pensions (fusionné), constants.py
-            'sante': 250,                  # Remboursements + ALD (fusionné)
-            'chomage': CHOMAGE_DEPENSE_BASELINE_MD,  # périmètre RÉGIME entier ≠ base du canal taux (cf. constants.py)
-            'dependance': 35,              # APA + AAH (fusionné)
-            'minima_sociaux': 90,          # RSA + Prime activité + APL + Allocations famille (avant ASU)
-
-            # MASSES SALARIALES
-            'masse_salariale': 490,        # TOUTES les masses salariales regroupées
-
-            # FONCTIONNEMENT
-            'education_fonct': 25,         # Hors salaires enseignants
-            'defense_equipement': 25,      # Armement
-            'collectivites': 120,          # Dotations
-            'investissements': 60,         # Infrastructure + recherche
-
-            # SUBVENTIONS
-            'aides_entreprises': 35,       # CICE, CIR
-            'transition_eco': 15,          # MaPrimeRénov
-
-            # AUTRES
-            'autres': 84.3                 # Résiduelle ré-ancrée INSEE 2025 : primaire 1649,3 (=1714−64,7) − 1565 catégories identifiées = 84,3 EXACT (refonte 2026-06 : Σ catégories == primaire officiel, testé par test_baseline_properties::test_d)
-        }
+        # Lignes de la dépense primaire de 2025 (Md€ de 2025) : source unique
+        # budget_simulator/depense/lignes.py, lue ici sans recopie ; « autres »
+        # y est calculée (primaire INSEE 2025 − Σ des autres lignes), jamais
+        # tapée (Σ lignes == primaire officiel, test_baseline_properties::test_d).
+        self.spending_categories_base = dict(BASES_LIGNES_2025)
 
         # Facteurs de croissance réelle cumulés par catégorie. Depuis la refonte
         # « assemblage temporel » (2026-06), ils ne portent PLUS le niveau des
