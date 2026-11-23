@@ -897,11 +897,15 @@ class GrowthMixin:
         année, contre 1,71 dans l'étude. C'est l'équation structurelle de
         Fieldhouse & Mertens (Dallas Fed WP 2305, rév. 11/2024, éq. (6) : Δtfp_t =
         ϕ Δk_t, k_t log du stock de R&D publique), dont le moteur tire
-        l'élasticité ; son calendrier (productivité et stock de la même année),
-        « not necessarily realistic » selon les mêmes auteurs (NBER WP 33780,
-        2025), est remplacé par le délai central de Jones & Summers (NBER WP 27863,
-        2020) : 6,5 ans entre la dépense et la productivité (constants.py, sources
-        et limite). Stock de départ et
+        l'élasticité. Elle relie productivité et stock de la même année ; les
+        mêmes auteurs écrivent de cette hypothèse (NBER WP 33780, 2025, p. 15)
+        qu'elle est « not necessarily realistic. That said, Appendix Figure E.1 of
+        Fieldhouse and Mertens (2024) shows that the Cobb-Douglas functional form
+        seems reasonable in this context » : leur annexe E.1 vérifie ce
+        calendrier sur données américaines. Le moteur retient le délai central de
+        Jones & Summers (NBER WP 27863, 2020) : 6,5 ans entre la dépense et la
+        productivité (arbitrage du mainteneur du 23/11/2026 ; constants.py,
+        sources et limite). Stock de départ et
         dépréciation de l'Insee (comptes de patrimoine 2025, tableaux 8.204 et
         8.214, ligne R&D des APU) : 133,81 Md€ fin 2025, 26,17 / 130,50 ≈ 20 %/an
         (consommation de capital fixe de 2025 sur le stock d'ouverture).

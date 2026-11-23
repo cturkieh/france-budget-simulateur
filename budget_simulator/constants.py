@@ -3461,8 +3461,12 @@ TAUX_IS_REFERENCE_BENEFICES = _defaut_du_registre('impot_societes', 'taux')
 #   « Aggregating across the different types of research, a middle-of-the-road
 #   delay estimate may be 6.5 years, and a conservative estimate would be 10
 #   years ». Fieldhouse & Mertens, « The Social Returns to Public R&D », NBER WP
-#   33780 (2025), sur leur propre relation productivité-stock de la même année :
-#   « not necessarily realistic ». Limite : les études vont d'un effet immédiat
+#   33780 (2025), p. 15, sur leur propre relation productivité-stock de la même
+#   année : « not necessarily realistic. That said, Appendix Figure E.1 of
+#   Fieldhouse and Mertens (2024) shows that the Cobb-Douglas functional form
+#   seems reasonable in this context » (leur annexe E.1 vérifie ce calendrier sur
+#   données américaines) ; le délai retenu vient de Jones & Summers, pas de cette
+#   remarque. Limite : les études vont d'un effet immédiat
 #   (Fieldhouse & Mertens 2024 ; FMI, Fiscal Monitor 04/2024, ch. 2, annexe 2.5 :
 #   montée linéaire sur 8 ans) à un effet nul (van Elk et al., CPB DP 313, 2015 ;
 #   Soete, Verspagen & Ziesemer, UNU-MERIT WP 2020-014, effet négatif sur la

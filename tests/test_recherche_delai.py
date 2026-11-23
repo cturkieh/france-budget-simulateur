@@ -13,6 +13,7 @@ une dépense d'une seule année agit 6 et 7 ans plus tard puis s'efface au rythm
 décalée de la même façon qu'une hausse ; la simulation de référence n'est lancée que si le stock bouge dans l'horizon.
 """
 import math
+from pathlib import Path
 
 import pytest
 
@@ -139,3 +140,20 @@ def test_horizons_courts_et_longs_sans_erreur(periods, annee_debut, caplog):
     assert not [r for r in caplog.records if r.levelname == 'ERROR'], caplog.records
     if periods == 15:
         assert math.isfinite(sim.__dict__['_canal'][-1][3]) and sim.__dict__['_canal'][-1][2] > 0
+
+
+def test_la_citation_de_fieldhouse_et_mertens_2025_est_entiere():
+    """Correction D3 de la réfutation : « not necessarily realistic » (NBER WP 33780, 2025, p. 15) ne se cite pas
+    sans la phrase qui suit dans la même page, « That said, Appendix Figure E.1 of Fieldhouse and Mertens (2024) shows
+    that the Cobb-Douglas functional form seems reasonable in this context » : coupée, elle ferait dire aux auteurs
+    l'inverse de leur conclusion. Chaque occurrence dans le code est suivie de la seconde moitié."""
+    import re
+    racine = Path(__file__).resolve().parent.parent
+    for fichier in ('budget_simulator/constants.py', 'budget_simulator/engine/growth.py'):
+        texte = ' '.join(re.sub(r'^\s*#\s?', '', ligne) for ligne in
+                         (racine / fichier).read_text(encoding='utf-8').splitlines())
+        texte = ' '.join(texte.split())
+        for m in re.finditer('not necessarily realistic', texte):
+            suite = texte[m.end():m.end() + 300]
+            assert 'Appendix Figure E.1 of Fieldhouse and Mertens (2024)' in suite, (fichier, suite)
+            assert 'seems reasonable in this context' in suite, (fichier, suite)
