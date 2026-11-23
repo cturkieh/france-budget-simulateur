@@ -18,8 +18,13 @@ gardée telle quelle, jamais lue par la dépense de base.
 Valeurs de la version 0.9.1, déplacées sans changement depuis ``simulator.py``
 avec leurs justifications d'origine (aucune source primaire relue pour ce
 déplacement), dans l'ordre de la version 0.9.1. Exceptions, chacune avec sa
-source sur sa rupture : retraites, santé et dépendance (arbitrages du mainteneur
-de novembre 2026).
+source sur sa rupture : retraites, santé, dépendance, défense et transition
+écologique (arbitrages du mainteneur de novembre 2026).
+
+Règle des enveloppes (arbitrage du mainteneur du 22/11/2026) : une dépense
+votée chaque année en valeur, sans texte qui fixe ses montants au-delà de
+l'année, suit les prix seuls (rythme hors prix nul) ; un programme l'augmente
+ou la réduit par ses leviers.
 """
 import math
 from types import MappingProxyType
@@ -68,8 +73,11 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                          "France 2030, rythme stabilisé"),),
     'aides_entreprises': ((PREMIERE_ANNEE_SIMULEE, 0.000,
                            "CIR/CICE stables, pas de baisse programmée"),),
-    'transition_eco': ((PREMIERE_ANNEE_SIMULEE, 0.025,
-                        "MaPrimeRénov, croissance modérée post-montée en charge"),),
+    'transition_eco': ((PREMIERE_ANNEE_SIMULEE, 0.0,
+                        "Aucun texte voté au-delà de l'année : les prix seuls (crédits votés chaque année en "
+                        "valeur, aucune loi de programmation de cette dépense) ; arbitrage du mainteneur du "
+                        "22/11/2026. L'ancien rythme (2,5 %, « MaPrimeRénov, croissance modérée post-montée "
+                        "en charge ») n'avait pas de source"),),
     'autres': ((PREMIERE_ANNEE_SIMULEE, 0.005,
                 "Résiduelle alignée tendanciel (ex-0.002)"),),
 })
