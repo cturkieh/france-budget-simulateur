@@ -17,8 +17,10 @@ Deux étages :
   propriétés à une tolérance qui laisse passer l'effet d'activité de la mesure ;
 - sans rétroaction keynésienne (``tests/effets_directs.py``, chemin réel identique à la référence, vérifié
   ici) : les mêmes propriétés, exactes.
-Aucune ne tranche la question de l'inertie (le passage d'une année se prolonge-t-il, par l'inertie des prix,
-les années suivantes ?) : elles valent avec et sans ce prolongement.
+
+Sans prolongement (dernière section ; réfutation du 23/11/2026, constat E1) : le passage n'entre pas dans
+l'inertie des prix ; la part de la TVA dans le prix du PIB vaut le passage direct et ne bouge plus ensuite, comme
+le coin du prix de la consommation. Avec le prolongement, la TVA entrait environ 1,5 fois dans le prix du PIB.
 """
 import copy
 import json
@@ -54,11 +56,11 @@ _CACHE = {}
 
 def _simuler(mesures, profils=None, labo=False, valide=True):
     """Contrat du site, sorties en pleine précision (arrondi de l'orchestrateur neutralisé, comme
-    ``cadre_harness.pleine_precision``) ; ``labo`` : sans rétroaction keynésienne."""
+    ``cadre_harness.pleine_precision``) ; ``labo`` : sans rétroaction keynésienne. Mode (strict ou tolérant) :
+    celui de l'environnement ; les entrées sont valides, les sorties ne dépendent pas du mode."""
     cle = (json.dumps(mesures, sort_keys=True), json.dumps(profils, sort_keys=True), labo)
     if cle not in _CACHE:
         with pytest.MonkeyPatch.context() as mp:
-            mp.delenv('BUDGETLAB_STRICT', raising=False)
             mp.setattr(mod_orchestrateur, 'round', lambda x, n=None: float(x), raising=False)
             classe = SansRetroactionKeynesienne if labo else BudgetSimulatorV45
             sim = classe(periods=10, mesures=copy.deepcopy(mesures), annee_debut=DEBUT,
@@ -160,8 +162,9 @@ def test_retrait_symetrique_au_contrat_du_site(signe):
         return _prix_du_pib(x, FIN) / niveau_ipc
 
     assert s.sim._rdb_trace[DEBUT].coin_indirect * signe > 0   # NON_VACUITÉ : la mesure a bien un coin
-    # Tolérance : avec le prolongement par l'inertie (ρ = 0,33), il reste ρ⁶ × passage ≈ 6e-6 en 2035 ; un
-    # retrait qui ne rendrait que la moitié du passage laisserait ≈ 3e-3.
+    # Tolérance : le passage s'ajoutant au taux d'inflation (et non au niveau), il reste ≈ −passage² ≈ −2e-5
+    # (test_hausse_puis_retour_la_part_revient_a_un) ; un retrait qui ne rendrait que la moitié du passage
+    # laisserait ≈ 2e-3.
     assert rapport(s) / rapport(s0) == pytest.approx(1.0, abs=1e-4)
     assert s.sim._rdb_trace[FIN].part_tva_prix_pib == pytest.approx(1.0, abs=1e-4)
 
@@ -297,3 +300,110 @@ def test_sans_tva_la_part_de_l_inflation_est_nulle_au_bit():
     for annee in (1, 2, 3):
         sim.calculate_inflation(annee, _etat(output_gap=0.01))
         assert sim.inflation_part_tva == 0.0
+
+
+# --- sans prolongement : la TVA passe une fois dans le prix du PIB aussi (réfutation, constat E1) -------
+
+PERMANENTS = [HAUSSE, BAISSE, REDUITS, {'fiscalite_indirecte': {'tva_ciblee': -15.0}}]
+IDS_PERMANENTS = ['hausse', 'baisse', 'reduits_hausse', 'reduits_baisse']
+
+
+def _passage_direct(s):
+    """τ × recette de TVA de l'année d'entrée / PIB en valeur de cette année (``tva_rate``, ou part TVA des
+    taux réduits), τ lu dans ``rdb.py`` : ce que la règle fait passer dans l'inflation de l'année suivante."""
+    impacts = {int(a['Année']): a for a in s.rapport['measure_impacts_by_year']}[DEBUT]
+    recette = float(impacts['tva_rate']['recettes'] if impacts.get('tva_rate')
+                    else impacts['fiscalite_indirecte']['recettes_tva'])
+    return repercussion(recette) * recette / s.sim._pib_nominal_par_annee[DEBUT]
+
+
+@pytest.mark.parametrize('mesures', PERMANENTS, ids=IDS_PERMANENTS)
+def test_la_part_de_tva_du_prix_du_pib_ne_bouge_plus_apres_le_passage(mesures):
+    """Mesure permanente : l'année du passage, la part de la TVA dans l'inflation est le passage direct ; ensuite
+    la part de la TVA dans le prix du PIB ne bouge plus, au bit (le passage n'entre pas dans l'inertie des prix).
+    Avec le prolongement, elle montait encore : 1,00247 en 2029, 1,00364 en 2032 pour +1 point."""
+    s = _simuler(mesures)
+    passage, annee = _passage_direct(s), DEBUT + 1
+    pi = s.sim._inflation_par_annee[annee]
+    part = {a: s.sim._rdb_trace[a].part_tva_prix_pib for a in range(annee, FIN + 1)}
+    assert part[annee] == pytest.approx((1 + pi) / (1 + pi - passage), abs=1e-15)
+    assert abs(part[annee] - 1) > 1e-3                                              # NON_VACUITÉ
+    for a in range(annee + 1, FIN + 1):
+        assert part[a] == part[annee], (a, part)
+
+
+@pytest.mark.parametrize('mesures', [HAUSSE, BAISSE], ids=['hausse', 'baisse'])
+def test_labo_le_prix_du_pib_et_le_prix_de_la_consommation_recoivent_le_meme_passage(mesures):
+    """Chaque année à partir du passage, la part de la TVA dans le prix du PIB rapportée à la recette (taux du
+    passage) et le coin du prix de la consommation rapporté aux prélèvements indirects des ménages valent le même
+    τ de ``rdb.py`` : 1,0 à la hausse, 0,5 à la baisse, une fois, sans rien ajouter les années suivantes.
+    (F − 1) × (1 + π hors TVA de l'année du passage) est le passage ajouté à l'inflation de cette année-là."""
+    s, s0 = _simuler(mesures, labo=True), _simuler({}, labo=True)
+    impacts = {int(a['Année']): a for a in s.rapport['measure_impacts_by_year']}
+    recette = float(impacts[DEBUT]['tva_rate']['recettes'])
+    tau, pib = repercussion(recette), s.sim._pib_nominal_par_annee[DEBUT]
+    hors_tva = s0.sim._inflation_par_annee[DEBUT + 1]
+    for annee in range(DEBUT + 1, FIN + 1):
+        taux_pib = (s.sim._rdb_trace[annee].part_tva_prix_pib - 1) * (1 + hors_tva) / (recette / pib)
+        indirects = float(impacts[annee]['tva_rate']['menages']['prelevements_indirects'])
+        taux_consommation = s.sim._rdb_trace[annee].coin_indirect / indirects
+        assert taux_pib == pytest.approx(tau, rel=1e-12), (annee, taux_pib)
+        assert taux_consommation == pytest.approx(tau, rel=1e-12), (annee, taux_consommation)
+
+
+@pytest.mark.parametrize('signe', [1, -1], ids=['hausse', 'baisse'])
+def test_hausse_puis_retour_la_part_revient_a_un(signe):
+    """Taux réduits de ±15 Md€ la seule année 2028 : le passage de 2029 est rendu en 2030 (le même montant,
+    dans l'inflation de l'année), puis plus rien. La part de la TVA dans le prix du PIB revient à 1 au second ordre
+    près (le passage s'ajoute au taux d'inflation, pas au niveau : il reste ≈ −passage²) et ne bouge plus ensuite."""
+    s = _simuler({'fiscalite_indirecte': {'tva_ciblee': signe * 15.0}}, UNE_ANNEE)
+    passage = _passage_direct(s)
+    part = {a: s.sim._rdb_trace[a].part_tva_prix_pib for a in range(DEBUT, FIN + 1)}
+    assert abs(part[DEBUT + 1] - 1) > 1e-3                                          # NON_VACUITÉ
+    assert abs(part[DEBUT + 2] - 1) <= 1.1 * passage ** 2, (part, passage ** 2)
+    for a in range(DEBUT + 3, FIN + 1):
+        assert part[a] == part[DEBUT + 2], (a, part)
+
+
+@pytest.mark.parametrize('signe', [1, -1], ids=['hausse', 'baisse'])
+def test_labo_l_annee_du_retour_rend_exactement_le_passage(signe):
+    """Sans rétroaction : l'inflation du prix du PIB s'écarte de la référence de +passage l'année du passage, de
+    −passage l'année du retour, de rien ensuite (le prolongement laissait ρ × passage, puis ρ², …)."""
+    s = _simuler({'fiscalite_indirecte': {'tva_ciblee': signe * 15.0}}, UNE_ANNEE, labo=True)
+    s0 = _simuler({}, labo=True)
+    passage = _passage_direct(s)
+    ecart = {a: s.sim._inflation_par_annee[a] - s0.sim._inflation_par_annee[a] for a in range(DEBUT, FIN + 1)}
+    assert ecart[DEBUT] == 0.0
+    assert ecart[DEBUT + 1] == pytest.approx(passage, abs=1e-15)
+    assert ecart[DEBUT + 2] == pytest.approx(-passage, abs=1e-15)
+    for a in range(DEBUT + 3, FIN + 1):
+        assert ecart[a] == pytest.approx(0.0, abs=1e-15), (a, ecart)
+
+
+@pytest.mark.parametrize('ecart_production,precedente,entrees', [
+    (0.0, 0.015, {'tva_impact': 0.0025}),                          # hausse de taux normal
+    (0.0, 0.015, {'tva_impact': -0.0025}),                         # baisse
+    (0.0, 0.015, {'tva_reduite_recette_md': 20.0}),                # taux réduits
+    (0.035, 0.029, {'tva_impact': 0.0075}),                        # la borne haute mord l'année du passage
+    (-0.055, -0.002, {'tva_impact': -0.0075}),                     # la borne basse mord l'année du passage
+], ids=['hausse', 'baisse', 'taux_reduits', 'borne_haute', 'borne_basse'])
+def test_l_annee_qui_suit_le_passage_ne_porte_rien_de_la_tva(ecart_production, precedente, entrees):
+    """Deux moteurs au même état ; l'un porte une mesure permanente dont le passage tombe l'année 1 : l'année 2,
+    leurs inflations sont égales et la part de TVA est nulle au bit, borne mordue ou non l'année 1. Quand la borne
+    mord, la part de l'année 1 est ce que la borne laisse passer, moins que le passage direct, et le reste est
+    perdu : il ne revient pas les années suivantes."""
+    avec, sans = BudgetSimulatorV45(periods=1), BudgetSimulatorV45(periods=1)
+    for sim in (avec, sans):
+        sim.inflation_precedente, sim.inflation_part_tva = precedente, 0.0
+    etat = dict(output_gap=ecart_production, annee_pass_through_tva=1)
+    pi1 = avec.calculate_inflation(1, _etat(**etat, **entrees))
+    pi1_sans = sans.calculate_inflation(1, _etat(**etat))
+    part1 = avec.inflation_part_tva
+    assert part1 == pytest.approx(pi1 - pi1_sans, abs=1e-15) and part1 != 0.0
+    if abs(ecart_production) > 0.01:
+        direct = repercussion(entrees['tva_impact']) * entrees['tva_impact']
+        assert pi1 in (-0.003, 0.030) and 0 < part1 / direct < 1, (pi1, part1, direct)   # la borne a mordu
+    pi2 = avec.calculate_inflation(2, _etat(**etat, **entrees))    # mesure permanente, aucun nouveau passage
+    pi2_sans = sans.calculate_inflation(2, _etat(**etat))
+    assert pi2 == pytest.approx(pi2_sans, abs=1e-15)
+    assert avec.inflation_part_tva == 0.0

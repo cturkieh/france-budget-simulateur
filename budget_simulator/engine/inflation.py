@@ -206,9 +206,10 @@ la fonction complète sur une grille qui traverse les anciens seuils ;
   ``engine/orchestrator.py`` et ``docs/REFACTOR_SPLIT_PLAN.md``.
 
 État partagé ``self.inflation_part_tva`` (vague du moteur, 23/11/2026) : part
-de la TVA dans l'inflation de la dernière année calculée (passage de l'année
-et report de l'inertie). Lue en entrée (ce que l'inertie en reporte), réécrite
-avec ``inflation_precedente`` ; l'orchestrateur en tire la part de la TVA dans
+de la TVA dans l'inflation de la dernière année calculée (le passage de
+l'année, sans prolongement). Lue en entrée (l'inertie lit l'inflation
+précédente hors de cette part), réécrite avec ``inflation_precedente`` ;
+l'orchestrateur en tire la part de la TVA dans
 le prix du PIB (``part_tva_prix_pib``), que le pouvoir d'achat retire du prix
 du PIB qu'il lit (la TVA y entre par son coin fiscal, une fois). Init / reset :
 ``BudgetSimulatorV45``.
@@ -262,10 +263,14 @@ class InflationMixin:
         #    silencieusement la pente — le code affichait 0,35 quand la
         #    grandeur homologue de la littérature valait 0,70, non sourcée.
         # Le paramètre du code EST désormais la pente de moyen terme.
+        # L'inertie lit l'inflation précédente HORS de sa part de TVA
+        # (``inflation_part_tva``) : un passage de TVA dans les prix est un saut
+        # de niveau, qui ne se prolonge pas les années suivantes (bloc TVA
+        # ci-dessous). Sans TVA, la part vaut 0,0 : π_{t−1} − 0,0 est exact.
         inertia = self.economic_coeffs['inflation_inertia']
         inflation = (
             (1 - inertia) * point_fixe_phillips_ancree(output_gap) +
-            inertia * self.inflation_precedente
+            inertia * (self.inflation_precedente - self.inflation_part_tva)
         )
 
         # Ni régime « déflation » ni régime « tensions » : retirés (vague du
@@ -297,17 +302,27 @@ class InflationMixin:
         # l'année (``inflation_part_tva``, ci-dessous) est retirée, par
         # l'orchestrateur, du prix du PIB que lit le pouvoir d'achat, qui la
         # porte déjà par son coin fiscal (``engine/rdb.py``).
+        # Une fois aussi dans le prix du PIB : le passage ne se prolonge pas par
+        # l'inertie des prix (réfutation du 23/11/2026, constat E1, mise en
+        # conformité avec la décision « TVA comptée une seule fois »). La courbe
+        # lit l'inflation précédente hors de sa part de TVA ; la part de l'année ne
+        # contient que le passage de l'année. Avec le prolongement, l'inertie
+        # (ρ = 0,33) en reportait ρ, ρ², … : la TVA entrait environ 1,5 fois dans
+        # le prix du PIB (part 1,00364 en 2032 contre 1,00247 pour +1 point de
+        # taux normal), donc dans le PIB en valeur, les recettes, la dépense
+        # indexée et le dénominateur de la dette. La source relue mesure un saut,
+        # pas une inflation durable : Banque de France, Bulletin n° 194 (2013),
+        # « l’impact direct sur l’inflation », « Hors effets de second tour dus aux
+        # ajustements macroéconomiques (impact sur la consommation ou sur la
+        # boucle prix-salaires par exemple) », effets « transitoires, d’une durée
+        # de quelques mois ».
         # LIMITE déclarée, calendrier : le passage a lieu l'année qui SUIT l'entrée
         # en vigueur, parce que l'inflation de t est calculée AVANT les mesures de
         # t (``engine/orchestrator.py``, ``_demande_de_l_annee``) et lit les
         # impacts de t−1 (``_last_impacts``).
-        # QUESTION OUVERTE, prolongement : le passage entre dans l'inflation de
-        # l'année, donc dans ``inflation_precedente`` ; l'inertie ρ de la courbe en
-        # reporte ρ, ρ², … les années suivantes. Effet sur le niveau du prix du PIB :
-        # τ / (1 − ρ) × recette / PIB, soit 1,49 × τ pour ρ = 0,33 (mesuré le
-        # 23/11/2026, +1 point de taux normal sur le budget voté : part de la TVA
-        # dans le prix du PIB 1,00247 en 2029, 1,00364 en 2032). La variante sans
-        # prolongement est mesurée, en attente de l'arbitrage du mainteneur.
+        # LIMITE déclarée, second ordre : le passage s'ajoute au TAUX d'inflation de
+        # l'année, pas au niveau des prix ; une hausse puis son retour laissent la
+        # part de la TVA dans le prix du PIB à ≈ 1 − passage² (−2e-5 pour 15 Md€).
         passage_taux = 0.0
         if year == economic_state.get('annee_pass_through_tva', 2) and tva_impact:
             passage_taux = repercussion(tva_impact) * tva_impact
@@ -344,13 +359,13 @@ class InflationMixin:
         inflation_hors_borne = inflation
         inflation = np.clip(inflation_hors_borne, *borne)
 
-        # Part de la TVA dans l'inflation de l'année : le passage de l'année, plus
-        # ce que l'inertie reporte de la part de l'année précédente (le terme
-        # ``inertia * inflation_precedente`` la contient) ; près d'une borne, ce
-        # que la borne en laisse passer. Elle vaut 0,0 exactement sans TVA (x − x).
-        # Lue par l'orchestrateur, qui en tire la part de la TVA dans le prix du
-        # PIB (``part_tva_prix_pib``), et ici l'année suivante.
-        apport_tva = inertia * self.inflation_part_tva + passage_taux + passage_reduite
+        # Part de la TVA dans l'inflation de l'année : le passage de l'année seul
+        # (l'inertie a lu l'inflation précédente hors de sa part) ; près d'une
+        # borne, ce que la borne en laisse passer, le reste du passage étant
+        # perdu. Elle vaut 0,0 exactement sans passage (x − x). Lue par
+        # l'orchestrateur, qui en tire la part de la TVA dans le prix du PIB
+        # (``part_tva_prix_pib``), et ici l'année suivante (inertie).
+        apport_tva = passage_taux + passage_reduite
         self.inflation_part_tva = inflation - np.clip(inflation_hors_borne - apport_tva, *borne)
 
         self.inflation_precedente = inflation
