@@ -114,7 +114,7 @@ Le gap est DANS l'ancrage : pour un gap constant, le point fixe vaut exactement 
 **Point de convergence :**
 ```
 Inflation long terme ~ 1,6% (point fixe Phillips)
-Inflation statu quo effective ~ 1,2-1,5% (output gap negatif)
+Inflation statu quo effective ~ 1,5-1,6% (output gap legerement positif depuis la vague de novembre 2026 ; ~1,2-1,5 % avant, output gap negatif)
 ```
 
 **Influences SUR l'inflation :**
@@ -257,11 +257,11 @@ La recurrence s'applique des l'annee 1 : plus de regime special 2026 (« bridgin
 Deficit = Depenses - Recettes
 ```
 
-**Calibration baseline — statu quo NU, mesure sur l'etat livre (07/10/2026, v0.6.7 ; dette re-mesuree le 08/11/2026, v0.7.2) :**
-- Deficit 2026 : -5,30% du PIB
-- Dette 2030 : 129,23% du PIB (HCFP : >125% sans ajustement)
-- Deficit 2035 : -9,06% du PIB
-- Dette 2035 : 151,32% du PIB
+**Calibration baseline — statu quo NU, mesure sur l'etat livre (re-mesure de la vague du moteur de novembre 2026 ; avant : -5,30 / 129,23 / -9,06 / 151,32) :**
+- Deficit 2026 : -5,63% du PIB
+- Dette 2030 : 132,02% du PIB (HCFP : >125% sans ajustement ; mission de juillet 2026 : 130,5, que le moteur depasse desormais)
+- Deficit 2035 : -8,71% du PIB
+- Dette 2035 : 154,19% du PIB
 
 > **Deux objets a ne pas confondre.** Ci-dessus, le **statu quo NU** : le moteur
 > sans aucune mesure. Ce n'est PAS ce que le site sert : le point de depart du
@@ -960,14 +960,14 @@ Avec une dette a 115,7% du PIB, la France fait face a un trilemme impossible :
 ### Validation
 
 Le simulateur a ete calibre avec l'assistance d'un agent economiste expert. Les trajectoires baseline sont coherentes :
-- Croissance reelle des depenses primaires : +0,8 a +1,4%/an CHAQUE annee (tendanciel officiel +1,0-1,2%)
+- Croissance reelle des depenses primaires : +0,8 a +1,4%/an de 2026 a 2030 (tendanciel officiel +1,0-1,2%) ; apres 2030, la base ne prolonge que le vote, et les valeurs mesurees sont figees par une photo
 - Elasticite recettes / PIB nominal : 1,00 (ratio recettes/PIB stable ~52,2%)
-- Deficit 2026 : -5,30% PIB en statu quo NU ; **-5,39% pour le scenario de reference** « Budget 2026 vote, reajuste sur l'execution 2026 », qui est ce que le site sert (loi votee : -5,0%)
-- Dette 2030 : 129,23% PIB en statu quo NU ; 129,41% pour le scenario de reference (HCFP : >125% sans ajustement)
-- Dette 2035 : 151,32% PIB en statu quo NU ; 151,49% pour le scenario de reference. Deficit 2035 : -9,06% / -9,04%
+- Deficit 2026 : -5,63% PIB en statu quo NU ; **-5,56% pour le scenario de reference** « Budget 2026 vote, reajuste sur l'execution 2026 », qui est ce que le site sert (loi votee : -5,0%)
+- Dette 2030 : 132,02% PIB en statu quo NU comme pour le scenario de reference (HCFP : >125% sans ajustement)
+- Dette 2035 : 154,19% PIB en statu quo NU ; 153,42% pour le scenario de reference, desormais en dessous du statu quo (il etait au-dessus avant la vague du moteur de novembre 2026). Deficit 2035 : -8,71% / -8,47%
 - Croissance potentielle : 1,1% de potentiel TOTAL (sentier de la mission IGF 07/2026), soit un tendanciel de 1,2285 % net de la traînee de la dette heritee (v0.6.7) ; extensible avec investissement soutenu
 - Chomage NAIRU : ~7,5%
-- Inflation : point fixe 1,6% (`INFLATION_STRUCTURELLE`, deflateur du PIB), pente de moyen terme 0,33 (`PHILLIPS_PENTE_MT`), gap initial de +0,2% (`OUTPUT_GAP_INITIAL`), effective statu quo ~1,2-1,5% ; cible BCE 2,0% : plus lue par le moteur (garde-fou de surchauffe retire par la vague de novembre 2026)
+- Inflation : point fixe 1,6% (`INFLATION_STRUCTURELLE`, deflateur du PIB), pente de moyen terme 0,33 (`PHILLIPS_PENTE_MT`), gap initial de +0,2% (`OUTPUT_GAP_INITIAL`), effective statu quo ~1,5-1,6% (ecart de production legerement positif ; ~1,2-1,5 % avant la vague de novembre 2026) ; cible BCE 2,0% : plus lue par le moteur (garde-fou de surchauffe retire par la vague de novembre 2026)
 
 Ces proprietes du statu quo sont verifiees en continu par `tests/test_baseline_properties.py` (croissance reelle des depenses chaque annee, absence de marche du ratio primaire, elasticite apparente 1,00 +/- 0,02, jump-off INSEE, non-regression des deltas mesure-vs-baseline).
 
