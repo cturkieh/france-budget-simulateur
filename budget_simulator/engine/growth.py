@@ -798,9 +798,19 @@ class GrowthMixin:
         """PIB nominal de référence de la simulation en cours, {année : Md€} :
         celui du programme vide du même mode (``_simuler_le_pib_de_reference``,
         simulator.py), calculé à la première lecture et gardé jusqu'au
-        ``simulate()`` suivant."""
+        ``simulate()`` suivant. Toute erreur pendant la construction ou la
+        simulation de la référence devient ``PibDeReferenceIndisponible``, qui
+        remonte hors de la garde générale d'``update_potential_growth`` : éteinte
+        par elle, elle laisserait des effets d'offre faux dans une réponse
+        « valide »."""
         if getattr(self, '_pib_reference', None) is None:
-            self._pib_reference = self._simuler_le_pib_de_reference()
+            try:
+                self._pib_reference = self._simuler_le_pib_de_reference()
+            except PibDeReferenceIndisponible:
+                raise
+            except Exception as e:
+                raise PibDeReferenceIndisponible(
+                    f"PIB en valeur de référence indisponible : sa construction a échoué ({e!r})") from e
         return self._pib_reference
 
     def _stock_de_base_du_canal(self, cfg: Dict, annee: int) -> float:
