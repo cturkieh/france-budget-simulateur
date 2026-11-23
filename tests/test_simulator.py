@@ -140,18 +140,21 @@ def test_calculate_inflation(simulator):
     }
     simulator.inflation_precedente = 0.01  # Inflation précédente 1.0%
     inflation = simulator.calculate_inflation(year=2, economic_state=economic_state)
-    # Calcul exact (engine/inflation.py, v0.6.1 lot 8 : forme ANCRÉE
-    # (1−ρ)·(π* + κ_LR·gap) + ρ·π_{t−1} avec π* = 1,6 % et κ_LR = 0,20,
-    # pass-through TVA gaté year==2 — impacts t−1 —, random patché à 0) :
-    #   ancrage    = 0.016 + 0.20*(-0.015)                       = 0.0130
-    #   base       = (1-0.50)*0.0130 + 0.50*0.01                 = 0.0115
-    #   + effort   = 0.08*abs(-0.007)                (+0.00056)  = 0.01206
-    #   + TVA (y2) = min(0.0071*0.3, 0.002)          (+0.002)    = 0.01406
-    #   pas de seuil défla/infla, pas de rappel BCE (0.008 ≤ 0.01406 ≤ 0.020)
-    # v0.6.0 donnait 0.00981 : la pente effective valait 0,70 (κ hors
-    # ancrage), soit -1,05 pt d'inflation pour ce gap contre -0,30 désormais.
-    expected = 0.01406
-    assert abs(inflation - expected) < 0.001, f"Expected {expected}, got {inflation:.5f}"
+    # Calcul exact (engine/inflation.py, forme ANCRÉE (1−ρ)·(π* + κ·gap) + ρ·π_{t−1},
+    # pass-through TVA gaté year==2 — impacts t−1 — puis borne [−0,3 % ; 3 %]) :
+    #   courbe     = (1−ρ)·(π* + κ·(−0,015)) + ρ·0,01
+    #   + TVA (y2) = min(0,0071 × 0,3 ; 0,002) = +0,002
+    # RE-DÉCLARÉ le 23/11/2026 (arbitrage du mainteneur du 18/11/2026 : pente
+    # 0,20 -> 0,33, Trésor-Éco n° 233) : la valeur attendue se calcule depuis les
+    # constantes du moteur (PHILLIPS_PENTE_MT, INFLATION_STRUCTURELLE, inertie),
+    # plus jamais un littéral ; tolérance 1e-12 au lieu de 0,001 (qui avait laissé
+    # passer le terme d'effort retiré au lot 1 : +0,00056 encore écrit ici).
+    from budget_simulator.constants import INFLATION_STRUCTURELLE, PHILLIPS_PENTE_MT
+    rho = simulator.economic_coeffs['inflation_inertia']
+    courbe = (1 - rho) * (INFLATION_STRUCTURELLE + PHILLIPS_PENTE_MT * -0.015) + rho * 0.01
+    expected = min(max(courbe + min(0.0071 * 0.3, 0.002), -0.003), 0.030)
+    assert -0.003 < expected < 0.030  # hors des bornes : le test ne verrait plus la courbe
+    assert abs(inflation - expected) < 1e-12, f"Expected {expected:.7f}, got {inflation:.7f}"
 
 # Test pour validate_trajectory (basé sur Status Quo : croissance moyenne 0.8%, dette 161%, Okun 10/10)
 def test_validate_trajectory():
@@ -197,8 +200,15 @@ def test_calculate_interest_rate(simulator):
     # Taux d'ancrage AFT (ancre + écart = 3,64 % au 31/10/2026 @ 117,6 % ; 3,47 % au
     # calage d'août 2026), pente 3 pb/pt sur 90-120 % : 3,64 − 3 × (117,6 − 115,6) pb
     # = 3,58 %. Écrit sur la SOMME, seule mesurée : le partage ancre/écart n'y entre pas.
-    expected = 0.0364 - 0.0006
-    assert abs(rate - expected) < 0.001, f"Expected ~0.0358, got {rate:.4f}"
+    # RE-DÉCLARÉ le 23/11/2026 : calculé depuis les constantes du moteur (ancre +
+    # écart d'ancrage − pente 90-120 % × points sous le ratio d'ancrage), plus
+    # jamais un littéral ; le chiffre AFT n'a qu'une copie dans les tests
+    # (test_taux_reference_aft.py).
+    from budget_simulator import constants as C
+    expected = (C.ANCRE_TAUX_ZONE_EURO + C.SPREAD_ANCRAGE
+                - C.SPREAD_PENTE_90_120 * (C.SPREAD_ANCRAGE_DETTE - debt_ratio) * 100)
+    assert 0.9 < debt_ratio < C.SPREAD_ANCRAGE_DETTE < 1.2  # segment 90-120 %, linéaire
+    assert abs(rate - expected) < 1e-12, f"Expected {expected:.6f}, got {rate:.6f}"
 
 # Test pour calculate_growth en consolidation sévère (debt drag activé ; cicatrice retirée au lot 1)
 def test_calculate_growth_significant_recession(simulator):
