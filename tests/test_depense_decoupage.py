@@ -59,14 +59,17 @@ def test_collectivites_a_base_nulle_garde_son_rythme():
     assert sim._spending_factors['collectivites'] > 1.0
 
 
-def test_la_ligne_handicap_au_rythme_de_la_dependance():
-    """Ligne nouvelle « handicap » (79,4) : au rythme de la dépendance des personnes âgées (2,1 %) tant que son
-    rythme propre (1,9 %, arbitrage du 23/11/2026) n'est pas posé."""
+def test_la_ligne_handicap_au_rythme_de_la_sante():
+    """Ligne nouvelle « handicap » (79,4) : au rythme de la santé (1,9 %), arbitrage du mainteneur du 23/11/2026
+    (le bloc relève de l'assurance maladie ; aucune source ne donne un rythme propre au bloc). Re-déclaré le
+    23/11/2026 : le test figeait le rythme provisoire de la dépendance (2,1 %) en attendant ce commit."""
     assert 'handicap' in lignes.BASES_LIGNES_2025
-    assert rythmes.RYTHMES_HORS_PRIX['handicap'] == ((rythmes.PREMIERE_ANNEE_SIMULEE, 0.021,
+    assert rythmes.RYTHMES_HORS_PRIX['handicap'] == ((rythmes.PREMIERE_ANNEE_SIMULEE, 0.019,
                                                       rythmes.RYTHMES_HORS_PRIX['handicap'][0][2]),)
+    assert rythmes.RYTHMES_HORS_PRIX['handicap'][0][1] == rythmes.RYTHMES_HORS_PRIX['sante'][0][1]
+    assert rythmes.RYTHMES_HORS_PRIX['dependance'][0][1] == 0.021
     sim = BudgetSimulatorV45(periods=1, mesures={})
-    assert sim.spending_growth_rates['handicap'] == 0.021
+    assert sim.spending_growth_rates['handicap'] == 0.019
 
 
 # --- Sous-masses déclarées ----------------------------------------------------------------------------------
