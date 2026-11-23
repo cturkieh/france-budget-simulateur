@@ -159,10 +159,8 @@ from ..constants import (
     RETRAITES_EROSION_PLATEAU_ANS,
     GINI_PENSIONS_PAR_MD,
     GINI_SOLIDARITE_PAR_MD,
-    MASSE_RETRAITES_2025_MD_EUR,
     RETRAITES_GINI_PAR_ANNEE_ECART,
     RETRAITES_GINI_RESIDU_FLUX,
-    RETRAITES_PART_MASSE_INDEXEE,
     RETRAITES_REF_DUREE_ANS,
     REVALORISATION_PENSIONS_2026,
     asu_cout_annuel_md_eur,
@@ -172,7 +170,7 @@ from ..constants import (
     asu_solde_perenne_md_eur,
 )
 from .._logging import _log_debug
-from ..depense.lignes import ASSIETTE_DESINDEXATION_MINIMA_2025_EN_ATTENTE
+from ..depense.lignes import ASSIETTE_DESINDEXATION_MINIMA_2025_EN_ATTENTE, PENSIONS_GELABLES_2025
 from .._seniors import (
     retraites_annee_debut_ecart_age_handler,
     retraites_ecart_age_ans,
@@ -313,13 +311,17 @@ class DepensesMixin(_MixinBase):
     # (masse_organique_nominale : jamais la composante votée de la ligne).
 
     def assiette_gel_pensions(self) -> Tuple[float, float]:
-        """Assiette d'un écart d'indexation des pensions : la ligne « retraites »
-        d'AVANT le découpage du 23/11/2026 (MASSE_RETRAITES_2025_MD_EUR, 380 Md€
-        de 2025) × la part indexée (RETRAITES_PART_MASSE_INDEXEE), gardée
-        jusqu'au commit de l'assiette légale (pensions que la loi peut geler)."""
-        return (RETRAITES_PART_MASSE_INDEXEE
-                * self.masse_organique_nominale('retraites', MASSE_RETRAITES_2025_MD_EUR),
-                RETRAITES_PART_MASSE_INDEXEE * MASSE_RETRAITES_2025_MD_EUR)
+        """Assiette d'un écart d'indexation des pensions (arbitrage du
+        mainteneur du 23/11/2026) : les pensions dont la LOI fixe la
+        revalorisation, 301,8 Md€ en 2025 (``PENSIONS_GELABLES_2025``, COR,
+        juin 2026 : régimes de base et pensions publiques, hors régimes
+        complémentaires revalorisés par leurs instances ; sous-masse de la
+        ligne « retraites », ``depense/lignes.py``), sur le chemin organique des
+        retraites. Jusqu'ici : la ligne « retraites » (380 Md€) × une part
+        indexée de 0,86 calée sur un chiffrage de l'OFCE (336 Md€ de masse
+        indexée en 2026), dérivée d'une ligne qui n'existe plus."""
+        return (self.masse_organique_nominale('retraites', PENSIONS_GELABLES_2025),
+                PENSIONS_GELABLES_2025)
 
     def assiette_desindexation_minima_en_attente(self) -> Tuple[float, float]:
         """Assiette d'un écart d'indexation des aides sociales, EN ATTENTE de
@@ -373,8 +375,8 @@ class DepensesMixin(_MixinBase):
         ``max_revalorisations``, chacune à l'inflation de l'ANNÉE PRÉCÉDENTE : la
         loi revalorise les pensions au 1er janvier et les prestations au 1er
         avril sur l'inflation passée, et
-        c'est elle que l'OFCE chiffre (gel 2026 : 1,1 %, 3,7 Md€ — l'ancrage de
-        RETRAITES_PART_MASSE_INDEXEE). La revalorisation de 2026 porte
+        c'est elle que l'OFCE chiffre (gel 2026 : 1,1 %, 3,7 Md€, sur sa propre
+        masse indexée). La revalorisation de 2026 porte
         ``taux_2026``, un fait que l'appelant fournit (pensions : le taux légal
         effectif REVALORISATION_PENSIONS_2026 ; prestations : l'inflation 2025
         réalisée, ``base_params['inflation_base']``), jamais une sortie du

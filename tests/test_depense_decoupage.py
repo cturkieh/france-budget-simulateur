@@ -176,14 +176,16 @@ def test_la_desindexation_des_aides_sociales_garde_son_assiette_de_90():
     assert imp['gini'] == pytest.approx(GINI_SOLIDARITE_PAR_MD * -base * 0.01, rel=1e-13)
 
 
-def test_le_gel_des_pensions_garde_son_assiette_d_avant_le_decoupage():
-    """Jusqu'au commit de l'assiette légale : 0,86 × 380 Md€ (ligne de la version 0.9.1) × facteur organique des
-    retraites × indice de prix ; Gini sur 0,86 × 380."""
-    from budget_simulator.constants import RETRAITES_PART_MASSE_INDEXEE as PART
+def test_le_gel_des_pensions_porte_sur_les_pensions_que_la_loi_peut_geler():
+    """Arbitrage du mainteneur du 23/11/2026 : l'assiette d'un gel des pensions est la part des pensions dont la
+    loi fixe la revalorisation, 301,8 Md€ en 2025 (COR, juin 2026, figure 2.6 ; hors régimes complémentaires) ×
+    facteur organique des retraites × indice de prix ; Gini sur 301,8. Plus de part indexée (0,86) ni de ligne."""
     sim, dep, _imp, vus = _appel('_apply_retraites', {'indexation': 0.0})
-    masse = 380 * sim._spending_factors['retraites'] * sim.indice_prix_depenses()
-    assert dep == pytest.approx(-PART * masse * 0.01, rel=1e-13)
-    assert vus['retraites_gini_indexation']['versement'] == pytest.approx(-PART * 380 * 0.01, rel=1e-15)
+    assert lignes.SOUS_MASSES_2025['pensions_gelables'] == ('retraites', 301.8)
+    masse = 301.8 * sim._spending_factors['retraites'] * sim.indice_prix_depenses()
+    assert dep == pytest.approx(-masse * 0.01, rel=1e-13)
+    assert vus['retraites_gini_indexation']['versement'] == pytest.approx(-301.8 * 0.01, rel=1e-15)
+    assert sim.assiette_gel_pensions()[1] == lignes.PENSIONS_GELABLES_2025 == 301.8
 
 
 def test_aucun_lecteur_de_ligne_ne_lit_la_ligne_recalee():

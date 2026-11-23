@@ -46,10 +46,14 @@ def test_apply_retraites(simulator):
     # Re-déclaré en acte le 21/10/2026, motif « ratio exact v0.6.10 » (contre-audit
     # externe V2-03) : la masse de l'année est déjà pleinement revalorisée, l'écart
     # d'une revalorisation est δπ / (1 + π) ; v0.6.7-v0.6.9 : δπ, soit -0,8824.
+    # Re-déclaré le 23/11/2026, motif « assiette légale du gel » (arbitrage du
+    # mainteneur du 23/11/2026) : la masse indexée est celle des pensions que la loi
+    # peut geler, 301,8 Md€ en 2025 (COR, juin 2026), sans part indexée : hors
+    # simulation -301,8 × 0,3 × 0,009 / 1,009 = -0,8076 (avant : -0,86 × 380 × …).
     phasing = 0.2
     expected_spending = (-6.0 * (63 - 62.75) * phasing * (1 - 0.096)
                          - 4.0 * (43.5 - 42.5) * phasing
-                         - 0.86 * 380 * (1 - 0.7) * 0.009 / 1.009)
+                         - 301.8 * (1 - 0.7) * 0.009 / 1.009)
     assert abs(delta_spending - expected_spending) < 1e-9, f"Expected {expected_spending:.4f}, got {delta_spending:.4f}"
     assert delta_revenue == 0
     assert 'depenses' in impacts
