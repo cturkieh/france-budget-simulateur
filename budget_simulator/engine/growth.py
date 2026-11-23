@@ -152,7 +152,15 @@ from .prelevements_prestations import retour_du_levier
 logger = logging.getLogger(__name__)
 
 
-class PibDeReferenceIndisponible(RuntimeError):
+class ErreurDuCanalStock(RuntimeError):
+    """Erreur du canal en forme stock (recherche publique) : elle remonte hors
+    de la garde générale d'``update_potential_growth``. Ce canal tourne chaque
+    année, même sans programme, et il est le premier de ``SUPPLY_EFFECTS`` :
+    éteinte par la garde, une erreur de programmation y mettrait à zéro tous
+    les canaux d'offre de tous les programmes dans une réponse « valide »."""
+
+
+class PibDeReferenceIndisponible(ErreurDuCanalStock):
     """Le PIB en valeur de référence (programme vide du même mode,
     ``_simuler_le_pib_de_reference``) manque pour une année que lit le stock de
     base du canal recherche : défaut du moteur ou appel hors simulation, jamais
@@ -1013,8 +1021,14 @@ class GrowthMixin:
                     delta += self.part_investie_des_coupes_de_dotation()
 
                 if cfg.get('forme') == 'stock':
-                    self._supply_bonus_by_key[key] = self._contribution_du_stock(
-                        key, cfg, delta, self.annee_base + year)
+                    try:
+                        contribution = self._contribution_du_stock(key, cfg, delta, self.annee_base + year)
+                    except ErreurDuCanalStock:
+                        raise
+                    except Exception as e:
+                        raise ErreurDuCanalStock(
+                            f"canal {key}, année {self.annee_base + year} : {e!r}") from e
+                    self._supply_bonus_by_key[key] = contribution
                     continue
 
                 # v0.6.0 (audit 08/2026) : effet SYMÉTRIQUE. Une coupe sous le
@@ -1085,14 +1099,14 @@ class GrowthMixin:
                     f"Y{year}: Effet d'offre potentiel = {self._potential_growth_bonus*100:+.3f}% "
                     f"(actifs: {', '.join(k for k, v in self._supply_bonus_by_key.items() if abs(v) > 0.00001)})")
 
-        except PibDeReferenceIndisponible:
-            # Défaut du moteur ou appel hors simulation (stock de base du canal
-            # recherche sans PIB de référence) : il remonte à l'appelant. Absorbé
-            # par la garde ci-dessous, il éteindrait tous les canaux d'offre de
-            # l'année et laisserait l'inventaire de la recherche à moitié mis à
-            # jour. Aucun chemin de simulate() ne le lève (le PIB de référence
-            # est simulé à la demande ; garde :
-            # tests/test_recherche_stock_suit_le_pib.py).
+        except ErreurDuCanalStock:
+            # Erreur du canal recherche (forme stock), dont PibDeReferenceIndisponible :
+            # elle remonte à l'appelant (HTTP 500 par l'API). Absorbée par la garde
+            # ci-dessous, elle éteindrait tous les canaux d'offre de l'année, de tous
+            # les programmes (le canal tourne chaque année, même sans programme), et
+            # laisserait l'inventaire de la recherche à moitié mis à jour. Aucun
+            # chemin de simulate() ne la lève (gardes :
+            # tests/test_recherche_stock_suit_le_pib.py, tests/test_recherche_pannes.py).
             raise
         except Exception as e:
             # Garde défensif : inatteignable en run normal — un bloc non-dict

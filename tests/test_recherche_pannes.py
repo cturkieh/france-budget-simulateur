@@ -57,6 +57,24 @@ def test_d2_par_l_api_la_reponse_est_une_erreur_serveur(monkeypatch, client):
     assert _par_api(client, SANS_RECHERCHE).status_code == 200
 
 
+def _entree_en_panne(flux, decalage):
+    return 1 / 0
+
+
+@pytest.mark.parametrize('mesures', [SANS_RECHERCHE, AVEC_RECHERCHE, {}], ids=['sans_recherche', 'avec_recherche', 'budget_vote'])
+def test_d1_une_erreur_du_canal_recherche_remonte_meme_sans_programme(monkeypatch, mesures):
+    from budget_simulator.engine.growth import ErreurDuCanalStock
+    monkeypatch.setattr(BudgetSimulatorV45, '_entree_au_stock', staticmethod(_entree_en_panne))
+    with pytest.raises(ErreurDuCanalStock, match='ZeroDivisionError'):
+        _simuler(mesures)
+
+
+def test_d1_par_l_api_la_reponse_est_une_erreur_serveur(monkeypatch, client):
+    monkeypatch.setattr(BudgetSimulatorV45, '_entree_au_stock', staticmethod(_entree_en_panne))
+    assert _par_api(client, SANS_RECHERCHE).status_code == 500
+    assert _par_api(client, AVEC_RECHERCHE).status_code == 500
+
+
 def test_la_garde_generale_reste_en_place_pour_les_autres_canaux(monkeypatch, caplog):
     """Une erreur hors du canal recherche (ici, la lecture des parts investies du canal des collectivités) garde le
     comportement de la garde générale : bonus d'offre de l'année nul, trace ERROR, simulation rendue."""
