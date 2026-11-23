@@ -766,8 +766,9 @@ class GrowthMixin:
     # Hanushek & Woessmann 2010 — non ré-audités).
     # Recherche publique en forme STOCK (lot 2, arbitrage du mainteneur du
     # 15/11/2026) : ``'forme': 'stock'``, voir ``_contribution_du_stock``. Stock
-    # de départ CAPITAL_RD_PUBLIC_MD_EUR et dépréciation DEPRECIATION_RD_PUBLIQUE :
-    # les deux de l'Insee (comptes de patrimoine 2025, constants.py). ``delay`` y
+    # de base de 2025 CAPITAL_RD_PUBLIC_MD_EUR (il suit ensuite le PIB en valeur,
+    # ``_stock_de_base_du_canal``) et dépréciation DEPRECIATION_RD_PUBLIQUE : les
+    # deux de l'Insee (comptes de patrimoine 2025, constants.py). ``delay`` y
     # est le décalage entre la dépense et
     # son entrée au stock : 0, l'effet commençant l'année qui suit la dépense
     # (le bonus posé en fin d'année est consommé l'année suivante).
@@ -783,23 +784,54 @@ class GrowthMixin:
         'collectivites_invest':  {'pente': OFFRE_PENTE_CAPITAL_PUBLIC,  'delay': 3,  'deprec': 0.05, 'param': 'investissement',  'measure_id': 'collectivites'},
     }
 
-    def _contribution_du_stock(self, key: str, cfg: Dict, delta: float) -> float:
-        """Contribution d'un canal en forme STOCK (lot 2 ; recherche publique).
+    def _stock_de_base_du_canal(self, cfg: Dict, annee: int) -> float:
+        """Stock de base d'un canal en forme stock à la fin de l'année civile
+        ``annee`` : ``K_t = K_2025 × PIB_t / PIB_2025`` (K_2025 = ``cfg['stock']``),
+        PIB en valeur de la simulation en cours. Le stock net de R&D des APU est
+        une part stable du PIB (4,42 à 4,55 % chaque année de 2010 à 2025 hors
+        2020-2021 : Eurostat, nama_10_nfa_bs, S13, N1171N, et nama_10_gdp ;
+        arbitrage du mainteneur du 23/11/2026) : figé à sa valeur de 2025, il
+        ferait rapporter à chaque euro de stock ajouté de plus en plus à mesure
+        que le PIB grandit.
+
+        Série lue : le PIB nominal INTERNE de l'année, celui que ``apply_measures``
+        enregistre (``_pib_nominal_par_annee``) sur le chemin principal, égal au
+        ``gdp_nominal`` de la boucle de ``simulate()`` ; rapporté au PIB de 2025
+        du moteur (``base_params['pib_base']``). C'est le PIB du scénario simulé,
+        celui de tous les ratios que lit le moteur et de l'indice d'assiette des
+        impôts à taux (``_indice_pib_source``), et il est connu quand l'année se
+        clôt ; le PIB publié (effet prix des rémunérations publiques en plus) n'est
+        calculé qu'à l'écriture de la ligne de sortie. Année non encore simulée :
+        ``RuntimeError``, jamais un stock figé en silence."""
+        if annee == self.annee_base:
+            return cfg['stock']
+        pib = self._pib_nominal_par_annee.get(annee)
+        if pib is None:
+            raise RuntimeError(
+                f"PIB nominal de l'année {annee} non encore enregistré (années connues : "
+                f"{sorted(self._pib_nominal_par_annee)}) — stock de base du canal "
+                f"{cfg.get('measure_id')} lu avant que l'année ait été simulée")
+        return cfg['stock'] * pib / self.base_params['pib_base']
+
+    def _contribution_du_stock(self, key: str, cfg: Dict, delta: float, annee: int) -> float:
+        """Contribution d'un canal en forme STOCK (lot 2 ; recherche publique),
+        à la clôture de l'année civile ``annee``.
 
         Inventaire permanent de l'écart de dépense au défaut, en Md€ :
         ``A_t = (1 − δ) × A_{t−1} + Δ_{t−L}`` (A = 0 avant le programme, L =
         ``cfg['delay']``), puis contribution à la croissance potentielle de
-        l'année suivante ``ε × [ln(K + A_t) − ln(K + A_{t−1})]`` (ε =
-        ``cfg['elasticite']``, K = ``cfg['stock']``, le stock de départ) : la
+        l'année suivante ``ε × [ln(1 + A_t / K_t) − ln(1 + A_{t−1} / K_{t−1})]``
+        (ε = ``cfg['elasticite']``, K_t le stock de base de l'année, qui suit le
+        PIB en valeur : ``_stock_de_base_du_canal``) : la
         productivité suit le STOCK, sans délai propre, à élasticité constante
         (lot 2, arbitrage du mainteneur du 16/11/2026 : la forme que la même
         étude donne pour calibrer un modèle, p. PDF 31 ; rendements décroissants
-        doux ; une coupe pèse plus qu'une hausse du même montant, jusqu'à 47 % à
-        long terme pour la plus forte coupe du levier ; aucun plafond fixe).
-        Conséquence déclarée (METHODOLOGIE) : une hausse de recherche se
-        rembourse avant la fin du mandat ; rendement du moteur ε × PIB / K, en €
-        de PIB par an et par euro de stock : 1,37 en 2026 à 1,73 en 2035 au
-        budget voté, contre 1,71 dans l'étude.
+        doux ; une coupe pèse plus qu'une hausse du même montant, d'autant plus
+        que le stock ajouté est grand devant le stock de base ; aucun plafond
+        fixe). Conséquence déclarée (METHODOLOGIE) : une hausse de recherche se
+        rembourse avant la fin du mandat ; rendement du moteur ε × PIB_t / K_t,
+        en € de PIB par an et par euro de stock : ε × PIB_2025 / K_2025 ≈ 1,34
+        chaque année, contre 1,71 dans l'étude.
         C'est l'équation structurelle de Fieldhouse &
         Mertens (Dallas Fed WP 2305, rév. 11/2024, éq. (6) : Δtfp_t = ϕ Δk_t,
         k_t log du stock de R&D publique), dont le moteur tire déjà l'élasticité ;
@@ -823,10 +855,15 @@ class GrowthMixin:
         avant = self._supply_stock.get(key, 0.0)
         apres = (1 - cfg['deprec']) * avant + entree
         self._supply_stock[key] = apres
-        # ln(K + A_t) − ln(K + A_{t−1}) = log1p(pas / (K + A_{t−1})) : nul au bit
-        # pour un pas nul. K + A reste positif sur tout le domaine du levier
-        # (coupe maximale soutenue : A → −défaut / δ, au-dessus de −K).
-        return cfg['elasticite'] * math.log1p((apres - avant) / (cfg['stock'] + avant))
+
+        def niveau(stock: float, an: int) -> float:
+            # ln(1 + A / K) : nul au bit pour un stock ajouté nul, sans lire le PIB
+            # (contribution nulle au bit sans programme). 1 + A / K reste positif
+            # sur tout le domaine du levier (coupe maximale soutenue : A → −défaut
+            # / δ, au-dessus de −K_2025, et K_t suit le PIB en valeur).
+            return math.log1p(stock / self._stock_de_base_du_canal(cfg, an)) if stock else 0.0
+
+        return cfg['elasticite'] * (niveau(apres, annee) - niveau(avant, annee - 1))
 
     def update_potential_growth(self, growth: float, year: int):
         """Ajuste la croissance potentielle : hystérèse + effet d'offre structurel.
@@ -924,7 +961,8 @@ class GrowthMixin:
                     delta += self.part_investie_des_coupes_de_dotation()
 
                 if cfg.get('forme') == 'stock':
-                    self._supply_bonus_by_key[key] = self._contribution_du_stock(key, cfg, delta)
+                    self._supply_bonus_by_key[key] = self._contribution_du_stock(
+                        key, cfg, delta, self.annee_base + year)
                     continue
 
                 # v0.6.0 (audit 08/2026) : effet SYMÉTRIQUE. Une coupe sous le

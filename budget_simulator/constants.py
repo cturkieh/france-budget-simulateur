@@ -3462,12 +3462,15 @@ TAUX_IS_REFERENCE_BENEFICES = _defaut_du_registre('impot_societes', 'taux')
 #   publication, tableau 8.214, ligne N1171 : 26,17 / 130,50 ≈ 20,05 %/an (19,9 à
 #   20,4 % chaque année de 2019 à 2025). Arbitrage du mainteneur du 23/11/2026.
 #   → forme du lot 2 (arbitrage du mainteneur du 16/11/2026) : contribution
-#   ε × [ln(K_RD + A_t) − ln(K_RD + A_{t−1})], A le stock ajouté par le programme
-#   — la calibration à ÉLASTICITÉ CONSTANTE que l'étude donne pour un modèle
-#   (p. PDF 31 : « For the purpose of calibrating an aggregate production
+#   ε × [ln(1 + A_t / K_t) − ln(1 + A_{t−1} / K_{t−1})], A le stock ajouté par le
+#   programme — la calibration à ÉLASTICITÉ CONSTANTE que l'étude donne pour un
+#   modèle (p. PDF 31 : « For the purpose of calibrating an aggregate production
 #   function with constant elasticities […] can be multiplied by 0.5 », d'où le
-#   0,06), aux rendements décroissants doux. Pour les petits montants, ε / K_RD ≈
-#   4,5e-4 : +0,045 pt par Md€ ajouté au stock.
+#   0,06), aux rendements décroissants doux. Stock de base K_t = K_RD × PIB_t /
+#   PIB_2025, PIB en valeur de la simulation (arbitrage du mainteneur du
+#   23/11/2026) : sa part dans le PIB est stable depuis 2010 (Eurostat, ci-dessus).
+#   Pour les petits montants, ε / K_t : 4,5e-4 en 2025 (+0,045 pt par Md€ ajouté
+#   au stock), puis en raison inverse du PIB en valeur.
 # Rénovation énergétique (transition_ecologique.renovation) : PAS d'effet d'offre.
 #   DG Trésor, Trésor-Éco n° 394 (07/2026), « ThreeME : un modèle macroéconomique
 #   vert… », tableau 1 : une hausse de 50 % des subventions à la rénovation des
