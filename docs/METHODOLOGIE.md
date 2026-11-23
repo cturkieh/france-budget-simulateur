@@ -1190,9 +1190,11 @@ EUR en 2035). Figé jusqu'en v0.6.6, il sous-estimait les économies d'une rédu
 coût d'une création, d'environ 15 % en fin d'horizon. Le curseur « effectifs » applique le
 même coût, la même année : un poste vaut autant pour les deux leviers. Toutes les masses de
 la fonction publique suivent ce même indice : la masse salariale du point d'indice (330 Md
-EUR), la part FP d'une hausse du SMIC (50 Md EUR), les coûts de la réforme (0,15 Md EUR par
-point d'intensité, 2026-2029) et sa pénalité de dégradation du service (0,3 Md EUR), tous
-calés en euros 2025. Indexer les économies d'une réduction d'effectifs sans indexer le coût
+EUR), la part FP d'une hausse du SMIC (50 Md EUR) et les coûts de la réforme (0,15 Md EUR par
+point d'intensité, 2026-2029), tous calés en euros 2025. La réforme ne porte plus de pénalité
+de « dégradation du service » : celle de 0,3 Md EUR par an, ajoutée quand la fusion dépassait
+70 % avec une numérisation sous 30 %, n'avait pas de source et faisait une marche aux deux
+seuils ; elle est retirée (arbitrage du mainteneur du 18/11/2026). Indexer les économies d'une réduction d'effectifs sans indexer le coût
 d'une hausse de rémunération aurait laissé une asymétrie (effet sur la dette 2035 : LFI
 +0,73 pt, PS +0,47, Écologistes +0,35). Ordres de grandeur
 calculés (au coût 2025) : intensité 10 →
