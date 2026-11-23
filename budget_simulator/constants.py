@@ -342,18 +342,18 @@ PHILLIPS_PENTE_MT = 0.33  # pente de moyen terme sur l'output gap — Trésor-É
 # l'inflation resterait durablement déprimée. On corrige le NIVEAU, pas la LOI.
 #
 # v0.6.0 : −1,5 %, sans aucun commentaire de source, et DUPLIQUÉ en deux
-# points de simulator.py (§B.2 item 19) — soit 2 à 4 fois plus bas que les
-# deux estimations officielles disponibles :
-#  - Gouvernement, Rapport d'avancement annuel 2026 du plan budgétaire et
-#    structurel à moyen terme 2025-2029, avril 2026, Tableau n° 2 p. 20
-#    (avis HCFP n° 2026-3 du 17/04/2026) : −0,7 (2027), −0,7 (2028),
-#    −0,5 (2029) ;
-#  - FMI, France: 2026 Article IV Consultation, PR n° 26/255, 22/07/2026,
-#    Table 1 : −0,4 (2026), −0,4 (2027), −0,3 (2028).
-# Retenu : −0,7 % (le point RAA/HCFP, source nationale et cohérente avec le
-# reste de la calibration budgétaire du moteur). La variante FMI (−0,4) est
-# documentée et reste dans l'encadrement testé.
-OUTPUT_GAP_INITIAL = -0.007  # −0,7 % — RAA 2026 T2 p. 20 / HCFP n° 2026-3 (variante FMI : −0,4)
+# points de simulator.py (§B.2 item 19). v0.6.1 : −0,7 %, attribué à l'année de
+# base alors que la source le donnait pour 2027 et 2028 (RAA 2026, Tableau n° 2
+# p. 20 : −0,7 en 2027, −0,7 en 2028, −0,5 en 2029) — commentaire faux, corrigé.
+# Arbitrage du mainteneur du 18/11/2026 : l'écart de production de 2025 du
+# Gouvernement de septembre 2026, +0,2 % — avis du HCFP n° HCFP-2026-5 du
+# 25/09/2026 sur les PLF et PLFSS 2027 (JORF du 02/10/2026), § 121 et
+# tableau 17 ; mêmes valeurs dans les tableaux du RESF 2027 (fiche 7). Même
+# source que le point de départ des prix de 2026 ; même règle que le taux
+# d'emprunt : repris à chaque mise à jour de l'atterrissage. Le même tableau
+# donne pour 2025 : Gouvernement +0,2, FMI −0,1, Rexecode −0,2, OFCE −0,4,
+# OCDE −0,4, Commission −0,6 — le Gouvernement est le haut de la fourchette.
+OUTPUT_GAP_INITIAL = 0.002  # +0,2 % — écart de production 2025, avis HCFP-2026-5, tableau 17 (Gouvernement)
 
 # OUTPUT_GAP_RAPPEL (v0.6.7, B3 — arbitrage du mainteneur) : fraction de l'output
 # gap (en NIVEAU) de fin d'année t−1 que la croissance de t corrige, soit une

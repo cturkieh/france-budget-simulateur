@@ -578,10 +578,17 @@ def test_output_gap_initial_est_une_constante_unique():
     assert hasattr(constants, 'OUTPUT_GAP_INITIAL'), (
         "constants.OUTPUT_GAP_INITIAL doit exister : source unique du niveau "
         "initial de l'output gap")
-    assert -0.010 <= constants.OUTPUT_GAP_INITIAL <= -0.004, (
-        f"OUTPUT_GAP_INITIAL = {constants.OUTPUT_GAP_INITIAL} hors de "
-        "l'encadrement des deux primaires : RAA 2026 T2 p. 20 / HCFP "
-        "n° 2026-3 (−0,7 %) et FMI Art. IV Table 1 (−0,4 %)")
+    # Re-déclaré le 18/11/2026 (arbitrage du mainteneur) : l'écart de 2025 est
+    # celui du Gouvernement de septembre 2026, +0,2 % (avis HCFP-2026-5 du
+    # 25/09/2026, tableau 17 ; même chiffre dans les tableaux du RESF 2027,
+    # fiche 7). L'ancienne garde [−1 % ; −0,4 %] encadrait le −0,7 %, qui était
+    # l'écart du RAA 2026 pour 2027-2028, pas pour 2025. La garde verrouille la
+    # valeur publiée et qu'elle reste dans l'étendue des six estimations 2025 du
+    # même tableau (Commission −0,6 … Gouvernement +0,2).
+    assert constants.OUTPUT_GAP_INITIAL == pytest.approx(0.002, abs=1e-12), (
+        f"OUTPUT_GAP_INITIAL = {constants.OUTPUT_GAP_INITIAL}, avis HCFP-2026-5 "
+        "tableau 17 (Gouvernement, 2025) : +0,2 %")
+    assert -0.006 <= constants.OUTPUT_GAP_INITIAL <= 0.002
 
 
 def test_le_gap_initial_alimente_bien_la_premiere_annee():
