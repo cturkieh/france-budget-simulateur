@@ -143,16 +143,21 @@ def test_calculate_inflation(simulator):
     # Calcul exact (engine/inflation.py, forme ANCRÉE (1−ρ)·(π* + κ·gap) + ρ·π_{t−1},
     # pass-through TVA gaté year==2 — impacts t−1 — puis borne [−0,3 % ; 3 %]) :
     #   courbe     = (1−ρ)·(π* + κ·(−0,015)) + ρ·0,01
-    #   + TVA (y2) = min(0,0071 × 0,3 ; 0,002) = +0,002
+    #   + TVA (y2) = τ(+) × 0,0071, τ lu dans engine/rdb.py (repercussion)
     # RE-DÉCLARÉ le 23/11/2026 (arbitrage du mainteneur du 18/11/2026 : pente
     # 0,20 -> 0,33, Trésor-Éco n° 233) : la valeur attendue se calcule depuis les
     # constantes du moteur (PHILLIPS_PENTE_MT, INFLATION_STRUCTURELLE, inertie),
     # plus jamais un littéral ; tolérance 1e-12 au lieu de 0,001 (qui avait laissé
     # passer le terme d'effort retiré au lot 1 : +0,00056 encore écrit ici).
+    # RE-DÉCLARÉ le 23/11/2026 (vague du moteur ; décision du 18/11/2026, arbitrage
+    # du mainteneur) : le passage de la TVA suit la règle du pouvoir d'achat
+    # (engine/rdb.py, 1,0 à la hausse) sans plafond, au lieu de min(0,3 × 0,0071 ;
+    # 0,002).
     from budget_simulator.constants import INFLATION_STRUCTURELLE, PHILLIPS_PENTE_MT
+    from budget_simulator.engine.rdb import repercussion
     rho = simulator.economic_coeffs['inflation_inertia']
     courbe = (1 - rho) * (INFLATION_STRUCTURELLE + PHILLIPS_PENTE_MT * -0.015) + rho * 0.01
-    expected = min(max(courbe + min(0.0071 * 0.3, 0.002), -0.003), 0.030)
+    expected = min(max(courbe + repercussion(0.0071) * 0.0071, -0.003), 0.030)
     assert -0.003 < expected < 0.030  # hors des bornes : le test ne verrait plus la courbe
     assert abs(inflation - expected) < 1e-12, f"Expected {expected:.7f}, got {inflation:.7f}"
 

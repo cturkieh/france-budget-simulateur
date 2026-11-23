@@ -6,11 +6,11 @@ la définition de l'INSEE : revenu disponible brut (RDB) des ménages, déflaté
 par le prix de leur consommation, rapporté au nombre d'unités de consommation
 (UC), base 100 en 2025 :
 
-    RDB_t = (RDB_2025 − R_pub) × PIB_t / PIB_2025     revenus privés et de base
+    RDB_t = (RDB_2025 − R_pub) × (PIB_t / F_t) / PIB_2025   revenus privés et de base
           + R_pub × M_t                               rémunérations publiques nettes
           + Σ_mesures [(1 − τ_m) × prestations − prélèvements directs
                        + n × rémunérations publiques + salaires privés nets]
-    P_t   = D_t × (1 + Σ_mesures τ± × indirects_ménages / C_t) × K_t
+    P_t   = (D_t / F_t) × (1 + Σ_mesures τ± × indirects_ménages / C_t) × K_t
     PA_t  = 100 × (RDB_t / RDB_2025) / P_t / (1 + γ_UC)^(t − 2025)
 
 - ``PIB_t`` (nominal) porte la croissance RÉELLE et le déflateur du moteur :
@@ -19,6 +19,14 @@ par le prix de leur consommation, rapporté au nombre d'unités de consommation
   C'est le seul canal de la croissance : une mesure qui agit sur le PIB
   (impôts d'entreprise, embauches, investissement) n'agit sur l'indice que par
   lui.
+- ``F_t`` : part de la TVA dans le prix du PIB (facteur, 1 sans TVA), portée par
+  l'orchestrateur (arbitrage du mainteneur du 23/11/2026). La TVA passe dans le
+  prix du PIB ``D_t`` (``engine/inflation.py``), donc dans le PIB en valeur et la
+  dette ; le prix de la consommation et le revenu privé sont lus HORS de cette
+  part : la TVA n'entre qu'une fois dans ``P_t``, par le coin fiscal, l'année où
+  elle s'applique (sans cela : une seconde fois l'année suivante, par ``D_t``), et
+  elle ne verse aucun revenu privé aux ménages. ``M_t`` garde ``D_t`` complet,
+  comme la dépense publique qui le paie.
 - ``R_pub`` = part nette (``n``) de la masse salariale publique 2025 ; ``M_t`` =
   volume TENDANCIEL du statu quo du moteur (``spending_growth_rates``, 0,6 %/an)
   × déflateur : identique en réel pour tous les scénarios. Ni la croissance, ni
@@ -33,7 +41,8 @@ par le prix de leur consommation, rapporté au nombre d'unités de consommation
   espèces de la mesure (arbitrage du mainteneur du 18/11/2026,
   ``engine/prelevements_prestations.py``) : une prestation est comptée NETTE,
   comme une rémunération publique l'est à sa part nette ; jusque-là, brute.
-- ``P_t`` : déflateur du moteur ``D_t`` × coin fiscal indirect. ``τ+`` = 1,0 pour
+- ``P_t`` : déflateur du moteur hors part de la TVA ``D_t / F_t`` × coin fiscal
+  indirect. ``τ+`` = 1,0 pour
   une hausse, ``τ−`` = 0,5 pour une baisse (Benzarti et al. 2020), appliqué au
   signe de CHAQUE mesure ; ``C_t`` = (1 − taux d'épargne) × RDB de base. Le
   canal ``prelevements_indirects`` est DÉJÀ la part qui pèse sur la
@@ -79,6 +88,7 @@ class RdbAnnee:
     prix: float            # prix de la consommation des ménages
     indice: float          # indice brut (avant la borne de variation annuelle)
     facteur_prix_conjoncture: float = 1.0  # K_t (v0.6.9), facteur sans unité, inclus dans `prix`
+    part_tva_prix_pib: float = 1.0         # F_t (23/11/2026), retirée de `prix` et de `rdb_prive`
 
     @property
     def rdb(self) -> float:
@@ -135,16 +145,21 @@ def indice_pouvoir_achat(rdb: float, prix: float, annees: int) -> float:
 
 def rdb_annee(impacts: Mapping[str, object], pib_nominal: float, pib_nominal_2025: float,
               deflateur: float, indice_masse_publique: float, annees: int,
-              facteur_prix_conjoncture: float = 1.0) -> RdbAnnee:
+              facteur_prix_conjoncture: float = 1.0,
+              part_tva_prix_pib: float = 1.0) -> RdbAnnee:
     """Indice de l'année à partir des grandeurs de l'année (aucun état).
 
     ``facteur_prix_conjoncture`` = K_t (en-tête du module), facteur SANS unité —
     à ne pas confondre avec ``coin_indirect`` (Md€ de fiscalité indirecte) :
     neutre par défaut, et multiplier par 1,0 est exact — sans table, le prix est
-    inchangé au bit."""
-    # RDB sans mesures : part privée au PIB nominal, part publique à sa masse.
+    inchangé au bit. ``part_tva_prix_pib`` = F_t (en-tête du module) : le PIB en
+    valeur et le déflateur reçus la portent, le revenu privé et le prix de la
+    consommation sont lus hors d'elle ; neutre par défaut, et diviser par 1,0 est
+    exact."""
+    # RDB sans mesures : part privée au PIB nominal hors part de la TVA, part
+    # publique à sa masse.
     prive = ((RDB_MENAGES_2025_MD_EUR - REMUNERATIONS_PUBLIQUES_NETTES_2025_MD_EUR)
-             * pib_nominal / pib_nominal_2025)
+             * (pib_nominal / part_tva_prix_pib) / pib_nominal_2025)
     base = prive + REMUNERATIONS_PUBLIQUES_NETTES_2025_MD_EUR * indice_masse_publique
     if not base > 0:
         # PIB nominal et déflateur sont strictement positifs par construction :
@@ -154,8 +169,9 @@ def rdb_annee(impacts: Mapping[str, object], pib_nominal: float, pib_nominal_202
     effet = sum(effet_revenu_md_eur(c) for c in canaux)
     coin = sum(coin_indirect_md_eur(c) for c in canaux)
     consommation = (1 - TAUX_EPARGNE_MENAGES_2025) * base
-    prix = deflateur * (1 + coin / consommation) * facteur_prix_conjoncture
+    prix = (deflateur / part_tva_prix_pib) * (1 + coin / consommation) * facteur_prix_conjoncture
     return RdbAnnee(rdb_base=base, rdb_prive=prive, effet_mesures=effet,
                     coin_indirect=coin, prix=prix,
                     indice=indice_pouvoir_achat(base + effet, prix, annees),
-                    facteur_prix_conjoncture=facteur_prix_conjoncture)
+                    facteur_prix_conjoncture=facteur_prix_conjoncture,
+                    part_tva_prix_pib=part_tva_prix_pib)

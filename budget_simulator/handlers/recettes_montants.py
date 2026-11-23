@@ -145,10 +145,13 @@ class RecettesMontantsMixin(_MixinBase):
         (convention de ``tva_rate``), les accises à la part payée par la
         consommation des ménages (``PART_CONSOMMATION_MENAGES_TVA_TOTALE``,
         convention de ``tva_energie`` ; part propre aux accises À SOURCER).
-        Passage dans les prix l'année qui suit l'entrée en vigueur du levier
-        (horloge du levier) : la part TVA (clé ``recettes_tva``) suit la règle
-        de ``tva_rate`` (30 % de la recette en % du PIB, plafonné à 0,2 point,
-        hausse seulement). Gini ponctuel : règle de ``tva_rate`` par Md€ pour la TVA, de
+        Passage dans le prix du PIB l'année qui suit l'entrée en vigueur du
+        levier : la part TVA (clé ``recettes_tva``) suit la règle de
+        ``tva_rate``, celle du pouvoir d'achat (``engine/rdb.py`` : 1,0 à la
+        hausse, 0,5 à la baisse, lue « en niveau », sans plafond ;
+        ``engine/inflation.py``) ; les accises n'y passent pas. Le pouvoir
+        d'achat lit ce prix hors de la part de la TVA (TVA comptée une fois,
+        par le coin fiscal). Gini ponctuel : règle de ``tva_rate`` par Md€ pour la TVA, de
         ``tva_energie`` pour les accises, nulles depuis le lot 4 (périmètre
         INSEE : niveau de vie mesuré avant les prix) ; compétitivité ponctuelle : TVA seule (convention de
         ``tva_energie`` : 0 pour les accises, limite dite au contrat).

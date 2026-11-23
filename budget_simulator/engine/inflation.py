@@ -205,6 +205,14 @@ la fonction complète sur une grille qui traverse les anciens seuils ;
   appelée 2× dans la même boucle). Détail/chiffrage : tombstone dans
   ``engine/orchestrator.py`` et ``docs/REFACTOR_SPLIT_PLAN.md``.
 
+État partagé ``self.inflation_part_tva`` (vague du moteur, 23/11/2026) : part
+de la TVA dans l'inflation de la dernière année calculée (passage de l'année
+et report de l'inertie). Lue en entrée (ce que l'inertie en reporte), réécrite
+avec ``inflation_precedente`` ; l'orchestrateur en tire la part de la TVA dans
+le prix du PIB (``part_tva_prix_pib``), que le pouvoir d'achat retire du prix
+du PIB qu'il lit (la TVA y entre par son coin fiscal, une fois). Init / reset :
+``BudgetSimulatorV45``.
+
 Lecture seule : ``self.economic_coeffs['inflation_inertia']``.
 Sink de logs : ``self.debug_logs`` via ``_log_debug``.
 Tous attributs d'instance de ``BudgetSimulatorV45``.
@@ -214,6 +222,7 @@ from typing import Dict
 import numpy as np
 
 from .._logging import _log_debug
+from .rdb import repercussion
 from ..constants import (
     INFLATION_STRUCTURELLE,
     PHILLIPS_PENTE_MT,
@@ -263,62 +272,86 @@ class InflationMixin:
         # moteur, 23/11/2026, docstring du module, « RETIRÉS ») ; la courbe
         # reste linéaire et l'écart de chômage n'est pas lu.
 
-        # Pass-through TVA — gate temporel UNIQUE (l'orchestrateur transmet la
-        # valeur sans condition d'année). Depuis la refonte 2026-06, l'inflation
-        # de t est calculée AVANT les mesures de t : le tva_impact vient des
-        # impacts de t−1, donc le pass-through frappe à year == 2 (l'année qui
-        # suit l'entrée en vigueur des mesures, toutes actives dès Y1 dans ce
-        # moteur — POLICY_START_YEAR). One-shot délibéré : pas de re-pass-through
-        # les années suivantes (la persistance passe par l'inertie ρ = 0,5).
-        # v0.6.7 (lot 3b) : plus de porte à 0,3 % du PIB de recettes de TVA — le
-        # pass-through (30 %, plafonné à 0,2 pt) vaut déjà 0 en 0 ; la porte le
-        # faisait naître d'un coup à +0,09 pt (curseur TVA à 20,63 % : −0,30 pt
-        # de dette 2035, statu quo compris).
-        # v0.7.0 (cadre temporel) : l'année du passage suit l'horloge de la TVA,
-        # fournie par l'orchestrateur ; 2 (2027) par défaut et en mode
-        # historique. Coefficient et plafond inchangés.
-        # Release E (revue adverse, puis contre-vérification I1 et m1) : la TVA
-        # à taux réduits (``fiscalite_indirecte``, un MONTANT qui admet les
-        # calendriers « une seule année » et « rampe ») passe dans les prix par
-        # la même règle, appliquée à l'INCRÉMENT annuel positif de sa recette
-        # (lue à t−1, en Md€) : chaque marche d'une rampe passe, plafonnée à
-        # 0,2 point ; quand une hausse antérieure est retirée, le passage déjà
-        # fait est rendu au prorata du retrait (passage négatif symétrique) ;
-        # une baisse sous zéro ne passe pas (règle de tva_rate).
-        # Règle d'addition (m1) : seules les HAUSSES de l'année (tva_rate à son
-        # horloge, incrément positif des taux réduits) s'additionnent avant le
-        # plafond commun ; une baisse de l'un n'annule pas la hausse de l'autre.
-        # tva_rate ne change qu'une fois : sans TVA à taux réduits, la règle
-        # est celle de v0.7.2 au bit.
-        hausse_tva = 0.0
-        if year == economic_state.get('annee_pass_through_tva', 2) and tva_impact > 0:
-            hausse_tva = tva_impact
+        # Passage de la TVA dans le prix du PIB (vague du moteur, 23/11/2026 ;
+        # arbitrage du mainteneur du 18/11/2026) : UNE seule règle, celle du
+        # pouvoir d'achat, lue dans ``engine/rdb.py`` (``repercussion`` : 1,0 à la
+        # hausse, 0,5 à la baisse ; constantes REPERCUSSION_HAUSSE/BAISSE_
+        # FISCALITE_INDIRECTE et leurs sources dans constants.py), jamais recopiée
+        # ici. Sans plafond. Elle remplace une règle sans source (30 % de la
+        # hausse, au plus 0,2 point, rien à la baisse).
+        #  - tva_rate : un seul passage, τ × recette / PIB de t−1, l'année de
+        #    l'horloge du levier (``annee_pass_through_tva`` ; 2 = 2027 par défaut
+        #    et en mode historique) ; le taux ne change qu'une fois.
+        #  - Part TVA des taux réduits (``fiscalite_indirecte``, clé
+        #    ``recettes_tva``, un MONTANT qui admet les calendriers « une seule
+        #    année » et « rampe ») : lecture « en niveau », celle de rdb.py, où le
+        #    taux suit le SIGNE du niveau de la mesure. Chaque écart qui éloigne la
+        #    recette de zéro passe au taux de son signe ; un retour vers zéro rend
+        #    au prorata ce qui avait passé ; un passage de positif à négatif (ou
+        #    l'inverse) rend d'abord tout, puis fait passer le nouvel écart. Une
+        #    baisse temporaire ne laisse donc les prix ni plus hauts ni plus bas.
+        #  - TVA énergie et accises : jamais (l'orchestrateur ne transmet que la
+        #    recette de tva_rate et ``recettes_tva``).
+        # La TVA n'est comptée qu'une fois dans les prix à la consommation
+        # (arbitrage du mainteneur du 23/11/2026) : sa part dans l'inflation de
+        # l'année (``inflation_part_tva``, ci-dessous) est retirée, par
+        # l'orchestrateur, du prix du PIB que lit le pouvoir d'achat, qui la
+        # porte déjà par son coin fiscal (``engine/rdb.py``).
+        # LIMITE déclarée, calendrier : le passage a lieu l'année qui SUIT l'entrée
+        # en vigueur, parce que l'inflation de t est calculée AVANT les mesures de
+        # t (``engine/orchestrator.py``, ``_demande_de_l_annee``) et lit les
+        # impacts de t−1 (``_last_impacts``).
+        # QUESTION OUVERTE, prolongement : le passage entre dans l'inflation de
+        # l'année, donc dans ``inflation_precedente`` ; l'inertie ρ de la courbe en
+        # reporte ρ, ρ², … les années suivantes. Effet sur le niveau du prix du PIB :
+        # τ / (1 − ρ) × recette / PIB, soit 1,49 × τ pour ρ = 0,33 (mesuré le
+        # 23/11/2026, +1 point de taux normal sur le budget voté : part de la TVA
+        # dans le prix du PIB 1,00247 en 2029, 1,00364 en 2032). La variante sans
+        # prolongement est mesurée, en attente de l'arbitrage du mainteneur.
+        passage_taux = 0.0
+        if year == economic_state.get('annee_pass_through_tva', 2) and tva_impact:
+            passage_taux = repercussion(tva_impact) * tva_impact
         base_md, effet_passe = getattr(self, '_passage_tva_reduite', (0.0, 0.0))
-        recette_md = max(economic_state.get('tva_reduite_recette_md', 0.0), 0.0)
-        hausse_reduite = retrait = 0.0
-        if recette_md > base_md:
-            hausse_reduite = (recette_md - base_md) / economic_state['pib_nominal']
-        elif recette_md < base_md:
-            retrait = -effet_passe * (base_md - recette_md) / base_md
+        recette_md = economic_state.get('tva_reduite_recette_md', 0.0)
+        passage_reduite = 0.0
+        if base_md and (recette_md == 0 or (recette_md > 0) != (base_md > 0)):
+            # Retour à zéro ou changement de signe : tout le passage antérieur est rendu.
+            passage_reduite -= effet_passe
+            effet_passe, base_md = 0.0, 0.0
+        if abs(recette_md) > abs(base_md):
+            marche = repercussion(recette_md) * (recette_md - base_md) / economic_state['pib_nominal']
+            passage_reduite += marche
+            effet_passe += marche
+        elif abs(recette_md) < abs(base_md):
+            retrait = -effet_passe * (abs(base_md) - abs(recette_md)) / abs(base_md)
+            passage_reduite += retrait
             effet_passe += retrait
-        tva_passage = hausse_tva + hausse_reduite
-        if tva_passage > 0:
-            tva_pass_through = min(tva_passage * 0.3, 0.002)
-            inflation += tva_pass_through
-            effet_passe += tva_pass_through * hausse_reduite / tva_passage
-            _log_debug(self.debug_logs, f"Y{year}: Impact TVA +{tva_pass_through*100:.2f}%")
-        if retrait:
-            inflation += retrait
-            _log_debug(self.debug_logs, f"Y{year}: Retrait d'une hausse de TVA à taux réduits "
-                                        f"{retrait*100:+.3f}%")
         self._passage_tva_reduite = (recette_md, effet_passe)
+        if passage_taux:
+            inflation += passage_taux
+            _log_debug(self.debug_logs, f"Y{year}: Impact TVA {passage_taux*100:+.3f}%")
+        if passage_reduite:
+            inflation += passage_reduite
+            _log_debug(self.debug_logs, f"Y{year}: Passage de la TVA à taux réduits "
+                                        f"{passage_reduite*100:+.3f}%")
 
         # Aucune règle monétaire : ``rappel_bce`` est retirée (vague du moteur,
         # 23/11/2026, docstring du module, « RETIRÉ »). Seule la borne suit.
 
         # Bruit N(0 ; 0,05 %) RETIRÉ en v0.6.7, même raison que la croissance
         # (engine/growth.py) : un tirage à graine fixe n'est pas une calibration.
-        inflation = np.clip(inflation, -0.003, 0.030)
+        borne = (-0.003, 0.030)
+        inflation_hors_borne = inflation
+        inflation = np.clip(inflation_hors_borne, *borne)
+
+        # Part de la TVA dans l'inflation de l'année : le passage de l'année, plus
+        # ce que l'inertie reporte de la part de l'année précédente (le terme
+        # ``inertia * inflation_precedente`` la contient) ; près d'une borne, ce
+        # que la borne en laisse passer. Elle vaut 0,0 exactement sans TVA (x − x).
+        # Lue par l'orchestrateur, qui en tire la part de la TVA dans le prix du
+        # PIB (``part_tva_prix_pib``), et ici l'année suivante.
+        apport_tva = inertia * self.inflation_part_tva + passage_taux + passage_reduite
+        self.inflation_part_tva = inflation - np.clip(inflation_hors_borne - apport_tva, *borne)
 
         self.inflation_precedente = inflation
         return inflation

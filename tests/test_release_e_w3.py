@@ -738,11 +738,17 @@ def test_g5_meme_montant_meme_trajectoire_macro(signe, annee_debut):
     la colonne « Multiplicateur »). Un canal caché (emploi, offre, indexation)
     propre à un levier fait rougir ce test de plusieurs ordres de grandeur.
 
-    Seule exception, nommée : une HAUSSE de TVA à taux réduits passe dans les
-    prix l'année qui suit son entrée en vigueur, comme la TVA normale (revue
-    adverse de la release E ; une baisse n'y passe pas, règle de ``tva_rate``).
-    En hausse, la TVA a donc la même trajectoire jusqu'à l'année d'entrée
-    comprise, puis une inflation plus forte l'année suivante."""
+    Seule exception, nommée : la TVA à taux réduits passe dans les prix l'année
+    qui suit son entrée en vigueur, comme la TVA normale (revue adverse de la
+    release E). Elle a donc la même trajectoire jusqu'à l'année d'entrée
+    comprise, puis une inflation plus forte (hausse) ou plus faible (baisse)
+    l'année suivante.
+    RE-DÉCLARÉ (vague du moteur, 23/11/2026 ; décision du 18/11/2026, arbitrage
+    du mainteneur : règle du pouvoir d'achat, 1,0 à la hausse, 0,5 à la baisse,
+    ``engine/rdb.py``) : jusqu'ici l'exception ne valait qu'en HAUSSE (« une
+    baisse n'y passe pas »). Une baisse passe désormais à moitié : l'exception
+    vaut dans les deux sens, et l'écart d'inflation de l'année suivante a le
+    signe de la mesure."""
     m = signe * MONTANT_COMMUN
     sorties = [(l, p, _simuler({l: p}, annee_debut, pleine=True)) for l, p in _meme_montant(m)]
     (l0, p0, (df0, det0, r0)) = sorties[0]
@@ -750,7 +756,7 @@ def test_g5_meme_montant_meme_trajectoire_macro(signe, annee_debut):
     debut = annee_debut or DEBUT
     for levier, params, (df, det, rapport) in sorties[1:]:
         assert rapport['valid'] is True, rapport['warnings']
-        prix = signe > 0 and 'tva_ciblee' in params
+        prix = 'tva_ciblee' in params
         lignes = (df['Année'] <= debut) if prix else slice(None)
         for c in COLONNES_MACRO:
             assert df[c][lignes].tolist() == pytest.approx(df0[c][lignes].tolist(), rel=1e-12, abs=1e-12), (
@@ -760,7 +766,7 @@ def test_g5_meme_montant_meme_trajectoire_macro(signe, annee_debut):
                 levier, params, c)
         if prix:
             i, i0 = (dict(zip(x['Année'], x['Inflation %'])) for x in (df, df0))
-            assert i[debut + 1] - i0[debut + 1] > 1e-3, (i[debut + 1], i0[debut + 1])
+            assert signe * (i[debut + 1] - i0[debut + 1]) > 1e-3, (i[debut + 1], i0[debut + 1])
     # Le coin de prix : une hausse de TVA renchérit la consommation des ménages
     # l'année d'entrée, une hausse d'impôt direct non.
     ipc = {(l, tuple(p)): dict(zip(df['Année'], df['Inflation IPC %'])) for l, p, (df, _, _) in sorties}

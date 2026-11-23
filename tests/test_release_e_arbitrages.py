@@ -635,21 +635,27 @@ def test_p5_base_et_borne_inchangees():
 
 
 # ===========================================================================
-# 6. TVA à taux réduits : passage dans les prix sur l'INCRÉMENT annuel positif
-#    de la recette (contre-vérification I1), chaque marche plafonnée, passage
-#    négatif symétrique quand une hausse antérieure est retirée ; règle
-#    d'addition avec tva_rate : seules les hausses s'additionnent avant le
-#    plafond commun (m1) ; tva_rate inchangé au bit.
+# 6. TVA à taux réduits : passage dans les prix de chaque écart de la recette
+#    (contre-vérification I1), passage rendu au prorata quand l'écart revient
+#    vers zéro ; addition avec tva_rate.
+#    RE-DÉCLARÉ (vague du moteur, 23/11/2026 ; décision du 18/11/2026,
+#    arbitrage du mainteneur) : la règle du déflateur (30 % de la hausse,
+#    plafond de 0,2 point, rien à la baisse) est remplacée par la règle du
+#    pouvoir d'achat, ``engine/rdb.py`` (``repercussion`` : 1,0 à la hausse,
+#    0,5 à la baisse), lue « en niveau » : le taux suit le signe du niveau de
+#    la mesure, sans plafond. Ce qui reste gardé : un passage par marche, aucun
+#    passage tant que la recette ne bouge pas, le retour au prorata, l'horloge
+#    de tva_rate, l'addition des deux leviers. Tests de la règle elle-même et
+#    de sa cohérence avec rdb.py : tests/test_tva_dans_les_prix.py.
 # ===========================================================================
 
 PIB_SONDE = 3300.0
-PASSAGE_COEF, PASSAGE_PLAFOND = 0.3, 0.002   # règle du passage de tva_rate (inflation.py)
 
 
 def _etat_neutre(**autres):
     """Entrées de calculate_inflation au point fixe (écart nul, aucun effort) :
-    l'inflation reste dans la zone linéaire (ni rappel BCE ni plancher), si bien
-    que l'écart entre deux appels égale exactement le passage ajouté."""
+    l'inflation reste loin de la borne, si bien que l'écart entre deux appels
+    égale exactement le passage ajouté."""
     return {'output_gap': 0.0, 'unemployment_gap': 0.0, 'effort_budgetaire': 0.0,
             'tva_impact': 0.0, 'annee_pass_through_tva': 2, 'pib_nominal': PIB_SONDE, **autres}
 
@@ -658,12 +664,15 @@ def _passages(recettes, tva_impacts=None, annee_tva=None):
     """Passage dans les prix année par année (index 1, 2, …) pour une suite de
     recettes de TVA à taux réduits (Md€, lues à t−1) et, facultatif, d'impacts
     de tva_rate (part du PIB) : écart d'inflation entre deux moteurs au même
-    état, l'un avec les entrées, l'autre sans."""
+    état, l'un avec les entrées, l'autre sans. Même état = inflation précédente
+    fixée, sans part de TVA (23/11/2026 : la part de la TVA dans l'inflation est
+    un état du moteur) ; l'écart mesure le passage de l'année seul."""
     avec, sans = BudgetSimulatorV45(periods=1), BudgetSimulatorV45(periods=1)
     out = []
     for i, recette in enumerate(recettes, start=1):
         inertie = 0.015
         avec.inflation_precedente = sans.inflation_precedente = inertie
+        avec.inflation_part_tva = sans.inflation_part_tva = 0.0
         extra = {'tva_reduite_recette_md': recette}
         if tva_impacts is not None:
             extra.update(tva_impact=tva_impacts[i - 1], annee_pass_through_tva=annee_tva)
@@ -673,13 +682,18 @@ def _passages(recettes, tva_impacts=None, annee_tva=None):
     return out
 
 
-def _attendu(delta_md):
-    return min(PASSAGE_COEF * delta_md / PIB_SONDE, PASSAGE_PLAFOND)
+def _attendu(delta_md, niveau=None):
+    """Passage d'une marche de ``delta_md`` (Md€) au taux du signe du NIVEAU
+    atteint (rdb.py, importé : jamais recopié)."""
+    from budget_simulator.engine.rdb import repercussion
+    return repercussion(delta_md if niveau is None else niveau) * delta_md / PIB_SONDE
 
 
 def test_p6_plein_un_seul_passage_inchange():
     """« Chaque année » : la recette apparaît une fois (passage l'année qui suit
-    son entrée), puis reste constante : aucun autre passage."""
+    son entrée), puis reste constante : aucun autre passage. Re-déclaré le
+    23/11/2026 (décision du 18/11/2026, arbitrage du mainteneur) : le passage
+    vaut 1,0 × recette / PIB au lieu de 0,3 ×."""
     p = _passages([0.0, 10.0, 10.0, 10.0])
     assert p[0] == 0.0 and p[2] == 0.0 and p[3] == 0.0
     assert p[1] == pytest.approx(_attendu(10.0), abs=1e-15)
@@ -687,7 +701,8 @@ def test_p6_plein_un_seul_passage_inchange():
 
 def test_p6_rampe_chaque_marche_passe():
     """Rampe 3 → 15 Md€ : chaque marche positive passe dans les prix ; la somme
-    vaut le passage d'une hausse « pleine » de même montant (hors plafond)."""
+    vaut le passage d'une hausse « pleine » de même montant. Re-déclaré le
+    23/11/2026 (décision du 18/11/2026, arbitrage du mainteneur) : taux 1,0."""
     marches = [0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 15.0]
     p = _passages(marches)
     for i in range(1, 6):
@@ -696,12 +711,15 @@ def test_p6_rampe_chaque_marche_passe():
     assert sum(p) == pytest.approx(_attendu(15.0), abs=1e-15)
 
 
-def test_p6_chaque_marche_plafonnee():
-    """Une marche de 30 Md€ (0,27 point brut au PIB sonde) est plafonnée à
-    0,2 point ; la suivante, plafonnée elle aussi, s'y ajoute."""
+def test_p6_aucune_marche_plafonnee():
+    """Re-déclaré le 23/11/2026 (décision du 18/11/2026, arbitrage du mainteneur :
+    le plafond de 0,2 point, sans source, est retiré). Jusqu'ici « chaque marche
+    plafonnée » : une marche de 30 Md€ passait à 0,2 point. Ce qui reste gardé :
+    deux grosses marches passent chacune, et s'ajoutent."""
     p = _passages([0.0, 30.0, 60.0])
-    assert p[1] == pytest.approx(PASSAGE_PLAFOND, abs=1e-15)
-    assert p[2] == pytest.approx(PASSAGE_PLAFOND, abs=1e-15)
+    assert p[1] == pytest.approx(_attendu(30.0), abs=1e-15)
+    assert p[2] == pytest.approx(_attendu(30.0), abs=1e-15)
+    assert p[1] > 0.002   # au-delà de l'ancien plafond
 
 
 def _verifier_retrait_symetrique():
@@ -714,6 +732,8 @@ def _verifier_retrait_symetrique():
 
 
 def test_p6_hausse_retiree_passage_negatif_symetrique():
+    """Inchangé dans son principe ; re-déclaré le 23/11/2026 pour le taux (décision
+    du 18/11/2026, arbitrage du mainteneur)."""
     _verifier_retrait_symetrique()
 
 
@@ -724,32 +744,42 @@ def test_p6_retrait_partiel_proportionnel():
     assert p[3] == 0.0
 
 
-def test_p6_baisse_seule_ne_passe_pas():
-    """Une baisse (recette négative) ne passe pas dans les prix (règle de
-    tva_rate), ni à l'entrée ni au retrait."""
-    assert _passages([0.0, -15.0, -15.0, 0.0]) == [0.0, 0.0, 0.0, 0.0]
+def test_p6_baisse_seule_passe_a_moitie_et_revient_au_retrait():
+    """Re-déclaré le 23/11/2026 (décision du 18/11/2026, arbitrage du mainteneur).
+    Jusqu'ici « une baisse ne passe pas, ni à l'entrée ni au retrait » (règle de
+    tva_rate, sans source). Désormais une baisse passe à moitié (0,5, rdb.py) à
+    l'entrée et son passage est rendu au retrait ; rien pendant qu'elle dure."""
+    p = _passages([0.0, -15.0, -15.0, 0.0])
+    assert p[0] == 0.0 and p[2] == 0.0
+    assert p[1] == pytest.approx(_attendu(-15.0), abs=1e-15) and p[1] < 0
+    assert p[3] == pytest.approx(-p[1], abs=1e-15)
 
 
-def test_p6_tva_rate_inchange_au_bit():
-    """tva_rate seul : passage = min(0,3 × impact, 0,2 point), l'année de son
-    horloge seulement — la règle de v0.7.2, au bit."""
+def test_p6_tva_rate_au_taux_du_pouvoir_d_achat():
+    """Re-déclaré le 23/11/2026 (décision du 18/11/2026, arbitrage du mainteneur).
+    Jusqu'ici « tva_rate inchangé au bit » : min(0,3 × impact, 0,2 point), rien à
+    la baisse. Désormais repercussion(impact) × impact, sans plafond. Ce qui reste
+    gardé : l'année de son horloge seulement."""
+    from budget_simulator.engine.rdb import repercussion
     for impact in (0.001, 0.004, 0.01, -0.004):
         p = _passages([0.0, 0.0, 0.0], tva_impacts=[0.0, impact, impact], annee_tva=2)
-        attendu = min(impact * PASSAGE_COEF, PASSAGE_PLAFOND) if impact > 0 else 0.0
-        assert p[1] == attendu or abs(p[1] - attendu) <= 1e-17, (impact, p)
+        assert p[1] == pytest.approx(repercussion(impact) * impact, abs=1e-17), (impact, p)
         assert p[0] == p[2] == 0.0
 
 
-def test_p6_addition_seules_les_hausses_avant_le_plafond_commun():
-    """m1 : une baisse de TVA à taux réduits la même année n'annule pas le
-    passage d'une hausse de tva_rate ; deux hausses s'additionnent avant le
-    plafond commun."""
+def test_p6_addition_des_deux_leviers_sans_plafond():
+    """Re-déclaré le 23/11/2026 (décision du 18/11/2026, arbitrage du mainteneur).
+    Jusqu'ici (m1) : seules les hausses s'additionnaient avant un plafond commun.
+    Sans plafond, chaque levier passe à son taux et les passages s'additionnent ;
+    ce qui reste gardé : une baisse de TVA à taux réduits la même année ne fait
+    pas disparaître le passage de la hausse de tva_rate."""
     impact = 15.0 / PIB_SONDE
     seule = _passages([0.0, 0.0], tva_impacts=[0.0, impact], annee_tva=2)
     melee = _passages([0.0, -15.0], tva_impacts=[0.0, impact], annee_tva=2)
-    assert melee[1] == seule[1] > 0
+    assert seule[1] == pytest.approx(_attendu(15.0), abs=1e-15)
+    assert melee[1] == pytest.approx(seule[1] + _attendu(-15.0), abs=1e-15) and melee[1] > 0
     deux = _passages([0.0, 15.0], tva_impacts=[0.0, impact], annee_tva=2)
-    assert deux[1] == pytest.approx(min(PASSAGE_COEF * 2 * impact, PASSAGE_PLAFOND), abs=1e-15)
+    assert deux[1] == pytest.approx(2 * _attendu(15.0), abs=1e-15)
 
 
 def test_p6_simulation_hausse_d_une_annee_proche_d_une_recette_exceptionnelle():

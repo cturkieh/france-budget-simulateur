@@ -792,6 +792,11 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         # passée dans les prix (Md€) et effet d'inflation correspondant, lus et
         # écrits par calculate_inflation (engine/inflation.py).
         self._passage_tva_reduite = (0.0, 0.0)
+        # Part de la TVA dans l'inflation de la dernière année calculée, et dans le
+        # prix du PIB (facteur, 1 sans TVA) : engine/inflation.py et
+        # engine/orchestrator.py (vague du moteur, 23/11/2026).
+        self.inflation_part_tva = 0.0
+        self.part_tva_prix_pib = 1.0
         # croissance_precedente : RETIRÉ (refonte 2026-06) — état devenu write-only
         # (les flux consomment désormais la croissance contemporaine, la macro
         # l'impulsion du budget de l'année depuis le lot 6, levier par levier).
@@ -907,6 +912,9 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         # passée dans les prix (Md€) et effet d'inflation correspondant, lus et
         # écrits par calculate_inflation (engine/inflation.py).
         self._passage_tva_reduite = (0.0, 0.0)
+        # Part de la TVA dans l'inflation et dans le prix du PIB (cf. __init__).
+        self.inflation_part_tva = 0.0
+        self.part_tva_prix_pib = 1.0
         self.recettes_precedentes = self.base_params['recettes_base']
         self.gini_courant = self.base_params['gini_base']
         self.gini_cible_cumul = 0.0  # Décalage cumulé de la cible vs gini_base, en points DÉJÀ rescalés (× GINI_IMPACT_SCALE) ; cible = gini_base + ce décalage (cf orchestrator)

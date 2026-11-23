@@ -964,6 +964,13 @@ class OrchestratorMixin:
         # pouvoir d'achat).
         inflation_atterrie = self._atterrir(year, 'deflateur', inflation)
         if inflation_atterrie != inflation:
+            if self.inflation_part_tva:
+                # Un déflateur observé ne se décompose pas : aucune année atterrie ne
+                # porte de passage de TVA (l'atterrissage précède le programme, et le
+                # passage suit l'entrée en vigueur d'un an). Cas non modélisé.
+                raise RuntimeError(
+                    f"Atterrissage {year} : déflateur observé imposé une année où la TVA "
+                    f"passe dans les prix ({self.inflation_part_tva:+.6f}) — cas non modélisé")
             inflation = inflation_atterrie
             self.inflation_precedente = inflation
         _log_debug(self.debug_logs, f"Y{year_idx}: Inflation = {inflation:.3f}")
@@ -983,6 +990,14 @@ class OrchestratorMixin:
         # PIB de l'année (déflateur contemporain)
         gdp_real = gdp_real * (1 + growth)
         self.deflateur_cumule *= (1 + inflation)
+        # Part de la TVA dans le prix du PIB (arbitrage du mainteneur du 23/11/2026) :
+        # rapport du prix du PIB au même prix sans la part de la TVA dans l'inflation
+        # de chaque année (calculate_inflation). Le PIB en valeur et la dette la
+        # portent ; le pouvoir d'achat la retire du prix du PIB et du revenu privé
+        # qu'il lit (engine/rdb.py), la TVA y entrant par son coin fiscal : elle
+        # n'est comptée qu'une fois dans les prix à la consommation. 1,0 exactement
+        # sans TVA (x / x) : sorties inchangées au bit.
+        self.part_tva_prix_pib *= (1 + inflation) / (1 + inflation - self.inflation_part_tva)
         gdp_nominal = gdp_real * self.deflateur_cumule
         _log_debug(self.debug_logs, f"Y{year_idx}: PIB nominal = {gdp_nominal:.1f}")
 
@@ -1285,8 +1300,9 @@ class OrchestratorMixin:
                     # TVA à taux réduits (revue adverse de la release E, puis
                     # contre-vérification I1) : sa recette de t−1 en Md€ (part
                     # TVA seule, les accises n'y passent pas) ; calculate_inflation
-                    # fait passer dans les prix son INCRÉMENT annuel, quel que
-                    # soit le calendrier du levier.
+                    # fait passer dans les prix chaque écart de son NIVEAU (règle
+                    # de rdb.py, lue « en niveau »), quel que soit le calendrier
+                    # du levier.
                     'tva_reduite_recette_md': (self._last_impacts.get('fiscalite_indirecte', {})
                                                .get('recettes_tva', 0)),
                     'pib_nominal': gdp_nominal,
@@ -1561,12 +1577,18 @@ class OrchestratorMixin:
             coin_prix = conjoncture.COIN_PRIX_CONSOMMATION.get(year)
             if coin_prix is not None:
                 facteur_prix_conjoncture *= 1 + coin_prix
+            # Part de la TVA dans le prix du PIB (arbitrage du mainteneur du 23/11/2026) :
+            # le prix de la consommation et le revenu privé sont lus hors de cette part
+            # (engine/rdb.py) ; la masse salariale publique de base garde le prix du PIB
+            # complet, comme la dépense qui la paie (engine/expenditures.py, indexée sur
+            # ce même déflateur).
             indice_masse_publique = ((1 + self.spending_growth_rates['masse_salariale']) ** year_idx
                                      * self.deflateur_cumule)
             rdb = rdb_annee(
                 impacts, gdp_nominal, pib_nominal_2025, self.deflateur_cumule,
                 indice_masse_publique,
-                year_idx, facteur_prix_conjoncture=facteur_prix_conjoncture)
+                year_idx, facteur_prix_conjoncture=facteur_prix_conjoncture,
+                part_tva_prix_pib=self.part_tva_prix_pib)
             # Atterrissage (lot E) : IPC observé par le COIN de prix de la
             # consommation, calculé pour que la variation du prix de la
             # consommation vaille la cible (coin fiscal compris). Il ne touche
@@ -1587,10 +1609,12 @@ class OrchestratorMixin:
                     rdb = rdb_annee(
                         impacts, gdp_nominal, pib_nominal_2025, self.deflateur_cumule,
                         indice_masse_publique,
-                        year_idx, facteur_prix_conjoncture=facteur_prix_conjoncture)
+                        year_idx, facteur_prix_conjoncture=facteur_prix_conjoncture,
+                        part_tva_prix_pib=self.part_tva_prix_pib)
             self._rdb_trace[year] = rdb
             # Colonne IPC (v0.7.0) : variation du prix de la consommation des
-            # ménages de l'indice (déflateur × coin fiscal × coin observé) ;
+            # ménages de l'indice (déflateur hors part de la TVA × coin fiscal × coin
+            # observé) ;
             # l'année de base, faute de 2024, reprend le déflateur.
             inflation_ipc = (inflation if prix_consommation_precedent is None
                              else rdb.prix / prix_consommation_precedent - 1)
