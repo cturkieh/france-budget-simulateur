@@ -132,15 +132,33 @@ def _critical_constants() -> tuple[CriticalConstant, ...]:
             must_appear_in=_ALL_DOCS,
         ),
         CriticalConstant(
-            name="CROISSANCE_POTENTIELLE",
+            name="CROISSANCE_POTENTIELLE (tendanciel de 2026 et avant)",
             source="constants.CROISSANCE_POTENTIELLE",
             raw_value=constants.CROISSANCE_POTENTIELLE,
-            # Traînée de dette retirée (arbitrage du mainteneur du 23/11/2026) : le tendanciel de départ est le potentiel
-            # officiel tel quel, 1,1 % (jusque-là 1,2285 %, potentiel officiel + traînée de la dette héritée).
+            # Traînée de dette retirée (arbitrage du mainteneur du 23/11/2026) : plus de 1,2285 %. Puis, le même jour, le
+            # tendanciel suit la prévision du RAA 2026 année par année (sujet 9) : 1,1 % reste le tendanciel d'entrée,
+            # celui de 2026 (la source est muette sur 2026), d'où un motif daté.
             representations=("1,1%", "1,1 %"),
             # Motif contextuel : « 1,1 % » nu figure une vingtaine de fois dans les docs pour d'autres raisons (faux-vert
             # constaté par la réfutation du 23/11/2026). Garde négative sur l'ancienne valeur : test ci-dessous.
-            doc_patterns=("tendanciel de 1,1 %", "tendanciel de 1,1%", "tendanciel 1,1 %", "tendanciel 1,1%"),
+            doc_patterns=("tendanciel de 1,1 % en 2026", "tendanciel de 1,1% en 2026"),
+            must_appear_in=_ALL_DOCS,
+        ),
+        CriticalConstant(
+            name="croissance potentielle de la prévision, 2027 et 2028",
+            source="constants.croissance_potentielle_de_l_annee(2027)",
+            raw_value=constants.croissance_potentielle_de_l_annee(2027),
+            # RAA 2026 repris par la mission (mission.txt du dépôt parent, l. 389-394) ; sujet 9 du 23/11/2026.
+            representations=("1,2%", "1,2 %"),
+            doc_patterns=("1,2 % en 2027 et 2028", "1,2% en 2027 et 2028"),
+            must_appear_in=_ALL_DOCS,
+        ),
+        CriticalConstant(
+            name="croissance potentielle de la prévision, dès 2029",
+            source="constants.croissance_potentielle_de_l_annee(2029)",
+            raw_value=constants.croissance_potentielle_de_l_annee(2029),
+            representations=("1,0%", "1,0 %"),
+            doc_patterns=("1,0 % à partir de 2029", "1,0% à partir de 2029"),
             must_appear_in=_ALL_DOCS,
         ),
         CriticalConstant(

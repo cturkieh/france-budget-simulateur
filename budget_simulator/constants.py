@@ -539,23 +539,40 @@ BCE_PLANCHER_ACCOMMODANT = 0.008  # 0,8 % — seuil de la politique monétaire a
 # croissance (bloc ci-dessus). Le facteur reste une marche à 110 %, inerte dans
 # ce domaine : dette de modèle déclarée. Garde : tests/test_eviction_retiree.py.
 
-# --- Croissance potentielle de départ ---
-# Prévision de croissance potentielle du rapport annuel d'avancement (RAA) 2026 du
-# Gouvernement : 1,2 % en 2027 et 2028, puis 1,0 % à partir de 2029 ; la mission
-# Jaravel/Ragot/Tavernier/Valla (07/2026) la reprend et « juge plausible ce
-# scénario » (docs/plans/suite-backlog-2026-11/sources-rythmes-base/pdf/mission.txt
-# du dépôt parent). Moyenne 2027-2030 : 1,1 %, que le moteur applique à plat
-# jusqu'à la fin de l'horizon (convention du moteur : le ralentissement de la
-# prévision n'est pas repris). Le potentiel total du moteur
+# --- Croissance potentielle, année par année ---
+# Prévision du Gouvernement, reprise et jugée plausible par la mission
+# Jaravel/Ragot/Tavernier/Valla (07/2026) : « la prévision de croissance
+# potentielle du rapport annuel d'avancement (RAA) pour 2026 est de 1,2 % en 2027
+# et 2028, puis 1,0 % à partir de 2029 […] La mission juge plausible ce
+# scénario » ; au-delà, « en prolongeant au-delà de 2029 les hypothèses du RAA »
+# (docs/plans/suite-backlog-2026-11/sources-rythmes-base/pdf/mission.txt du dépôt
+# parent, l. 389-394 et 1169-1170 ; arbitrage du mainteneur du 23/11/2026). Le
+# tendanciel suit ce profil : 1,2 % en 2027 et 2028, 1,0 % dès 2029 et ensuite.
+# 2026 et avant : la source est muette ; le moteur garde 1,1 %, le tendanciel
+# d'entrée (publié pour 2025, consommé en 2026). Le potentiel total du moteur
 # (croissance_potentielle_totale()) = tendanciel + offre structurelle + offre de
-# travail, ces deux dernières nulles au statu quo : le tendanciel de départ est
-# donc cette moyenne telle quelle. Calé sur rien d'autre : le corridor de la
-# mission qui en résulte (tests/test_calibration_mission_v060.py) est publié tel
-# quel (METHODOLOGIE).
-CROISSANCE_POTENTIELLE_MISSION = 0.011  # potentiel TOTAL, moyenne 2027-2030 de la prévision du RAA 2026
-CROISSANCE_POTENTIELLE = CROISSANCE_POTENTIELLE_MISSION  # tendanciel de départ : 1,1 %
-# Bornes de l'hystérèse du tendanciel, RELATIVES à sa valeur de départ : −0,4 /
-# +0,1 point, soit [0,7 ; 1,2 %] pour un tendanciel de 1,1 %. Absolues, elles
+# travail, ces deux dernières nulles au statu quo. Calé sur rien d'autre : le
+# corridor de la mission qui en résulte (tests/test_calibration_mission_v060.py)
+# est publié tel quel (METHODOLOGIE).
+CROISSANCE_POTENTIELLE_MISSION = 0.011  # moyenne 2027-2030 de la prévision du RAA 2026 (seuils d'hystérèse ci-dessous)
+CROISSANCE_POTENTIELLE = CROISSANCE_POTENTIELLE_MISSION  # tendanciel d'entrée, 2026 et avant : 1,1 %
+CROISSANCE_POTENTIELLE_RAA_2026 = {2027: 0.012, 2028: 0.012, 2029: 0.010}  # puis la dernière valeur
+
+
+def croissance_potentielle_de_l_annee(annee: int) -> float:
+    """Tendanciel de la prévision pour l'année civile ``annee`` :
+    CROISSANCE_POTENTIELLE avant la première année de la prévision, sa valeur de
+    l'année ensuite, sa dernière valeur au-delà (prolongement de la mission)."""
+    premiere, derniere = min(CROISSANCE_POTENTIELLE_RAA_2026), max(CROISSANCE_POTENTIELLE_RAA_2026)
+    if annee < premiere:
+        return CROISSANCE_POTENTIELLE
+    return CROISSANCE_POTENTIELLE_RAA_2026[min(annee, derniere)]
+
+
+
+# Bornes de l'hystérèse du tendanciel, RELATIVES à sa valeur de départ décalée du
+# profil de l'année (croissance_potentielle_de_l_annee) : −0,4 / +0,1 point, soit
+# [0,7 ; 1,2 %] pour un tendanciel de 1,1 %. Absolues, elles
 # rendraient l'hystérèse POSITIVE impossible dès qu'un tendanciel de départ
 # dépasse le plafond, tout en laissant la négative : asymétrie défavorable aux
 # seuls programmes expansifs.

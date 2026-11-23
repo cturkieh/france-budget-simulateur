@@ -123,6 +123,7 @@ from ..constants import (
     CROISSANCE_FILET_MAX,
     CROISSANCE_FILET_MIN,
     DELAI_EFFET_RD_PUBLIQUE_ANNEES,
+    croissance_potentielle_de_l_annee,
     DEPRECIATION_RD_PUBLIQUE,
     ELASTICITE_PIB_CAPITAL_RD_PUBLIC,
     HYSTERESE_POTENTIEL_ECART_BAS,
@@ -929,6 +930,15 @@ class GrowthMixin:
 
         return cfg['elasticite'] * (niveau(apres, annee) - niveau(avant, annee - 1))
 
+    def _marche_du_potentiel(self, annee: int) -> float:
+        """Écart du tendanciel de la prévision de l'année civile ``annee`` à
+        celui de la première année simulée (constants.py,
+        croissance_potentielle_de_l_annee) : 0 en 2026, +0,1 point en 2027 et
+        2028, −0,1 dès 2029. Le tendanciel d'une simulation (le défaut, ou celui
+        qu'un appelant a posé) suit ainsi le profil de la prévision."""
+        return (croissance_potentielle_de_l_annee(annee)
+                - croissance_potentielle_de_l_annee(self.annee_base + 1))
+
     def update_potential_growth(self, growth: float, year: int):
         """Ajuste la croissance potentielle : hystérèse + effet d'offre structurel.
         Recherche publique en forme stock logarithmique, sans plafond fixe (lot 2,
@@ -951,10 +961,13 @@ class GrowthMixin:
         if w_negative > 0:
             self.base_params['croissance_potentielle'] *= 1 + (0.997 - 1) * w_negative
             _log_debug(self.debug_logs, f"Y{year}: Hystérèse négative (poids {w_negative:.2f})")
-        # Bornes RELATIVES au tendanciel de départ (v0.6.7, constants.py,
-        # HYSTERESE_POTENTIEL_MARGE_*) : avant, [0,7 ; 1,2 %] absolus.
-        plancher = self._pre_simulate_croissance_potentielle - HYSTERESE_POTENTIEL_MARGE_BASSE
-        plafond = self._pre_simulate_croissance_potentielle + HYSTERESE_POTENTIEL_MARGE_HAUTE
+        # Bornes RELATIVES au tendanciel de départ décalé du profil de l'année qui
+        # se clôt (constants.py, HYSTERESE_POTENTIEL_MARGE_*,
+        # croissance_potentielle_de_l_annee).
+        annee = self.annee_base + year
+        profil_annee = self._marche_du_potentiel(annee)
+        plancher = self._pre_simulate_croissance_potentielle + profil_annee - HYSTERESE_POTENTIEL_MARGE_BASSE
+        plafond = self._pre_simulate_croissance_potentielle + profil_annee + HYSTERESE_POTENTIEL_MARGE_HAUTE
         if w_rebond > 0 and self.base_params['croissance_potentielle'] < plafond:
             self.base_params['croissance_potentielle'] *= 1 + (1.002 - 1) * w_rebond
             _log_debug(self.debug_logs, f"Y{year}: Rebond potentiel (poids {w_rebond:.2f})")
@@ -1126,5 +1139,9 @@ class GrowthMixin:
             _log_debug(self.debug_logs, f"Y{year}: ERREUR supply-side (bonus désactivé): {e}")
 
         # Cap final hystérèse (hors bonus supply), relatif au tendanciel de départ
+        # décalé du profil de l'année qui se clôt ; puis la marche du profil vers
+        # l'année suivante (prévision du RAA 2026 : +0,1 point pour 2027, −0,2 pour
+        # 2029 ; 0 les autres années), que celle-ci consommera.
         self.base_params['croissance_potentielle'] = np.clip(
-            self.base_params['croissance_potentielle'], plancher, plafond)
+            self.base_params['croissance_potentielle'], plancher, plafond) + (
+                self._marche_du_potentiel(annee + 1) - profil_annee)
