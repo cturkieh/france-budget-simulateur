@@ -41,8 +41,14 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
+from budget_simulator.constants import PARAM_PRESENCES  # noqa: E402
+
+# Clés de PRÉSENCE (``type: presence`` du registre, 24/11/2026 : `retraites.
+# age_suit_la_loi`) : 0 vaut la clé absente, 1 l'autre mode du levier ; leur saut
+# est le choix de mode lui-même, comme celui d'un interrupteur. Lues dans le
+# registre, jamais ajoutées ici à la main.
 DRAPEAUX = {'progressive', 'reforme_active', 'exclure_defense', 'exclure_ue',
-            'asu_activation', 'degressivite'}
+            'asu_activation', 'degressivite'} | {p for ps in PARAM_PRESENCES.values() for p in ps}
 
 
 def _scenarios():
