@@ -129,7 +129,8 @@ def _offre_consommee(mesures, annee_debut=None):
 
 def test_canal_recherche_en_forme_stock_au_delai_de_la_decision():
     """Forme stock, décalage d'entrée = 6,5 − 1 ans (2223570 : le stock de fin d'année t sert la productivité de
-    t + 1), usure de l'Insee. Jusqu'au 23/11/2026 : aucun délai ajouté (``delay == 0``)."""
+    t + 1), usure de l'Insee. Jusqu'au 23/11/2026 : aucun délai ajouté (``delay == 0``). Ancien nom :
+    test_canal_recherche_en_forme_stock_sans_delai_ajoute (re-déclaré le 24/11/2026)."""
     cfg = BudgetSimulatorV45.SUPPLY_EFFECTS[CLE]
     assert cfg['forme'] == 'stock'
     assert cfg['delay'] == C.DELAI_EFFET_RD_PUBLIQUE_ANNEES - 1 == sum(k * w for k, w in ENTREE)
@@ -183,7 +184,8 @@ def test_coupe_et_hausse_en_miroir_sur_le_stock():
 def test_effet_6_ans_et_demi_apres_le_debut_du_programme(annee_debut):
     """Le programme commence en 2026 (historique) ou en 2028 (cadre) : rien n'est consommé jusqu'à début + 5
     incluse (la dépense entre au stock pour moitié 5 ans après, consommée l'année suivante), l'offre est positive
-    chaque année ensuite jusqu'à 2035. Jusqu'au 23/11/2026 (2223570) : positive dès l'année qui suit le début."""
+    chaque année ensuite jusqu'à 2035. Jusqu'au 23/11/2026 (2223570) : positive dès l'année qui suit le début.
+    Ancien nom : test_effet_des_l_annee_qui_suit_le_debut_du_programme (re-déclaré le 24/11/2026)."""
     debut = annee_debut or C.POLICY_START_YEAR
     b = _offre_consommee({'recherche_publique': {'budget': DEFAUT + 10}}, annee_debut)
     assert max(b) == 2035

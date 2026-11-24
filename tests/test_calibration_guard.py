@@ -67,7 +67,8 @@ def test_baseline_dette_range(baseline_df):
 
 
 def test_baseline_deficit_range(baseline_df):
-    """Le déficit baseline 2035 doit rester dans -13,5/-9 % (v0.6.0, boule de neige réelle)"""
+    """Le déficit baseline 2035 doit rester dans ]−10,75 ; −6,25[ % (fenêtre re-déclarée le 24/11/2026, voir
+    ci-dessous ; jusque-là ]−13,5 ; −9[, v0.6.0, boule de neige réelle)."""
     df = baseline_df
     deficit = df.iloc[-1]['Déficit/PIB %']
     # v0.6.0 : à taux honnêtes, la boule de neige porte le déficit statu quo

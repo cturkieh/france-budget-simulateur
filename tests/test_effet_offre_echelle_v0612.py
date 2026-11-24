@@ -1051,7 +1051,7 @@ def test_w6_11_cadre_recherche_apres_le_delai_de_six_ans_et_demi():
     (décision du 23/11/2026, 2223570 : la productivité suit la dépense de 6,5 ans) :
     consommé dès 2034, après le mandat ; la dette 2032 ne porte aucun effet d'offre
     de la recherche (constat D4 du 23/11/2026). Profil exact sur le PIB de référence
-    du mode (``_verifier_profil``)."""
+    du mode (``_verifier_profil``). Ancien nom : test_w6_11_cadre_recherche_dans_le_mandat."""
     b = _verifier_profil('recherche_publique', {'recherche_publique': {'budget': 20}}, annee_debut=2028)
     assert _premiere_annee('recherche_publique', 2028) == 2034 > ANNEE_DEBUT_MAX
     assert all(v == 0.0 for a, v in b.items() if a <= 2033)

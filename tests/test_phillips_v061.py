@@ -256,7 +256,9 @@ DEPASSEMENTS_PUBLIES_DU_CORRIDOR = {('statu quo', 0.20): 0.018, ('statu quo', 0.
 
 @pytest.mark.parametrize('rho', [0.20, 0.25, 0.30, 0.40, 0.45, 0.50])
 def test_la_conformite_du_corridor_2026_2030_ne_depend_pas_de_l_inertie(rho):
-    """Aucune valeur plausible de ρ ne sort la calibration du corridor.
+    """Aucune valeur plausible de ρ ne sort la calibration du corridor. (24/11/2026 : ce n'est plus vrai pour le
+    statu quo à ρ = 0,20 et 0,25, au-dessus du corridor : dépassements publiés et gardés, voir
+    DEPASSEMENTS_PUBLIES_DU_CORRIDOR ; la phrase ci-dessus reste vraie de ρ = 0,30 à 0,50 et pour le scénario publié.)
 
     C'est la forme testable du corollaire d'I12 (« ρ est de second ordre »),
     sur la fenêtre du brief. Elle rougirait si la calibration dérivait vers

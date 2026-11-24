@@ -607,6 +607,13 @@ def test_non_regression_deficit_2026():
     assert abs(deficit - cible_observee) <= TOLERANCE_DEFICIT_2026, (
         f"deficit 2026 {deficit:.2f} % vs atterrissage observe {cible_observee} % "
         f"(tolerance ±{TOLERANCE_DEFICIT_2026} ; cible votee {CIBLE_DEFICIT_2026} %, ecart publie)")
+    # Écart au VOTÉ publié comme limite (Documentation), gardé à ±10 % comme les autres cibles de source extérieure
+    # (relecture du réfuteur du 24/11/2026, REFUTATION.md § 15) : −0,43 point mesuré.
+    ecart_publie = -0.43
+    ecart = deficit - CIBLE_DEFICIT_2026
+    assert abs(ecart - ecart_publie) <= 0.10 * abs(ecart_publie), (
+        f"deficit 2026 {deficit:.2f} % : ecart au vote {ecart:+.2f} point hors de ±10 % de l'ecart publie "
+        f"({ecart_publie:+.2f}) — limite declaree dans la Documentation")
     # Les deux temps se tiennent : le temps 2 (CSG votée, effort des collectivités) porte 4,9 Md€ de solde
     # direct en 2026 ; sans lui, le déficit se dégrade, d'au plus ce montant.
     impacts = next(a for a in rapport['measure_impacts_by_year'] if a['Année'] == 2026)
