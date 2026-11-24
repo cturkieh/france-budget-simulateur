@@ -50,6 +50,10 @@ from run_scenarios_full import PROFILS, SCENARIOS, pour_le_mode  # noqa: E402
 
 DROIT = json.loads((RACINE / 'budget_simulator' / 'data' / 'droit_en_vigueur.json')
                    .read_text(encoding='utf-8'))['mesures']
+# « Le droit en vigueur » = le budget voté tel que le moteur le tient : droit + la clé « la loi » de l'âge (règle de la
+# session du 24/11/2026 ; depuis le lot « âge de la retraite », 1b0ec71, sans âge posé le bloc retraites du droit
+# porterait 62 ans et 9 mois pour toujours).
+DROIT = {**DROIT, 'retraites': {**DROIT['retraites'], 'age_suit_la_loi': 1}}
 DEFAUT = load_default_values()['recherche_publique']['budget']
 PART_SALAIRES = 0.30            # Goolsbee 1998, ensemble de la recherche (« 30% smaller »), bas de la fourchette 30-50 %
 HAUSSE_ILLUSTRATION = 5.0       # Md€ par an, sur le droit en vigueur
