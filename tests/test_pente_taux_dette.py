@@ -3,13 +3,14 @@ Pente du taux des émissions nouvelles selon la dette : 3 points de base par poi
 autre palier (décision du mainteneur du 24/11/2026).
 
 Règle : le taux d'une émission nouvelle monte de 2 pb par point de dette/PIB sous 90 %, de 3 pb au-delà, à tout niveau
-de dette. 3 pb est la valeur que plusieurs estimations concordantes donnent (Laubach 2009 ; Pamies, Carnot et Patarau
-2021 ; Baldacci et Kumar 2010 ; Gruber et Kamin 2010). Le moteur portait la pente à 5,5 pb entre 120 et 150 % (« point
-interpolé ») et à 8 pb au-delà (« extrapolation hors échantillon ») : aucune source ne donne ces valeurs (règle du
-projet : une règle du moteur vient d'une source rouverte, sinon limite déclarée), et aucune projection officielle
-(Gouvernement, Commission européenne, Haut-Commissariat au Plan) ne fait monter les taux avec la dette. Comparaison :
-dépôt parent, docs/plans/veille-2026-11-24/projections-officielles.md ; règle et limite : METHODOLOGIE § Taux
-d'Intérêt.
+de dette. 3 pb est la forme linéaire de Pamies, Carnot et Patarau 2021 (Commission européenne, DP 141, tableau 1 :
+2,91 pb), convergente avec Laubach 2009, Baldacci et Kumar 2010, Gruber et Kamin 2010. Le moteur portait la pente à
+5,5 pb entre 120 et 150 % et à 8 pb au-delà (commentaire du code : « point interpolé », « extrapolation hors
+échantillon ») ; aucune projection officielle (Gouvernement, Commission européenne, Haut-Commissariat au Plan) ne fait
+monter les taux avec la dette, et la charge de 2035 qui en sortait dépassait toutes ces projections. Limite déclarée :
+les formes non linéaires de la même étude donnent davantage au-delà de 90 % (quadratique : 4,4 pb à 120 %, 6,2 à
+150 % ; par palier à 90 % : 5,7). Comparaison : dépôt parent, docs/plans/veille-2026-11-24/projections-officielles.md ;
+règle et limite : METHODOLOGIE § Taux d'Intérêt.
 
 Ce que ces tests vérifient, sans effort budgétaire (la prime d'effort a ses propres tests, test_taux_v060.py et
 test_remise_de_taux_mission.py) :

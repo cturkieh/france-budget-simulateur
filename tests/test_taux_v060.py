@@ -5,8 +5,9 @@ Contrat : taux_marginal(dette, effort) = ancre zone euro + spread France piloté
 - Ancre observée : taux moyen pondéré des émissions de l'année (AFT), lu à
   117,6 % de dette — 3,47 % au calage d'août 2026, 3,64 % au 31/10/2026 depuis
   la mise à jour de novembre 2026 (valeur et date : test_taux_reference_aft.py).
-- Pentes du spread : 2 pb/pt (< 90 %), 3 pb/pt (90-120 %), 5,5 pb/pt
-  (120-150 %), 8 pb/pt (> 150 %, extrapolation assumée).
+- Pentes du spread : 2 pb/pt (< 90 %), 3 pb/pt au-delà, à tout niveau de
+  dette (décision du mainteneur du 24/11/2026 ; jusque-là 5,5 pb/pt entre 120
+  et 150 % et 8 au-delà, sans source ; propriétés : test_pente_taux_dette.py).
 - Monotonie STRICTE en dette à effort constant (le moteur v0.5.1 la violait :
   remise BCE inconditionnelle à > 150 % — contraire au critère d'éligibilité
   TPI, BCE 21/07/2022, qui exige de ne pas être en procédure de déficit
@@ -52,9 +53,11 @@ def test_ancrage_marche_aft(sim):
 def test_table_ancrage(sim):
     """Points de la table d'ancrage (METHODOLOGIE § Taux), tolérance ±5 pb.
     Mise à jour de novembre 2026 : toute la table monte de 17 pb (3,47 → 3,64 %
-    au point d'ancrage), pentes inchangées ; table d'août : 2,94 / 3,39 / 4,09 /
-    5,19 / 6,79 %."""
-    attendus = {1.00: 0.0311, 1.15: 0.0356, 1.30: 0.0426, 1.50: 0.0536, 1.70: 0.0696}
+    au point d'ancrage) ; table d'août : 2,94 / 3,39 / 4,09 / 5,19 / 6,79 %.
+    RE-DÉCLARÉ le 24/11/2026 (décision du mainteneur : 3 pb par point de dette
+    au-delà de 120 %, au lieu de 5,5 puis 8) : 130 / 150 / 170 % passent de
+    4,26 / 5,36 / 6,96 % à 4,01 / 4,61 / 5,21 % ; 100 et 115 % inchangés."""
+    attendus = {1.00: 0.0311, 1.15: 0.0356, 1.30: 0.0401, 1.50: 0.0461, 1.70: 0.0521}
     for d, taux in attendus.items():
         assert abs(_rate(sim, d) - taux) <= 0.0005, f"dette {d:.0%} : {_rate(sim, d):.4f} vs {taux:.4f}"
 
@@ -79,9 +82,13 @@ def test_pas_de_terme_calendaire(sim):
 
 
 def test_plafond_absolu_8_pct(sim):
-    """Plafond de stress relevé à 8 % (l'ancien 5 % écrasait toute la branche
-    > 146,7 % avec les nouvelles pentes)."""
-    assert _rate(sim, 2.50) == pytest.approx(0.080)
+    """Plafond de stress de 8 % (inchangé). RE-DÉCLARÉ le 24/11/2026 : avec
+    3 pb par point de dette au-delà de 90 % (décision du mainteneur), la courbe
+    sans effort ne l'atteint plus à 250 % (7,61 %) mais au-delà de 262,9 %
+    (l'ancienne assertion tenait 250 % au plafond avec 8 pb au-delà de 150 %).
+    Le plafond borne toujours : 300 % de dette donne 8 %."""
+    assert _rate(sim, 3.00) == pytest.approx(0.080)
+    assert _rate(sim, 2.50) < 0.080
     assert _rate(sim, 1.70) < 0.080
 
 
@@ -139,7 +146,9 @@ def test_prime_amplifiee_par_la_dette(sim):
 
 def test_continuite_aux_frontieres_de_segments(sim):
     """Les segments du spread se raccordent continûment (pas de saut aux
-    frontières 90/120/150 % — revue adverse 24/08)."""
+    frontières 90/120/150 % — revue adverse 24/08). Depuis le 24/11/2026,
+    120 et 150 % ne sont plus des frontières (même pente de part et d'autre,
+    test_pente_taux_dette.py) ; le contrôle y est gardé."""
     for frontiere in (0.90, 1.20, 1.50):
         gauche = _rate(sim, frontiere - 0.001)
         droite = _rate(sim, frontiere + 0.001)

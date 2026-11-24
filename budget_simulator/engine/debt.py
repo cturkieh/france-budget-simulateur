@@ -1,11 +1,11 @@
 """Bloc moteur — Charge de la dette (taux d'intérêt + intérêts payés).
 
 Méthodes couvertes :
-- ``calculate_interest_rate`` : taux marginal de l'année selon le ratio
-  dette/PIB (progression monotone par paliers, spirale > 150 %,
-  intervention BCE, prime de risque selon l'effort budgétaire), plafonné
-  à 5 % (cohérent BCE TPI). Purement fonctionnelle (lecture seule
-  ``self.base_params['taux_interet_base']``, logs ``self.debug_logs``).
+- ``calculate_interest_rate`` : taux marginal de l'année = ancre zone euro
+  + écart France selon le ratio dette/PIB (2 pb par point sous 90 %, 3 pb
+  au-delà) + prime de risque selon l'effort budgétaire, plafonné à 8 %
+  (borne de stress). Purement fonctionnelle (lecture seule des constantes,
+  logs ``self.debug_logs``).
 - ``calculate_interest_payment`` : charge d'intérêts avec renouvellement
   progressif de la dette (maturité moyenne 8 ans, source AFT 2024).
 
@@ -63,9 +63,10 @@ class DebtMixin:
         la moyenne pondérée des émissions de l'année publiée par l'AFT, lue à
         117,6 % de dette (3,47 % au calage d'août 2026 contre 1,99 % pour
         l'ancienne courbe ; reprise à chaque version, valeur et date dans
-        constants.py et tests/test_taux_reference_aft.py), pentes de spread
-        sourcées (Laubach, Pamies, ACL — cf. constants.py), prime d'effort
-        continue et symétrique. Supprimés, avec source : remise BCE
+        constants.py et tests/test_taux_reference_aft.py), pente du spread
+        sourcée (3 pb par point de dette au-delà de 90 %, à tout niveau :
+        Laubach, Pamies — cf. constants.py), prime d'effort continue et
+        symétrique. Supprimés, avec source : remise BCE
         inconditionnelle (le TPI exige de ne PAS être en procédure de déficit
         excessif — la France y est, BCE 21/07/2022), terme calendaire
         ``year > 5`` (aucune source), falaise +100 pb : aucune source pour un
@@ -84,8 +85,7 @@ class DebtMixin:
         """
         from ..constants import (
             ANCRE_TAUX_ZONE_EURO, SPREAD_ANCRAGE, SPREAD_ANCRAGE_DETTE,
-            SPREAD_PENTE_SOUS_90, SPREAD_PENTE_90_120, SPREAD_PENTE_120_150,
-            SPREAD_PENTE_SUP_150, TAUX_PLAFOND_ABSOLU,
+            SPREAD_PENTE_SOUS_90, SPREAD_PENTE_AU_DELA_90, TAUX_PLAFOND_ABSOLU,
             PRIME_TAUX_PAR_PT_EFFORT, PRIME_TAUX_SEUIL_DETTE,
             PRIME_TAUX_PENTE_DETTE, PRIME_TAUX_CAP_MALUS, PRIME_TAUX_CAP_BONUS,
         )
@@ -94,22 +94,15 @@ class DebtMixin:
             """Ratio de dette → points de PIB (1 pt = 0.01 de ratio)."""
             return x * 100.0
 
-        # --- Spread France : segments intégrés depuis le point d'ancrage AFT ---
+        # --- Spread France : deux segments raccordés à 90 %, depuis le point d'ancrage AFT ---
         # spread(90 %) dérivé de l'ancre : SPREAD_ANCRAGE − 3 pb × (117,6 − 90)
         # (82 pb − 82,8 pb ≈ −0,8 pb tant que l'écart d'ancrage vaut 82 pb)
-        spread_90 = SPREAD_ANCRAGE - SPREAD_PENTE_90_120 * (_pts(SPREAD_ANCRAGE_DETTE) - 90.0)
-        spread_120 = spread_90 + SPREAD_PENTE_90_120 * 30.0
-        spread_150 = spread_120 + SPREAD_PENTE_120_150 * 30.0
+        spread_90 = SPREAD_ANCRAGE - SPREAD_PENTE_AU_DELA_90 * (_pts(SPREAD_ANCRAGE_DETTE) - 90.0)
 
         if debt_ratio < 0.90:
             spread = spread_90 - SPREAD_PENTE_SOUS_90 * (90.0 - _pts(debt_ratio))
-        elif debt_ratio < 1.20:
-            spread = spread_90 + SPREAD_PENTE_90_120 * (_pts(debt_ratio) - 90.0)
-        elif debt_ratio < 1.50:
-            spread = spread_120 + SPREAD_PENTE_120_150 * (_pts(debt_ratio) - 120.0)
         else:
-            spread = spread_150 + SPREAD_PENTE_SUP_150 * (_pts(debt_ratio) - 150.0)
-            _log_debug(self.debug_logs, f"Y{year}: ⚠️ SPIRALE DETTE (spread {spread*100:.2f} pt, extrapolation >150%)")
+            spread = spread_90 + SPREAD_PENTE_AU_DELA_90 * (_pts(debt_ratio) - 90.0)
 
         rate = ANCRE_TAUX_ZONE_EURO + spread
 

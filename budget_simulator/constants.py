@@ -626,18 +626,20 @@ ANCRE_TAUX_ZONE_EURO = 0.0282  # calage 08/2026 (Bund 10 ans 3,24 % − 59 pb de
 SPREAD_ANCRAGE_DETTE = 1.176
 SPREAD_ANCRAGE = 0.0082
 # Pentes du spread, en fraction de taux par point de dette/PIB (1 pt = 0.01) :
-# 2 pb/pt < 90 % · 3 pb/pt 90-120 % (solide : Laubach 2009, Pamies et al. 2021,
-# Baldacci-Kumar 2010, Gruber-Kamin 2010) · 5,5 pb/pt 120-150 % (forme
-# non linéaire sourcée, point interpolé) · 8 pb/pt > 150 % (EXTRAPOLATION hors
-# échantillon, calée sur épisodes — Portugal 2011 spread 459 pb — jamais une
-# estimation ; cf. METHODOLOGIE § design).
+# 2 pb/pt sous 90 % · 3 pb/pt au-delà, à tout niveau de dette : la forme
+# linéaire de Pamies, Carnot et Patarau 2021 (Commission européenne, DP 141,
+# tableau 1 : 2,91 pb), convergente avec Laubach 2009, Baldacci-Kumar 2010 et
+# Gruber-Kamin 2010 ; les projections officielles (Gouvernement, Commission
+# européenne, Haut-Commissariat au Plan) ne font pas monter les taux avec la
+# dette (arbitrage du mainteneur du 24/11/2026). Limite déclarée (METHODOLOGIE
+# § Taux) : les formes non linéaires de la même étude donnent davantage au-delà
+# de 90 % (quadratique : 4,4 pb à 120 %, 6,2 à 150 % ; par palier : 5,7).
 SPREAD_PENTE_SOUS_90 = 0.0002
-SPREAD_PENTE_90_120 = 0.0003
-SPREAD_PENTE_120_150 = 0.00055
-SPREAD_PENTE_SUP_150 = 0.0008
-# Plafond absolu de stress (borne, pas une prévision) : l'ancien 5 % serait
-# franchi dès ~147 % de dette avec ces pentes et écraserait la branche de
-# stress. Ancrage épisode : Portugal 2011.
+SPREAD_PENTE_AU_DELA_90 = 0.0003
+# Plafond absolu de stress (borne, pas une prévision). Ancrage épisode :
+# Portugal 2011 (spread 459 pb). Avec 3 pb/pt, la courbe sans effort ne
+# l'atteint qu'au-delà de 260 % de dette (au-delà de 240 % avec la pénalité
+# d'effort maximale).
 TAUX_PLAFOND_ABSOLU = 0.080
 
 # --- Prime de taux sur l'effort budgétaire ------------------------------

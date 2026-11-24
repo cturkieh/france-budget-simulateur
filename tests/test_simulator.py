@@ -223,16 +223,18 @@ def test_calculate_interest_rate(simulator):
     effort_budgetaire = 0  # Status Quo
     rate = simulator.calculate_interest_rate(debt_ratio, year, effort_budgetaire)
     # Taux d'ancrage AFT (ancre + écart = 3,64 % au 31/10/2026 @ 117,6 % ; 3,47 % au
-    # calage d'août 2026), pente 3 pb/pt sur 90-120 % : 3,64 − 3 × (117,6 − 115,6) pb
+    # calage d'août 2026), pente 3 pb/pt au-delà de 90 % : 3,64 − 3 × (117,6 − 115,6) pb
     # = 3,58 %. Écrit sur la SOMME, seule mesurée : le partage ancre/écart n'y entre pas.
     # RE-DÉCLARÉ le 23/11/2026 : calculé depuis les constantes du moteur (ancre +
-    # écart d'ancrage − pente 90-120 % × points sous le ratio d'ancrage), plus
+    # écart d'ancrage − pente × points sous le ratio d'ancrage), plus
     # jamais un littéral ; le chiffre AFT n'a qu'une copie dans les tests
-    # (test_taux_reference_aft.py).
+    # (test_taux_reference_aft.py). Le 24/11/2026, la pente de 90-120 %
+    # (SPREAD_PENTE_90_120) devient la pente unique au-delà de 90 %
+    # (SPREAD_PENTE_AU_DELA_90, même valeur) : valeur attendue inchangée.
     from budget_simulator import constants as C
     expected = (C.ANCRE_TAUX_ZONE_EURO + C.SPREAD_ANCRAGE
-                - C.SPREAD_PENTE_90_120 * (C.SPREAD_ANCRAGE_DETTE - debt_ratio) * 100)
-    assert 0.9 < debt_ratio < C.SPREAD_ANCRAGE_DETTE < 1.2  # segment 90-120 %, linéaire
+                - C.SPREAD_PENTE_AU_DELA_90 * (C.SPREAD_ANCRAGE_DETTE - debt_ratio) * 100)
+    assert 0.9 < debt_ratio < C.SPREAD_ANCRAGE_DETTE  # segment au-delà de 90 %, linéaire
     assert abs(rate - expected) < 1e-12, f"Expected {expected:.6f}, got {rate:.6f}"
 
 # Test pour calculate_growth en consolidation sévère (debt drag activé ; cicatrice retirée au lot 1)
@@ -529,16 +531,25 @@ def test_calculate_revenues_laffer(simulator):
     assert any("Y1: PLAFOND Laffer 65% PIB" in s for s in simulator.debug_logs), "Log Laffer manquant"
 
 def test_calculate_interest_rate_explosive(simulator):
-    debt_ratio = 1.80  # > 1.70 pour spirale sévère
-    year = 6  # > 5 pour effet année
+    debt_ratio = 1.80  # dette très élevée
+    year = 6  # > 5 : plus aucun effet de l'année
     effort_budgetaire = -0.02  # Expansion risquée
     rate = simulator.calculate_interest_rate(debt_ratio, year, effort_budgetaire)
-    # v0.6.0 : spread(180) = 254,2 + 8*30 = 494,2 pb → 2,65 + 4,94 = 7,59 %
-    # + prime malus cap +60 pb → 8,19 % → plafond absolu 8,0 % (Portugal 2011).
+    # RE-DÉCLARÉ le 24/11/2026 (décision du mainteneur : 3 pb par point de dette au-delà
+    # de 120 %, au lieu de 5,5 entre 120 et 150 % et 8 au-delà). Jusque-là : spread(180)
+    # = 254,2 + 8 × 30 pb, + pénalité plafonnée +60 pb → 8,19 % → plafond 8,0 %, et un
+    # journal « SPIRALE DETTE » (branche d'extrapolation au-delà de 150 %, retirée).
+    # Désormais : point d'ancrage AFT + 3 pb × (180 − 117,6) + pénalité plafonnée
+    # (20 pb × 2 × 1,9 = 76 pb → 60 pb) = 3,64 + 1,872 + 0,60 = 6,112 %, sous le plafond.
     # Plus de remise BCE (critère TPI), plus de terme calendaire year>5.
-    expected = 0.080
-    assert abs(rate - expected) < 0.001, f"Expected ~{expected:.4f}, got {rate:.4f}"
-    assert any("SPIRALE DETTE" in s for s in simulator.debug_logs), "Log spirale manquant"
+    from budget_simulator import constants as C
+    expected = (C.ANCRE_TAUX_ZONE_EURO + C.SPREAD_ANCRAGE
+                + C.SPREAD_PENTE_AU_DELA_90 * (debt_ratio - C.SPREAD_ANCRAGE_DETTE) * 100
+                + C.PRIME_TAUX_CAP_MALUS)
+    assert abs(rate - expected) < 1e-12, f"Expected {expected:.6f}, got {rate:.6f}"
+    assert rate < C.TAUX_PLAFOND_ABSOLU
+    assert any("Prime d'effort +0.60 pt" in s for s in simulator.debug_logs), "Journal de la pénalité plafonnée manquant"
+    assert not any("SPIRALE DETTE" in s for s in simulator.debug_logs), "Branche d'extrapolation retirée le 24/11/2026"
 
 def test_calculate_revenues_laffer_critique(simulator):
     gdp = 2994
