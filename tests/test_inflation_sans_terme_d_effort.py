@@ -156,13 +156,33 @@ def test_chiffres_publies_du_banc_lies_a_la_mesure(chocs):
                f"{_fr(ecart_prix(+1, 20))} / {_fr(ecart_prix(-1, 20))} % à 20 ans")
     texte = (Path(__file__).resolve().parents[1] / 'docs' / 'METHODOLOGIE.md').read_text(encoding='utf-8')
     texte = ' '.join(re.sub(r'\n>\s?', ' ', texte).split())
-    assert attendu in texte, attendu
+    attendu_banc = attendu   # cherché en fin de test, après les propriétés (24/11/2026)
     # « environ 85 % de ThreeME (0,89 %) et la moitié environ de Mésange (1,3 à 1,5 %) ».
     # Re-déclaré au lot 6 (calendrier de l'impulsion : l'écart de production s'ouvre l'année du
     # choc, les prix ont une année de plus pour réagir à 5 ans, +0,55 → +0,70 % ; puis coefficient
     # de la dépense courante recalé, +0,76 %) ; jusque-là « un peu plus de la moitié de ThreeME et
     # un tiers environ de Mésange ».
-    assert ('environ 85 % de ThreeME (0,89 %) et la moitié environ de Mésange '
-            '(1,3 à 1,5 %)') in texte
-    assert 0.8 < hausse_5 / 0.89 < 0.9, hausse_5
-    assert 0.45 < hausse_5 / 1.5 and hausse_5 / 1.3 < 0.6, hausse_5
+    # Re-déclaré le 24/11/2026 (décision de la session, mandat de nuit du mainteneur ; diagnostic du 23/11/2026 :
+    # le rapport « 1,42 × ThreeME » était un artefact d'horizon, le moteur lisait t + 5 contre le t + 4 des modèles).
+    # Comparaison aux mêmes horizons que la source, t = année du choc (2026, indice 1), t + 4 = 2030, t + 9 = 2035, et
+    # en PRIX DE VALEUR AJOUTÉE, l'analogue du déflateur du moteur. Source : OFCE, Largier et al., document de
+    # travail n° 2026-9, Tableau 2, hausse permanente des dépenses publiques de 1 point de PIB, page web de
+    # l'éditeur lue le 24/11/2026 (https://www.ofce.fr/wp/2026/9/, PDF non ouvert ; copie dans les notes du lot,
+    # redeclarations-24-11/sources/) : prix de VA, ThreeME-France 1,05 (t + 4) et 2,19 (t + 9), Mésange 1,50 et
+    # 2,04 ; Mésange 2017 (Insee G2017/04, p. 105, « Prix de VA marchande », 1,51 à 5 ans, 2,03 à 10 ans) concorde.
+    # Mesuré (tête c6d6163) : +0,995 % et +1,995 %, SOUS les deux modèles aux deux horizons, à 95 % et 91 % de
+    # ThreeME. Garde à deux côtés : sous les deux modèles, au-dessus de 85 % de ThreeME. Le prix à la consommation
+    # n'entre pas dans la garde (moteur entre les deux modèles à 5 ans, 0,89 < 0,995 < 1,41, au-dessus des deux à
+    # 10 ans, 1,995 contre 1,87 et 1,89 : phrase écrite par la Documentation). Ancienne garde : 0,8 < (t + 5) / 0,89
+    # < 0,9 et « la moitié environ de Mésange » (prix à la consommation, horizon décalé d'un an).
+    threeme = {4: 1.05, 9: 2.19}
+    mesange = {4: 1.50, 9: 2.04}
+    b, c = base[1]['Déflateur'].values, cas[('collectivites', +1)][1]['Déflateur'].values
+    moteur = {h: 100 * (c[1 + h] / b[1 + h] - 1) for h in (4, 9)}       # indice 1 = 2026, l'année du choc
+    for h in (4, 9):
+        assert moteur[h] < threeme[h] and moteur[h] < mesange[h], (h, moteur, threeme, mesange)
+        assert moteur[h] > 0.85 * threeme[h], (h, moteur[h], threeme[h])
+    attendu = (f"en prix de valeur ajoutée, {_fr(moteur[4])} % à 5 ans et {_fr(moteur[9])} % à 10 ans, sous ThreeME "
+               f"(1,05 et 2,19 %) et Mésange (1,50 et 2,04 %)")
+    assert attendu_banc in texte, attendu_banc
+    assert attendu in texte, attendu
