@@ -908,12 +908,14 @@ Gardes : `tests/test_age_statu_quo_et_loi.py`, `tests/test_retraites_v061.py`.
 loi » : elle vaut 62 ans et 9 mois pour toujours. En mode cadre, la requête vide reste le droit en vigueur réajusté
 sur l'exécution 2026, mais le budget voté, lui, est ce droit **plus** la clé « appliquer la loi ». La simulation de
 référence du canal de la recherche (§ Croissance Potentielle Supply-Side) simule la loi, pas la requête vide. En mode
-historique de l'API, une requête vide ne fait tourner aucun levier retraites : ni l'âge figé, ni la loi.
+historique de l'API (sans année de début), une requête sans bloc retraites n'applique aucune mesure sur les
+retraites : l'âge suit la loi ; un bloc retraites, même vide ou limité à l'indexation, applique 62 ans et 9 mois pour
+toujours, comme sur le site.
 
 **Limites déclarées** (limite 36 de « Limites et Précautions ») : continuité autour de 64 ans ; rythmes écrits par
 les programmes non encodés ; âges et durées par âge du premier emploi, décote, suppression de l'âge légal non
-représentables ; durée de cotisation de référence ; programme débutant en 2029 ou après ; mode historique ; loi de
-financement de la sécurité sociale pour 2027 en discussion.
+représentables ; durée de cotisation de référence ; programme débutant en 2027, ou en 2029 ou après ; mode historique ;
+levier refusé pour un autre paramètre ; loi de financement de la sécurité sociale pour 2027 en discussion.
 
 *Historique (v0.6.1 à la vague)* : la référence était le calendrier légal ET la valeur d'un programme sans âge ;
 un curseur laissé à 62,75 ans décrivait « je suspends la réforme définitivement », et le statu quo s'encodait par
@@ -4344,11 +4346,10 @@ Variantes de la recherche, en sensibilité seulement (encadré ci-dessus ; mesur
 > mode cadre : de 0 à +1,48 pt ; le scénario de référence, les deux autres programmes et le statu quo sont
 > identiques au bit. Le sens est le même pour tous : chaque programme reçoit l'offre de son montant. **Le curseur
 > d'investissement tiré seul fait de nouveau baisser le ratio de dette 2035** (vague du moteur de novembre 2026 ;
-> droit en vigueur livré avec le moteur, sans âge de la retraite, donc à 62 ans et 9 mois, mode historique ; mesure
-> du moteur actuel) : 153,72 → 153,17 à 10 Md€/an ; la dette baisse jusqu'à 30 Md€/an, de moins en moins par Md€,
-> puis remonte (152,78 à 20 Md€/an, 152,65 à 30, 152,77 à 40) ; 0 → 50 Md€/an, 153,72 → 153,11 (canal d'offre
-> coupé : 157,67). Avec la loi des retraites (le budget voté), même forme, un étage plus bas : 151,15 → 150,62 à
-> 10 Md€/an, 150,11 à 30, 150,57 à 50.
+> budget 2026 voté, mode historique ; mesure du moteur actuel) : 151,15 → 150,62 à 10 Md€/an ; la dette baisse
+> jusqu'à 30 Md€/an, de moins en moins par Md€, puis remonte (150,24 à 20 Md€/an, 150,11 à 30, 150,23 à 40) ;
+> 0 → 50 Md€/an, 151,15 → 150,57 (canal d'offre coupé : 155,09). Sur le droit en vigueur sans âge de la retraite
+> (62 ans et 9 mois), même forme, un étage plus haut.
 > **C'est un effet de prix, pas d'activité** (diagnostic du 23/11/2026, mesuré sur le moteur assemblé de la
 > vague). L'investissement fait tourner l'économie un peu au-dessus de son rythme ; la courbe de Phillips, dont la
 > pente vaut 0,33 depuis le 18/11/2026 (estimation France de la DG Trésor), relève alors les prix, donc le PIB en
@@ -5386,9 +5387,16 @@ la règle est décrite ; la liste les rassemble.
     (e) un programme qui commence en 2029 ou après (possible par l'interface de programmation, pas sur le site) :
     les canaux d'activité (offre de travail des seniors, chômage) ne comptent pas le maintien de 62 ans et 9 mois
     avant son début, ils repartent à l'année de début (mesuré pour 65 ans dès 2030 : un niveau d'offre plus haut de 0,13 à 0,22 point de PIB
-    de 2030 à 2032 que si l'âge figé de 2028 était compté) ; (f) en mode historique de l'interface de programmation, une requête vide ne fait
-    tourner aucun levier retraites (ni l'âge figé, ni la loi), alors qu'un bloc retraites sans âge porte l'âge figé ;
-    (g) la loi de financement de la sécurité sociale pour 2027 est en discussion : le Sénat a adopté le 17/11/2026,
+    de 2030 à 2032 que si l'âge figé de 2028 était compté) ; un programme qui commence en 2027 (interface de
+    programmation seulement) voit un coude à 62 ans et 9 mois : l'âge figé n'ouvre son écart qu'en 2028, tout autre âge
+    dès 2027 (pente de 3,25 puis 1,08 Md€ par année d'âge de 2028 à 2031, mesure de la réfutation du 24/11/2026),
+    propriété de la montée en charge par générations ; (f) sans année de début (mode historique de l'interface de
+    programmation), une requête sans bloc retraites n'applique aucune mesure sur les retraites : l'âge suit la loi ; un
+    bloc retraites, même vide ou limité à l'indexation, applique 62 ans et 9 mois pour toujours, comme sur le site ;
+    (g) si le levier retraites est refusé à cause d'un autre paramètre (une valeur illisible pour l'indexation,
+    par exemple), sa dépense est comptée nulle mais l'offre de travail et le chômage restent à l'âge figé : un
+    résultat hybride, signalé comme invalide par la réponse (refusé en mode strict) ; cas d'erreur, hors du site ;
+    (h) la loi de financement de la sécurité sociale pour 2027 est en discussion : le Sénat a adopté le 17/11/2026,
     en première lecture et contre l'avis du Gouvernement, un amendement qui « annule la « suspension » et rétablit un
     calendrier plus rapide d'élévation de l'âge d'ouverture des droits (jusqu'à 64 ans) » (Sénat, commission des
     affaires sociales, « L'essentiel » ; Public Sénat du 17/11/2026) ; le texte définitif n'est pas connu : la loi du
