@@ -282,6 +282,38 @@ def _publie_cadre(nom, leviers='tous'):
         mp.undo()
 
 
+def _leviers_de_paie_propres(nom):
+    """Leviers de la paie publique que le programme ``nom`` (None : référence) RELÈVE au-dessus du droit en vigueur
+    du mode cadre 2028, lus dans ses PARAMÈTRES (mesures et profils), pas dans ses impacts :
+    - ``fonction_publique`` si ``point_indice`` dépasse le droit (les effectifs n'en font pas partie : ils changent le
+      nombre d'agents, pas leur rémunération unitaire) ;
+    - ``education`` si ``salaires`` ou ``enseignants`` dépassent le droit (revalorisation, postes en plus) ;
+    - ``smic`` si ``montant_brut`` dépasse le droit (part « agents publics » du SMIC).
+    Re-déclaré le 24/11/2026 : depuis la règle unique de la paie publique (vague du moteur, décision du 17/11/2026),
+    le droit en vigueur verse lui-même des rémunérations (point d'indice, part de ses postes rendue en service
+    individuel) : TOUS les programmes, référence comprise, en émettent, et les impacts ne séparent plus les groupes
+    ([11, 0, 0, 0] mesuré)."""
+    if nom is None:
+        return set()
+    from budget_simulator.engine.cadre import CadreTemporel
+    droit = CadreTemporel.preparer({}, 2028).etat.mesures_droit
+    mesures, profils = pour_le_mode(SCENARIOS[nom], 2028), PROFILS.get(nom) or {}
+
+    def releve(levier, param):
+        defaut = float((droit.get(levier) or {}).get(param, 0) or 0)
+        valeurs = [(mesures.get(levier) or {}).get(param)]
+        valeurs += list(((profils.get(f'{levier}.{param}') or {}).get('valeurs') or {}).values())
+        return any(isinstance(v, (int, float)) and float(v) > defaut for v in valeurs)
+    propres = set()
+    if releve('fonction_publique', 'point_indice'):
+        propres.add('fonction_publique')
+    if releve('education', 'salaires') or releve('education', 'enseignants'):
+        propres.add('education')
+    if releve('smic', 'montant_brut'):
+        propres.add('smic')
+    return propres
+
+
 @pytest.mark.skipif(not SCENARIOS, reason="scenarios.json absent (fork moteur seul)")
 def test_ce_qui_bouge_lie_a_la_mesure():
     """Réfutation B du lot 5d : le paragraphe « Ce qui bouge » de l'encadré (METHODOLOGIE) et la note d'EXPLICATION
@@ -290,27 +322,39 @@ def test_ce_qui_bouge_lie_a_la_mesure():
     l'ensemble). Les groupes de programmes sont lus dans les impacts (leviers qui versent une rémunération), sans
     nom de scénario. Vérifié aussi : la dette et le déficit en euros, la croissance, le chômage, le Gini, le pouvoir
     d'achat et l'indice des prix à la consommation sont identiques au bit, et les scénarios sans rémunération en
-    tout. Non liés : les rangs."""
+    tout. Non liés : les rangs.
+
+    Re-déclaré le 24/11/2026 (décision de la session, mandat de nuit du mainteneur) : les groupes sont lus dans les
+    PARAMÈTRES des programmes (``_leviers_de_paie_propres``), les quatre catégories d'origine gardent leur sens :
+    « point » (relève le point d'indice), « enseignants et SMIC », « enseignants », « aucun » (aucun levier de paie
+    relevé, référence comprise). Répartition mesurée : [2, 1, 4, 4], celle d'avant la règle unique. « Aucun » ne
+    veut plus dire « identique au bit » : le droit en vigueur verse lui-même des rémunérations, son effet prix est
+    dans la référence (+0,003 point de dette 2032) ; un programme « aucun » a exactement les émetteurs de la
+    référence et son effet prix à 0,001 point près. Les décompositions « seul » portent sur les programmes qui
+    relèvent le levier. Les phrases de METHODOLOGIE et d'EXPLICATION sont à réécrire par le lot Documentation."""
     noms = list(SCENARIOS) + [None]
     avant = {n: _publie_cadre(n, None) for n in noms}
     apres = {n: _publie_cadre(n) for n in noms}
     groupes = {'point': [], 'enseignants_et_smic': [], 'enseignants': [], 'aucun': []}
+    propres = {n: _leviers_de_paie_propres(n) for n in noms}
+    d = {n: apres[n]['dette'] - avant[n]['dette'] for n in noms}
     for n in noms:
-        em = apres[n]['emetteurs']
+        em = propres[n]
         cle = ('point' if 'fonction_publique' in em else 'enseignants_et_smic' if 'smic' in em
                else 'enseignants' if em else 'aucun')
         groupes[cle].append(n)
         assert apres[n]['euros_et_reel'] == avant[n]['euros_et_reel'], n
         if cle == 'aucun':
-            assert apres[n] == avant[n], n
+            assert apres[n]['emetteurs'] == apres[None]['emetteurs'], n
+            assert abs(d[n] - d[None]) < 0.001, (n, d[n], d[None])
+    assert sum(1 for g in groupes.values() if g) >= 2, groupes                # non-vacuité
     assert [len(g) for g in groupes.values()] == [2, 1, 4, 4], groupes   # la référence est dans « aucun »
-    d = {n: apres[n]['dette'] - avant[n]['dette'] for n in noms}
     point = sorted(groupes['point'], key=lambda n: d[n])
     pib = {n: (apres[n]['pib'] / avant[n]['pib'] - 1) * 100 for n in noms}
     remuneres = groupes['point'] + groupes['enseignants_et_smic'] + groupes['enseignants']
     inflation = {n: [x - y for x, y in zip(apres[n]['inflation'], avant[n]['inflation'])] for n in remuneres}
     seul = {lev: {n: _publie_cadre(n, {lev})['dette'] - avant[n]['dette'] for n in remuneres
-                  if lev in apres[n]['emetteurs']} for lev in ('fonction_publique', 'education', 'smic')}
+                  if lev in propres[n]} for lev in ('fonction_publique', 'education', 'smic')}
     smic_retire = [d[n] - (_publie_cadre(n, apres[n]['emetteurs'] - {'smic'})['dette'] - avant[n]['dette'])
                    for n in seul['smic']]
     (ens_smic,) = groupes['enseignants_et_smic']
