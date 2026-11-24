@@ -253,12 +253,28 @@ def normaliser_rampe(valeur, *, mode_cadre: bool, strict: bool,
 # un calendrier de programme. (Le handler des cotisations salariales, qui
 # sortait avant de rendre son effet ponctuel au retour à 0, le rend depuis la
 # contre-vérification m4.) Effets ponctuels qui lisent la masse salariale de
-# l'année (compétitivité) : cumul dépendant du chemin sous une rampe, limite
+# l'année (compétitivité) : cumul dépendant du chemin sous un calendrier, limite
 # dite dans METHODOLOGIE (contre-vérification m3).
 PROFILS_TAUX_ET_NIVEAUX = frozenset({
     'cotisations_salariales.baisse_points', 'cotisations_patronales.taux',
     'education.salaires', 'chomage_alloc.montant',
 })
+# Taux qui admettent aussi « valeurs » (décision du mainteneur du 24/11/2026) :
+# le niveau de chaque année, pour une baisse dont une part s'applique en entier
+# dès le début et l'autre à un autre rythme, ce que ni « plein » ni une rampe
+# régulière n'écrivent. Les effets ponctuels du handler des cotisations
+# patronales sont émis en incréments (``simulator._effet_ponctuel``) : chômage
+# et emploi ne lisent que le taux, leur cumul vaut l'effet du palier quels que
+# soient les pas ; la compétitivité pèse chaque pas par la masse salariale
+# nominale de SON année. Sur un chemin dans un seul sens, l'écart au cumul de
+# « plein » reste celui d'un étalement (même nature que sous une rampe) ; un
+# aller-retour laisserait un effet sans mesure (le pas de retour, pesé par une
+# masse plus grande, n'annule pas le pas d'aller). D'où la règle propre à ces
+# taux : du droit en vigueur au début, par les valeurs datées, à la valeur du
+# programme, chaque pas va dans le même sens (paliers égaux admis), sinon
+# l'entrée est refusée (``_valeurs_qui_reviennent``). Les trois autres taux et
+# niveaux restent en « plein » et « rampe » : leur ouverture n'a pas été décidée.
+PROFILS_TAUX_A_VALEURS = frozenset({'cotisations_patronales.taux'})
 # Coefficients d'indexation des pensions et des prestations sociales (décision
 # du mainteneur du 12/11/2026 : gel d'UNE année, revalorisation normale
 # ensuite). Le coefficient s'applique à la revalorisation de l'année ; les
@@ -308,9 +324,10 @@ PROFILS_ELIGIBLES = (RAMPE_LEVIERS_ELIGIBLES | PROFILS_TAUX_ET_NIVEAUX | PROFILS
 # programme. Les mesures de chaque année passent par le même chemin qu'une
 # rampe (``_mesures_profilees``) : aucune équation ne change (égalité au bit
 # avec une rampe aux mêmes valeurs, tests/test_release_p_calendrier_valeurs.py).
-# Réservée aux montants en Md€ et au point d'indice (PROFILS_NIVEAUX_ANNUELS,
-# un niveau de l'année) : les autres taux et niveaux, les coefficients
-# d'indexation et la recette d'une seule année ont leurs formes (FORMES_ADMISES).
+# Réservée aux montants en Md€, au point d'indice (PROFILS_NIVEAUX_ANNUELS, un
+# niveau de l'année) et aux taux de PROFILS_TAUX_A_VALEURS (chemin dans un seul
+# sens) : les autres taux et niveaux, les coefficients d'indexation et la
+# recette d'une seule année ont leurs formes (FORMES_ADMISES).
 FORMES_PROFIL = ('plein', 'rampe', 'annee', 'valeurs')
 _PROFIL_CLES = frozenset({'forme', 'annee', 'annees', 'valeurs'})
 # Une recette exceptionnelle ne s'applique qu'UNE année : seule la forme
@@ -319,7 +336,8 @@ _PROFIL_CLES = frozenset({'forme', 'annee', 'annees', 'valeurs'})
 CLE_RECETTE_EXCEPTIONNELLE = 'recette_exceptionnelle.montant'
 # Formes admises par clé, quand elles diffèrent de FORMES_PROFIL.
 FORMES_ADMISES = {CLE_RECETTE_EXCEPTIONNELLE: ('annee',),
-                  **{cle: ('plein', 'rampe') for cle in PROFILS_TAUX_ET_NIVEAUX},
+                  **{cle: ('plein', 'rampe', 'valeurs') if cle in PROFILS_TAUX_A_VALEURS
+                     else ('plein', 'rampe') for cle in PROFILS_TAUX_ET_NIVEAUX},
                   **{cle: ('plein', 'annee') for cle in PROFILS_INDEXATIONS},
                   **{cle: ('plein', 'rampe', 'valeurs') for cle in PROFILS_NIVEAUX_ANNUELS}}
 # Leviers qu'une demande non neutre fait refuser en mode historique (source
@@ -1118,6 +1136,19 @@ class CadreTemporel:
                         for nom in rampe_effective.leviers}
         else:
             demandes = dict(profils_valides)
+            # Taux à calendrier « valeurs » dont le chemin revient en arrière
+            # (PROFILS_TAUX_A_VALEURS) : strict, refus ; tolérant, entrée
+            # ignorée (le programme s'applique chaque année) et correction
+            # tracée (``report.valid = false``), comme toute entrée invalide.
+            reviennent = _valeurs_qui_reviennent(demandes, programme, mesures_droit)
+            if reviennent:
+                if strict:
+                    raise ProfilInvalide(f"profils : {next(iter(reviennent.values()))} "
+                                         f"(mode BUDGETLAB_STRICT)")
+                _signaler(warned, corrections,
+                          f"profils : entrée(s) ignorée(s) — {_resume(list(reviennent.values()))}",
+                          cle=('cadre', 'profils', 'valeurs_un_seul_sens'))
+                demandes = {nom: p for nom, p in demandes.items() if nom not in reviennent}
         en_vigueur = dict(demandes)
         en_vigueur.setdefault(CLE_RECETTE_EXCEPTIONNELLE, Profil('annee', annee=debut))
         cal = _mesures_profilees(programme, effectif, mesures_droit, droit_apres_debut, debut,
@@ -1404,6 +1435,39 @@ class Calendrier:
     par_annee: Optional[Dict[int, Dict]]
     references: Dict[str, float]
     origines: Dict[str, int]
+
+
+def _valeurs_qui_reviennent(demandes: Dict[str, Profil], programme: Dict, droit: Dict) -> Dict[str, str]:
+    """Calendriers « valeurs » d'un taux de ``PROFILS_TAUX_A_VALEURS`` dont le
+    chemin ne va pas dans un seul sens : ``{nom: texte du défaut}`` (borné).
+    Chemin : la référence au début (droit en vigueur, ``reference_du_profil``),
+    chaque valeur datée, puis la valeur du programme ; son sens est celui de
+    la valeur du programme par rapport à la référence. Un pas dans l'autre sens
+    (recul, retour au droit, valeur au-delà de celle du programme, première
+    valeur du mauvais côté du droit) est un défaut ; un palier (pas nul) ne
+    l'est pas. Programme sans valeur numérique ou égal à la référence : rien
+    ici (règle de ``_valeurs_sans_effet_fautives``)."""
+    fautifs = {}
+    for nom, profil in demandes.items():
+        if profil.forme != 'valeurs' or nom not in PROFILS_TAUX_A_VALEURS:
+            continue
+        levier, param = nom.split('.')
+        bloc = programme.get(levier)
+        p = bloc.get(param) if isinstance(bloc, dict) else None
+        p_ref = reference_du_profil(levier, param, droit)
+        if not (_nombre(p) and _nombre(p_ref)) or p == p_ref:
+            continue
+        sens = 1.0 if p > p_ref else -1.0
+        chemin = [('le droit en vigueur', p_ref)] + [(str(an), v) for an, v in profil.valeurs] + [
+            ('la valeur du programme', p)]
+        for (de, a), (vers, b) in zip(chemin, chemin[1:]):
+            if (b - a) * sens < 0:
+                fautifs[nom] = (f"{nom} : valeurs, pas de {a:g} ({de}) à {b:g} ({vers}) dans l'autre sens : "
+                                f"pour ce taux, le chemin va dans un seul sens, de {p_ref:g} (droit en vigueur) à "
+                                f"{p:g} (programme), paliers admis (effets ponctuels en incréments pesés par la "
+                                f"masse salariale de l'année : un retour laisserait un effet sans mesure)")
+                break
+    return fautifs
 
 
 def _valeurs_sans_effet_fautives(sans_effet, demandes: Dict[str, Profil], droit: Dict,

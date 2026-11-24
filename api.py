@@ -277,7 +277,9 @@ class ProfilRequete(BaseModel):
     jusqu'à la fin du mandat ; montants, taux et niveaux), `annee` (une seule
     année, `annee` entière obligatoire ; montants et coefficients d'indexation,
     pour un gel d'une année : l'écart de niveau reste ensuite) ou, depuis la
-    v0.8.1, `valeurs` (montants seulement : `valeurs` = {"année": montant} de
+    v0.8.1, `valeurs` (montants, point d'indice et taux des cotisations
+    patronales, `PROFILS_TAUX_A_VALEURS`, dont le chemin va dans un seul sens :
+    `valeurs` = {"année": valeur} de
     chaque année, du début à une année ≤ 2032, sans lacune ; ensuite la valeur
     du programme ; année en quatre chiffres ASCII ; une année répétée dans
     l'objet JSON garde la DERNIÈRE valeur, comportement standard du JSON,
@@ -533,7 +535,11 @@ async def simulate(request: SimulationRequest):
     - **Profils temporels (release E)** : `profils` (facultatif, mode cadre)
       `{"levier.parametre": {"forme": "plein" | "rampe" | "annee" | "valeurs", "annee":
       2030}}` règle le calendrier d'un montant en Md€ (et de quatre taux ou
-      niveaux, `PROFILS_TAUX_ET_NIVEAUX`, en `plein` ou `rampe` seulement ; et
+      niveaux, `PROFILS_TAUX_ET_NIVEAUX`, en `plein` ou `rampe` ; le taux des
+      cotisations patronales, `PROFILS_TAUX_A_VALEURS`, admet aussi `valeurs`,
+      à condition que le chemin, du droit en vigueur à la valeur du programme
+      par les valeurs datées, aille dans un seul sens, paliers admis : sinon 422
+      en strict, entrée ignorée et `report.valid` à `false` en tolérant ; et
       des deux coefficients d'indexation des pensions et des prestations,
       `PROFILS_INDEXATIONS`, en `plein` ou `annee` seulement : un gel d'une
       année laisse un écart de niveau permanent, sans rattrapage ; et du point
@@ -549,10 +555,11 @@ async def simulate(request: SimulationRequest):
       `annees` facultatif, au plus 2032 − `annee_debut` + 1, atteinte en
       `annee_debut` + `annees` − 1, donc au plus tard en 2032 ; au-delà : 422 en
       strict, durée ramenée à la borne en tolérant, comme `rampe`), `valeurs`
-      (v0.8.1, montants et point d'indice seulement : `"valeurs": {"2028": 12.8, …}`, le montant de
+      (v0.8.1, montants, point d'indice et taux des cotisations patronales seulement : `"valeurs": {"2028": 12.8, …}`, le montant de
       chaque année du début à une année ≤ 2032, sans lacune, chacun dans le domaine
       du paramètre ; la valeur du programme ensuite ; année en quatre chiffres
-      ASCII ; montants appliqués tels qu'écrits, sans règle de monotonie ; une
+      ASCII ; montants appliqués tels qu'écrits, sans règle de monotonie (sauf
+      le taux des cotisations patronales : chemin dans un seul sens) ; une
       année répétée dans l'objet JSON garde la DERNIÈRE valeur, comportement
       standard du JSON ; un montant qui s'écarte de la référence alors que le
       programme laisse le paramètre à sa référence, valeur égale ou absente,
