@@ -446,12 +446,12 @@ incréments, et leur cumul vaut l'effet du palier quand l'effet ne lit que le pa
 des cotisations patronales : égalité mesurée au bit entre « chaque année », la rampe et « valeurs »).
 Quand il lit aussi une grandeur de l'année (la masse salariale nominale : compétitivité des cotisations
 patronales et des salaires des enseignants), le cumul dépend du chemin : chaque pas est compté sur la
-masse de son année. Re-mesuré sur le moteur de la vague de novembre 2026 (24/11/2026, mode cadre 2028),
-par rapport au calendrier « chaque année » : rampe 2028-2032 du taux des cotisations patronales de 27 % à
-25,25 %, + 5,1 % (l'indice de compétitivité 2032 gagne 0,03 point ; la contre-vérification, sur le moteur
-d'alors, écrivait + 6,6 % et ≈ 0,15 point) ; salaires des enseignants à + 12 %, − 8 % (inchangé) ; taux des
-cotisations patronales en « valeurs », 13/25 de la baisse dès 2028 puis 3/25 par an jusqu'à 25,38 %,
-+ 3,1 % (rampe au même taux : + 5,1 %). Pour ce taux, un chemin qui reviendrait en arrière n'est pas
+masse de son année. Écart du cumul de cet effet sur l'indice de compétitivité, par rapport au calendrier
+« chaque année », mesuré le 24/11/2026 (moteur de la vague de novembre 2026, mode cadre 2028) : rampe
+2028-2032 du taux des cotisations patronales de 27 % à 25,25 %, + 5,1 % (l'indice 2032 gagne 0,03 point) ;
+salaires des enseignants à + 12 %, − 8 % ; taux des cotisations patronales en « valeurs », 13/25 de la
+baisse dès 2028 puis 3/25 par an jusqu'à 25,38 %, + 3,1 % (l'indice 2032 gagne 0,016 point ; rampe au
+même taux : + 5,1 %). Pour ce taux, un chemin qui reviendrait en arrière n'est pas
 admis (§ « Calendrier du taux des cotisations patronales ») : l'écart reste celui d'un étalement. L'indice
 de compétitivité n'entre dans aucun autre calcul du moteur (ni dette, ni croissance). L'exprimer en part
 du PIB relève d'une passe dédiée.
