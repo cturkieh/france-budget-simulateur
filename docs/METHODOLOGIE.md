@@ -3337,7 +3337,7 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > les deux autres » et « offre du rabot doublée » : toutes rouges). **Ce qui bouge** (mode cadre 2028, dix scénarios
 > publiés, par rapport au lot 5e ; écarts calculés en pleine précision, sans les arrondis de sortie du moteur) :
 > tous, et la référence sans programme, puisque le droit en vigueur porte une dotation sous le défaut ; dette 2032
-> de +0,152 à +0,154 point pour les six qui gardent la dotation du droit (référence : +0,154), de +0,200 à +0,331
+> de +0,152 à +0,153 point pour les six qui gardent la dotation du droit (référence : +0,154), de +0,200 à +0,331
 > point pour les trois programmes qui la baissent de 7 à 12 Md€, +0,376 point pour celui qui utilise le rabot
 > uniforme (dont +0,212 pour sa coupe de dotation) ; déficit 2032 de −0,023 à −0,099 point ; croissance moyenne
 > 2028-2032 de −0,004 à −0,029 point ; Gini inchangé (écart inférieur à 0,0001). **Décomposition** (même mesure, les
@@ -5566,7 +5566,7 @@ PIB (un ecart plus grand = programme plus couteux que la politique votee) :
 
 | Scenario | Ecart moteur v0.6.0 | Ecart moteur v0.6.1 | Ecart au 30/08/2026 (re-encodage scenarios) | Ecart moteur v0.6.3 | Ecart moteur v0.6.4 | Ecart au 07/10/2026 (re-encodage scenarios) | Ecart moteur v0.6.7 | Ecart moteur v0.6.10 | Ecart au 02/11/2026 (re-encodage scenarios) | Ecart moteur v0.7.0 (cadre 2027-2032, dette 2032) | Ecart au 12/11/2026 (moteur v0.8.0 et release de parametres P, dette 2032) | Ecart moteur v0.9.0 (16/11/2026, dette 2032) | Ecart vague du moteur de novembre 2026 (non publiée, 24/11/2026, dette 2032) | Ecart au 24/11/2026 après la veille des programmes (non publiée, dette 2032) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `rn_2027` | +3,4 | +10,9 | +10,6 | +7,0 | +7,1 | +6,7 | +2,9 | +3,0 | +3,0 | +1,4 | -0,3 | -2,1 | +0,9 | +1,0 |
+| `rn_2027` | +3,4 | +10,9 | +10,6 | +7,0 | +7,1 | +6,7 | +2,9 | +3,0 | +3,0 | +1,4 | -0,3 | -2,1 | +0,9 | +1,1 |
 | `lfi_2027` | +13,2 | +25,0 | +25,0 | +17,8 | +17,7 | +17,7 | +2,0 | +2,0 | +2,0 | -1,8 | +6,2 | -0,2 | +1,0 | +1,0 |
 | `renaissance_2027` | -7,1 | -4,9 | -1,5 | -0,9 | -0,9 | -0,9 | +1,9 | +1,9 | +1,9 | +0,9 | -0,2 | +0,1 | +1,2 | +1,2 |
 | `horizons_2027` | -10,8 | -7,0 | -1,3 | -0,8 | -0,8 | -8,8 | -4,8 | -4,8 | -4,8 | -1,7 | -2,1 | -1,6 | -1,2 | -1,2 |
@@ -5700,7 +5700,7 @@ endettés que la référence en 2032). Effets décision par décision : CHANGELO
 moteur modifiée.** Même objet (dette 2032, mode cadre), même moteur que la treizième colonne ; seuls changent cinq
 programmes, ré-encodés sur leurs sources relues le 24/11/2026 (règle « Règle d'encodage des programmes politiques »,
 points 8 et 9 ajoutés le même jour) : RN (TVA de l'énergie à 5,5 %, tract officiel ; économies « immigration et
-priorité nationale », site de campagne), Nouvelle Énergie (65 ans et 43,5 ans de cotisation ; baisses de cotisations
+priorité nationale » et baisse des impôts de production de 20 Md€, site de campagne), Nouvelle Énergie (65 ans et 43,5 ans de cotisation ; baisses de cotisations
 et d'impôts de production selon la règle de partage écrite par le parti, appliquée aux économies détaillées), PS
 (SMIC du calculateur du candidat ; baisse de CSG chiffrée par le simulateur), LR (livret Immigration ; baisses
 financées par des économies au rythme de ces économies), LFI (plan textile). Les écarts vont de −1,2 à +1,5 point ;

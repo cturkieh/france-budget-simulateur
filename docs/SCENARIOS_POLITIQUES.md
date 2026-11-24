@@ -95,7 +95,7 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 <!-- scenario:rn_2027 -->
 
 - **Source** : Conférence de presse du 6 octobre 2026 (M. Le Pen, trajectoire financière 2027-2032 ; J. Bardella, contre-budget 2027), vidéos publiées sur rassemblementnational.fr, transcrites et relues le 12/11/2026
-- **Orientation** : trajectoire financière 2027-2032 et contre-budget 2027 présentés le 6 octobre 2026 : objectif affiché d'économies nettes en 2032, annoncées sur l'immigration, les retraites et la Sécurité sociale sans ventilation par mesure ; baisse d'impôts de production, retour du prélèvement forfaitaire unique à son taux d'avant 2026, contribution à l'Union européenne réduite, effort de recherche publique accru et enveloppe pour les outre-mer. Le paramétrage encode les mesures chiffrées par nature qui ont un levier dans le simulateur ; les enveloppes d'économies sans ventilation sont affichées dans la fiche du programme, non comptées, et les cibles de déficit et de dette annoncées sont des résultats, pas des paramètres. Depuis le 24/11/2026 : TVA de l'énergie à 5,5 % (tract officiel « Une énergie moins chère ») et économies « immigration et priorité nationale » (15 Md€ la première année, 29 Md€ ensuite, site de campagne) comptées.
+- **Orientation** : trajectoire financière 2027-2032 et contre-budget 2027 présentés le 6 octobre 2026 : objectif affiché d'économies nettes en 2032, annoncées sur l'immigration, les retraites et la Sécurité sociale sans ventilation par mesure ; baisse d'impôts de production, retour du prélèvement forfaitaire unique à son taux d'avant 2026, contribution à l'Union européenne réduite, effort de recherche publique accru et enveloppe pour les outre-mer. Le paramétrage encode les mesures chiffrées par nature qui ont un levier dans le simulateur ; les enveloppes d'économies sans ventilation sont affichées dans la fiche du programme, non comptées, et les cibles de déficit et de dette annoncées sont des résultats, pas des paramètres. Depuis le 24/11/2026 : TVA de l'énergie à 5,5 % (tract officiel « Une énergie moins chère »), économies « immigration et priorité nationale » (15 Md€ la première année, 29 Md€ ensuite) et baisse des impôts de production de 20 Md€ (au lieu des 17 Md€ du contre-budget 2027), écrites sur le site de campagne, comptées.
 
 ### Programme LFI Mélenchon 2027
 <!-- scenario:lfi_2027 -->
@@ -220,7 +220,7 @@ ligne par ligne.
 | impot_revenu_cible | montant | — | — | — | — | -3 | — | — | — | — | — |
 | impot_societes | niches | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | impot_societes | taux | 0.25 | 0.25 | 0.2639 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 |
-| impots_production | montant | 97 | 80 | 100 | 92.89 | 47 | 82 | 97 | 97 | 97 | 87.98 |
+| impots_production | montant | 97 | 77 | 100 | 92.89 | 47 | 82 | 97 | 97 | 97 | 87.98 |
 | is_exceptionnel_tge | montant | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | isf_climatique | intensite | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | multinationales | benefices_recuperes | — | — | 5 | — | — | — | — | — | — | — |
