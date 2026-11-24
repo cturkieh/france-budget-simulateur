@@ -149,12 +149,56 @@ des départs de la fonction publique, quatre petits réglages ; limites écrites
 inclus** : prélèvement sur les collectivités de 2026, curseur « dotations », assiettes du rabot uniforme et de la
 désindexation des aides sociales, part de la recette de la TVA sur l'énergie qui passerait dans le prix du PIB.
 
-**Effets mesurés** (mode cadre 2027-2032, contrat du site, mêmes encodages des programmes pour les deux moteurs,
-les encodages finaux du site pour la vague, âge de la retraite et objectifs compris ; v0.9.1 contre la branche
-assemblée) : la dette 2032 monte pour les dix
-scénarios, de +0,78 à +5,53 point ; les rangs changent (1 = la dette la plus basse).
+**Effets mesurés** (mode cadre 2027-2032, contrat du site ; 1 = la dette la plus basse).
 
-| Scénario | Dette 2032, v0.9.1 → vague | Rang 2032 | Dette 2035, v0.9.1 → vague | Rang 2035 | Déficit 2032, v0.9.1 → vague |
+**1. Ce que le site publiait (v0.9.1, encodages d'alors) → ce qu'il publie (cette version, encodages mis à jour).**
+Avant : le précalcul en ligne, identique au centième à la v0.9.1 rejouée avec les encodages en ligne du site. Après :
+cette version avec les encodages mis à jour du site.
+
+| Scénario | Dette 2032 | Rang 2032 | Dette 2035 | Rang 2035 |
+|---|---|---|---|---|
+| Budget 2026 voté | 138,51 → 140,32 (+1,81) | 6 → 3 | 153,05 → 153,02 (−0,03) | 6 → 4 |
+| RN | 136,37 → 141,26 (+4,89) | 2 → 5 | 149,01 → 156,68 (+7,67) | 3 → 8 |
+| LFI | 138,34 → 141,33 (+2,99) | 5 → 6 | 155,39 → 159,01 (+3,62) | 8 → 9 |
+| Renaissance | 138,62 → 141,55 (+2,93) | 7 → 8 | 153,37 → 156,04 (+2,67) | 7 → 7 |
+| Horizons | 136,89 → 139,15 (+2,26) | 3 → 1 | 149,01 → 150,02 (+1,01) | 4 → 1 |
+| LR | 138,75 → 141,46 (+2,71) | 8 → 7 | 148,63 → 151,85 (+3,22) | 2 → 3 |
+| PS | 136,96 → 140,11 (+3,15) | 4 → 2 | 151,58 → 154,36 (+2,78) | 5 → 5 |
+| Les Écologistes | 139,55 → 140,33 (+0,78) | 9 → 4 | 157,46 → 154,72 (−2,74) | 9 → 6 |
+| Institut Montaigne | 136,33 → 141,86 (+5,53) | 1 → 9 | 140,81 → 150,47 (+9,66) | 1 → 2 |
+| Nouvelle Énergie | 142,64 → 143,52 (+0,88) | 10 → 10 | 166,21 → 162,61 (−3,60) | 10 → 10 |
+
+La dette 2032 monte pour les dix scénarios, de +0,78 à +5,53 point. Ce qui change de sens : l'Institut Montaigne
+passe de la dette 2032 la plus basse au 9e rang, le RN du 2e au 5e, Horizons du 3e au 1er, les Écologistes du 9e au
+4e. En 2035, le RN et Horizons étaient à égalité avant (149,01) ; le rang publié les départageait.
+
+**2. D'où vient l'écart.** Il se partage en deux parts, mesurées l'une après l'autre : les encodages mis à jour, sur le
+moteur v0.9.1, puis le moteur, avec les encodages mis à jour des deux côtés. Les encodages mis à jour : l'âge de la
+retraite et la durée de cotisation du RN (62 ans et 42 annuités, au lieu d'aucun âge, qui valait la loi en v0.9.1) ; la
+clé « appliquer la loi » du budget voté et de Nouvelle Énergie ; les objectifs écrits en part du PIB comptés en écart
+à ce que la dépense de base porte déjà, loi de programmation de la recherche comprise (recherche du RN, de LFI et du
+PS ; culture de LFI et aide au développement de LFI, du PS et des Écologistes, à quelques centièmes de milliard). La
+v0.9.1 ne connaît pas la clé « appliquer la loi » : elle l'écarte comme nom inconnu (le résultat est marqué invalide,
+ses chiffres sont identiques au bit à ceux de la même requête sans la clé), et un programme sans âge y vaut la loi :
+le budget voté et Nouvelle Énergie y appliquent donc la loi, comme dans cette version. Parts en points (la somme
+égale l'écart du tableau 1 à l'arrondi près) :
+
+| Scénario | Dette 2032 : écart | dont encodages | dont moteur | Dette 2035 : écart | dont encodages | dont moteur |
+|---|---|---|---|---|---|---|
+| Budget 2026 voté | +1,81 | 0 | +1,82 | −0,03 | 0 | −0,03 |
+| RN | +4,89 | +2,31 | +2,59 | +7,67 | +5,27 | +2,40 |
+| LFI | +2,99 | +0,21 | +2,77 | +3,62 | +0,31 | +3,32 |
+| Renaissance | +2,93 | 0 | +2,93 | +2,67 | 0 | +2,67 |
+| Horizons | +2,26 | 0 | +2,26 | +1,01 | 0 | +1,01 |
+| LR | +2,71 | 0 | +2,70 | +3,22 | 0 | +3,22 |
+| PS | +3,15 | +0,22 | +2,92 | +2,78 | +0,36 | +2,42 |
+| Les Écologistes | +0,78 | 0 | +0,78 | −2,74 | 0 | −2,73 |
+| Institut Montaigne | +5,53 | 0 | +5,53 | +9,66 | 0 | +9,66 |
+| Nouvelle Énergie | +0,88 | 0 | +0,88 | −3,60 | 0 | −3,60 |
+
+La part du moteur, scénario par scénario (mêmes encodages, ceux mis à jour, pour les deux moteurs) :
+
+| Scénario | Dette 2032, v0.9.1 → cette version | Rang 2032 | Dette 2035, v0.9.1 → cette version | Rang 2035 | Déficit 2032, v0.9.1 → cette version |
 |---|---|---|---|---|---|
 | Budget 2026 voté | 138,51 → 140,32 (+1,82) | 4 → 3 | 153,05 → 153,02 | 5 → 4 | −7,34 → −7,35 |
 | RN | 138,67 → 141,26 (+2,59) | 7 → 5 | 154,28 → 156,68 | 7 → 8 | −7,91 → −8,15 |
@@ -167,17 +211,15 @@ scénarios, de +0,78 à +5,53 point ; les rangs changent (1 = la dette la plus b
 | Institut Montaigne | 136,33 → 141,86 (+5,53) | 1 → 9 | 140,81 → 150,47 | 1 → 2 | −5,01 → −5,87 |
 | Nouvelle Énergie | 142,64 → 143,52 (+0,88) | 10 → 10 | 166,21 → 162,61 | 10 → 10 | −9,95 → −9,60 |
 
-Ce qui change de sens : l'Institut Montaigne passe de la dette 2032 la plus basse au 9e rang ; les Écologistes du 9e
-au 4e ; deux programmes voient leur déficit 2032 se réduire (Écologistes, Nouvelle Énergie), les huit autres
-s'alourdir (de très peu pour le budget voté). Le scénario du RN est mesuré à 62 ans dans les deux moteurs (même
-encodage). Les objectifs de recherche écrits en part du PIB (trois programmes) sont encodés en écart à une dépense de
-base qui porte la loi de programmation ; la v0.9.1 ne la portait pas : avec ces encodages, elle compte à ces trois
-programmes 0,5 à 1,1 Md€ de recherche de moins par an que leur objectif, si bien que leur colonne v0.9.1 n'est pas
-celle qu'elle publiait.
+Deux programmes voient leur déficit 2032 se réduire (Écologistes, Nouvelle Énergie), les huit autres s'alourdir (de
+très peu pour le budget voté). Dans cette colonne, les objectifs de recherche écrits en part du PIB (trois
+programmes) sont encodés en écart à une dépense de base qui porte la loi de programmation ; la v0.9.1 ne la portait
+pas : elle compte à ces trois programmes 0,5 à 1,1 Md€ de recherche de moins par an que leur objectif, ce qui explique
+la part « encodages » de LFI et du PS.
 
 **Attribution, décision par décision** (écart de dette des dix scénarios, en points, mesuré sur l'export de chaque
 commit, contrat du site, encodages finaux du site à chaque étape ; les décisions avant le 23/11/2026 sont regroupées ;
-la somme des étapes donne, scénario par scénario, l'écart du tableau ci-dessus) :
+la somme des étapes donne, scénario par scénario, la part du moteur ci-dessus) :
 
 | Étape | Dette 2032 | Dette 2035 |
 |---|---|---|
