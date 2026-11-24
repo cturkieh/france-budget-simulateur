@@ -353,9 +353,17 @@ def test_le_sens_agrege_de_la_version_est_publie_et_a_jour():
     """
     texte = _METHODO.read_text(encoding='utf-8')
     assert 'EN AGREGE' in texte, "la methodologie ne publie pas le sens agrege de la version"
+    # Lignes de la section « EN AGREGE » seulement : d'autres tableaux de la
+    # méthodologie commencent aussi par l'identifiant d'un scénario.
+    lignes = texte.splitlines()
+    debut = next(i for i, l in enumerate(lignes) if l.startswith('#') and 'EN AGREGE' in l)
+    fin = next((i for i in range(debut + 1, len(lignes)) if lignes[i].startswith('## ')), len(lignes))
+    section = lignes[debut:fin]
     for scenario, ecart in _ecarts_publies_au_referentiel().items():
         attendu = f"| `{scenario}` |"
-        ligne = next((l for l in texte.splitlines() if l.startswith(attendu)), None)
+        candidates = [l for l in section if l.startswith(attendu)]
+        assert len(candidates) <= 1, f"{scenario} : plusieurs lignes dans la section du tableau agrégé"
+        ligne = candidates[0] if candidates else None
         assert ligne, f"{scenario} absent du tableau agrégé de METHODOLOGIE.md"
         publie = ligne.rstrip('| ').rsplit('|', 1)[-1].strip().replace(',', '.')
         # Tolérance = un demi-dixième (le tableau publie au dixième) plus la
