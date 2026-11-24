@@ -79,7 +79,8 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   écart au voté** : 10 = suivre la trajectoire votée, loi comprise. § « Ce que la base contient ».
 - **Âge de la retraite : le point zéro est l'âge d'aujourd'hui** (décisions du mainteneur du 23/11/2026) : sans âge
   posé, 62 ans et 9 mois pour toujours (`RETRAITES_AGE_STATU_QUO_ANS`) ; « appliquer la loi » devient un choix
-  explicite, la clé `retraites.age_suit_la_loi` (seule valeur 1, exclusive de `age_depart`) ; un âge posé s'applique
+  explicite, la clé `retraites.age_suit_la_loi` (1 = appliquer la loi ; 0 ou absente = pas de clé ; exclusive de
+  `age_depart`) ; un âge posé s'applique
   dès l'année de début, son horloge s'ouvrant à cette année dès qu'il diffère de 62 ans et 9 mois ; le calendrier
   légal est déduit de la table de la loi par génération (loi n° 2025-1403, art. 105 ; circulaire Cnav 2026-07) :
   63,75 ans en 2031 et 2032, **64 ans dès 2033** (et non 2032) ; la dépense de base porte la loi, l'âge figé est un
@@ -120,7 +121,8 @@ somme = effet du groupe ; demande du mainteneur ; § « Sorties publiées ») ; 
 (part de la TVA dans le prix du PIB, pour rejouer le prix de la consommation depuis les sorties publiques) ;
 `recherche_publique.budget` garde sa formule (`budget − 10`) mais se lit en écart au voté, loi de programmation
 comprise ; une erreur du canal de la recherche répond HTTP 500 au lieu d'un résultat « valide ». **Âge de la
-retraite** : clé nouvelle `retraites.age_suit_la_loi` ; une requête sans âge vaut désormais 62 ans et 9 mois, et non
+retraite** : clé nouvelle `retraites.age_suit_la_loi` (1 = appliquer la loi ; 0 ou absente = pas de clé ; toute autre
+valeur refusée en mode strict ; un booléen ou un texte refusé) ; une requête sans âge vaut désormais 62 ans et 9 mois, et non
 plus la loi : le site doit envoyer la clé pour le budget voté (sinon dette 2032 141,32 au lieu de 140,32), et une
 simulation enregistrée sans âge change de sens.
 

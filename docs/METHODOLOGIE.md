@@ -872,7 +872,9 @@ trois lignes (limite).
 nées de 1963 à mars 1965, qui partent en 2026 et 2027. Un programme a trois choix :
 
 1. **appliquer la loi** : l'âge monte d'un trimestre par génération jusqu'à 64 ans, que les personnes nées à partir
-   de 1969 atteignent en 2033 (clé `retraites.age_suit_la_loi`) ;
+   de 1969 atteignent en 2033 (clé `retraites.age_suit_la_loi` : 1 = appliquer la loi ; 0 ou absente = pas de clé ;
+   une autre valeur est refusée en mode strict, ramenée au domaine sinon, et seul 1 applique la loi ; un booléen ou
+   un texte est refusé ; 1 avec un âge posé est refusé en mode strict, l'âge ignoré et signalé sinon) ;
 2. **rester à 62 ans et 9 mois** : c'est ce que vaut un programme qui ne choisit aucun âge, pour toutes les années ;
 3. **poser un autre âge** (60, 62, 65 ans…) : il s'applique dès la première année du programme, et son effet se
    monte sur cinq ans, le temps que les générations concernées partent à la retraite.
