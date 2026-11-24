@@ -262,7 +262,8 @@ def test_api_rampe_a_duree_explicite_trop_longue(monkeypatch, strict, code, vali
 # règle du mainteneur : on suit le calendrier écrit par le programme) :
 # cotisations salariales (points), cotisations patronales (taux), salaires des
 # enseignants (%), budget chômage en montant. Formes admises : « plein » et
-# « rampe » ; « une seule année » refusée (une réforme de niveau qui s'annule
+# « rampe », plus « valeurs » pour le seul taux des cotisations patronales
+# (décision du 24/11/2026) ; « une seule année » refusée (une réforme de niveau qui s'annule
 # l'année suivante n'est pas un calendrier de programme, et le handler des
 # cotisations salariales ne rend pas son effet ponctuel au retour à 0).
 # ---------------------------------------------------------------------------
@@ -285,11 +286,16 @@ def _valeur(c, cle, annee):
     return c.mesures_de_l_annee(annee)[levier][param]
 
 
-def test_quatre_taux_et_niveaux_eligibles_a_la_rampe_seulement():
+def test_quatre_taux_et_niveaux_eligibles_et_leurs_formes():
+    """« plein » et « rampe » pour les quatre ; « valeurs » en plus pour le seul taux des cotisations patronales
+    (décision du mainteneur du 24/11/2026, ``PROFILS_TAUX_A_VALEURS`` ;
+    ``test_calendrier_valeurs_cotisations_patronales.py``)."""
     assert set(TAUX_ET_NIVEAUX) == cadre.PROFILS_TAUX_ET_NIVEAUX
     assert cadre.PROFILS_TAUX_ET_NIVEAUX <= cadre.PROFILS_ELIGIBLES
+    assert cadre.PROFILS_TAUX_A_VALEURS == {'cotisations_patronales.taux'}
     for cle in TAUX_ET_NIVEAUX:
-        assert cadre.FORMES_ADMISES[cle] == ('plein', 'rampe'), cle
+        attendu = ('plein', 'rampe', 'valeurs') if cle in cadre.PROFILS_TAUX_A_VALEURS else ('plein', 'rampe')
+        assert cadre.FORMES_ADMISES[cle] == attendu, cle
 
 
 @pytest.mark.parametrize('debut', [2027, 2028, 2030])

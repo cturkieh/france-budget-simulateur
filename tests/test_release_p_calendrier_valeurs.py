@@ -2,9 +2,11 @@
 ≤ 2032, sans lacune ; ensuite la valeur du programme (décision du mainteneur du 12/11/2026 : un objectif écrit en part
 du PIB ou du RNB se compte, après l'année visée, par un montant qui suit la richesse nationale). Les handlers lisent ces
 valeurs comme celles d'une rampe (même chemin : ``_mesures_profilees``) ; aucune équation ne change, ce que prouve
-l'égalité AU BIT avec une rampe aux mêmes valeurs. Réservé aux montants en Md€ (ni taux, ni coefficient d'indexation,
-ni recette d'une seule année) ; chaque valeur est dans le domaine du paramètre. Strict : 422 (``ProfilInvalide``) ;
-tolérant : entrée ignorée, correction tracée. Données de test : aucune n'est un programme publié.
+l'égalité AU BIT avec une rampe aux mêmes valeurs. Réservé aux montants en Md€, au point d'indice et au seul taux de
+``PROFILS_TAUX_A_VALEURS`` (cotisations patronales, décision du 24/11/2026 : ses tests propres sont dans
+``test_calendrier_valeurs_cotisations_patronales.py``) ; ni les autres taux et niveaux, ni les coefficients
+d'indexation, ni la recette d'une seule année. Chaque valeur est dans le domaine du paramètre. Strict : 422
+(``ProfilInvalide``) ; tolérant : entrée ignorée, correction tracée. Données de test : aucune n'est un programme publié.
 """
 import copy
 import math
@@ -23,8 +25,8 @@ FIN = C.ANNEE_FIN_MANDAT
 
 CLES_MONTANTS = sorted(cadre.PROFILS_ELIGIBLES - cadre.PROFILS_TAUX_ET_NIVEAUX
                        - cadre.PROFILS_INDEXATIONS - {cadre.CLE_RECETTE_EXCEPTIONNELLE})
-CLES_SANS_VALEURS = sorted(cadre.PROFILS_TAUX_ET_NIVEAUX | cadre.PROFILS_INDEXATIONS
-                           | {cadre.CLE_RECETTE_EXCEPTIONNELLE})
+CLES_SANS_VALEURS = sorted((cadre.PROFILS_TAUX_ET_NIVEAUX - cadre.PROFILS_TAUX_A_VALEURS)
+                           | cadre.PROFILS_INDEXATIONS | {cadre.CLE_RECETTE_EXCEPTIONNELLE})
 # Données de test (aucune n'est un programme publié).
 CLE = 'recherche_publique.budget'
 VALEURS = {'2028': 12.5, '2029': 15.0, '2030': 17.5, '2031': 17.9, '2032': 18.3}
@@ -53,6 +55,11 @@ def test_forme_valeurs_admise_pour_les_montants_seulement():
         assert 'valeurs' in cadre.FORMES_ADMISES.get(cle, cadre.FORMES_PROFIL), cle
     for cle in CLES_SANS_VALEURS:
         assert 'valeurs' not in cadre.FORMES_ADMISES[cle], cle
+    # Seule exception parmi les taux et niveaux (décision du 24/11/2026).
+    assert cadre.PROFILS_TAUX_A_VALEURS == {'cotisations_patronales.taux'}
+    assert cadre.PROFILS_TAUX_A_VALEURS <= cadre.PROFILS_TAUX_ET_NIVEAUX
+    for cle in cadre.PROFILS_TAUX_A_VALEURS:
+        assert 'valeurs' in cadre.FORMES_ADMISES[cle], cle
     assert {'recherche_publique.budget', 'transferts_etranger.montant',
             'depenses_publiques.credits_etat'} <= set(CLES_MONTANTS)
 
