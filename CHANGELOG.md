@@ -52,6 +52,16 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 - **Calendrier ouvert sur le point d'indice** (18/11/2026) : formes plein, rampe et valeurs ; l'anti-double compte
   du SMIC lit le point de l'année ; 40 paramètres éligibles (`PROFILS_ELIGIBLES`). Le SMIC reste sans calendrier
   (lecture d'une montée non tranchée). Contrat de l'API : `profils` accepte une clé de plus, aucune clé retirée.
+- **Calendrier « valeurs » ouvert sur le taux des cotisations patronales** (24/11/2026) : le taux de chaque
+  année, en plus de « plein » et « rampe » (`PROFILS_TAUX_A_VALEURS`), pour une baisse dont une part s'applique en
+  entier dès le début et l'autre au rythme d'économies (livret de LR, fiche 14 : « Rien n’est rendu avant d’être
+  gagé »). Règle propre à ce taux : du droit en vigueur à la valeur du programme, chaque année va dans le même sens
+  (paliers admis), sinon 422 en strict, calendrier ignoré et `report.valid = false` en tolérant, car l'effet sur
+  l'indice de compétitivité compte chaque pas à la masse salariale de son année. Aucune équation ne change (égalité
+  au bit avec une rampe aux mêmes valeurs) ; les trois autres taux et niveaux restent en « plein » et « rampe ».
+  Effet : LR (encodage S4) dette 2032 140,80 → 140,46, son calendrier étant appliqué au lieu d'être ignoré ; les
+  neuf autres scénarios identiques au bit. Limite « Effets ponctuels sous un calendrier » re-mesurée (rampe
+  + 5,1 %, « valeurs » de LR + 3,1 % sur l'indice de compétitivité). § Profils temporels.
 - **Rabot uniforme et désindexation des aides sociales** : assiettes « en attente » (le rabot sur les treize lignes
   de la v0.9.1, chacune sur le chemin de la ligne de même nom, sans loi militaire ni contribution européenne ; la
   désindexation sur 90 Md€), en attendant une décision.
@@ -115,7 +125,8 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   (−0,3 %, jamais lu) retiré. Calculs de France Budget pour la santé, les personnes âgées et les salaires publics.
 
 **Contrat lu par le site** : défense (formule, défaut 58) ; clé d'impact des prélèvements sur prestations renommée
-et passée en montant ; `profils` accepte le point d'indice ; aucun levier ajouté ni retiré. Ajouts du 23/11/2026,
+et passée en montant ; `profils` accepte le point d'indice, et la forme `valeurs` sur `cotisations_patronales.taux`
+(chemin dans un seul sens ; le site valide aussi les formes de son côté) ; aucun levier ajouté ni retiré. Ajouts du 23/11/2026,
 aucune clé retirée : `par_levier` dans chaque groupe de `measure_impacts` (montant de chaque levier sur le solde,
 somme = effet du groupe ; demande du mainteneur ; § « Sorties publiées ») ; colonne `Part_TVA_Prix_PIB` du détail
 (part de la TVA dans le prix du PIB, pour rejouer le prix de la consommation depuis les sorties publiques) ;

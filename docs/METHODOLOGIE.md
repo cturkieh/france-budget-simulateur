@@ -312,21 +312,23 @@ Champ de requête `profils`, à côté de `mesures`, en mode cadre seulement :
 - `annee` : la valeur du programme l'année choisie seulement (dans [début ; 2032]), la référence
   avant et après ;
 - `valeurs` (v0.8.1, montants en Md€ seulement ; depuis la vague de novembre 2026, aussi le point
-  d'indice, voir « Calendrier du point d'indice ») : `{"forme": "valeurs", "valeurs": {"2028": 12.8,
+  d'indice, voir « Calendrier du point d'indice », et le taux des cotisations patronales, voir
+  « Calendrier du taux des cotisations patronales ») : `{"forme": "valeurs", "valeurs": {"2028": 12.8,
   "2029": 15.7, …}}`, le montant de CHAQUE année du début à une année ≤ 2032, sans lacune ni doublon,
   chacun dans le domaine du paramètre (une valeur datée ne contourne jamais la borne d'un curseur) ;
   après la dernière année écrite, la valeur du programme. Motif : un objectif écrit en part du PIB ou
   du RNB se compte, après l'année visée, par un montant qui suit la richesse nationale (décision du
   mainteneur du 12/11/2026) ; aucune autre forme ne l'écrit. Les mesures de chaque année passent par le
   chemin des autres calendriers : **aucune équation ne change**, ce que prouve l'égalité au bit avec
-  une rampe aux mêmes valeurs (`tests/test_release_p_calendrier_valeurs.py`). Interdite aux quatre taux
-  et niveaux, aux deux coefficients d'indexation et à la recette d'une seule année (`FORMES_ADMISES`).
+  une rampe aux mêmes valeurs (`tests/test_release_p_calendrier_valeurs.py`). Interdite aux trois autres
+  taux et niveaux, aux deux coefficients d'indexation et à la recette d'une seule année (`FORMES_ADMISES`).
   Défaut (année manquante ou en trop, montant non fini ou hors domaine, plus d'entrées que d'années
   du mandat) : 422 en strict, entrée ignorée et correction tracée en tolérant (le programme
   s'applique alors chaque année). Un premier montant égal à la référence retarde l'origine d'horloge
   du levier, comme « une seule année ». Précisions (revue du moteur, v0.8.1) : une année s'écrit en
   quatre chiffres ASCII 0-9 (« ٢٠٢٨ » est illisible) ; aucune règle de monotonie, les montants
-  s'appliquent tels qu'écrits ; un objet JSON qui répète une année garde la DERNIÈRE valeur
+  s'appliquent tels qu'écrits (sauf pour le taux des cotisations patronales, qui va dans un seul sens,
+  ci-dessous) ; un objet JSON qui répète une année garde la DERNIÈRE valeur
   (comportement standard du JSON, avant toute validation : le moteur ne voit qu'une année) ; si le
   programme laisse le paramètre à sa référence (valeur égale ou absente de `mesures`), un montant
   qui s'en écarte serait sans effet : 422 en strict, entrée ignorée et correction tracée en tolérant
@@ -343,7 +345,8 @@ qui en comptait 39) : les montants en Md€, deux coefficients d'indexation (ci-
 d'indice (ci-dessous) et quatre taux ou niveaux qu'un programme écrit avec une montée progressive —
 baisse des cotisations salariales (points), taux des cotisations patronales, revalorisation des
 salaires des enseignants (%), budget chômage en montant (`engine/cadre.py`, `PROFILS_ELIGIBLES`,
-`PROFILS_TAUX_ET_NIVEAUX`) ; pour ces quatre, « plein » et « rampe » seulement (une réforme de
+`PROFILS_TAUX_ET_NIVEAUX`) ; pour ces quatre, « plein » et « rampe », et « valeurs » en plus pour le
+seul taux des cotisations patronales (ci-dessous) ; jamais « une seule année » (une réforme de
 niveau qui s'annule l'année suivante n'est pas un calendrier de programme), rampe = interpolation
 linéaire entre le droit en vigueur et la cible, cible exacte en 2032, effets ponctuels émis en
 incréments (ouvert après revue adverse). Les autres taux et les durées basculent sans calendrier. La recette exceptionnelle n'admet que la forme « une seule année », à l'année de début
@@ -365,6 +368,26 @@ calendrier ; un programme qui monte son SMIC par étapes s'encode à sa valeur f
 début. Ouvrir ce calendrier demande d'abord de trancher comment se lit une montée (contre quelle
 référence, et en euros de quelle année) : sans cela, une montée se lirait la première année comme une
 hausse plus faible, voire une baisse.
+
+**Calendrier du taux des cotisations patronales** (décision du mainteneur du 24/11/2026, vague du
+moteur de novembre 2026, non publiée). Le taux des cotisations patronales (`cotisations_patronales.taux`,
+`PROFILS_TAUX_A_VALEURS`) admet aussi « valeurs » : un programme peut écrire le taux de chaque année.
+Pourquoi : une baisse dont une part s'applique en entier dès la première année et l'autre au rythme
+d'économies n'est ni « chaque année » ni une montée régulière. Cas qui l'a demandé : le livret de LR
+« Rétablir l'ordre dans les comptes publics » (octobre 2026, fiche 14) écrit « Rien n’est rendu avant
+d’être gagé » ; sur 25 Md€ de baisse, 15 suivent les économies qui les financent, un cinquième par an,
+et 10 (le seuil « zéro cotisation ») ne sont liés à aucune économie : 13/25 de la baisse dès 2028, puis
+3/25 par an jusqu'en 2032. Règle propre à ce taux : du taux en vigueur à celui du programme, chaque
+année va dans le même sens, ou reste au niveau de la précédente ; un taux qui revient en arrière
+(recul, retour au taux en vigueur, dépassement de la valeur du programme) est refusé : 422 en strict,
+calendrier ignoré et signalé (`report.valid = false`) en tolérant, le programme s'appliquant alors
+chaque année. Raison : l'effet de la baisse sur l'emploi et le chômage est compté par paliers dont la
+somme ne dépend pas du chemin, mais son effet sur l'indice de compétitivité est compté sur la masse
+salariale de l'année de chaque changement ; un aller-retour y laisserait un effet sans mesure. Aucune
+équation ne change (mêmes résultats au bit qu'une rampe aux mêmes valeurs,
+`tests/test_calendrier_valeurs_cotisations_patronales.py`). Les trois autres taux et niveaux (cotisations
+salariales en points, salaires des enseignants, budget chômage) gardent « chaque année » et « montée
+progressive ». Limite : « Effets ponctuels sous un calendrier », ci-dessous.
 
 **Gel d'une année des pensions et des prestations** (décision du mainteneur du 12/11/2026). Les deux
 coefficients d'indexation, `retraites.indexation` et `prestations_indexation.taux_indexation`
@@ -418,13 +441,20 @@ l'écart vient des règles par Md€ des deux leviers, antérieures à cette pas
 prestations, au backlog) ; un changement de coefficient qui ne revient pas à la référence de l'année
 (par exemple une valeur datée du droit en vigueur) suit la règle d'incrément.
 
-**Effets ponctuels sous une rampe** (limite dite, contre-vérification m3) : ils sont émis en incréments,
-et leur cumul vaut l'effet du palier quand l'effet ne lit que le paramètre. Quand il lit aussi une
-grandeur de l'année (la masse salariale nominale : compétitivité des cotisations patronales et des
-salaires des enseignants), le cumul dépend du chemin : pour une rampe 2028-2032, + 6,6 % pour les
-cotisations patronales et − 8 % pour les salaires des enseignants par rapport au calendrier « chaque
-année » ; l'indice de compétitivité gagne ainsi ≈ 0,15 point pour une baisse de cotisations patronales en
-rampe. L'exprimer en part du PIB relève d'une passe dédiée.
+**Effets ponctuels sous un calendrier** (limite dite, contre-vérification m3) : ils sont émis en
+incréments, et leur cumul vaut l'effet du palier quand l'effet ne lit que le paramètre (chômage et emploi
+des cotisations patronales : égalité mesurée au bit entre « chaque année », la rampe et « valeurs »).
+Quand il lit aussi une grandeur de l'année (la masse salariale nominale : compétitivité des cotisations
+patronales et des salaires des enseignants), le cumul dépend du chemin : chaque pas est compté sur la
+masse de son année. Re-mesuré sur le moteur de la vague de novembre 2026 (24/11/2026, mode cadre 2028),
+par rapport au calendrier « chaque année » : rampe 2028-2032 du taux des cotisations patronales de 27 % à
+25,25 %, + 5,1 % (l'indice de compétitivité 2032 gagne 0,03 point ; la contre-vérification, sur le moteur
+d'alors, écrivait + 6,6 % et ≈ 0,15 point) ; salaires des enseignants à + 12 %, − 8 % (inchangé) ; taux des
+cotisations patronales en « valeurs », 13/25 de la baisse dès 2028 puis 3/25 par an jusqu'à 25,38 %,
++ 3,1 % (rampe au même taux : + 5,1 %). Pour ce taux, un chemin qui reviendrait en arrière n'est pas
+admis (§ « Calendrier du taux des cotisations patronales ») : l'écart reste celui d'un étalement. L'indice
+de compétitivité n'entre dans aucun autre calcul du moteur (ni dette, ni croissance). L'exprimer en part
+du PIB relève d'une passe dédiée.
 
 **Rampe et valeur datée** (contre-vérification m7) : la référence d'une rampe est le droit de CHAQUE
 année ; si le droit change pendant la rampe, le chemin n'est pas monotone. Exemple (banc du relecteur) :
