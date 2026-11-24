@@ -3169,13 +3169,13 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > le droit en vigueur verse lui-même des rémunérations : la référence porte un effet prix (+0,003 point de dette
 > 2032), et un scénario sans levier de paie relevé a l'effet prix de la référence, à 0,001 point près. **Seuls les rapports au PIB bougent** : la dette et le déficit en euros ne changent pas, ni les recettes ni
 > les dépenses ; c'est le PIB en valeur publié, au dénominateur, qui est relevé. Dette rapportée au PIB en 2032 :
-> −1,639 et −1,613 point pour les deux qui relèvent le point d'indice (PIB publié 2032 plus haut de 1,16 et 1,15 %),
+> −1,640 et −1,613 point pour les deux qui relèvent le point d'indice (PIB publié 2032 plus haut de 1,16 et 1,15 %),
 > −0,744 point pour un programme qui revalorise les enseignants et relève le SMIC, de −0,091 à −0,323 point pour les
 > quatre autres ; déficit 2032 rapporté au PIB plus faible de 0,005 à 0,106 point ; recettes et dépenses rapportées
 > au PIB plus faibles dans la même proportion ; inflation du déflateur publiée plus haute de 0,013 à 0,236 point par
 > an en moyenne sur 2028-2032 (jusqu'à 1,14 point l'année d'une forte hausse) ; indice des prix à la consommation,
 > croissance, chômage, Gini et pouvoir d'achat identiques au bit. **Décomposition** (chaque levier compté seul) : le
-> point d'indice seul abaisse la dette rapportée au PIB de 2032 de 1,573 et 1,470 point ; la revalorisation des
+> point d'indice seul abaisse la dette rapportée au PIB de 2032 de 1,574 et 1,470 point ; la revalorisation des
 > enseignants seule de 0,026 à 0,570 point ; la part « agents publics » du SMIC seule de 0,000 à 0,281 point.
 > Méthode : chaque levier est mesuré seul, le coût des autres retiré ; mesurée en retirant la seule part du SMIC de
 > l'ensemble, elle vaut 0,000 à 0,279 point, l'écart venant de ce que les leviers interagissent par le PIB publié.
