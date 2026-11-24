@@ -331,6 +331,10 @@ def test_formules_asteval_sans_horloge():
 
 @pytest.mark.parametrize('bloc, motif', [
     ({'retraites': {'indexation': 1.0, 'duree_cotisation': 42.5, 'age_depart': 63.0}}, 'retraites'),
+    # Clé « la loi » de l'âge (23/11/2026) : un droit qui la porterait ferait de la requête vide la loi et ferait
+    # ignorer l'âge de chaque programme ; c'est aussi ce qui rend sûr l'héritage des retraites malgré leur mode
+    # exclusif (cadre.HERITAGE_MALGRE_MODES_EXCLUSIFS).
+    ({'retraites': {'indexation': 1.0, 'duree_cotisation': 42.5, 'age_suit_la_loi': 1}}, 'retraites'),
     ({'education': {'budget': 70, 'enseignants': 0, 'salaires': 0}}, 'education'),
     ({'recherche_publique': {'budget': 12}}, 'recherche_publique'),
     ({'transition_ecologique': {'investissement': 5, 'renovation': 0, 'taxe_carbone': 44.6}},
