@@ -5598,7 +5598,7 @@ ré-encodages : chaque bloc du CHANGELOG donne l'effet de son lot.
 62 ans et 9 mois, budget voté et un programme qui appliquent la loi), objectifs écrits en part du PIB comptés en écart à
 ce que la dépense de base porte déjà, loi de programmation de la recherche comprise. La référence monte : dette 2032 de
 138,51 à 140,32 %. Les écarts à la référence vont de −1,2 à +3,2 points ; l'écart moyen, en valeur absolue, passe de
-1,4 à 1,2 point (valeurs du tableau). Trois programmes changent de signe, tous dans le même sens (désormais plus
+1,4 à 1,1 point (valeurs du tableau). Trois programmes changent de signe, tous dans le même sens (désormais plus
 endettés que la référence en 2032). Effets décision par décision : CHANGELOG du moteur, section « Non publiée ».
 
 **Mise a jour du 31/08/2026 — sens agrege de la v0.6.4 (calage chomage,
