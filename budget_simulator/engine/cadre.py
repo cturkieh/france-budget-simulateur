@@ -1446,7 +1446,10 @@ def _valeurs_qui_reviennent(demandes: Dict[str, Profil], programme: Dict, droit:
     (recul, retour au droit, valeur au-delà de celle du programme, première
     valeur du mauvais côté du droit) est un défaut ; un palier (pas nul) ne
     l'est pas. Programme sans valeur numérique ou égal à la référence : rien
-    ici (règle de ``_valeurs_sans_effet_fautives``)."""
+    ici (règle de ``_valeurs_sans_effet_fautives``). Valeur du programme non
+    finie (entier JSON trop grand pour un flottant compris, ``_est_fini``) :
+    rien ici non plus, la porte d'entrée des valeurs la traite ; sans cette
+    garde, la soustraction lèverait OverflowError (HTTP 500)."""
     fautifs = {}
     for nom, profil in demandes.items():
         if profil.forme != 'valeurs' or nom not in PROFILS_TAUX_A_VALEURS:
@@ -1455,7 +1458,7 @@ def _valeurs_qui_reviennent(demandes: Dict[str, Profil], programme: Dict, droit:
         bloc = programme.get(levier)
         p = bloc.get(param) if isinstance(bloc, dict) else None
         p_ref = reference_du_profil(levier, param, droit)
-        if not (_nombre(p) and _nombre(p_ref)) or p == p_ref:
+        if not (_nombre(p) and _est_fini(p) and _nombre(p_ref)) or p == p_ref:
             continue
         sens = 1.0 if p > p_ref else -1.0
         chemin = [('le droit en vigueur', p_ref)] + [(str(an), v) for an, v in profil.valeurs] + [

@@ -3,7 +3,8 @@
 ``cotisations_patronales.taux`` admet, en plus de « plein » et « rampe », la forme « valeurs » : le niveau de CHAQUE
 année, du début à une année ≤ 2032, sans lacune, dans le domaine du curseur ; ensuite la valeur du programme. Motif :
 une baisse dont une part s'applique en entier dès la première année et l'autre au rythme d'autres mesures n'est ni
-« plein » ni une rampe régulière (cas et source : docs/METHODOLOGIE.md, § Profils temporels). Les trois autres clés
+« plein » ni une rampe régulière (cas et source : docs/METHODOLOGIE.md, « Calendrier du taux des cotisations
+patronales »). Les trois autres clés
 de la famille (``PROFILS_TAUX_ET_NIVEAUX``) restent en « plein » et « rampe ».
 
 Aucune équation ne change : les mesures de chaque année passent par le chemin des autres calendriers
@@ -245,6 +246,27 @@ def test_chemins_dans_un_seul_sens_admis(valeurs, p):
 def test_hausse_qui_recule_refusee():
     with pytest.raises(cadre.ProfilInvalide, match='sens'):
         _preparer(_valeurs({'2028': 0.29, '2029': 0.28}), valeur=0.30)
+
+
+GEANT = '1' + '0' * 400   # entier JSON trop grand pour un flottant
+
+
+def test_entier_geant_en_valeur_du_programme_laisse_a_la_porte_d_entree(monkeypatch):
+    """La règle du sens ne lit pas une valeur du programme non finie (``_est_fini``) : un entier JSON de 401 chiffres
+    n'y lève plus OverflowError (HTTP 500) ; la porte d'entrée des valeurs le traite comme tout nombre non fini :
+    422 en strict, valeur retirée et ``report.valid = false`` en tolérant."""
+    assert cadre._valeurs_qui_reviennent({CLE: cadre.Profil('valeurs', valeurs=((2028, 0.26),))},
+                                         _programme(valeur=int(GEANT)), {LEVIER: {PARAM: DROIT}}) == {}
+    corps = ('{"periods":10,"annee_debut":%d,"mesures":{"%s":{"%s":%s}},"profils":{"%s":{"forme":"valeurs",'
+             '"valeurs":{"2028":0.26}}}}' % (DEBUT, LEVIER, PARAM, GEANT, CLE))
+    client = _client()
+    monkeypatch.setenv('BUDGETLAB_STRICT', '1')
+    r = client.post('/simulate', content=corps, headers={'content-type': 'application/json'})
+    assert r.status_code == 422, r.text[:300]
+    monkeypatch.setenv('BUDGETLAB_STRICT', '')
+    r = client.post('/simulate', content=corps, headers={'content-type': 'application/json'})
+    assert r.status_code == 200, r.text[:300]
+    assert r.json()['report']['valid'] is False
 
 
 def _client():
