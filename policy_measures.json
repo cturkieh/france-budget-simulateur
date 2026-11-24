@@ -338,7 +338,7 @@
       "id": "recherche_publique",
       "categorie": "economie",
       "nom": "Recherche publique",
-      "description": "Budget recherche fondamentale (CNRS, CEA, universités)",
+      "description": "Budget de la recherche publique (toute la recherche des administrations : organismes, universités, programmes de recherche de l'État), en écart à la loi de programmation de la recherche votée (loi n° 2020-1674, déjà dans la dépense de base) : 10 = suivre la loi ; chaque Md€ au-dessus s'y ajoute, chaque année ; l'effet sur la productivité arrive 6,5 ans après la dépense, en moyenne",
       "type": "formule",
       "formule": "p.get('budget', 10) - 10",
       "cible": "depenses",

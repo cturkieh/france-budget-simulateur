@@ -358,7 +358,7 @@ class InvestissementsMixin(_MixinBase):
 
     def _apply_recherche_publique(self, measure: Dict, params: Dict, year: int,
                                    gdp: float, inflation: float, unemployment: float) -> Tuple[float, float, ImpactsDict]:
-        """Recherche publique (R&D). Actuel ~10 Md€ (hors CIR 7 Md€).
+        """Recherche publique (R&D des administrations), en écart à la loi de programmation votée (10 = la suivre).
 
         Le curseur se lit en écart au voté (arbitrage du mainteneur du
         23/11/2026) : 10 = suivre la trajectoire votée, loi n° 2020-1674 de

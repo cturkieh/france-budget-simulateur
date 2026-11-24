@@ -3596,11 +3596,15 @@ TAUX_IS_REFERENCE_BENEFICES = _defaut_du_registre('impot_societes', 'taux')
 #   programme — la calibration à ÉLASTICITÉ CONSTANTE que l'étude donne pour un
 #   modèle (p. PDF 31 : « For the purpose of calibrating an aggregate production
 #   function with constant elasticities […] can be multiplied by 0.5 », d'où le
-#   0,06), aux rendements décroissants doux. Stock de base K_t = K_RD × PIB_t /
-#   PIB_2025, PIB en valeur de la simulation (arbitrage du mainteneur du
-#   23/11/2026) : sa part dans le PIB est stable depuis 2010 (Eurostat, ci-dessus).
-#   Pour les petits montants, ε / K_t : 4,5e-4 en 2025 (+0,045 pt par Md€ ajouté
-#   au stock), puis en raison inverse du PIB en valeur.
+#   0,06), aux rendements décroissants doux. Stock de base K_t = K_RD × PIB_ref_t /
+#   PIB_2025, PIB en valeur de RÉFÉRENCE : celui de la simulation de référence du
+#   même mode, le droit en vigueur avec la loi des retraites (simulator.py,
+#   REQUETE_DE_REFERENCE ; en mode cadre, le budget voté), le même pour tous les
+#   programmes (engine/growth.py, _stock_de_base_du_canal ; arbitrage du mainteneur
+#   du 23/11/2026 et correction B1 de sa réfutation) : sa part dans le PIB est
+#   stable depuis 2010 (Eurostat, ci-dessus). Pour les petits montants, ε / K_t :
+#   4,5e-4 en 2025 (+0,045 pt par Md€ ajouté au stock), puis en raison inverse du
+#   PIB en valeur de référence.
 # Rénovation énergétique (transition_ecologique.renovation) : PAS d'effet d'offre.
 #   DG Trésor, Trésor-Éco n° 394 (07/2026), « ThreeME : un modèle macroéconomique
 #   vert… », tableau 1 : une hausse de 50 % des subventions à la rénovation des
