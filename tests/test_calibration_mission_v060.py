@@ -264,7 +264,11 @@ def test_corridor_dette(trajectoire):
 # celle de la mission (131,67 % contre 130,5 en 2030). 2026-2029 restent dans ±3,5 (−0,2 / +0,6 / +0,9 / +3,2).
 # Scénario publié de référence (budget voté, avec la clé « la loi » de l'âge depuis le lot « âge de la retraite ») :
 # re-mesuré à la tête c6d6163, inchangé.
-ECARTS_PUBLIES_CHARGE = {2030: 5.8}
+# RE-DÉCLARÉ le 24/11/2026 (décision du mainteneur : pente du taux des émissions de 3 pb par point de dette au-delà de
+# 120 %, au lieu de 5,5 puis 8). Mesuré : charge 2030 127,6 Md€ contre 124 (Δ +3,6), toujours hors de ±3,5 : l'écart
+# publié et la limite 37 de la Documentation passent de +5,8 à +3,6 ; cible et tolérance de la mission inchangées.
+# Dette 2030 131,58 % contre 130,5 ; taux apparent 3,01 % contre 3,1 ; 2026-2029 : −0,2 / +0,6 / +0,7 / +2,3.
+ECARTS_PUBLIES_CHARGE = {2030: 3.6}
 
 
 def test_corridor_charge_dette(trajectoire):

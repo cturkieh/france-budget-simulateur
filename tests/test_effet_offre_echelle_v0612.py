@@ -533,14 +533,17 @@ def test_effet_par_md_eur_borne_et_decroissant_dans_l_investissement_vert():
 
     Re-déclaré le 24/11/2026 (décision de la session, mandat de nuit du mainteneur) : le
     ratio BAISSE de nouveau sur tout le curseur, de moins en moins par Md€ (mesure du moteur
-    actuel : −0,91 point à 20 Md€, −0,58 à 50 Md€ ; −0,05 au premier Md€). C'est un effet de
+    actuel : −0,85 point à 20 Md€, −0,48 à 50 Md€ ; −0,05 au premier Md€ ; −0,91 et −0,58 avant
+    la pente du taux de 3 pb au-delà de 120 % de dette, décision du mainteneur du 24/11/2026,
+    qui allège la charge de la dette de référence comme celle du curseur). C'est un effet de
     PRIX, pas d'activité (diagnostic du 23/11/2026, budgetlab-france-wt-vague-notes/
     diag-investissement/RAPPORT.md) : la pente de la courbe des prix 0,33 (décision du
     18/11/2026) relève le PIB en valeur, dénominateur du ratio, et le taux d'emprunt ne lit pas
     l'inflation française (décision du mainteneur du 23/11/2026 au soir : « taux d'emprunt
     inchangé », limite publiée). Propriété de la cause, mesurée ici : à prix gelés sur le
     sentier du curseur nul, le même investissement COÛTE à chaque montant (+0,09 point à
-    1 Md€, +1,98 à 20, +6,66 à 50). Ancien sens verrouillé : coût dès le premier Md€ (≥ 0)."""
+    1 Md€, +1,88 à 20, +6,33 à 50 ; +1,98 et +6,66 avant la pente de 3 pb). Ancien sens
+    verrouillé : coût dès le premier Md€ (≥ 0)."""
     sc = BUDGET_VOTE    # le budget 2026 voté, tel que le moteur le tient (droit en vigueur + la clé de l'âge)
     d0 = _dette_2035(sc, 'transition_ecologique', 'investissement', 0)
     effets = {x: _dette_2035(sc, 'transition_ecologique', 'investissement', x) - d0 for x in (1, 5, 20, 50)}
@@ -577,8 +580,10 @@ def test_chiffres_publies_de_l_encadre_lies_a_la_mesure():
     du mainteneur du 23/11/2026 au soir, limite publiée ; effet de prix de la pente 0,33,
     diagnostic du 23/11/2026) : la dette 2035 BAISSE jusqu'à 30 Md€/an, de moins en moins par
     Md€, puis remonte, en restant sous le curseur nul à 50 Md€/an (mesure du moteur actuel :
-    151,15 ; 150,62 ; 150,24 ; 150,11 ; 150,57 à 0 / 10 / 20 / 30 / 50 Md€/an ; 155,09 sans le
-    canal d'offre). La phrase cherchée dans METHODOLOGIE devient « la dette baisse jusqu'à
+    149,68 ; 149,18 ; 148,83 ; 148,72 ; 149,20 à 0 / 10 / 20 / 30 / 50 Md€/an ; 153,57 sans le
+    canal d'offre ; avant la pente du taux de 3 pb au-delà de 120 % de dette, décision du
+    mainteneur du 24/11/2026 : 151,15 ; 150,62 ; 150,24 ; 150,11 ; 150,57 ; 155,09). La phrase
+    cherchée dans METHODOLOGIE devient « la dette baisse jusqu'à
     30 Md€/an, de moins en moins par Md€, puis remonte » (à écrire par le lot Documentation)."""
     d = {x: _dette_2035(BUDGET_VOTE, 'transition_ecologique', 'investissement', x) for x in (0, 10, 20, 30, 50)}
     assert d[0] > d[10] > d[20] > d[30] < d[50] < d[0], d   # baisse jusqu'à 30 Md€/an, puis remonte
