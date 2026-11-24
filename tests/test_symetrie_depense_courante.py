@@ -349,24 +349,39 @@ def test_limite_du_filet_la_premiere_annee_declaree_et_liee_aux_instantanes():
     """METHODOLOGIE (§ « Calendrier de l'impulsion », limites) déclare combien de programmes publiés
     sortent du domaine de la croissance dès leur première année : mode historique, budget 2026 ; mode
     cadre, budget 2028. Les nombres sont relus dans les instantanés des programmes publiés
-    (``tests/snapshots``), pas recopiés."""
+    (``tests/snapshots``), pas recopiés.
+
+    Re-déclaré le 24/11/2026 (après-midi, encodages de la veille des programmes, décisions du mainteneur du même
+    jour) : le seul programme qui sortait du domaine dès 2026 en mode historique (Nouvelle Énergie, 3,58 %) compte
+    désormais ses baisses de cotisations selon la règle de partage écrite par son parti (1,53 %) : le compte relu dans
+    les photos tombe à zéro, et la Documentation le dit. La non-vacuité ne peut plus venir des programmes publiés ;
+    elle est prouvée sur le compteur lui-même : la même photo, où un programme reçoit une croissance de première
+    année égale à la borne, doit compter exactement un de plus (le compteur n'est pas trivialement nul)."""
     import json as _json
     from budget_simulator.constants import CROISSANCE_FILET_MAX
     snap = Path(__file__).resolve().parent / 'snapshots'
     texte = ' '.join((Path(__file__).resolve().parent.parent / 'docs' / 'METHODOLOGIE.md')
                      .read_text(encoding='utf-8').split())
 
+    def compte(programmes, indice):
+        return sum(1 for p in programmes.values()
+                   if p['data']['Croissance %'][indice] >= CROISSANCE_FILET_MAX * 100 - 1e-9)
+
     def au_filet(fichier, indice):
         programmes = _json.loads((snap / fichier).read_text(encoding='utf-8'))
-        return len(programmes), sum(1 for p in programmes.values()
-                                    if p['data']['Croissance %'][indice] >= CROISSANCE_FILET_MAX * 100 - 1e-9)
+        return len(programmes), compte(programmes, indice)
     total, historique = au_filet('golden_master_v1.json', 1)
     total_cadre, cadre = au_filet('golden_master_cadre_2028.json', 3)
     assert total == total_cadre == 10
-    assert historique >= 1, 'NON_VACUITE'
+    # Non-vacuité du compteur (re-déclaration du 24/11/2026) : un programme sous la borne, porté à la borne, compte.
+    photo = _json.loads((snap / 'golden_master_v1.json').read_text(encoding='utf-8'))
+    sous = next(k for k, p in photo.items() if p['data']['Croissance %'][1] < CROISSANCE_FILET_MAX * 100 - 1e-9)
+    photo[sous]['data']['Croissance %'][1] = CROISSANCE_FILET_MAX * 100
+    assert compte(photo, 1) == historique + 1, 'NON_VACUITE'
     # Accord du verbe sur le compte (23/11/2026, lot L11) : « un seul … en sort dès sa première année »,
-    # « deux … en sortent dès leur première année » ; ce qui est compté ne change pas.
-    verbe = 'en sort dès sa' if historique == 1 else 'en sortent dès leur'
+    # « deux … en sortent dès leur première année », « aucun … n'en sort dès sa première année » (24/11/2026) ;
+    # ce qui est compté ne change pas.
+    verbe = "n'en sort dès sa" if historique == 0 else 'en sort dès sa' if historique == 1 else 'en sortent dès leur'
     attendu = (f'En mode historique (non publié), {NOMBRES[historique]} des dix programmes publiés '
                f"{verbe} première année (2026)")
     assert attendu in texte, attendu

@@ -3208,9 +3208,9 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > an en moyenne sur 2028-2032 (jusqu'à 1,14 point l'année d'une forte hausse) ; indice des prix à la consommation,
 > croissance, chômage, Gini et pouvoir d'achat identiques au bit. **Décomposition** (chaque levier compté seul) : le
 > point d'indice seul abaisse la dette rapportée au PIB de 2032 de 1,574 et 1,470 point ; la revalorisation des
-> enseignants seule de 0,026 à 0,570 point ; la part « agents publics » du SMIC seule de 0,000 à 0,281 point.
+> enseignants seule de 0,026 à 0,570 point ; la part « agents publics » du SMIC seule de 0,000 à 0,148 point.
 > Méthode : chaque levier est mesuré seul, le coût des autres retiré ; mesurée en retirant la seule part du SMIC de
-> l'ensemble, elle vaut 0,000 à 0,279 point, l'écart venant de ce que les leviers interagissent par le PIB publié.
+> l'ensemble, elle vaut 0,000 à 0,147 point, l'écart venant de ce que les leviers interagissent par le PIB publié.
 > **Rangs.** En pleine précision (comme aux sorties du moteur, à deux décimales) : en dette 2032 rapportée au PIB,
 > deux programmes échangent les 9ᵉ et 10ᵉ rangs ; déficit, croissance, chômage, pouvoir d'achat, compétitivité et
 > Gini : aucun rang ne change. Aux valeurs affichées par le site (une décimale), s'y ajoutent : en dette, deux
@@ -3581,10 +3581,12 @@ cadre (médiane des dix programmes publiés, machine de développement), soit ×
   propres à chaque canal ; à instruire avec ces délais.
 - **Domaine de la croissance dès la première année** : l'effet de la première année arrivant l'année du budget, la
   croissance peut dépasser +2,5 % (`CROISSANCE_FILET_MAX`, borne de validité des multiplicateurs linéaires) cette
-  année-là. En mode historique (non publié), un seul des dix programmes publiés en sort dès sa première année
-  (2026), depuis la vague du moteur de novembre 2026 (relu dans les photos de référence : 3,58 % ; le second
-  programme qui en sortait est redescendu sous la borne, à 2,06 % au lieu de 2,78 %) ; avant la vague, deux en
-  sortaient dès 2026, et avant ce lot, un seul, la deuxième année ; en mode cadre (publié), aucun. Depuis le retrait de
+  année-là. En mode historique (non publié), aucun des dix programmes publiés n'en sort dès sa première année
+  (2026) depuis les encodages de la veille des programmes du 24/11/2026 (relu dans les photos de référence : le
+  programme qui en sortait, à 3,58 %, compte désormais ses baisses de cotisations selon la règle de partage écrite par
+  son parti, 1,53 %) ; de la vague du moteur de novembre 2026 à cette veille, un seul (le second programme qui en
+  sortait était redescendu sous la borne, à 2,06 % au lieu de 2,78 %) ; avant la vague, deux en sortaient dès 2026, et
+  avant ce lot, un seul, la deuxième année ; en mode cadre (publié), aucun. Depuis le retrait de
   l'écrêtage (arbitrage du mainteneur du 16/11/2026), un avis le signale et la hausse et la baisse d'un même gros
   choc restent en miroir (`tests/test_symetrie_depense_courante.py`) ; jusque-là, le filet les en écartait de la
   part écrêtée exactement.
