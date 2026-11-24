@@ -286,23 +286,24 @@ def test_une_coupe_pese_plus_qu_une_hausse_du_meme_montant():
 
 
 def test_asymetrie_publiee_dans_la_methodologie():
-    """Chiffres publiés de l'asymétrie, ANCIENNE règle (stock de 187 Md€ figé, usure 15 %, aucun délai) : 4 % pour
-    1 Md€ par an, 20 % pour 5 Md€, 45 % pour 10 Md€ ; 22 % après cinq ans pour la plus forte coupe. ROUGE ATTENDU
-    jusqu'à la réécriture de la Documentation (stock et usure de l'Insee, stock de base sur le PIB de référence,
-    délai de 6,5 ans : après cinq ans, rien n'est encore entré au stock). Séparé le 24/11/2026 du test de la
-    propriété (test_une_coupe_pese_plus_qu_une_hausse_du_meme_montant), qui est vert."""
+    """Chiffres publiés de l'asymétrie de long terme (stock ajouté x / δ sur le stock de base de 2025) :
+    −ln(1 − x / (δK)) / ln(1 + x / (δK)) − 1, recalculé depuis les constantes. Re-déclaré le 24/11/2026 (texte du lot
+    Documentation, temps 2) : stock et usure de l'Insee (14a73c4) → 4 % pour 1 Md€ par an, 21 % pour 5 Md€, 47 % pour
+    10 Md€ (4 / 20 / 45 avec le stock de 187 Md€ et l'usure de 15 %) ; « après cinq ans, 22 % pour cette coupe » est
+    retiré : depuis le délai de 6,5 ans (2223570), rien n'est encore entré au stock après cinq ans (propriété gardée
+    ici). Séparé le 24/11/2026 du test de la propriété (test_une_coupe_pese_plus_qu_une_hausse_du_meme_montant)."""
     dk = C.DEPRECIATION_RD_PUBLIQUE * K0
     ecarts = {x: round(100 * (-math.log1p(-x / dk) / math.log1p(x / dk) - 1)) for x in (1, 5, 10)}
-    assert ecarts == {1: 4, 5: 20, 10: 45}, ecarts
+    assert ecarts == {1: 4, 5: 21, 10: 47}, ecarts
     assert DEFAUT == 10   # « 10 Md€, la plus forte coupe du levier » : budget ramené à 0
-    a5 = 10 * (1 - (1 - C.DEPRECIATION_RD_PUBLIQUE) ** 5) / C.DEPRECIATION_RD_PUBLIQUE   # stock après cinq ans
-    assert round(100 * (-math.log1p(-a5 / K0) / math.log1p(a5 / K0) - 1)) == 22
+    cinq_ans, _ = _suite_obtenue([0.0] * PREMIERE_ENTREE)
+    assert cinq_ans == [0.0] * PREMIERE_ENTREE        # rien au stock pendant cinq ans : plus de chiffre « après cinq ans »
     from pathlib import Path
     import re
     texte = (Path(__file__).absolute().parent.parent / 'docs' / 'METHODOLOGIE.md').read_text(encoding='utf-8')
     texte = ' '.join(re.sub(r'\n>\s?', ' ', texte).split())
-    assert ('de 4 % pour 1 Md€ par an, 20 % pour 5 Md€, 45 % pour 10 Md€, la plus forte coupe du levier ; '
-            'après cinq ans, 22 % pour cette coupe' in texte)
+    assert (f'de {ecarts[1]} % pour 1 Md€ par an, {ecarts[5]} % pour 5 Md€, {ecarts[10]} % pour 10 Md€, la plus forte '
+            f'coupe du levier') in texte
 
 
 def test_stock_de_depart_jamais_epuise_sur_le_domaine():

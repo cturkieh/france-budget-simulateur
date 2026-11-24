@@ -386,9 +386,12 @@ def test_limites_du_chemin_liees_a_la_mesure():
     def ecart(cumul, source):
         return _fr(100 * (cumul / source - 1), 1, True)
     recherche = _chemin('recherche_publique', canal=('budget', _defaut('recherche_publique', 'budget')))
+    # Re-déclaré le 24/11/2026 (délai de 6,5 ans, décision du mainteneur du 23/11/2026, 2223570) : la recherche n'a
+    # plus, sur l'horizon de cinq ans du chemin, que sa demande seule, exactement celle d'un levier sans canal
+    # d'offre (1,26 et 1,29 les deux dernières années) ; jusque-là « son total dépasse le tableau » (3,19 et 3,62).
+    assert recherche[:5] == pytest.approx(sans_offre[:5], abs=1e-12), (recherche[:5], sans_offre[:5])
     attendus = [
-        (f"son total dépasse le tableau : {_fr(recherche[3], 2)} et {_fr(recherche[4], 2)} les deux dernières "
-         f"années"),
+        f"n'a, elle aussi, que la demande seule, {_fr(recherche[3], 2)} et {_fr(recherche[4], 2)}",
         f"en mode cadre (choc posé en 2028), {_fr(cadre[3], 2)} et {_fr(cadre[4], 2)} les deux dernières",
         (f"{_fr(petit[4], 2)} à quatre ans pour un choc de 0,5 % du PIB, {_fr(gros[4], 2)} pour un choc "
          f"de 1,5 %"),

@@ -250,13 +250,15 @@ def _critical_constants() -> tuple[CriticalConstant, ...]:
         # v0.6.1 : la référence d'âge est un CALENDRIER, pas une valeur — sa
         # cible doit être lisible dans la doc, sinon le lecteur ne peut pas
         # savoir à quoi le simulateur compare un programme après 2028.
+        # 24/11/2026 : la loi atteint 64 ans en 2033, pas en 2032 (lot « âge de la retraite », d84cdc3 :
+        # calendrier déduit de la table de la loi par génération ; année dérivée, RETRAITES_REF_AGE_ANNEE_CIBLE).
         CriticalConstant(
-            name="retraites cible du calendrier légal (ans, atteinte en 2032)",
+            name=f"retraites cible du calendrier légal (ans, atteinte en {constants.RETRAITES_REF_AGE_ANNEE_CIBLE})",
             source="constants.RETRAITES_REF_AGE_CIBLE_ANS",
             raw_value=constants.RETRAITES_REF_AGE_CIBLE_ANS,
             representations=("64,0", "64.0"),
             must_appear_in=(METHODO, PUBLIC_METHODO),
-            doc_patterns=("64,0 ans en 2032",),
+            doc_patterns=(f"64,0 ans en {constants.RETRAITES_REF_AGE_ANNEE_CIBLE}",),
         ),
         CriticalConstant(
             name="retraites référence durée 2025 (ans)",
