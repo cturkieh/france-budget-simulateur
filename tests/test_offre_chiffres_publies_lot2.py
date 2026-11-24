@@ -62,6 +62,15 @@ def _cadre(mesures):
 
 
 def constat_recherche_rembourse():
+    """5 Md€ de recherche de plus par an sur le droit en vigueur, mode cadre (programme dès 2028).
+
+    Re-déclaré le 24/11/2026 (délai de 6,5 ans, décision du mainteneur du 23/11/2026, 2223570 ; stock de base sur
+    le PIB de référence, f989b3e). Jusque-là : « se rembourse dans le mandat » (dette 2032 plus basse en points et en
+    euros, dette en euros sous la référence dès 2030 ou 2031). Désormais la productivité ne suit la dépense qu'à
+    partir de 2034 : la dette en EUROS reste au-dessus de la référence et le solde est dégradé chaque année de 2028 à
+    2035 (dette 2032 +14,1 Md€, solde 2032 −2,3 Md€, mesures de la tête 9a504d6) ; en points de PIB, la dette 2032 est
+    un peu plus basse (−0,07 point), par l'activité et les prix seuls. Rendement implicite du moteur : ε × PIB de
+    référence ÷ stock de base, CONSTANT puisque le stock de base suit ce PIB (1,34 €), sous celui de la source."""
     b = _cadre(DROIT)
     v = _cadre({**DROIT, 'recherche_publique': {'budget': DEFAUTS['recherche_publique']['budget'] + 5}})
 
@@ -70,44 +79,60 @@ def constat_recherche_rembourse():
     dette_pt = v.at[2032, 'Dette/PIB %'] - b.at[2032, 'Dette/PIB %']
     dette_md = en_md(v, 'Dette/PIB %', 2032) - en_md(b, 'Dette/PIB %', 2032)
     solde_md = en_md(v, 'Déficit/PIB %', 2032) - en_md(b, 'Déficit/PIB %', 2032)
-    sous = [a for a in range(2028, 2036) if en_md(v, 'Dette/PIB %', a) < en_md(b, 'Dette/PIB %', a)]
-    assert sous == list(range(sous[0], 2036)), sous          # une fois passée sous la référence, elle y reste
-    rendement = {a: C.ELASTICITE_PIB_CAPITAL_RD_PUBLIC * b.at[a, 'PIB'] / C.CAPITAL_RD_PUBLIC_MD_EUR
-                 for a in (2025, 2032)}
-    return dette_pt, dette_md, solde_md, sous[0], rendement
+    annees = range(2028, 2036)
+    assert all(en_md(v, 'Dette/PIB %', a) > en_md(b, 'Dette/PIB %', a) for a in annees)   # jamais sous la référence
+    assert all(en_md(v, 'Déficit/PIB %', a) < en_md(b, 'Déficit/PIB %', a) for a in annees)  # solde dégradé
+    rendement = C.ELASTICITE_PIB_CAPITAL_RD_PUBLIC * BudgetSimulatorV45(periods=1).base_params['pib_base'] \
+        / C.CAPITAL_RD_PUBLIC_MD_EUR
+    return dette_pt, dette_md, solde_md, rendement
 
 
-def test_la_recherche_se_rembourse_dans_le_mandat(pleine_precision):
-    dette_pt, dette_md, solde_md, annee, rendement = constat_recherche_rembourse()
-    assert dette_pt < 0 and dette_md < 0 < solde_md and annee <= 2032
+def test_la_recherche_ne_se_rembourse_pas_dans_le_mandat(pleine_precision):
+    """Ancien nom : test_la_recherche_se_rembourse_dans_le_mandat (voir constat_recherche_rembourse). Les
+    phrases cherchées dans METHODOLOGIE sont à écrire par le lot Documentation (temps 2)."""
+    dette_pt, dette_md, solde_md, rendement = constat_recherche_rembourse()
+    assert dette_md > 0 > solde_md
+    assert rendement < RENDEMENT_SOURCE, rendement
     texte = _texte()
-    attendu = (f"dette 2032 plus basse de {_fr(-dette_pt, 2)} point de PIB et de {_fr(-dette_md, 1)} Md€, "
-               f"solde 2032 meilleur de {_fr(solde_md, 1)} Md€ ; la dette en euros passe sous celle de la "
-               f"référence dès {annee}")
+    attendu = (f"dette 2032 plus haute de {_fr(dette_md, 1)} Md€ et solde 2032 dégradé de {_fr(-solde_md, 1)} Md€ ; "
+               f"en points de PIB, dette 2032 {'+' if dette_pt >= 0 else ''}{_fr(dette_pt, 2)} point ; la dette en euros reste au-dessus de "
+               f"celle de la référence jusqu'en 2035")
     assert attendu in texte, attendu
-    assert all(r < RENDEMENT_SOURCE for r in rendement.values()), rendement
-    attendu = (f"rendement implicite du moteur : {_fr(rendement[2025], 2)} € en 2025, "
-               f"{_fr(rendement[2032], 2)} € en 2032")
+    attendu = f"rendement implicite du moteur : {_fr(rendement, 2)} € par an et par euro de stock, chaque année"
     assert attendu in texte, attendu
 
 
 def test_echelle_du_plus_gros_programme_publie(pleine_precision):
+    """Re-déclaré le 24/11/2026 (délai de 6,5 ans, décision du mainteneur du 23/11/2026, 2223570 ; stock et usure de
+    l'Insee, 14a73c4 ; stock de base sur le PIB de référence, f989b3e). Jusque-là : stock ajouté de 2032 « de l'ordre
+    d'un tiers du stock de départ en cinq ans », inventaire sans délai sur le stock figé (0,46 avec le stock de
+    l'Insee). Désormais aucune dépense n'entre au stock avant 2033 (moitié de celle de 2028) : le stock ajouté de
+    2032 est NUL pour tous les programmes publiés ; à la fin de l'horizon (2035), le plus gros programme ajoute de
+    l'ordre d'un huitième du stock de base de l'année (12,5 % mesuré à la tête 9a504d6). Inventaire recalculé ici
+    (entrée : moitié 5 ans, moitié 6 ans après la dépense), contrôlé contre l'état du moteur en 2035. Phrase cherchée
+    dans METHODOLOGIE à écrire par le lot Documentation (temps 2)."""
     if not SCENARIOS:
         pytest.skip("scenarios.json introuvable (fork moteur public seul)")
-    parts = []
+    entree = ((5, 0.5), (6, 0.5))
+    parts_2032, parts_2035 = [], []
     for sid, mesures in SCENARIOS.items():
         s = BudgetSimulatorV45(periods=10, mesures=pour_le_mode(mesures, 2028), annee_debut=2028,
                                profils=PROFILS.get(sid) or None)
         s.simulate()
-        # Stock ajouté à la fin de la simulation : inventaire des écarts 2028-2035 ; celui de 2032 en est la
-        # cinquième étape, recalculée depuis les écarts consignés.
-        stock = 0.0
-        for i, ecart in enumerate(s._supply_flux.get('recherche_publique', [])):
-            stock = (1 - C.DEPRECIATION_RD_PUBLIQUE) * stock + ecart
-            if s.annee_base + i + 1 == 2032:
-                parts.append(stock / C.CAPITAL_RD_PUBLIC_MD_EUR)
-    assert 0.30 < max(parts) < 0.40, parts
-    assert "stock ajouté de l'ordre d'un tiers du stock de départ en cinq ans" in _texte()
+        flux = s._supply_flux.get('recherche_publique', [])
+        stock, stocks = 0.0, {}
+        for i in range(len(flux)):
+            stock = (1 - C.DEPRECIATION_RD_PUBLIQUE) * stock + sum(w * (flux[i - k] if i >= k else 0.0)
+                                                                    for k, w in entree)
+            stocks[s.annee_base + i + 1] = stock
+        assert stocks[2035] == pytest.approx(s._supply_stock.get('recherche_publique', 0.0), abs=1e-9), sid
+        parts_2032.append(stocks[2032])
+        if s._pib_reference:
+            base_2035 = C.CAPITAL_RD_PUBLIC_MD_EUR * s._pib_reference[2035] / s.base_params['pib_base']
+            parts_2035.append(stocks[2035] / base_2035)
+    assert all(a == 0.0 for a in parts_2032), parts_2032
+    assert parts_2035 and 0.10 < max(parts_2035) < 0.15, parts_2035
+    assert "stock ajouté de l'ordre d'un huitième du stock de base en 2035" in _texte()
 
 
 def constat_demande_et_offre():
@@ -125,8 +150,13 @@ def constat_demande_et_offre():
 
 
 def test_demande_et_offre_des_leviers_d_investissement(pleine_precision):
+    """Re-déclaré le 24/11/2026 (délai de 6,5 ans, décision du mainteneur du 23/11/2026, 2223570) : en 2030, la
+    recherche n'agit plus que par la demande (sa productivité arrive en 2034) ; son effet par euro est EXACTEMENT
+    celui d'une dépense de la famille investissement sans effet d'offre (1,22 € mesuré à la tête 9a504d6), sous
+    celui de l'investissement de l'État ou des collectivités (1,51 €), qui ont leur canal d'offre. Jusque-là, la
+    recherche avait l'effet le plus fort (offre dès l'année qui suit la dépense)."""
     m = constat_demande_et_offre()
-    assert m['sans_offre'] < 1.5 < min(m['etat'], m['collectivites']) < m['recherche']
+    assert m['sans_offre'] == m['recherche'] < 1.5 < min(m['etat'], m['collectivites']), m
     if _fr(m['etat'], 2) == _fr(m['collectivites'], 2):
         investissement = f"{_fr(m['etat'], 2)} € pour l'investissement de l'État ou des collectivités"
     else:   # tant que le levier de l'État garde une recette propre (avant le retrait du retour fiscal)
