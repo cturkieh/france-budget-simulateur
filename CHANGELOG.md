@@ -61,7 +61,8 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   au bit avec une rampe aux mêmes valeurs) ; les trois autres taux et niveaux restent en « plein » et « rampe ».
   Effet : LR (encodage S4) dette 2032 140,80 → 140,46, son calendrier étant appliqué au lieu d'être ignoré ; les
   neuf autres scénarios identiques au bit. Limite « Effets ponctuels sous un calendrier » re-mesurée (rampe
-  + 5,1 %, « valeurs » de LR + 3,1 % sur l'indice de compétitivité). § Profils temporels.
+  + 5,1 %, « valeurs » de LR + 3,1 % sur l'indice de compétitivité). § Calendrier d'un montant (« Calendrier du
+  taux des cotisations patronales », « Effets ponctuels sous un calendrier »).
 - **Rabot uniforme et désindexation des aides sociales** : assiettes « en attente » (le rabot sur les treize lignes
   de la v0.9.1, chacune sur le chemin de la ligne de même nom, sans loi militaire ni contribution européenne ; la
   désindexation sur 90 Md€), en attendant une décision.
