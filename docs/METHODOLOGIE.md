@@ -873,9 +873,10 @@ nées de 1963 à mars 1965, qui partent en 2026 et 2027. Un programme a trois ch
 3. **poser un autre âge** (60, 62, 65 ans…) : il s'applique dès la première année du programme, et son effet se
    monte sur cinq ans, le temps que les générations concernées partent à la retraite.
 
-Sur le site, le budget voté applique la loi (affiché « 64 ans »). Un programme qui n'écrit rien sur l'âge n'est pas
-présumé appliquer la loi : il garde l'âge d'aujourd'hui (décision du mainteneur : le silence d'un programme ne vaut
-pas adhésion à la loi) ; la position de chaque programme vient de ses sources (`docs/SCENARIOS_POLITIQUES.md`).
+Sur le site, le budget voté applique la loi (affiché « 64 ans »). Quand un programme n'écrit rien sur l'âge, le
+simulateur ne lui prête ni la loi ni un autre âge : il garde l'âge en vigueur aujourd'hui, et la fiche du programme
+le dit (décision du mainteneur du 23/11/2026) ; la position de chaque programme vient de ses sources
+(`docs/SCENARIOS_POLITIQUES.md`).
 
 **Le calendrier légal, année par année.** La loi fixe l'âge par année de naissance (loi n° 2025-1403 du 30/12/2025,
 art. 105, qui réécrit l'article L. 161-17-2 du code de la sécurité sociale ; circulaire Cnav 2026-07 du 05/03/2026 :
@@ -3148,20 +3149,25 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > entré dans le PIB interne », « prix dans l'indice des prix à la consommation », « prix compté une seule année », «
 > prix aussi pour les effectifs », « déflateur publié non relevé » et « SMIC exclu de l'effet prix » : toutes
 > rouges). **Ce qui bouge** (mode cadre 2028, dix scénarios publiés, par rapport au lot 5b ; écarts en pleine
-> précision, sans les arrondis de sortie du moteur) : les sept programmes qui relèvent le point d'indice, la
-> revalorisation des enseignants ou le SMIC ; la référence sans programme et les trois autres sont identiques au
-> bit. **Seuls les rapports au PIB bougent** : la dette et le déficit en euros ne changent pas, ni les recettes ni
+> précision, sans les arrondis de sortie du moteur ; re-mesuré sur la vague du moteur de novembre 2026) : les sept
+> programmes qui relèvent le point d'indice, la revalorisation des enseignants ou le SMIC. Les groupes se lisent dans
+> les paramètres des programmes : un programme relève le point d'indice, les salaires ou les postes d'enseignants, ou
+> le SMIC ; les effectifs n'entrent pas (l'effet prix ne porte pas sur les embauches) ; répartition : deux qui
+> relèvent le point d'indice, un qui revalorise les enseignants et relève le SMIC, quatre qui revalorisent les
+> enseignants, quatre sans levier de paie relevé, la référence comprise. Depuis la règle unique de la paie publique,
+> le droit en vigueur verse lui-même des rémunérations : la référence porte un effet prix (+0,003 point de dette
+> 2032), et un scénario sans levier de paie relevé a l'effet prix de la référence, à 0,001 point près. **Seuls les rapports au PIB bougent** : la dette et le déficit en euros ne changent pas, ni les recettes ni
 > les dépenses ; c'est le PIB en valeur publié, au dénominateur, qui est relevé. Dette rapportée au PIB en 2032 :
-> −1,525 et −1,405 point pour les deux qui relèvent le point d'indice (PIB publié 2032 plus haut de 1,09 et 1,02 %),
-> −0,487 point pour un programme qui revalorise les enseignants et relève le SMIC, de −0,088 à −0,385 point pour les
-> quatre autres ; déficit 2032 rapporté au PIB plus faible de 0,003 à 0,090 point ; recettes et dépenses rapportées
-> au PIB plus faibles dans la même proportion ; inflation du déflateur publiée plus haute de 0,013 à 0,222 point par
-> an en moyenne sur 2028-2032 (jusqu'à 1,10 point l'année d'une forte hausse) ; indice des prix à la consommation,
+> −1,639 et −1,613 point pour les deux qui relèvent le point d'indice (PIB publié 2032 plus haut de 1,16 et 1,15 %),
+> −0,744 point pour un programme qui revalorise les enseignants et relève le SMIC, de −0,091 à −0,323 point pour les
+> quatre autres ; déficit 2032 rapporté au PIB plus faible de 0,005 à 0,106 point ; recettes et dépenses rapportées
+> au PIB plus faibles dans la même proportion ; inflation du déflateur publiée plus haute de 0,013 à 0,236 point par
+> an en moyenne sur 2028-2032 (jusqu'à 1,14 point l'année d'une forte hausse) ; indice des prix à la consommation,
 > croissance, chômage, Gini et pouvoir d'achat identiques au bit. **Décomposition** (chaque levier compté seul) : le
-> point d'indice seul abaisse la dette rapportée au PIB de 2032 de 1,429 et 1,376 point ; la revalorisation des
-> enseignants seule de 0,088 à 0,385 point ; la part « agents publics » du SMIC seule de 0,029 à 0,185 point.
+> point d'indice seul abaisse la dette rapportée au PIB de 2032 de 1,573 et 1,470 point ; la revalorisation des
+> enseignants seule de 0,026 à 0,570 point ; la part « agents publics » du SMIC seule de 0,000 à 0,281 point.
 > Méthode : chaque levier est mesuré seul, le coût des autres retiré ; mesurée en retirant la seule part du SMIC de
-> l'ensemble, elle vaut 0,029 à 0,185 point, l'écart venant de ce que les leviers interagissent par le PIB publié.
+> l'ensemble, elle vaut 0,000 à 0,279 point, l'écart venant de ce que les leviers interagissent par le PIB publié.
 > **Rangs.** En pleine précision (comme aux sorties du moteur, à deux décimales) : en dette 2032 rapportée au PIB,
 > deux programmes échangent les 9ᵉ et 10ᵉ rangs ; déficit, croissance, chômage, pouvoir d'achat, compétitivité et
 > Gini : aucun rang ne change. Aux valeurs affichées par le site (une décimale), s'y ajoutent : en dette, deux
@@ -3811,10 +3817,17 @@ chômage n'a aucun effet, plus aucun lecteur de la règle).
 > coefficient des transferts ; lot 6 : l'effet sur l'activité commence l'année du choc, l'écart de production
 > s'ouvre un an plus tôt et les prix ont une année de plus pour réagir à 5 ans, puis le coefficient est recalé —
 > +0,55 / −0,54 avant le lot).
-> **Le sens de la comparaison s'inverse avec la vague du moteur de novembre 2026.** À 5 ans, le moteur répond
-> désormais en prix PLUS que ThreeME (0,89 %) et juste sous le bas de la fourchette de Mésange (1,3 à 1,5 %) : la
-> sous-estimation déclarée jusque-là ne tient plus ; l'effet des budgets sur les prix est maintenant dans le haut de ce
-> que publient les deux modèles français. *Historique de la limite* (jusqu'à la vague) : à 5 ans, le moteur répondait
+> **Comparaison aux deux modèles français, sur un indice cohérent** (vague du moteur de novembre 2026 ; choc
+> permanent de +1 point de PIB de dépense publique, statu quo, horizons comptés comme l'étude, l'année du choc étant la
+> première ; mesure du moteur actuel). Le prix du moteur est le prix du PIB, l'analogue du prix de valeur ajoutée des
+> modèles : en prix de valeur ajoutée, +0,99 % à 5 ans et +2,00 % à 10 ans, sous ThreeME (1,05 et 2,19 %) et Mésange
+> (1,50 et 2,04 %), soit 95 et 91 % de ThreeME, 66 et 98 % de Mésange. Comparé à leurs prix à la consommation, autre
+> indice, le moteur paraîtrait entre les deux à 5 ans (ThreeME 0,89 %, Mésange 1,41 %) et au-dessus des deux à 10 ans
+> (1,87 et 1,89 %) : la comparaison écrite jusque-là dans cette page (« plus que ThreeME ») croisait les deux indices.
+> Sources : Largier et al., OFCE, document de travail n° 2026-9 (09/07/2026), tableau 2, relu sur la page web de
+> l'éditeur le 24/11/2026, PDF non ouvert ; Mésange 2017 (Insee et DG Trésor, document de travail G2017/04, p. 105,
+> dépense générique : prix de la valeur ajoutée marchande 1,51 % à 5 ans et 2,03 % à 10 ans, prix de la consommation
+> 1,42 et 1,88 %). *Historique de la limite* (jusqu'à la vague) : à 5 ans, le moteur répondait
 > en prix moins que les deux modèles français publiés pour un choc comparable, environ 85 % de ThreeME (0,89 %) et la
 > moitié environ de Mésange (1,3 à 1,5 %) ; sens : l'effet des budgets sur les prix était probablement sous-estimé,
 > pour une relance comme pour une consolidation. Les
@@ -4231,7 +4244,7 @@ lot 2 : pas avant 2033), donc après le mandat ; le capital public (délai 3 ans
 > posées le 16/11/2026 : la forme reste ; le stock calculé de 187 Md€, l'usure de 15 %, l'effet l'année qui suit la
 > dépense et les chiffres qu'ils mesurent sont remplacés par l'encadré ci-dessus.
 
-Variantes de la recherche, en sensibilité seulement (encadré ci-dessus ; mesure du moteur actuel) :
+Variantes de la recherche, en sensibilité seulement (encadré ci-dessus ; mesure du moteur actuel ; la ligne « droit en vigueur » porte la loi des retraites, comme le budget voté) :
 
 | Écart de recherche du programme en 2032 | (i) Délai de 10 ans | (ii) 30 % d'une hausse en salaires |
 |---|---|---|
@@ -4239,7 +4252,7 @@ Variantes de la recherche, en sensibilité seulement (encadré ci-dessus ; mesur
 | +10,7 Md€ | +0,39 / −0,11 / −0,035 | +0,11 / −0,03 / −0,010 |
 | +8,9 Md€ | +0,41 / −0,12 / −0,038 | +0,12 / −0,03 / −0,011 |
 | aucun (sept scénarios) | 0 | 0 |
-| droit en vigueur, +5 Md€ par an (version principale : −0,44 / +0,04 / +0,035) | +0,55 / −0,15 / −0,049 | +0,16 / −0,05 / −0,015 |
+| droit en vigueur, +5 Md€ par an (version principale : −0,43 / +0,04 / +0,035) | +0,55 / −0,15 / −0,049 | +0,16 / −0,04 / −0,015 |
 
 
 > **Recherche publique en forme stock (lot 2, 16/11/2026, v0.9.0 ; arbitrage du mainteneur du 15/11/2026).**
