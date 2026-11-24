@@ -158,10 +158,36 @@ def test_e_ecart_de_solde_persistant():
     persistant (écart ponctuel), 2027 serait plus dégradé d'environ 0,4 pt.
     Mécanisme mesuré sur le droit CONSTANT (release P : le droit livré arrête
     en 2027 la surtaxe votée pour 2026, une baisse de recettes qui n'est pas un
-    rebond ; règle testée par W1-7)."""
+    rebond ; règle testée par W1-7).
+
+    Re-déclaré le 24/11/2026 (décision de la session, mandat de nuit du mainteneur).
+    Ancien seuil −5,75, placé en v0.9.1 à 0,10 sous le persistant mesuré (−5,651) et
+    0,18 au-dessus du ponctuel (−5,932). Les décisions de la vague (écart de production
+    de départ +0,2 %, loi militaire dans le droit constant ; puis celles du 23/11/2026)
+    ont déplacé les deux ; mesurés à la tête 9a504d6 : persistant −5,896, ponctuel
+    −6,196 (contrefactuel ci-dessous). Seuil re-déclaré à la même place : 0,10 sous le
+    persistant, −6,00 ; le ponctuel reste SOUS le seuil (0,20), vérifié ici. Repère : la
+    mission de juillet 2026 donne −5,9 % en 2027 à politique inchangée (Tableau 2 p. 9).
+    Bloc retraites absent du droit constant : à remesurer après le lot « âge »."""
+    seuil = -6.00
     with droit_sans_valeurs_datees():
         df = simuler(DROIT, annee_debut=DEBUT)[0].set_index('Année')
-    assert df.at[2027, 'Déficit/PIB %'] > -5.75
+    assert df.at[2027, 'Déficit/PIB %'] > seuil
+    # Contrefactuel « écart ponctuel » : l'écart résiduel de 2026 n'entre pas dans le niveau des recettes des
+    # années suivantes (la ligne « self.recettes_precedentes += ecart » de l'orchestrateur, neutralisée ici en
+    # retranchant l'écart avant qu'elle l'ajoute).
+    from budget_simulator.simulator import BudgetSimulatorV45
+    vrai = BudgetSimulatorV45._atterrir_niveau
+
+    def ponctuel(self, year, grandeur, *args, **kwargs):
+        ecart = vrai(self, year, grandeur, *args, **kwargs)
+        if grandeur == 'deficit' and ecart is not None:
+            self.recettes_precedentes -= ecart
+        return ecart
+    with pytest.MonkeyPatch.context() as mp, droit_sans_valeurs_datees():
+        mp.setattr(BudgetSimulatorV45, '_atterrir_niveau', ponctuel)
+        df_ponctuel = simuler(DROIT, annee_debut=DEBUT)[0].set_index('Année')
+    assert df_ponctuel.at[2027, 'Déficit/PIB %'] < seuil, df_ponctuel.at[2027, 'Déficit/PIB %']
     d = _bloc(simuler(DROIT, annee_debut=DEBUT)[2])['annees']['2026']['decomposition']
     assert d['deficit']['ecart_md_eur'] > 0
 

@@ -294,9 +294,14 @@ def test_la_sensibilite_a_l_inertie_sur_la_fenetre_du_brief_est_publiee():
     # referme désormais à 20 %/an depuis −0,7 % : toute la fenêtre 2026-2030
     # est dans le transitoire, où l'inertie pèse davantage. Au-dessus du
     # « < 0,05 » du brief : déclaré, pas masqué (rapport du lot 3).
-    assert 0.045 <= ecart <= 0.065, (
+    # RE-DÉCLARÉ le 24/11/2026 (décision de la session, mandat de nuit du mainteneur ;
+    # proposition du lot L11 de la vague) : 0,066 pt, même geste qu'en v0.6.3 et v0.6.7,
+    # bande d'environ ±0,01 autour de la mesure. Cause : écart de production de départ
+    # +0,2 % au lieu de −0,7 % (décision de la vague du moteur, commit « écart de
+    # production de départ +0,2 % »), transitoire plus long. Ancienne bande [0,045 ; 0,065].
+    assert 0.055 <= ecart <= 0.075, (
         f"sensibilité de la moyenne 2026-2030 à ρ = {ecart:.4f} pt "
-        f"(mesurée 0,0560 au 2026-10-07, 0,0460 au 2026-08-30, 0,0620 au 2026-08-26 ; le brief "
+        f"(mesurée 0,0660 au 2026-11-24, 0,0560 au 2026-10-07, 0,0460 au 2026-08-30, 0,0620 au 2026-08-26 ; le brief "
         f"annonçait 0,02 et demandait < 0,05)")
 
 
@@ -756,9 +761,16 @@ def test_le_biais_d_indexation_flatte_la_sortie_titre_du_site():
             f"la déclaration du § I17 serait à réécrire dans l'autre sens")
         assert ecart_deficit > 0, (
             f"la contre-épreuve doit dégrader le déficit ({ecart_deficit:+.2f} pt)")
-        assert 5.0 <= ecart_dette <= 6.0, (
-            f"écart de dette 2035 {ecart_dette:+.2f} pt — mesuré 5,50 au "
-            f"2026-08-26 ; encadré des deux côtés pour que sa dérive soit un "
+        # RE-DÉCLARÉ le 24/11/2026 (décision de la session, mandat de nuit du
+        # mainteneur) : +4,88 pt (statu quo) et +4,87 (scénario publié) à la tête 9a504d6 ;
+        # l'acte est la décision « traînée de dette retirée » du mainteneur du
+        # 23/11/2026 (7dd4976 ; 4,86 à 3d86ef6). Bande de même largeur (1 pt)
+        # recentrée : [4,4 ; 5,4] ; ancienne bande [5,0 ; 6,0]. Les signes (dette et
+        # déficit dégradés par l'indexation sur l'IPC) restent gardés ci-dessus. La
+        # Documentation publie 4,9.
+        assert 4.4 <= ecart_dette <= 5.4, (
+            f"écart de dette 2035 {ecart_dette:+.2f} pt — mesuré 4,88 au "
+            f"2026-11-24 (5,50 au 2026-08-26) ; encadré des deux côtés pour que sa dérive soit un "
             f"acte et non un effet de bord")
 
 

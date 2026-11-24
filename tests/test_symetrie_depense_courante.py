@@ -280,7 +280,12 @@ def test_miroir_la_premiere_annee_hors_du_domaine_et_pour_un_gros_choc(trajectoi
 
 
 # Gros choc à 2 points de PIB (lot 6, revue adverse) : gardé, sous la forme qui DIT ce qu'il montre.
-GROS_CHOC = 0.02
+# Re-déclaré le 24/11/2026 à 2,5 points (décision de la session, mandat de nuit du mainteneur ; proposition du
+# lot L11 de la vague). C'est un réglage de NON-VACUITÉ : le choc doit faire sortir la hausse du domaine de
+# croissance (+2,5 %) l'année de son budget, dans les deux états. Depuis l'écart de production de départ +0,2 %
+# (décision de la vague, croissance de référence 2026 1,22 → 1,04 %), 2 points n'y suffisaient plus (2,43 % au
+# banc historique, 2,48 % en mode cadre, mesures de L11). Ancien choc : 0,02.
+GROS_CHOC = 0.025
 
 
 def _premiere_annee(etat, levier, x0, filet_leve=False):
@@ -303,7 +308,7 @@ def _premiere_annee(etat, levier, x0, filet_leve=False):
 @pytest.mark.parametrize('etat', ['banc_historique', 'cadre_2028'])
 @pytest.mark.parametrize('levier', LEVIERS)
 def test_gros_choc_hausse_et_baisse_en_miroir_sans_ecretage(pleine_precision, levier, etat):
-    """À 2 points de PIB, la hausse peut sortir du domaine de validité de la croissance (+2,5 %,
+    """À 2,5 points de PIB (2 jusqu'au 24/11/2026, voir GROS_CHOC), la hausse peut sortir du domaine de validité de la croissance (+2,5 %,
     ``CROISSANCE_FILET_MAX``) dès sa première année d'effet, qui est depuis le lot 6 l'année de son budget.
     Depuis le retrait de l'écrêtage (arbitrage du mainteneur du 16/11/2026), elle n'est plus ramenée à la
     borne :
@@ -328,7 +333,7 @@ def test_gros_choc_hausse_et_baisse_en_miroir_sans_ecretage(pleine_precision, le
 
 
 def test_gros_choc_la_hausse_sort_bien_du_domaine_sur_le_levier_synthetique(pleine_precision):
-    """Non-vacuité du test précédent : à 2 points, la hausse du levier synthétique sort du domaine l'année
+    """Non-vacuité du test précédent : à 2,5 points (GROS_CHOC), la hausse du levier synthétique sort du domaine l'année
     de son budget (avis), dans les deux états, et reste en miroir de la baisse."""
     for etat in ('banc_historique', 'cadre_2028'):
         hausse, _, hors = _premiere_annee(etat, 'depense_courante_synthetique', +GROS_CHOC)
@@ -437,7 +442,8 @@ def test_sante_et_reforme_de_l_etat_au_rythme_de_la_depense_courante(trajectoire
 
 # Lot 6 (calendrier de l'impulsion) : deux horizons, l'année d'effet d'avant le lot et l'année
 # calendaire d'avant le lot (voir la docstring).
-@pytest.mark.parametrize('horizon, tolerance', [(3, 0.01), (4, 0.015)])
+# 24/11/2026 : horizon 3, tolérance 1 % → 1,25 % (voir la docstring).
+@pytest.mark.parametrize('horizon, tolerance', [(3, 0.0125), (4, 0.015)])
 @pytest.mark.parametrize('etat', ['banc_historique', 'cadre_2028'])
 def test_curseur_defense_en_miroir(pleine_precision, etat, horizon, tolerance):
     """Handler réel (``defense.budget``), ±10 Md€ autour de la valeur par défaut (mode historique)
@@ -461,7 +467,16 @@ def test_curseur_defense_en_miroir(pleine_precision, etat, horizon, tolerance):
     la loi votée, formule budget − 58) : la référence historique est le défaut du registre (58, au
     lieu de 50 écrit ici) ; en mode cadre, le droit en vigueur RÉAJUSTÉ du début (58), lu dans le
     cadre, au lieu du droit voté brut (57). Les deux références valent le pivot : ±10 Md€ sont une
-    hausse et une coupe pures (plus de scission du flux en zéro dans ce test)."""
+    hausse et une coupe pures (plus de scission du flux en zéro dans ce test).
+
+    Re-déclaré le 24/11/2026 (décision de la session, mandat de nuit du mainteneur) : horizon 3,
+    tolérance 1,25 % au lieu de 1 %. Mesuré à la tête 9a504d6 : 1,034 % (banc historique) et 0,986 %
+    (mode cadre) à l'horizon 3 ; 1,340 et 1,279 % à l'horizon 4 (tolérance 1,5 % inchangée). Cause :
+    pente de la courbe des prix 0,33 (décision du mainteneur du 18/11/2026 ; 1,039 % dès ce commit,
+    lot L11). Les réglages « traînée de dette » et « × 1,15 de récession » sont faits le 23/11/2026 et
+    l'asymétrie reste (verdicts des réfuteurs L3 et L7 : propre au moteur, aucun défaut de code).
+    L'asymétrie de coefficient que la garde vise (1,089 et 1,031 avant le lot 5) rougit toujours.
+    Limite publiée par la Documentation."""
     if ETATS[etat]['annee_debut'] is None:
         ref = float(BudgetSimulatorV45(periods=1).measure_registry['defense']['parametres']['budget']
                     ['valeur_defaut'])

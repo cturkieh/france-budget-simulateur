@@ -264,7 +264,16 @@ def test_hausse_et_baisse_de_dotation_en_miroir(annee_debut):
     """±10 Md€ de dotation autour du droit applicable : PIB réel en miroir à 1 % près de 1 à 4 ans
     (mesuré : au plus 0,5 % sur le lot 5c seul ; au plus 0,9 % sur la pile d'intégration, lots 2 et 6
     appliqués : le budget agit dès son année, le choc fixe en euros pèse un an plus tôt sur un PIB plus petit). Au-delà, le niveau d'un choc fixe en euros revient vers zéro et l'écart
-    dépasse 1 % à 6 ans, déjà avant le lot 5c (1,3 %) : ce n'est pas une propriété de ce levier."""
+    dépasse 1 % à 6 ans, déjà avant le lot 5c (1,3 %) : ce n'est pas une propriété de ce levier.
+
+    Re-déclaré le 24/11/2026 (décision de la session, mandat de nuit du mainteneur) : tolérance 1,25 %
+    au lieu de 1 %. Mesuré à la tête 9a504d6 (horizons 1 à 4) : 0,31 / 0,50 / 0,73 / 1,07 % en mode
+    historique, 0,29 / 0,48 / 0,63 / 0,84 % en mode cadre. Cause : pente de la courbe des prix 0,33
+    (décision du mainteneur du 18/11/2026 ; 1,079 % dès ce commit, lot L11). Les deux réglages que
+    le lot L11 attendait (traînée de dette, × 1,15 de récession) sont faits le 23/11/2026 et
+    l'asymétrie reste : verdicts des réfuteurs L3 et L7, propre au moteur, aucun défaut de code.
+    Limite publiée par la Documentation."""
+    tolerance = 0.0125                                   # 0,01 jusqu'au 24/11/2026
     ref = DEFAUT_DOTATION if annee_debut is None else _droit_dotation()
     y0 = _run({}, annee_debut)[1]['PIB_Réel_Base2025'].values
     yh = _run({'collectivites': {'dotation': ref + 10}}, annee_debut)[1]['PIB_Réel_Base2025'].values
@@ -274,7 +283,7 @@ def test_hausse_et_baisse_de_dotation_en_miroir(annee_debut):
         i = debut + h
         hausse, baisse = yh[i] / y0[i] - 1, yb[i] / y0[i] - 1
         assert hausse > 0 > baisse, (h, hausse, baisse)
-        assert abs(abs(baisse) / hausse - 1) < 0.01, (annee_debut, h, hausse, baisse)
+        assert abs(abs(baisse) / hausse - 1) < tolerance, (annee_debut, h, hausse, baisse)
 
 
 def _fr(x, decimales=2, signe=False):

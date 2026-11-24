@@ -73,7 +73,20 @@ def test_baseline_deficit_range(baseline_df):
     # v0.6.0 : à taux honnêtes, la boule de neige porte le déficit statu quo
     # 2035 vers ~-11,7 % (charge ~7 % du PIB à 170 % de dette) — le message
     # « politique inchangée insoutenable » de la mission IGF, prolongé à 2035.
-    assert -13.5 < deficit < -9.0, f"Baseline déficit {deficit:.1f}% hors fourchette -13,5/-9%"
+    # Re-déclaré le 24/11/2026 (décision de la session, mandat de nuit du mainteneur).
+    # Ancienne fenêtre ]−13,5 ; −9,0[ (centre −11,25, demi-largeur 2,25). La base ne
+    # prolonge que le voté (décisions du mainteneur du 19 au 23/11/2026) : après 2030
+    # elle grandit moins vite que les prévisions officielles habituelles, et le
+    # déficit 2035 du statu quo remonte (−8,58 % mesuré à la tête 9a504d6 : suppléments
+    # datés retirés, rythmes et paramètres de la base, puis les décisions du
+    # 23/11/2026). Même demi-largeur, recentrée sur la mesure arrondie au demi-point.
+    # Programme simulé : la requête VIDE en mode historique (BudgetSimulatorV45()) ;
+    # après le lot « âge de la retraite », elle porte l'âge figé à 62 ans et 9 mois :
+    # à re-mesurer et recentrer tel quel.
+    centre, demi_largeur = -8.5, 2.25
+    assert centre - demi_largeur < deficit < centre + demi_largeur, (
+        f"Baseline déficit {deficit:.2f}% hors fourchette {centre - demi_largeur:.2f}/{centre + demi_largeur:.2f}% "
+        f"(ancienne : -13,5/-9)")
 
 
 def test_baseline_croissance_range(baseline_df):

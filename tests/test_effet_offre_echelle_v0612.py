@@ -473,6 +473,30 @@ def _fr(x, signe=False):
     return t.replace('-', '\u2212').replace('.', ',')
 
 
+def _dette_2035_a_prix_geles(mesures, levier, param, x):
+    """Dette 2035 du programme, l'inflation de chaque année forcée à celle du même programme au curseur nul
+    (« prix gelés » sur son sentier, crochet en mémoire de calculate_inflation, comme le diagnostic du 23/11/2026,
+    budgetlab-france-wt-vague-notes/diag-investissement/canaux.py) : l'effet du curseur par l'activité seule,
+    sans son effet sur les prix. Aucun calcul du moteur n'est modifié hors du test."""
+    vraie = BudgetSimulatorV45.calculate_inflation
+    trace = {}
+
+    def enregistrer(self, year, state):
+        trace[year] = vraie(self, year, state)
+        return trace[year]
+
+    def rejouer(self, year, state):
+        vraie(self, year, state)
+        self.inflation_precedente = trace[year]
+        return trace[year]
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(BudgetSimulatorV45, 'calculate_inflation', enregistrer)
+        d0 = _dette_2035(mesures, levier, param, 0)
+        mp.setattr(BudgetSimulatorV45, 'calculate_inflation', rejouer)
+        assert _dette_2035(mesures, levier, param, 0) == d0          # le gel est neutre sur la référence
+        return _dette_2035(mesures, levier, param, x)
+
+
 def test_effet_par_md_eur_borne_et_decroissant_dans_l_investissement_vert():
     """Budget 2026 voté, curseur d'investissement vert tiré seul : l'effet sur la
     dette 2035 par Md€/an est borné (|Δ| ≤ 0,15 pt par Md€, contre 5,4 pt pour le
@@ -498,15 +522,28 @@ def test_effet_par_md_eur_borne_et_decroissant_dans_l_investissement_vert():
     Md€ (+0,01 point), sans changement de signe dans le domaine, et le coût par Md€ croît
     avec le montant à partir de 5 Md€ (mesure du moteur actuel : 0,31 point à 20 Md€,
     +2,27 à 50 Md€). Les deux chiffres de cette docstring sont recalculés ci-dessous : ils
-    ne peuvent pas dériver."""
+    ne peuvent pas dériver.
+
+    Re-déclaré le 24/11/2026 (décision de la session, mandat de nuit du mainteneur) : le
+    ratio BAISSE de nouveau sur tout le curseur, de moins en moins par Md€ (mesure du moteur
+    actuel : −0,91 point à 20 Md€, −0,58 à 50 Md€ ; −0,05 au premier Md€). C'est un effet de
+    PRIX, pas d'activité (diagnostic du 23/11/2026, budgetlab-france-wt-vague-notes/
+    diag-investissement/RAPPORT.md) : la pente de la courbe des prix 0,33 (décision du
+    18/11/2026) relève le PIB en valeur, dénominateur du ratio, et le taux d'emprunt ne lit pas
+    l'inflation française (décision du mainteneur du 23/11/2026 au soir : « taux d'emprunt
+    inchangé », limite publiée). Propriété de la cause, mesurée ici : à prix gelés sur le
+    sentier du curseur nul, le même investissement COÛTE à chaque montant (+0,09 point à
+    1 Md€, +1,98 à 20, +6,66 à 50). Ancien sens verrouillé : coût dès le premier Md€ (≥ 0)."""
     sc = DROIT          # le budget 2026 voté, tel que le moteur le tient (droit en vigueur)
     d0 = _dette_2035(sc, 'transition_ecologique', 'investissement', 0)
     effets = {x: _dette_2035(sc, 'transition_ecologique', 'investissement', x) - d0 for x in (1, 5, 20, 50)}
     for x, e in effets.items():
         assert abs(e) <= 0.15 * x, effets
     par_md = {x: e / x for x, e in effets.items()}
-    assert all(e >= 0 for e in effets.values()), effets   # pile : le coût l'emporte dès le premier Md€
+    assert all(e < 0 for e in effets.values()), effets    # 24/11/2026 : le ratio baisse sur tout le curseur
     assert par_md[5] < par_md[20] < par_md[50], par_md
+    geles = {x: _dette_2035_a_prix_geles(sc, 'transition_ecologique', 'investissement', x) - d0 for x in (1, 20, 50)}
+    assert all(e > 0 for e in geles.values()), geles     # à prix gelés, l'investissement coûte
     attendu = (f"mesure du moteur actuel : {_fr(effets[20])} point à 20 Md€, "
                f"{_fr(effets[50], signe=True)} à 50 Md€")
     doc = ' '.join(test_effet_par_md_eur_borne_et_decroissant_dans_l_investissement_vert.__doc__.split())
@@ -528,17 +565,24 @@ def test_chiffres_publies_de_l_encadre_lies_a_la_mesure():
     l'investissement calé sur le tableau du FMI, release de paramètres) : le ratio baisse jusqu'à
     10 Md€/an, puis le coût l'emporte entre 10 et 20 Md€/an, de plus en plus par Md€. Pile
     d'intégration (lot 2, retour fiscal propre du levier retiré, puis lot 6 entier) : le coût
-    l'emporte dès le début du curseur, de plus en plus par Md€."""
+    l'emporte dès le début du curseur, de plus en plus par Md€.
+    Re-déclaré le 24/11/2026 (décision de la session : « taux d'emprunt inchangé », décision
+    du mainteneur du 23/11/2026 au soir, limite publiée ; effet de prix de la pente 0,33,
+    diagnostic du 23/11/2026) : la dette 2035 BAISSE jusqu'à 30 Md€/an, de moins en moins par
+    Md€, puis remonte, en restant sous le curseur nul à 50 Md€/an (mesure du moteur actuel :
+    151,15 ; 150,62 ; 150,24 ; 150,11 ; 150,57 à 0 / 10 / 20 / 30 / 50 Md€/an ; 155,09 sans le
+    canal d'offre). La phrase cherchée dans METHODOLOGIE devient « la dette baisse jusqu'à
+    30 Md€/an, de moins en moins par Md€, puis remonte » (à écrire par le lot Documentation)."""
     d = {x: _dette_2035(DROIT, 'transition_ecologique', 'investissement', x) for x in (0, 10, 20, 30, 50)}
-    assert d[0] < d[10] < d[20] < d[30] < d[50], d   # coût dès le début du curseur
-    assert 0 < (d[10] - d[0]) / 10 < (d[20] - d[10]) / 10 < (d[30] - d[20]) / 10 < (d[50] - d[30]) / 20, d
+    assert d[0] > d[10] > d[20] > d[30] < d[50] < d[0], d   # baisse jusqu'à 30 Md€/an, puis remonte
+    assert (d[0] - d[10]) / 10 > (d[10] - d[20]) / 10 > (d[20] - d[30]) / 10 > 0 > (d[30] - d[50]) / 20, d
     sans_offre = {k: v for k, v in GrowthMixin.SUPPLY_EFFECTS.items() if k != 'transition_invest'}
     with patch.object(GrowthMixin, 'SUPPLY_EFFECTS', sans_offre):
         d50_sans = _dette_2035(DROIT, 'transition_ecologique', 'investissement', 50)
     texte = (RACINE / 'docs' / 'METHODOLOGIE.md').read_text(encoding='utf-8')
     texte = ' '.join(re.sub(r'\n>\s?', ' ', texte).split())
     for attendu in (f"{_fr(d[0])} → {_fr(d[10])} à 10 Md€/an",
-                    "le coût l'emporte dès le début du curseur, de plus en plus par Md€",
+                    "la dette baisse jusqu'à 30 Md€/an, de moins en moins par Md€, puis remonte",
                     f"0 → 50 Md€/an, {_fr(d[0])} → {_fr(d[50])} (canal d'offre coupé : {_fr(d50_sans)})"):
         assert attendu in texte, attendu
 

@@ -381,7 +381,19 @@ def test_prevention_monotone(annee_debut):
     historique (2026, 2027), −0,024 puis −0,014 en mode cadre (2028, 2029), égaux à
     0,0001 près à ceux de la dépense courante de même montant ; dette en euros
     +2,4 puis +4,4 Md€ dans les deux modes.
+
+    Re-déclaré le 24/11/2026 (décision de la session, mandat de nuit du
+    mainteneur ; proposition du lot L11 de la vague) : la clause des « premières
+    années » s'étend à la TROISIÈME ; ratio jamais sous le statu quo à partir de la
+    quatrième. Cause : pente de la courbe des prix 0,33 (décision du mainteneur du
+    18/11/2026, la relance pousse davantage le PIB en valeur, dénominateur du ratio)
+    et « effets des dépenses ordinaires gardés tels quels » (décision du 23/11/2026).
+    Mesuré à la tête 9a504d6 au maximum du curseur, troisième année : −0,0012 point
+    (historique, 2028) et −0,0024 (cadre, 2030) sous le statu quo, au plus égal au creux
+    de la dépense courante de même montant ; dette en euros toujours au-dessus.
+    Ancienne clause : deux premières années, ratio ≥ statu quo dès la troisième.
     """
+    annees_en_creux = 3                           # 2 jusqu'au 24/11/2026
     debut = (annee_debut or 2026) - 2025          # indice de la première année du programme
     reference, impacts_ref = _simuler_pleine_precision(
         {'sante': {'prevention_budget': PREVENTION_BASE_MD_EUR}}, annee_debut)
@@ -400,14 +412,14 @@ def test_prevention_monotone(annee_debut):
             {'sante': {'prevention_budget': PREVENTION_BASE_MD_EUR}}, annee_debut, injection)
         ratio_courant = meme_montant['Dette/PIB %'].to_numpy()
         for i, (a, b) in enumerate(zip(ratio, ratio_sq)):
-            if i >= debut + 2:
+            if i >= debut + annees_en_creux:
                 assert a >= b - 1e-9, (
                     f"budget {budget} Md€ : la dette passe SOUS le statu quo à l'indice {i} — la "
                     "prévention redeviendrait un investissement qui se paie lui-même")
             elif i >= debut:
                 assert a - b >= ratio_courant[i] - b - 1e-9, (budget, i, a - b, ratio_courant[i] - b)
                 creux.append(a - b)
-    # Non-vacuité : le creux des deux premières années existe bien (sinon la clause serait vide).
+    # Non-vacuité : le creux des premières années existe bien (sinon la clause serait vide).
     assert min(creux) < 0, creux
 
 
