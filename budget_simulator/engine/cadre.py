@@ -1441,7 +1441,9 @@ def _valeurs_qui_reviennent(demandes: Dict[str, Profil], programme: Dict, droit:
     """Calendriers « valeurs » d'un taux de ``PROFILS_TAUX_A_VALEURS`` dont le
     chemin ne va pas dans un seul sens : ``{nom: texte du défaut}`` (borné).
     Chemin : la référence au début (droit en vigueur, ``reference_du_profil``),
-    chaque valeur datée, puis la valeur du programme ; son sens est celui de
+    chaque valeur datée dans l'ordre des ANNÉES (``Profil.valeurs``, trié par
+    ``_lire_valeurs`` quel que soit l'ordre des clés JSON ; garde : tests des
+    clés non triées), puis la valeur du programme ; son sens est celui de
     la valeur du programme par rapport à la référence. Un pas dans l'autre sens
     (recul, retour au droit, valeur au-delà de celle du programme, première
     valeur du mauvais côté du droit) est un défaut ; un palier (pas nul) ne

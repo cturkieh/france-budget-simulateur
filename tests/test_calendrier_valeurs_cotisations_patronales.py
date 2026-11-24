@@ -17,7 +17,8 @@ Aucune équation ne change : les mesures de chaque année passent par le chemin 
   sans mesure. D'où la règle propre à cette clé : le chemin droit en vigueur → valeurs → valeur du programme va dans un
   seul sens (paliers égaux admis), sinon 422 en strict, entrée ignorée et correction tracée en tolérant.
 
-Données de test : aucune n'est un programme publié.
+Données : ``P`` et ``VALEURS`` reprennent le calendrier du cas qui a motivé la décision (docs/METHODOLOGIE.md,
+« Calendrier du taux des cotisations patronales ») ; toutes les autres valeurs sont des données de test.
 """
 import copy
 
@@ -32,7 +33,8 @@ CLE = 'cotisations_patronales.taux'
 LEVIER, PARAM = CLE.split('.')
 DEBUT = 2028
 DROIT = 0.27
-# Baisse de 0,0162 point de taux : 13/25 de l'écart la première année, puis 3/25 par an jusqu'en 2032.
+# Calendrier du cas qui a motivé la décision : baisse de 0,0162 point de taux, 13/25 de l'écart la première année,
+# puis 3/25 par an jusqu'en 2032.
 P = 0.2538
 VALEURS = {'2028': 0.261576, '2029': 0.259632, '2030': 0.257688, '2031': 0.255744, '2032': 0.2538}
 # Les trois autres clés de la famille, à une valeur de leur domaine (données de la release E).
@@ -246,6 +248,56 @@ def test_chemins_dans_un_seul_sens_admis(valeurs, p):
 def test_hausse_qui_recule_refusee():
     with pytest.raises(cadre.ProfilInvalide, match='sens'):
         _preparer(_valeurs({'2028': 0.29, '2029': 0.28}), valeur=0.30)
+
+
+# Clés JSON dans un ordre qui n'est pas celui des années : dans l'ordre des clés, 0,26 → 0,255 → 0,2538 va dans un
+# seul sens ; dans l'ordre des années, 0,255 (2028) → 0,26 (2029) recule. La règle suit les années (contre-vérification
+# du lot : un contrôle dans l'ordre des clés laissait passer ce chemin).
+CLES_NON_TRIEES = {'2029': 0.26, '2028': 0.255, '2030': 0.2538}
+
+
+def test_cles_non_triees_le_sens_se_lit_dans_l_ordre_des_annees_strict():
+    assert list(CLES_NON_TRIEES) != sorted(CLES_NON_TRIEES)
+    with pytest.raises(cadre.ProfilInvalide, match='sens') as refus:
+        _preparer(_valeurs(CLES_NON_TRIEES))
+    assert '0.255 (2028) à 0.26 (2029)' in str(refus.value), str(refus.value)
+
+
+def test_cles_non_triees_le_sens_se_lit_dans_l_ordre_des_annees_tolerant():
+    corrections = {}
+    c = _preparer(_valeurs(CLES_NON_TRIEES), strict=False, corrections=corrections)
+    assert any(CLE in texte and 'sens' in texte for texte in corrections.values()), corrections
+    assert CLE not in c.etat.profils and CLE not in c.rapport_profils()
+    assert [_taux(c, a) for a in range(DEBUT, 2036)] == [P] * 8
+
+
+def test_cles_non_triees_dans_le_bon_ordre_des_annees_admises_et_appliquees_par_annee():
+    """Mêmes années, clés dans le désordre, chemin qui ne recule pas dans l'ordre des années : admis, et chaque année
+    reçoit SA valeur ; publié dans l'ordre des années."""
+    valeurs = {'2030': 0.255, '2028': 0.26, '2029': 0.258}
+    c = _preparer(_valeurs(valeurs))
+    assert [_taux(c, a) for a in range(DEBUT, 2034)] == [0.26, 0.258, 0.255, P, P, P]
+    assert list(c.rapport_profils()[CLE]['valeurs']) == [str(a) for a in range(DEBUT, 2033)]
+
+
+def test_recul_refuse_avec_un_debut_en_2030():
+    with pytest.raises(cadre.ProfilInvalide, match='sens'):
+        _preparer(_valeurs({'2030': 0.26, '2031': 0.265}), debut=2030)
+
+
+def test_premiere_valeur_au_droit_origine_publiee_et_cumuls_exacts():
+    """Première valeur égale au droit en vigueur : l'origine publiée est la première année qui s'en écarte ; les
+    incréments de chômage et d'emploi partent de cette année-là, et leur cumul vaut toujours l'effet du palier."""
+    profil = _valeurs({'2028': DROIT, '2029': 0.26, '2030': 0.26})
+    datees = simuler(_programme(), annee_debut=DEBUT, strict=True, profils={CLE: profil})
+    plein = simuler(_programme(), annee_debut=DEBUT, strict=True)
+    assert datees[2]['valid'] is True, datees[2]['warnings']
+    assert datees[2]['cadre']['profils'][CLE]['origine'] == 2029
+    imp = impacts_par_annee(datees[2])
+    for canal in CANAUX_DU_TAUX_SEUL:
+        assert (imp.get(2028, {}).get(LEVIER) or {}).get(canal, 0.0) == 0.0, canal
+        assert (imp.get(2029, {}).get(LEVIER) or {}).get(canal, 0.0) != 0.0, canal
+        assert _cumul(datees[2], canal) == pytest.approx(_cumul(plein[2], canal), rel=1e-12, abs=1e-15), canal
 
 
 GEANT = '1' + '0' * 400   # entier JSON trop grand pour un flottant
