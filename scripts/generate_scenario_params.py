@@ -128,6 +128,17 @@ def build_block(data: dict) -> str:
 # l'API ({"levier.parametre": {"forme": "plein" | "rampe" | "annee" | "valeurs",
 # "annee"?, "annees"?, "valeurs"?}}). Publié sous le tableau, une ligne par paramètre profilé ; sans
 # profils, le bloc est inchangé.
+def _cles_taux_et_niveaux() -> frozenset:
+    """Paramètres dont la forme « valeurs » fixe un taux ou un niveau de chaque année, pas un montant en Md€ : lus dans
+    le moteur (engine/cadre.py, PROFILS_TAUX_ET_NIVEAUX et PROFILS_NIVEAUX_ANNUELS), jamais recopiés (point B2 de la
+    contre-vérification du calendrier des cotisations patronales, 24/11/2026)."""
+    for racine in (REPO_ROOT, REPO_ROOT / "vendor" / "france-budget-simulateur"):
+        if (racine / "budget_simulator").is_dir() and str(racine) not in sys.path:
+            sys.path.insert(0, str(racine))
+    from budget_simulator.engine import cadre
+    return frozenset(cadre.PROFILS_TAUX_ET_NIVEAUX) | frozenset(cadre.PROFILS_NIVEAUX_ANNUELS)
+
+
 def _texte_calendrier(cle: str, profil) -> str:
     if not isinstance(profil, dict):
         raise RuntimeError(f"profil {cle!r} : objet {{forme, annee?}} attendu, reçu {profil!r}")
@@ -146,7 +157,8 @@ def _texte_calendrier(cle: str, profil) -> str:
         if not isinstance(valeurs, dict) or not valeurs:
             raise RuntimeError(f"profil {cle!r} : forme 'valeurs' sans montants datés")
         textes = ", ".join(f"{an} : {_format_value(valeurs[an])}" for an in sorted(valeurs))
-        return f"montant fixé pour chaque année, {textes} (valeurs)"
+        nature = "valeur fixée" if cle in _cles_taux_et_niveaux() else "montant fixé"
+        return f"{nature} pour chaque année, {textes} (valeurs)"
     raise RuntimeError(f"profil {cle!r} : forme {forme!r} inconnue (plein, rampe, annee ou valeurs)")
 
 
