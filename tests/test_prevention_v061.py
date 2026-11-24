@@ -388,9 +388,10 @@ def test_prevention_monotone(annee_debut):
     quatrième. Cause : pente de la courbe des prix 0,33 (décision du mainteneur du
     18/11/2026, la relance pousse davantage le PIB en valeur, dénominateur du ratio)
     et « effets des dépenses ordinaires gardés tels quels » (décision du 23/11/2026).
-    Mesuré à la tête 9a504d6 au maximum du curseur, troisième année : −0,0012 point
-    (historique, 2028) et −0,0024 (cadre, 2030) sous le statu quo, au plus égal au creux
-    de la dépense courante de même montant ; dette en euros toujours au-dessus.
+    Mesuré aux têtes 9a504d6 et c6d6163 au maximum du curseur, écart de ratio années 1 à 5 :
+    −0,020 / −0,019 / −0,008 / +0,021 / +0,067 point (historique) et −0,024 / −0,026 / −0,018 /
+    +0,011 / +0,058 (cadre) ; à 8 Md€, troisième année −0,0012 et −0,0024. Le creux reste au
+    plus celui de la dépense courante de même montant ; dette en euros toujours au-dessus.
     Ancienne clause : deux premières années, ratio ≥ statu quo dès la troisième.
     """
     annees_en_creux = 3                           # 2 jusqu'au 24/11/2026

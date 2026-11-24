@@ -262,7 +262,8 @@ def test_corridor_dette(trajectoire):
 # 2030, mesuré à la tête 9a504d6 : charge 129,8 Md€ contre 124 (Δ +5,8). Causes : taux des émissions nouvelles ancré
 # à 2,82 % (source de la vague du moteur, lot L6, commit « ancre du taux des émissions ») et dette plus haute que
 # celle de la mission (131,67 % contre 130,5 en 2030). 2026-2029 restent dans ±3,5 (−0,2 / +0,6 / +0,9 / +3,2).
-# Scénario publié de référence : à re-mesurer après le lot « âge de la retraite ».
+# Scénario publié de référence (budget voté, avec la clé « la loi » de l'âge depuis le lot « âge de la retraite ») :
+# re-mesuré à la tête c6d6163, inchangé.
 ECARTS_PUBLIES_CHARGE = {2030: 5.8}
 
 

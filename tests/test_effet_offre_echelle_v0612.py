@@ -473,6 +473,13 @@ def _fr(x, signe=False):
     return t.replace('-', '\u2212').replace('.', ',')
 
 
+# Budget 2026 voté tel que le moteur le tient : droit en vigueur + la clé « la loi » de l'âge (lot « âge de la
+# retraite », 1b0ec71 : sans âge posé, le bloc retraites du droit porterait 62 ans et 9 mois pour toujours ; avec la
+# clé, identique au bit au droit en vigueur d'avant le lot). Re-déclaré le 24/11/2026 pour les deux tests de
+# l'investissement vert, qui disent « budget 2026 voté ».
+BUDGET_VOTE = {**DROIT, 'retraites': {**DROIT['retraites'], 'age_suit_la_loi': 1}}
+
+
 def _dette_2035_a_prix_geles(mesures, levier, param, x):
     """Dette 2035 du programme, l'inflation de chaque année forcée à celle du même programme au curseur nul
     (« prix gelés » sur son sentier, crochet en mémoire de calculate_inflation, comme le diagnostic du 23/11/2026,
@@ -534,7 +541,7 @@ def test_effet_par_md_eur_borne_et_decroissant_dans_l_investissement_vert():
     inchangé », limite publiée). Propriété de la cause, mesurée ici : à prix gelés sur le
     sentier du curseur nul, le même investissement COÛTE à chaque montant (+0,09 point à
     1 Md€, +1,98 à 20, +6,66 à 50). Ancien sens verrouillé : coût dès le premier Md€ (≥ 0)."""
-    sc = DROIT          # le budget 2026 voté, tel que le moteur le tient (droit en vigueur)
+    sc = BUDGET_VOTE    # le budget 2026 voté, tel que le moteur le tient (droit en vigueur + la clé de l'âge)
     d0 = _dette_2035(sc, 'transition_ecologique', 'investissement', 0)
     effets = {x: _dette_2035(sc, 'transition_ecologique', 'investissement', x) - d0 for x in (1, 5, 20, 50)}
     for x, e in effets.items():
@@ -573,12 +580,12 @@ def test_chiffres_publies_de_l_encadre_lies_a_la_mesure():
     151,15 ; 150,62 ; 150,24 ; 150,11 ; 150,57 à 0 / 10 / 20 / 30 / 50 Md€/an ; 155,09 sans le
     canal d'offre). La phrase cherchée dans METHODOLOGIE devient « la dette baisse jusqu'à
     30 Md€/an, de moins en moins par Md€, puis remonte » (à écrire par le lot Documentation)."""
-    d = {x: _dette_2035(DROIT, 'transition_ecologique', 'investissement', x) for x in (0, 10, 20, 30, 50)}
+    d = {x: _dette_2035(BUDGET_VOTE, 'transition_ecologique', 'investissement', x) for x in (0, 10, 20, 30, 50)}
     assert d[0] > d[10] > d[20] > d[30] < d[50] < d[0], d   # baisse jusqu'à 30 Md€/an, puis remonte
     assert (d[0] - d[10]) / 10 > (d[10] - d[20]) / 10 > (d[20] - d[30]) / 10 > 0 > (d[30] - d[50]) / 20, d
     sans_offre = {k: v for k, v in GrowthMixin.SUPPLY_EFFECTS.items() if k != 'transition_invest'}
     with patch.object(GrowthMixin, 'SUPPLY_EFFECTS', sans_offre):
-        d50_sans = _dette_2035(DROIT, 'transition_ecologique', 'investissement', 50)
+        d50_sans = _dette_2035(BUDGET_VOTE, 'transition_ecologique', 'investissement', 50)
     texte = (RACINE / 'docs' / 'METHODOLOGIE.md').read_text(encoding='utf-8')
     texte = ' '.join(re.sub(r'\n>\s?', ' ', texte).split())
     for attendu in (f"{_fr(d[0])} → {_fr(d[10])} à 10 Md€/an",
@@ -971,10 +978,12 @@ _CACHE_REFERENCE = {}
 
 
 def _pib_de_reference(annee_debut):
-    """PIB en valeur de RÉFÉRENCE, année par année : celui du programme vide du même mode, lancé à part et relevé sur
-    le bloc « demande » (autre voie que celle du code ; 2025 : PIB de base du moteur)."""
+    """PIB en valeur de RÉFÉRENCE, année par année : celui du programme de référence du même mode, lancé à part et
+    relevé sur le bloc « demande » (autre voie que celle du code ; 2025 : PIB de base du moteur). Depuis le lot « âge
+    de la retraite » (1b0ec71), la référence est la requête qui n'a que la clé « la loi » de l'âge
+    (simulator.REQUETE_DE_REFERENCE), écrite ici en clair : la requête vide porte 62 ans et 9 mois pour toujours."""
     if annee_debut not in _CACHE_REFERENCE:
-        ref = _ReleveDuPib(periods=10, mesures={}, annee_debut=annee_debut)
+        ref = _ReleveDuPib(periods=10, mesures={'retraites': {'age_suit_la_loi': 1}}, annee_debut=annee_debut)
         ref.simulate()
         _CACHE_REFERENCE[annee_debut] = {ref.annee_base: ref.base_params['pib_base'], **ref.__dict__['_pib_releve']}
     return _CACHE_REFERENCE[annee_debut]

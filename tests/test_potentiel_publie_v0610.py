@@ -125,7 +125,7 @@ def test_v2_02_colonne_potentiel_total_2030_est_le_potentiel_consomme():
     # de référence et délai de 6,5 ans (2223570 : le bonus de ce cas naît à la clôture de
     # 2031). Année vérifiée 2031 (ANNEE_VERIFIEE) : croissance 0,916838, gap 0,370382,
     # potentiel consommé 1,000000 ; préparé pour 2032 : 1,188388 (pouvoir gardé).
-    # Simulation sans bloc retraites : à remesurer après le lot « âge de la retraite ».
+    # Simulation sans bloc retraites (mode historique) : re-mesurée à la tête c6d6163, inchangée.
     assert df.loc[ANNEE_VERIFIEE, 'Croissance %'] == pytest.approx(0.916838, abs=5e-7)
     assert detail.loc[ANNEE_VERIFIEE, 'Output_Gap %'] == pytest.approx(0.370382, abs=5e-7)
     assert consomme[ANNEE_VERIFIEE]['total'] * 100 == pytest.approx(1.000000, abs=5e-7)

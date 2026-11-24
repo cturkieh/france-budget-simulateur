@@ -593,7 +593,8 @@ def test_non_regression_deficit_2026():
     sans le temps 2, le déficit 2026 se dégrade, au plus du montant des recettes et économies votées que
     le temps 2 encode (1,5 Md€ de CSG + 3,4 Md€ d'effort des collectivités = 4,9 Md€, effet direct lu dans
     les impacts ; mesuré 3,48 Md€ après la réaction de l'activité). Simulation du budget voté : à
-    re-mesurer après le lot « âge de la retraite »."""
+    re-mesurer après chaque changement du budget voté ; re-mesuré à la tête c6d6163 (lot « âge de la
+    retraite », budget voté avec la clé « la loi ») : −5,43, sans le temps 2 −5,54 (−3,50 Md€), inchangés."""
     import copy
     from budget_simulator.config import load_default_values
     source = json.loads((_RACINE / 'budget_simulator' / 'data' / 'atterrissage_observe.json')

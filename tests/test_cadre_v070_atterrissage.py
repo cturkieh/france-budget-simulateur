@@ -168,7 +168,7 @@ def test_e_ecart_de_solde_persistant():
     −6,196 (contrefactuel ci-dessous). Seuil re-déclaré à la même place : 0,10 sous le
     persistant, −6,00 ; le ponctuel reste SOUS le seuil (0,20), vérifié ici. Repère : la
     mission de juillet 2026 donne −5,9 % en 2027 à politique inchangée (Tableau 2 p. 9).
-    Bloc retraites absent du droit constant : à remesurer après le lot « âge »."""
+    Re-mesuré à la tête c6d6163 (lot « âge de la retraite ») : −5,896 et −6,196, inchangés."""
     seuil = -6.00
     with droit_sans_valeurs_datees():
         df = simuler(DROIT, annee_debut=DEBUT)[0].set_index('Année')

@@ -97,7 +97,8 @@ def test_v2_03_dette_2035_des_gels_totaux(mesures, dette_2035):
     potentiel de la prévision année par année (5688698) +1,29 / +1,29 ; loi de
     programmation de la recherche dans la dépense de base (a3fcdb2) +0,61 / +0,61 ;
     les autres commits 0 : 151,55 → 150,82 et 153,37 → 152,60. Bloc retraites sans
-    âge : à remesurer après le lot « âge de la retraite »."""
+    âge pour les pensions : la clé « la loi » posée par le lot « âge de la retraite » ; re-mesuré à la tête
+    c6d6163 : 150,82 et 152,60, inchangés."""
     df, _, _ = BudgetSimulatorV45(periods=10, mesures=mesures).simulate()
     dette = df.loc[df['Année'] == 2035, 'Dette/PIB %'].iloc[0]
     assert dette == pytest.approx(dette_2035, abs=0.005)

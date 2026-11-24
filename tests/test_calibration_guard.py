@@ -80,9 +80,9 @@ def test_baseline_deficit_range(baseline_df):
     # déficit 2035 du statu quo remonte (−8,58 % mesuré à la tête 9a504d6 : suppléments
     # datés retirés, rythmes et paramètres de la base, puis les décisions du
     # 23/11/2026). Même demi-largeur, recentrée sur la mesure arrondie au demi-point.
-    # Programme simulé : la requête VIDE en mode historique (BudgetSimulatorV45()) ;
-    # après le lot « âge de la retraite », elle porte l'âge figé à 62 ans et 9 mois :
-    # à re-mesurer et recentrer tel quel.
+    # Programme simulé : la requête VIDE en mode historique (BudgetSimulatorV45()).
+    # Re-mesuré après le lot « âge de la retraite » (tête c6d6163) : −8,58 %, inchangé
+    # (en mode historique, la requête vide ne fait tourner aucun levier retraites).
     centre, demi_largeur = -8.5, 2.25
     assert centre - demi_largeur < deficit < centre + demi_largeur, (
         f"Baseline déficit {deficit:.2f}% hors fourchette {centre - demi_largeur:.2f}/{centre + demi_largeur:.2f}% "
