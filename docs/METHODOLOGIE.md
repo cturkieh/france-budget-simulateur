@@ -609,16 +609,20 @@ Le calcul de l'effet de la recherche (délai de 6,5 ans) ne porte donc que sur l
 **Le curseur « recherche publique » se lit en écart au voté.** À 10, sa valeur par défaut, un programme suit
 la trajectoire votée, loi comprise, et n'ajoute rien. Chaque milliard au-dessus s'ajoute à cette trajectoire,
 chaque année, et entre au stock de recherche ; chaque milliard en dessous s'en retranche. Un programme qui écrit
-un budget de recherche est donc lu en plus de la loi.
+un budget de recherche est donc lu en plus de la loi. Quand il écrit un **objectif en part du PIB** (par exemple
+« 1 % du PIB pour la recherche publique »), le montant encodé est l'écart entre cet objectif et ce que la dépense de
+base porte déjà cette année-là, loi de programmation comprise : la loi n'est pas comptée deux fois. Cette convention
+s'applique à l'encodage des scénarios, qui vit dans le dépôt du site.
 
 **Limites** : montants votés, pas exécutés (les mouvements de fin de gestion de 2026 sur les programmes 172 et
 193 ne sont pas lus) ; pour le programme 193, la base implicite du Sénat (1 769 M€) et le remboursement à
 l'Agence spatiale européenne qu'il chiffrait pour 2020 (277 M€) laissent 24 M€ d'écart non expliqué ;
 l'incidence sur le programme 150 n'est pas observée en 2026 (valeur de la loi) ; les budgets de 2025 et de 2026
 sont sous la trajectoire, si bien que la ligne revient à la cible de la loi dès 2027 : +1,19 Md€ entre 2026 et
-2027, dont 0,50 de marche de la loi et 0,69 de rattrapage de l'écart de 2026 à la cible. Les programmes qui
-écrivent un budget de recherche s'ajoutent désormais à la loi : savoir si chacun l'entend en plus de la loi
-ou loi comprise est à vérifier dans ses sources (point ouvert). Garde : `tests/test_loi_programmation_recherche.py`.
+2027, dont 0,50 de marche de la loi et 0,69 de rattrapage de l'écart de 2026 à la cible. Un programme qui
+écrirait un budget de recherche en milliards d'euros, et non en part du PIB, serait lu en plus de la loi : savoir
+s'il l'entend en plus de la loi ou loi comprise se vérifierait alors dans ses sources. Garde :
+`tests/test_loi_programmation_recherche.py`.
 
 **Effet de la loi** (mesure du moteur actuel, contrat du site, étape de la décision) : dette 2032 +0,35 à +0,39 point
 pour les dix scénarios, 2035 +0,61 à +0,68 ; déficit 2032 −0,08 à −0,09 point ; aucun rang ne change.
@@ -2541,6 +2545,13 @@ vérifie qu'il est sous la borne, à moins d'un pas :
 Aucune borne ne change un calcul : chaque Md€ du curseur reste un Md€ de dépense (vérifié par test
 jusqu'à la borne). Un euro d'aide publique au développement, agrégat de l'OCDE (dons, prêts comptés en
 équivalent-don, frais d'accueil des réfugiés), est compté comme un euro de dépense publique.
+
+**Depuis la vague du moteur de novembre 2026 (non publiée).** La convention reste la même pour tous ; deux points
+changent. Le PIB de l'année visée est celui du budget voté, et non plus celui d'une requête vide (qui garde désormais
+l'âge de la retraite d'aujourd'hui). Pour la recherche, l'écart se compte par rapport à ce que la dépense de base
+porte déjà cette année-là, loi de programmation comprise (§ « Ce que la base contient ») : la loi n'est pas comptée
+deux fois. Les bornes ne changent pas. La convention s'applique à l'encodage des scénarios, qui vit dans le dépôt du
+site.
 
 #### Repères mesurés (dépenses, budget 2026 reconduit, mode cadre 2027-2032)
 
