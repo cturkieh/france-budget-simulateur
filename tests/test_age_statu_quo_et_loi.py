@@ -4,6 +4,9 @@ Décision du mainteneur du 23/11/2026 : le point de départ est l'âge valable a
 calendrier légal ; un programme qui applique la loi le dit (``retraites.age_suit_la_loi``), un programme qui pose un
 âge le voit appliqué dès son année de début, comme avant. Le calcul compare toujours l'âge de l'année à l'âge légal de
 l'année (``constants.retraites_ref_age_ans``), base comprise : seule la valeur d'un âge absent change.
+
+La clé vaut 1 (appliquer la loi) ou 0 (exactement la clé absente : la porte la retire avant le contrôle des modes
+exclusifs, réfutation du 24/11/2026, constat 2) ; un booléen ou un texte est refusé.
 """
 import math
 
@@ -106,15 +109,71 @@ def test_les_deux_cles_ensemble_en_tolerant_la_loi_est_retenue_et_signalee():
     assert list(df['Dette/PIB %']) == list(df_loi['Dette/PIB %'])
 
 
-def test_cle_loi_n_admet_que_la_valeur_un():
-    """Une clé de présence : 1 seulement. Strict : 0 est refusé ; tolérant : ramené à 1, et signalé."""
+def _tableaux(sortie):
+    df, det = sortie[0], sortie[1]
+    return ({c: list(df[c]) for c in df.columns}, {c: list(det[c]) for c in det.columns})
+
+
+@pytest.mark.parametrize('strict', [False, True], ids=['tolerant', 'strict'])
+@pytest.mark.parametrize('debut', [DEBUT, None], ids=['cadre2028', 'historique'])
+@pytest.mark.parametrize('avec_zero, sans', [
+    ({'age_suit_la_loi': 0}, {}),
+    ({'age_suit_la_loi': 0, 'age_depart': 62.0}, {'age_depart': 62.0}),
+    ({'age_suit_la_loi': 0, 'indexation': 0.9}, {'indexation': 0.9}),
+], ids=['seule', 'avec_age_62', 'avec_indexation'])
+def test_cle_loi_a_zero_vaut_exactement_la_cle_absente(avec_zero, sans, debut, strict):
+    """0 veut dire « non » : la porte retire la clé avant le contrôle d'exclusivité, sans rien signaler. Même
+    trajectoire au bit que le bloc sans la clé (deux tableaux), dans les deux modes ; jamais la loi."""
+    avec = simuler({'retraites': dict(avec_zero)}, strict=strict, annee_debut=debut)
+    ref = simuler({'retraites': dict(sans)}, strict=strict, annee_debut=debut)
+    assert avec[2]['valid'] is True and ref[2]['valid'] is True, avec[2]['warnings']
+    assert not [w for w in avec[2]['warnings'] if 'age_suit_la_loi' in w], avec[2]['warnings']
+    assert _tableaux(avec) == _tableaux(ref)
+
+
+@pytest.mark.parametrize('annee', ANNEES)
+def test_cle_loi_a_zero_dans_les_quatre_canaux(annee):
+    """Lecture macro (offre, chômage) : 0 vaut la clé absente ; lecture de la dépense : la porte retire la clé."""
+    from budget_simulator.engine._param_domain import validate_param_domains
+    gel = RETRAITES_AGE_STATU_QUO_ANS - retraites_ref_age_ans(annee)
+    assert _seniors.retraites_ecart_age_ans_moteur({'retraites': {'age_suit_la_loi': 0}}, annee) == gel
+    assert _seniors.retraites_ecart_age_ans_moteur(
+        {'retraites': {'age_suit_la_loi': 0, 'age_depart': 62.0}}, annee) == 62.0 - retraites_ref_age_ans(annee)
+    for strict in (False, True):
+        porte = validate_param_domains('retraites', {'age_suit_la_loi': 0, 'age_depart': 62.0}, strict=strict)
+        assert porte == {'age_depart': 62.0}
+        assert _seniors.retraites_ecart_age_ans(porte, annee) == 62.0 - retraites_ref_age_ans(annee)
+
+
+@pytest.mark.parametrize('valeur, attendu', [(2, 'loi'), (-1, 'gel'), (0.5, 'gel')])
+def test_cle_loi_hors_de_0_et_1(valeur, attendu):
+    """Strict : refusé (hors domaine, ou ni 0 ni 1). Tolérant : 2 est ramené à 1 (la loi), −1 à 0 (clé absente), 0,5
+    retiré (clé absente) ; chaque fois signalé (`valid` faux). Seul 1 donne la loi."""
     with pytest.raises(ExceptionGroup) as excinfo:
-        simuler({'retraites': {'age_suit_la_loi': 0}}, periods=3, strict=True, annee_debut=DEBUT)
+        simuler({'retraites': {'age_suit_la_loi': valeur}}, periods=3, strict=True, annee_debut=DEBUT)
     assert any(isinstance(e, ValeurInvalide) for e in excinfo.value.exceptions), excinfo.value.exceptions
-    df, _, rapport, _ = simuler({'retraites': {'age_suit_la_loi': 0}}, annee_debut=DEBUT)
-    df_loi, _, _, _ = simuler({'retraites': dict(LOI)}, annee_debut=DEBUT)
+    sortie = simuler({'retraites': {'age_suit_la_loi': valeur}}, annee_debut=DEBUT)
+    ref = simuler({'retraites': dict(LOI)} if attendu == 'loi' else {}, annee_debut=DEBUT)
+    assert sortie[2]['valid'] is False
+    assert _tableaux(sortie) == _tableaux(ref)
+    for annee in (2030, 2033):
+        lu = _seniors.retraites_ecart_age_ans_moteur({'retraites': {'age_suit_la_loi': valeur}}, annee)
+        assert lu == (0.0 if attendu == 'loi' else RETRAITES_AGE_STATU_QUO_ANS - retraites_ref_age_ans(annee))
+
+
+@pytest.mark.parametrize('valeur', [True, False, '1', [1]], ids=['true', 'false', 'texte', 'liste'])
+def test_cle_loi_booleen_ou_texte_refuse_et_neutre_des_deux_cotes(valeur):
+    """Un booléen ou un texte n'est pas une valeur de la clé : refusé (strict), levier en échec (tolérant). Le levier
+    en échec ne compte aucun euro, et la lecture macro rend un écart nul : les deux canaux décrivent la même chose
+    (aucune mesure d'âge), jamais la loi d'un côté et le gel de l'autre."""
+    with pytest.raises(ExceptionGroup):
+        simuler({'retraites': {'age_suit_la_loi': valeur}}, periods=3, strict=True, annee_debut=DEBUT)
+    _, _, rapport, _ = simuler({'retraites': {'age_suit_la_loi': valeur}}, annee_debut=DEBUT)
     assert rapport['valid'] is False
-    assert list(df['Dette/PIB %']) == list(df_loi['Dette/PIB %'])
+    for annee in range(DEBUT, 2036):
+        groupe = _impacts(rapport, annee)
+        assert groupe.get('depenses', 0.0) == 0.0 and groupe.get('recettes', 0.0) == 0.0, annee
+        assert _seniors.retraites_ecart_age_ans_moteur({'retraites': {'age_suit_la_loi': valeur}}, annee) == 0.0
 
 
 def test_reference_du_canal_recherche_simule_la_loi():
@@ -232,3 +291,14 @@ def test_effet_affiche_de_63_ans_contre_le_point_zero_au_centime():
             return groupe.get('recettes', 0.0) - groupe.get('depenses', 0.0)
         montee = PHASING_RETRAITES_5ANS[min(annee - DEBUT, len(PHASING_RETRAITES_5ANS) - 1)]
         assert solde(rapport_63) - solde(rapport_vide) == pytest.approx(0.25 * net * montee, abs=0.005), annee
+
+
+@pytest.mark.parametrize('strict', [False, True], ids=['tolerant', 'strict'])
+def test_api_cle_a_zero_et_age(client_api, monkeypatch, strict):
+    """`{age_suit_la_loi: 0, age_depart: 62}` : 62 ans, réponse valide, sans avertissement, dans les deux modes."""
+    reponse = _poster(client_api, {'age_suit_la_loi': 0, 'age_depart': 62.0}, monkeypatch, strict)
+    assert reponse.status_code == 200, reponse.text
+    corps = reponse.json()
+    assert corps['report']['valid'] is True
+    sans = _poster(client_api, {'age_depart': 62.0}, monkeypatch, strict).json()
+    assert corps['results'] == sans['results']

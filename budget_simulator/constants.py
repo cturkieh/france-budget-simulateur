@@ -1109,12 +1109,17 @@ PARAM_DOMAINS = _deriver_param_domains()
 
 def _deriver_types_logiques() -> tuple:
     """Paramètres LOGIQUES du registre public (`policy_measures.json`), lus une
-    fois à l'import comme `PARAM_DOMAINS` : (booléens, interrupteurs), chacun
-    {mesure: frozenset(paramètres)}.
+    fois à l'import comme `PARAM_DOMAINS` : (booléens, interrupteurs, clés de
+    présence), chacun {mesure: frozenset(paramètres)}.
 
     - booléen : `type: boolean` (valeurs admises true, false, 0, 1) ;
     - interrupteur 0/1 : `type: toggle`, ou un nombre de min 0, max 1 et pas 1
-      (`csg.progressive`, `asu.asu_activation`) — un booléen y vaut 0/1.
+      (`csg.progressive`, `asu.asu_activation`) — un booléen y vaut 0/1 ;
+    - clé de présence : `type: presence`, domaine [0, 1] (`retraites.
+      age_suit_la_loi`). 1 pose la clé, 0 vaut la clé absente : la porte la
+      retire avant le contrôle des modes exclusifs. Ni interrupteur (un
+      booléen y est refusé, comme un texte) ni quantité (toute valeur autre que
+      0 et 1 est refusée en strict, retirée et signalée sinon).
 
     Lus par la porte des valeurs (`engine/_param_domain.py`) : un booléen n'est
     pas un nombre sur une QUANTITÉ bornée (`fonction_publique.effectifs: true`
@@ -1124,18 +1129,22 @@ def _deriver_types_logiques() -> tuple:
     registre = json.loads(POLICY_MEASURES_PATH.read_text(encoding='utf-8'))
     booleens: dict = {}
     interrupteurs: dict = {}
+    presences: dict = {}
     for mesure in registre.get('mesures', []):
         for param, spec in (mesure.get('parametres') or {}).items():
             if spec.get('type') == 'boolean':
                 booleens.setdefault(mesure['id'], set()).add(param)
+            elif spec.get('type') == 'presence':
+                presences.setdefault(mesure['id'], set()).add(param)
             elif spec.get('type') == 'toggle' or (
                     spec.get('min') == 0 and spec.get('max') == 1 and spec.get('step') == 1):
                 interrupteurs.setdefault(mesure['id'], set()).add(param)
     return ({m: frozenset(p) for m, p in booleens.items()},
-            {m: frozenset(p) for m, p in interrupteurs.items()})
+            {m: frozenset(p) for m, p in interrupteurs.items()},
+            {m: frozenset(p) for m, p in presences.items()})
 
 
-PARAM_BOOLEENS, PARAM_INTERRUPTEURS = _deriver_types_logiques()
+PARAM_BOOLEENS, PARAM_INTERRUPTEURS, PARAM_PRESENCES = _deriver_types_logiques()
 
 # === BORNES PHYSIQUES DES INDICES DE SORTIE (v0.6.7, audit externe) ===
 # Garde-fous de PLAUSIBILITÉ, pas des calibrations : variation annuelle

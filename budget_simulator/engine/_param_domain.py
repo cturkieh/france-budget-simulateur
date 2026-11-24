@@ -57,6 +57,7 @@ from ..constants import (
     PARAM_BOOLEENS,
     PARAM_DOMAINS,
     PARAM_INTERRUPTEURS,
+    PARAM_PRESENCES,
 )
 from ._noms_parametres import MODES_EXCLUSIFS, NOMS_PARAMETRES_ADMIS
 
@@ -469,6 +470,50 @@ def _refuser_non_finis(measure_id: str, params: Dict, *,
     return {k: v for k, v in params.items() if k not in retirees}
 
 
+def _appliquer_cles_de_presence(measure_id: str, params: Dict, *, strict: bool,
+                                warned: set | None, notes: dict | None) -> Dict:
+    """Clés de PRÉSENCE du registre (``PARAM_PRESENCES``, ``type: presence``,
+    domaine [0, 1]), appliquées APRÈS le bornage : 1 pose la clé, 0 vaut la clé
+    absente. Le handler et les modes exclusifs lisent la PRÉSENCE de la clé
+    (``'age_suit_la_loi' in params``) ; sans ce retrait, 0 voudrait dire « oui »
+    (``{age_suit_la_loi: 0, age_depart: 62}`` appliquait la loi et ignorait
+    l'âge, réfutation du lot âge du 23/11/2026, constat 2).
+
+    - 0 → clé RETIRÉE, sans rien signaler : c'est une valeur admise, « non » ;
+      le retrait a lieu ici, avant ``valider_modes_exclusifs``, dans les deux
+      modes ;
+    - 1 → gardée ;
+    - toute autre valeur du domaine (0,5) → strict : ``ValeurInvalide`` (422) ;
+      tolérant : clé retirée et signalée (``report.valid = false``), comme un
+      booléen hors {0, 1} (``_valider_booleens``) : seul 1 applique la clé.
+
+    Une valeur hors domaine a déjà été refusée (strict) ou ramenée à 0 ou à 1
+    (tolérant, signalé) par le bornage ; un booléen ou un texte a déjà levé
+    ``ValeurNonNumerique``. Objet identique quand aucune clé n'est retirée."""
+    retirees, signalees = [], []
+    for key in PARAM_PRESENCES.get(measure_id, ()):
+        value = params.get(key)
+        if value is None or value == 1:
+            continue
+        if value != 0:
+            if strict:
+                raise ValeurInvalide(
+                    f"{measure_id}.{key}={_apercu(value)} hors domaine (clé de "
+                    f"présence : 0 ou 1 ; mode BUDGETLAB_STRICT)")
+            signalees.append(key)
+            _noter(notes, measure_id, key,
+                   f"{measure_id}.{key}={_apercu(value)} : une clé de présence vaut 0 "
+                   f"ou 1 ; valeur retirée — le levier applique son défaut")
+        retirees.append(key)
+    if not retirees:
+        return params
+    _avertir_agrege(warned, measure_id, 'PARAM_PRESENCE_INVALIDE',
+                    [f"{measure_id}.{k}={_apercu(params[k])}" for k in signalees],
+                    "clé de présence hors {0, 1} : clé retirée, le handler applique "
+                    "son défaut (mode tolérant)")
+    return {k: v for k, v in params.items() if k not in retirees}
+
+
 def _valider_booleens(measure_id: str, params: Dict, *, strict: bool,
                       warned: set | None, notes: dict | None) -> Dict:
     """Paramètres BOOLÉENS du registre public (``PARAM_BOOLEENS``, ``type:
@@ -608,6 +653,8 @@ def validate_param_domains(measure_id: str, params: Dict, *, strict: bool,
             out = {**out, key: clamped}
     _avertir_agrege(warned, measure_id, 'PARAM_DOMAIN_CLAMP', clamps,
                     "mode tolérant : service préservé, calibration à vérifier")
+    out = _appliquer_cles_de_presence(measure_id, out, strict=strict, warned=warned,
+                                      notes=notes)
     out = _valider_booleens(measure_id, out, strict=strict, warned=warned, notes=notes)
     if notes:
         for cle, texte in notes.items():

@@ -78,6 +78,11 @@ def _toggle_param_ids() -> dict[str, list[str]]:
         for pname, pcfg in measure.get('parametres', {}).items():
             if not isinstance(pcfg, dict):
                 continue
+            # Une clé de PRÉSENCE (`type: presence`, `retraites.age_suit_la_loi`,
+            # 24/11/2026) n'est pas un interrupteur : à 1 elle ÉTEINT la mesure
+            # d'âge, elle n'active rien (même règle que constants.PARAM_PRESENCES).
+            if pcfg.get('type') == 'presence':
+                continue
             is_toggle = pcfg.get('type') == 'toggle' or (
                 pcfg.get('min') == 0 and pcfg.get('max') == 1
                 and pcfg.get('step') == 1

@@ -104,8 +104,8 @@ def retraites_ecart_age_ans(params: Dict, year: int) -> float:
     garde de type, VOULUE.
 
     Clé ``age_suit_la_loi`` posée : l'âge de chaque année est l'âge légal,
-    écart nul (la porte la ramène à sa seule valeur, 1, et refuse
-    ``age_depart`` à côté : modes exclusifs). Sans âge : 62 ans et 9 mois pour
+    écart nul (la porte ne la laisse passer qu'à 1 — à 0, elle la retire : clé
+    absente — et refuse ``age_depart`` à côté : modes exclusifs). Sans âge : 62 ans et 9 mois pour
     toujours (``RETRAITES_AGE_STATU_QUO_ANS``), donc un écart nul en 2026-2027
     puis négatif dès que la loi dépasse cet âge.
     """
@@ -146,8 +146,12 @@ def retraites_ecart_age_ans_moteur(mesures: Dict, year: int) -> float:
     - Ce que la porte RETIRE — NaN et ±inf depuis le 2026-08-26, ``None``
       depuis 2026-10 (null = pas de valeur) — rend le handler à son défaut,
       62 ans et 9 mois pour toujours : même écart des deux côtés.
-    - La clé ``age_suit_la_loi`` posée (la porte la ramène à 1, ou lève sur un
-      texte ou un booléen) : écart nul, des deux côtés.
+    - La clé ``age_suit_la_loi`` à 1 (ou ramenée à 1 par la porte, ou un texte
+      ou un booléen, sur lesquels la porte lève) : écart nul, des deux côtés. À
+      0 (ou ramenée à 0, ou entre 0 et 1, ou non finie), la porte la RETIRE :
+      clé absente, des deux côtés (``_param_domain._appliquer_cles_de_presence``).
+      La lecture ici est celle de la porte et non la présence de la clé, parce
+      qu'en mode strict ces canaux lisent l'entrée brute.
     - Un bloc ``retraites: null`` est le levier ABSENT (``apply_measures`` le
       saute) : écart nul, des deux côtés.
     - Ce qui fait LEVER la porte (``str``, booléen — un âge est une quantité,
@@ -164,12 +168,17 @@ def retraites_ecart_age_ans_moteur(mesures: Dict, year: int) -> float:
     # par la porte unique la même année.
     if not isinstance(bloc, dict):
         return 0.0
-    # Clé « la loi » : posée avec une valeur finie (ramenée à 1 par la porte) ou
-    # avec un texte ou un booléen (la porte lève, le levier échoue) : écart nul.
-    # `None` et les non-finis, que la porte RETIRE, ne la posent pas.
+    # Clé « la loi » lue comme la porte la traite : un texte ou un booléen fait
+    # échouer le levier (écart nul) ; un nombre fini est borné à [0, 1] puis
+    # seul 1 pose la clé (écart nul). 0, toute valeur ramenée à 0 ou comprise
+    # entre 0 et 1, `None` et les non-finis : la porte RETIRE la clé, qui ne
+    # pose donc rien (lecture de l'âge ci-dessous).
     loi = bloc.get('age_suit_la_loi')
-    if loi is not None and not (isinstance(loi, float) and not math.isfinite(loi)):
-        return 0.0
+    if loi is not None:
+        if isinstance(loi, bool) or not isinstance(loi, (int, float)):
+            return 0.0
+        if math.isfinite(loi) and loi >= 1:
+            return 0.0
     age = bloc.get('age_depart')
     # `None` : la porte le RETIRE (null = pas de valeur, 2026-10) et le
     # handler applique son défaut, 62 ans et 9 mois pour toujours.

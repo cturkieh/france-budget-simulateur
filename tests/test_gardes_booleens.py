@@ -72,18 +72,25 @@ def _dette(df):
 
 def test_registres_derives_du_registre_public():
     """Interrupteurs et booléens viennent de ``policy_measures.json`` : type
-    ``boolean`` d'un côté, ``toggle`` ou (min 0, max 1, pas 1) de l'autre."""
-    attendus_bool, attendus_inter = {}, {}
+    ``boolean`` d'un côté, ``toggle`` ou (min 0, max 1, pas 1) de l'autre. Une
+    clé de présence (``type: presence``, 24/11/2026) n'est ni l'un ni l'autre :
+    un booléen y est refusé comme un texte (``PARAM_PRESENCES``)."""
+    attendus_bool, attendus_inter, attendus_pres = {}, {}, {}
     for mesure in _REGISTRE['mesures']:
         for param, spec in (mesure.get('parametres') or {}).items():
             if spec.get('type') == 'boolean':
                 attendus_bool.setdefault(mesure['id'], set()).add(param)
+            elif spec.get('type') == 'presence':
+                attendus_pres.setdefault(mesure['id'], set()).add(param)
             elif spec.get('type') == 'toggle' or (
                     spec.get('min') == 0 and spec.get('max') == 1 and spec.get('step') == 1):
                 attendus_inter.setdefault(mesure['id'], set()).add(param)
     assert hasattr(C, 'PARAM_BOOLEENS') and hasattr(C, 'PARAM_INTERRUPTEURS')
     assert {k: set(v) for k, v in PARAM_BOOLEENS.items()} == attendus_bool
     assert {k: set(v) for k, v in PARAM_INTERRUPTEURS.items()} == attendus_inter
+    assert {k: set(v) for k, v in C.PARAM_PRESENCES.items()} == attendus_pres
+    assert 'age_suit_la_loi' in C.PARAM_PRESENCES['retraites']
+    assert 'age_suit_la_loi' not in PARAM_INTERRUPTEURS.get('retraites', set())
     # Repères lus dans le registre au 16/11/2026.
     assert 'degressivite' in PARAM_BOOLEENS['chomage_alloc']
     assert 'progressive' in PARAM_INTERRUPTEURS['csg']

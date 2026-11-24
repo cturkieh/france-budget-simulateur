@@ -84,12 +84,12 @@
           "tooltip": "Âge appliqué chaque année dès l'année de début du programme. Sans âge : 62 ans et 9 mois pour toujours. Pour appliquer la loi (64 ans en 2033), poser age_suit_la_loi à la place."
         },
         "age_suit_la_loi": {
-          "min": 1,
+          "min": 0,
           "max": 1,
           "step": 1,
           "label": "Âge : appliquer la loi",
-          "type": "number",
-          "tooltip": "Clé de présence, seule valeur admise 1 : l'âge de chaque année est l'âge légal (loi n° 2025-1403, 62 ans et 9 mois jusqu'en 2027, 64 ans dès 2033), aucune mesure d'âge. Exclusive de age_depart (les deux ensemble : refusé en mode strict, age_depart ignoré et signalé sinon)."
+          "type": "presence",
+          "tooltip": "1 : l'âge de chaque année est l'âge légal (loi n° 2025-1403, 62 ans et 9 mois jusqu'en 2027, 64 ans dès 2033), aucune mesure d'âge. 0 : comme la clé absente (la porte la retire). Toute autre valeur est refusée en mode strict ; sinon ramenée au domaine, et seul 1 applique la loi. Exclusive de age_depart (1 et un âge ensemble : refusé en mode strict, age_depart ignoré et signalé sinon). Un booléen ou un texte est refusé."
         },
         "indexation": {
           "valeur_defaut": 1.0,
