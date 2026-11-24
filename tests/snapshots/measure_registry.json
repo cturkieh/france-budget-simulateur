@@ -982,7 +982,10 @@
       "params": {
         "age_depart": {
           "default": null,
-          "default_expr": "ref_age"
+          "default_expr": "RETRAITES_AGE_STATU_QUO_ANS"
+        },
+        "age_suit_la_loi": {
+          "presence_checked": true
         },
         "duree_cotisation": {
           "default": null,
@@ -1387,6 +1390,7 @@
     ],
     "retraites": [
       "age_depart",
+      "age_suit_la_loi",
       "duree_cotisation",
       "indexation"
     ],

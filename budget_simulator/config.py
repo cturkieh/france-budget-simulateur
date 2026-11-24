@@ -22,20 +22,16 @@ def load_default_values():
     """
     return {
         'tva_rate': {'taux': 0.20},
-        # Âge de départ : AUCUNE clé — et c'est le seul encodage neutre.
-        # Le handler compare l'âge posé à l'âge légal de CHAQUE année simulée
-        # (calendrier post-LFSS 2026 : 62,75 ans gelés jusqu'en 2027, puis
-        # +3 mois par génération jusqu'à 64,0 ans en 2033, cf.
-        # constants.retraites_ref_age_ans). Aucun SCALAIRE ne peut donc décrire
-        # « je ne touche à rien » sur tout l'horizon : 62,75 figé devient une
-        # mesure dès 2028 — la suspension définitive de la réforme, mesurée à
-        # +3,65 pt de dette 2035 — et 64,0 figé chiffre son accélération. Le
-        # statu quo, c'est l'ABSENCE de curseur : `retraites_ecart_age_ans`
-        # rend alors un écart rigoureusement nul chaque année (garde permanente
-        # dans tests/test_revue_adverse_v061.py).
+        # Âge de départ : AUCUNE clé. Un âge absent vaut 62 ans et 9 mois pour
+        # toujours (constants.RETRAITES_AGE_STATU_QUO_ANS, décision du mainteneur
+        # du 23/11/2026) ; le handler le compare à l'âge légal de CHAQUE année
+        # simulée (64 ans dès 2033, cf. constants.retraites_ref_age_ans), qui est
+        # dans la dépense de base : le statu quo de l'âge chiffre donc le maintien
+        # de 62,75 au-delà de 2027. Appliquer la loi est la clé
+        # `age_suit_la_loi` ; un âge posé s'applique dès l'année de début.
         # Conséquence pour les consommateurs : `/scenarios → status_quo` ne
-        # publie pas d'`age_depart`, et une UI qui affiche un curseur doit
-        # traiter son absence comme « calendrier légal en vigueur ».
+        # publie pas d'`age_depart`, et une UI qui affiche un curseur traite son
+        # absence comme « 62 ans et 9 mois ».
         'retraites': {'indexation': 1.0,
                       'duree_cotisation': RETRAITES_REF_DUREE_ANS},
         'fonction_publique': {'effectifs': 0, 'point_indice': 0},

@@ -54,7 +54,8 @@ FIN = C.ANNEE_FIN_MANDAT
 # ===========================================================================
 
 LEVIERS = {
-    'retraites': ('indexation', {'duree_cotisation': C.RETRAITES_REF_DUREE_ANS}),
+    # Âge à la loi (clé « la loi ») : re-déclaré le 23/11/2026, un bloc retraites sans âge porte le gel de 62,75.
+    'retraites': ('indexation', {'duree_cotisation': C.RETRAITES_REF_DUREE_ANS, 'age_suit_la_loi': 1}),
     'prestations_indexation': ('taux_indexation', {}),
 }
 CLES = {'retraites': 'retraites.indexation',
@@ -235,11 +236,16 @@ def _ecart_2025(sim, levier, annee):
             / sim.masses[annee][cat])
 
 
+# Âge à la loi dans toutes les simulations de ce fichier, statu quo compris (re-déclaré le 23/11/2026 : sans âge, le
+# levier retraites porte le gel de 62,75, dont la dépense entrerait dans l'écart en euros sans émettre de Gini).
+LOI_AGE = {'retraites': {'age_suit_la_loi': 1}}
+
+
 def _gel(leviers, coef=0.0, annee=None):
-    mesures, profils = {}, {}
+    mesures, profils = copy.deepcopy(LOI_AGE), {}
     for levier in leviers:
         param, _ = LEVIERS[levier]
-        mesures[levier] = {param: coef}
+        mesures.setdefault(levier, {})[param] = coef
         if annee is not None:
             profils[CLES[levier]] = {'forme': 'annee', 'annee': annee}
     return mesures, (profils or None)
@@ -247,7 +253,7 @@ def _gel(leviers, coef=0.0, annee=None):
 
 @pytest.fixture(scope='module')
 def _bancs():
-    out = {'sq': _simuler({})}
+    out = {'sq': _simuler(LOI_AGE)}
     for nom, leviers in (('deux', list(LEVIERS)), *((l, [l]) for l in LEVIERS)):
         out[(nom, 'annee')] = _simuler(*_gel(leviers, annee=DEBUT))
         out[(nom, 'permanent')] = _simuler(*_gel(leviers))
@@ -309,7 +315,7 @@ def _memes_euros(sim, s0, leviers, annee=FIN):
     if 'prestations_indexation' in leviers:
         montant['solidarite'] = (_depense(sim, 'prestations_indexation', annee)
                                  - _depense(s0, 'prestations_indexation', annee))
-    return {'prestations_menages': montant}
+    return {**copy.deepcopy(LOI_AGE), 'prestations_menages': montant}
 
 
 def _emis_total(sim, s0, jusqu_a=FIN):
@@ -363,7 +369,7 @@ def test_i1_continuite_entre_droit_a_1_0_9999_et_0_9(monkeypatch, tmp_path):
         monkeypatch.setattr(cadre, 'DROIT_EN_VIGUEUR_PATH', _droit_indexation(idx, tmp_path))
         cadre.vider_caches()
         try:
-            d0, _, s0 = _simuler({})
+            d0, _, s0 = _simuler(LOI_AGE)
             d, r, s = _simuler(*_gel(list(LEVIERS), annee=DEBUT))
         finally:
             cadre.vider_caches()
@@ -395,7 +401,7 @@ def test_i1_valeur_datee_du_droit_regle_d_increment(monkeypatch, tmp_path):
     monkeypatch.setattr(cadre, 'DROIT_EN_VIGUEUR_PATH', chemin)
     cadre.vider_caches()
     try:
-        _, _, s0 = _simuler({})
+        _, _, s0 = _simuler(LOI_AGE)
         _, r, s = _simuler(*_gel(list(LEVIERS), annee=DEBUT))
     finally:
         monkeypatch.undo()

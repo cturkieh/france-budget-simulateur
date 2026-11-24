@@ -31,10 +31,11 @@ _PLATEAU_YEAR = POLICY_START_YEAR + RETRAITES_EROSION_PLATEAU_ANS - 1
 
 def _delta_depenses(indexation: float, year: int) -> float:
     """Impact dépenses (Md€, négatif = économie) du handler retraites —
-    âge et durée laissés aux défauts du handler (statu quo)."""
+    âge à la loi (clé « la loi » ; re-déclaré le 23/11/2026 : sans âge, le bloc
+    vaut 62,75 pour toujours et ajouterait le coût de ce gel), durée au défaut."""
     sim = BudgetSimulatorV45(mesures={})
     delta, _, _ = sim._apply_retraites(
-        {}, {'indexation': indexation}, year, _GDP, _INFLATION, _UNEMP
+        {}, {'indexation': indexation, 'age_suit_la_loi': 1}, year, _GDP, _INFLATION, _UNEMP
     )
     return delta
 
@@ -69,10 +70,11 @@ def test_symetrie_age_et_duree():
     non couvert par les golden masters en direction baisse).
 
     Recalibrage v0.6.1 : l'écart d'âge se mesure désormais au DROIT EN VIGUEUR
-    de l'année simulée (62,75 ans gelés jusqu'en 2027, puis +3 mois/an jusqu'à
-    64 ans en 2032), plus à une référence figée à 62,75. Les valeurs ±1 an
-    sont donc dérivées de `retraites_ref_age_ans(year)` au lieu d'être
-    épinglées — c'est la symétrie qui est testée, pas le millésime."""
+    de l'année simulée (62,75 ans jusqu'en 2027, 64 ans dès 2033), plus à une
+    référence figée à 62,75. Les valeurs ±1 an sont donc dérivées de
+    `retraites_ref_age_ans(year)` au lieu d'être épinglées — c'est la symétrie
+    qui est testée, pas le millésime. La durée seule se teste avec la clé « la
+    loi » (re-déclaré le 23/11/2026 : sans âge, le bloc porte le gel de 62,75)."""
     sim = BudgetSimulatorV45(mesures={})
     year = POLICY_START_YEAR + 4
     ref_age = retraites_ref_age_ans(year)
@@ -83,8 +85,8 @@ def test_symetrie_age_et_duree():
 
     assert delta({'age_depart': ref_age + 1.0}) == pytest.approx(
         -delta({'age_depart': ref_age - 1.0}))
-    assert delta({'duree_cotisation': 43.5}) == pytest.approx(
-        -delta({'duree_cotisation': 41.5}))
+    assert delta({'duree_cotisation': 43.5, 'age_suit_la_loi': 1}) == pytest.approx(
+        -delta({'duree_cotisation': 41.5, 'age_suit_la_loi': 1}))
 
 
 def test_gel_total_erosion_composee_puis_plateau():

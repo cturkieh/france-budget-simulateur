@@ -182,8 +182,9 @@ def test_la_desindexation_des_aides_sociales_garde_son_assiette_de_90():
 def test_le_gel_des_pensions_porte_sur_les_pensions_que_la_loi_peut_geler():
     """Arbitrage du mainteneur du 23/11/2026 : l'assiette d'un gel des pensions est la part des pensions dont la
     loi fixe la revalorisation, 301,8 Md€ en 2025 (COR, juin 2026, figure 2.6 ; hors régimes complémentaires) ×
-    facteur organique des retraites × indice de prix ; Gini sur 301,8. Plus de part indexée (0,86) ni de ligne."""
-    sim, dep, _imp, vus = _appel('_apply_retraites', {'indexation': 0.0})
+    facteur organique des retraites × indice de prix ; Gini sur 301,8. Plus de part indexée (0,86) ni de ligne.
+    Âge à la loi (clé « la loi », re-déclaré le 23/11/2026) : le montant est celui du gel des pensions seul."""
+    sim, dep, _imp, vus = _appel('_apply_retraites', {'indexation': 0.0, 'age_suit_la_loi': 1})
     assert lignes.SOUS_MASSES_2025['pensions_gelables'] == ('retraites', 301.8)
     masse = 301.8 * sim._spending_factors['retraites'] * sim.indice_prix_depenses()
     assert dep == pytest.approx(-masse * 0.01, rel=1e-13)

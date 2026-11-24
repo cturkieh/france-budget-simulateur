@@ -513,10 +513,12 @@ def test_asu_identite_et_signe(plafonnement):
         assert trace[an].effet_mesures == pytest.approx(attendu, abs=1e-12), an
 
 
+# Indexation et durée seules : âge à la loi (clé « la loi » ; re-déclaré le 23/11/2026, sans âge le bloc porte le
+# gel de 62,75, dont le coût l'emporte sur une durée de 44 ans dès 2033).
 @pytest.mark.parametrize('params, signe', [
-    ({'indexation': 0.8}, -1), ({'indexation': 1.2}, +1),
+    ({'indexation': 0.8, 'age_suit_la_loi': 1}, -1), ({'indexation': 1.2, 'age_suit_la_loi': 1}, +1),
     ({'age_depart': 64.0}, -1), ({'age_depart': 61.0}, +1),
-    ({'duree_cotisation': 44.0}, -1), ({'duree_cotisation': 41.0}, +1),
+    ({'duree_cotisation': 44.0, 'age_suit_la_loi': 1}, -1), ({'duree_cotisation': 41.0, 'age_suit_la_loi': 1}, +1),
 ])
 def test_retraites_deux_sens(statu_quo, params, signe):
     """Retraites : pensions non versées (ou versées en plus) = la dépense du

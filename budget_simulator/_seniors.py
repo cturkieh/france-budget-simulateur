@@ -61,6 +61,7 @@ au-delà de dix ans est donc conservateur CONTRE les programmes de report
 d'âge, et il faut le dire plutôt que d'extrapoler des points que le COR ne
 publie pas.
 """
+import math
 from typing import Callable, Dict
 
 from .constants import (
@@ -70,6 +71,7 @@ from .constants import (
     PHASING_CHOMAGE_SENIORS,
     PHASING_OFFRE_SENIORS,
     POLICY_START_YEAR,
+    RETRAITES_AGE_STATU_QUO_ANS,
     RETRAITES_REF_AGE_ANNEE_CIBLE,
     retraites_ref_age_ans,
 )
@@ -93,7 +95,7 @@ _ANNEE_PLATEAU_REF_AGE = RETRAITES_REF_AGE_ANNEE_CIBLE
 
 
 def retraites_ecart_age_ans(params: Dict, year: int) -> float:
-    """Écart, en années, entre l'âge programmé et le droit en vigueur de ``year``.
+    """Écart, en années, entre l'âge de l'année et l'âge légal de ``year``.
 
     Lecture du HANDLER : ``params`` a déjà traversé la porte unique
     ``validate_param_domains`` (bornage + WARNING/raise tracés), et le
@@ -101,11 +103,15 @@ def retraites_ecart_age_ans(params: Dict, year: int) -> float:
     (``logger.error`` + ``HANDLER_FAILED_KEY`` en aval) — d'où l'absence de
     garde de type, VOULUE.
 
-    Défaut = la référence de l'année : un curseur absent décrit « je ne
-    touche à rien », donc un écart nul, quel que soit le millésime.
+    Clé ``age_suit_la_loi`` posée : l'âge de chaque année est l'âge légal,
+    écart nul (la porte la ramène à sa seule valeur, 1, et refuse
+    ``age_depart`` à côté : modes exclusifs). Sans âge : 62 ans et 9 mois pour
+    toujours (``RETRAITES_AGE_STATU_QUO_ANS``), donc un écart nul en 2026-2027
+    puis négatif dès que la loi dépasse cet âge.
     """
-    ref_age = retraites_ref_age_ans(year)
-    return params.get('age_depart', ref_age) - ref_age
+    if 'age_suit_la_loi' in params:
+        return 0.0
+    return params.get('age_depart', RETRAITES_AGE_STATU_QUO_ANS) - retraites_ref_age_ans(year)
 
 
 def retraites_ecart_age_ans_moteur(mesures: Dict, year: int) -> float:
@@ -139,13 +145,15 @@ def retraites_ecart_age_ans_moteur(mesures: Dict, year: int) -> float:
       hybride que personne n'a demandé.
     - Ce que la porte RETIRE — NaN et ±inf depuis le 2026-08-26, ``None``
       depuis 2026-10 (null = pas de valeur) — rend le handler à son défaut,
-      c'est-à-dire au calendrier légal : écart nul, des deux côtés.
+      62 ans et 9 mois pour toujours : même écart des deux côtés.
+    - La clé ``age_suit_la_loi`` posée (la porte la ramène à 1, ou lève sur un
+      texte ou un booléen) : écart nul, des deux côtés.
     - Un bloc ``retraites: null`` est le levier ABSENT (``apply_measures`` le
       saute) : écart nul, des deux côtés.
     - Ce qui fait LEVER la porte (``str``, booléen — un âge est une quantité,
       pas un interrupteur, depuis les gardes d'entrée du lot 3 —, bloc mal
-      formé) reste dégradé à neutre : y lever ici court-circuiterait le seul
-      chemin tracé.
+      formé) reste dégradé à neutre (écart nul, comme le levier en échec) : y
+      lever ici court-circuiterait le seul chemin tracé.
     """
     bloc = mesures.get('retraites')
     # Garde de type sur le BLOC lui-même. `None` (bloc null) = levier absent,
@@ -156,22 +164,29 @@ def retraites_ecart_age_ans_moteur(mesures: Dict, year: int) -> float:
     # par la porte unique la même année.
     if not isinstance(bloc, dict):
         return 0.0
+    # Clé « la loi » : posée avec une valeur finie (ramenée à 1 par la porte) ou
+    # avec un texte ou un booléen (la porte lève, le levier échoue) : écart nul.
+    # `None` et les non-finis, que la porte RETIRE, ne la posent pas.
+    loi = bloc.get('age_suit_la_loi')
+    if loi is not None and not (isinstance(loi, float) and not math.isfinite(loi)):
+        return 0.0
     age = bloc.get('age_depart')
     # `None` : la porte le RETIRE (null = pas de valeur, 2026-10) et le
-    # handler applique le calendrier légal — écart nul. Neutre ici aussi.
+    # handler applique son défaut, 62 ans et 9 mois pour toujours.
+    if age is None:
+        age = RETRAITES_AGE_STATU_QUO_ANS
     # `str`, objets et booléens : la porte lève (un booléen n'est pas un
     # nombre sur une quantité, `isinstance(True, int)` étant vrai en Python, il
     # est écarté explicitement). Neutre.
-    if age is None or isinstance(age, bool) or not isinstance(age, (int, float)):
+    if isinstance(age, bool) or not isinstance(age, (int, float)):
         return 0.0
-    # NaN/±inf : depuis la clôture de la revue adverse (2026-08-26) la porte
-    # unique ne les clampe plus à la borne basse — elle RETIRE la clé, donc le
-    # handler retombe sur le calendrier légal. Le canal macro suit, c'est tout
-    # l'objet de cette fonction. Le motif du changement vaut ici mot pour mot :
-    # clamper un NaN à 60 ans, c'était faire chiffrer par le moteur, en
-    # silence, le programme d'abaissement le plus lourd de tout le domaine.
+    # NaN/±inf : la porte unique ne les clampe pas à la borne basse — elle
+    # RETIRE la clé, donc le handler retombe sur son défaut. Le canal macro
+    # suit, c'est tout l'objet de cette fonction : clamper un NaN à 60 ans,
+    # c'était faire chiffrer par le moteur, en silence, le programme
+    # d'abaissement le plus lourd de tout le domaine.
     if age != age or age in (float('inf'), float('-inf')):
-        return 0.0
+        age = RETRAITES_AGE_STATU_QUO_ANS
     # `.get` et non indexation : quand le levier n'est pas au registre, la
     # porte unique ne borne rien non plus (`validate_param_domains` no-ope).
     # Les deux canaux restent alignés, y compris registre vidé — c'est ce que
@@ -243,9 +258,9 @@ def retraites_annee_debut_ecart_age(mesures: Dict, origine: int = POLICY_START_Y
     Recherche bornée au plateau de la référence légale : au-delà,
     ``retraites_ref_age_ans`` est constante, donc l'écart d'un programme à âge
     constant l'est aussi. Un écart nul sur toute la fenêtre est nul pour
-    toujours (le programme ne touche pas à l'âge) — le canal est alors
-    identiquement nul et l'ancrage inobservable : on rend le défaut, ce qui
-    laisse les scénarios sans curseur d'âge bit-identiques.
+    toujours (la clé « la loi », ou un âge égal à la loi chaque année) — le
+    canal est alors identiquement nul et l'ancrage inobservable : on rend le
+    défaut.
 
     Comparaison EXACTE à zéro, sans tolérance : le calendrier légal et le
     curseur ne portent que des quarts d'année, exactement représentables en

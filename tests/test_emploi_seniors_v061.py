@@ -877,10 +877,20 @@ def test_lecture_defensive_du_parametre_age():
     3e RECALIBRAGE (gardes d'entrée du lot 3) : ``True`` et ``False`` rejoignent
     les neutres, pour la même raison : la PORTE les refuse désormais (un âge
     est une quantité, pas un interrupteur 0/1) — levier en échec, compté nul.
-    Le canal macro suit la porte (tests/test_gardes_booleens.py)."""
-    for valeur in ('pas-un-nombre', None, float('nan'), float('inf'), True, False):
+    Le canal macro suit la porte (tests/test_gardes_booleens.py).
+
+    4e RECALIBRAGE (décision du mainteneur du 23/11/2026) : ce que la porte
+    RETIRE (``None``, NaN, ±inf) rend le levier à son défaut, qui n'est plus
+    un écart nul mais 62,75 pour toujours ; ce qui fait lever la porte (texte,
+    booléen : levier en échec) reste neutre."""
+    for valeur in ('pas-un-nombre', True, False):
         mesures = {'retraites': {'age_depart': valeur}}
         assert _seniors.retraites_ecart_age_ans_moteur(mesures, 2030) == 0.0
+    gel = _seniors.retraites_ecart_age_ans_moteur({'retraites': {}}, 2030)
+    assert gel == 62.75 - retraites_ref_age_ans(2030)
+    for valeur in (None, float('nan'), float('inf')):
+        mesures = {'retraites': {'age_depart': valeur}}
+        assert _seniors.retraites_ecart_age_ans_moteur(mesures, 2030) == gel
 
     assert _seniors.retraites_ecart_age_ans_moteur({}, 2030) == 0.0
 

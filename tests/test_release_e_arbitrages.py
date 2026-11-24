@@ -278,10 +278,15 @@ def _simuler_sonde(mesures, profils=None, annee_debut=DEBUT_CADRE):
     return sim, df.set_index('Année'), rapport
 
 
+LOI_AGE = {'retraites': {'age_suit_la_loi': 1}}
+
+
 def _gel(cles, annee=None):
     """Programme qui gèle les clés données ; profil « une seule année » si
-    ``annee`` est donnée, gel permanent sinon."""
-    mesures, profils = {}, {}
+    ``annee`` est donnée, gel permanent sinon. Âge à la loi (clé « la loi »),
+    statu quo compris : re-déclaré le 23/11/2026, un bloc retraites sans âge
+    porte le gel de 62,75, dont la dépense s'ajouterait à celle du gel."""
+    mesures, profils = copy.deepcopy(LOI_AGE), {}
     for cle in cles:
         levier, param, _ = INDEXATIONS[cle]
         mesures.setdefault(levier, {})[param] = 0.0
@@ -325,7 +330,7 @@ def test_p3_retour_a_la_pleine_indexation_conserve_l_ecart_de_niveau(cle):
     pi = sim._inflation_par_annee[2027]
     masse = _assiette(sim, categorie)
     attendu = -_part_indexee(levier) * masse * pi / (1 + pi)
-    neutre = {'indexation': 1.0, 'duree_cotisation': C.RETRAITES_REF_DUREE_ANS} if levier == 'retraites' \
+    neutre = {'indexation': 1.0, 'duree_cotisation': C.RETRAITES_REF_DUREE_ANS, 'age_suit_la_loi': 1} if levier == 'retraites' \
         else {param: 1.0}
     gel = {**neutre, param: 0.0}
     for annee, params in ((2028, gel), (2029, neutre), (2030, neutre)):
@@ -367,7 +372,7 @@ def test_p3_calendrier_une_annee_valeurs(cle):
 
 @pytest.fixture(scope='module')
 def _bancs_gel():
-    out = {'statu_quo': _simuler_sonde({})}
+    out = {'statu_quo': _simuler_sonde(copy.deepcopy(LOI_AGE))}
     for cle in INDEXATIONS:
         out[(cle, 'annee')] = _simuler_sonde(*_gel([cle], 2028))
         out[(cle, 'permanent')] = _simuler_sonde(*_gel([cle]))

@@ -6,7 +6,8 @@ Mesures couvertes (6 handlers) :
   année d'écart au DROIT EN VIGUEUR de l'année (calendrier légal post-LFSS
   2026 : 62,75 ans jusqu'en 2027, puis 63 à 63,75 de 2028 à 2032, 64,0 dès 2033),
   net de 9,6 % de fuite sociale résiduelle, montée en charge 5 ans (cohortes
-  COR). Gini/PA modulés selon la mortalité différentielle et la
+  COR). Sans âge posé, 62,75 ans pour toujours ; la clé ``age_suit_la_loi``
+  applique la loi (écart nul). Gini/PA modulés selon la mortalité différentielle et la
   désindexation. Le « -16 Md€/an » de la v0.5.1 et le barème à deux segments
   de la v0.6.0 (14,2 sous 64 ans) sont RETIRÉS : ils venaient d'une collision
   entre deux « 17,7 Md€ » sans rapport (cf. constants.py § barème d'âge).
@@ -423,22 +424,28 @@ class DepensesMixin(_MixinBase):
         # Garde defensive : si appel direct hors boucle simulate(), retourne neutre.
         if year < POLICY_START_YEAR:
             return 0, 0, {}
-        # Écart au DROIT EN VIGUEUR de l'année simulée (calendrier légal
-        # post-LFSS 2026 : 62,75 ans gelés jusqu'en 2027, puis +3 mois par
-        # génération jusqu'à 64 ans en 2033). La référence n'est plus figée à
-        # 62,75 : la reprise de la montée en charge est DÉJÀ dans la baseline
-        # (mission IGF 07/2026), donc la chiffrer une seconde fois serait du
-        # double comptage — dans les deux sens (cf. constants.py § référence
-        # d'âge).
+        # Écart à l'ÂGE LÉGAL de l'année simulée (calendrier de la loi
+        # n° 2025-1403 : 62,75 ans jusqu'en 2027, 64 ans dès 2033), qui est déjà
+        # dans la dépense de base (mission IGF 07/2026, COR 06/2026) : le chiffrer
+        # une seconde fois serait du double comptage, dans les deux sens (cf.
+        # constants.py § référence d'âge).
         # SOURCE UNIQUE `_seniors.retraites_ecart_age_ans` : le canal
         # budgétaire (ici) et les canaux macro du moteur (offre de travail,
         # bosse de chômage) doivent partir du MÊME écart, sans quoi un
         # recalibrage du calendrier légal n'en atteindrait qu'une partie.
-        ecart_age = retraites_ecart_age_ans(params, year)
         # Horloge du levier (v0.7.0) : origine des phasages du run et de la
         # recherche de l'ouverture de l'écart d'âge (horloge du CHOC).
         origine = self._origine('retraites')
-        annee_ouverture_age = retraites_annee_debut_ecart_age_handler(params, origine)
+        if 'age_suit_la_loi' in params:
+            # « Appliquer la loi » : l'âge de chaque année est l'âge légal, aucun
+            # écart. Exclusif de `age_depart` (modes exclusifs générés depuis ce
+            # test : la porte refuse les deux ensemble).
+            ecart_age, annee_ouverture_age = 0.0, origine
+        else:
+            # Âge posé, appliqué dès l'année de début ; sans âge, 62 ans et
+            # 9 mois pour toujours (constants.RETRAITES_AGE_STATU_QUO_ANS).
+            ecart_age = retraites_ecart_age_ans(params, year)
+            annee_ouverture_age = retraites_annee_debut_ecart_age_handler(params, origine)
         # NOTE (lot 7) : il n'y a plus de clé d'identité `age` dans le gating
         # one-time du Gini ci-dessous. Elle n'y a plus sa place depuis que le
         # canal d'âge lit l'horloge du CHOC, qui est déjà stable d'une année

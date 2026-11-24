@@ -1449,17 +1449,29 @@ RETRAITES_AOD_PAR_GENERATION = (
 # donne en plus 63,5 en 2030 et 63,75 en 2031, en quarts d'année exacts (une
 # moyenne pondérée par mois d'entrée donnerait 63,42 et 63,58).
 #
-# Pourquoi une FONCTION et pas une constante : la baseline du moteur est calée
-# sur le tendanciel de la mission IGF de juillet 2026, dont les hypothèses
-# retraites intègrent explicitement « suspension de la réforme des retraites
-# jusqu'en 2028 » — la reprise vers 64 ans est DANS la baseline. Avec une
-# référence figée à 62,75, un programme qui dit « je maintiens 64 ans » était
-# crédité d'une économie que la loi produit déjà (double comptage pur), et un
-# programme à 60 ans était chiffré sur 2,75 années alors que l'écart au droit
-# en vigueur à horizon 2032 est de 4,0 années.
+# Pourquoi l'écart se mesure au CALENDRIER LÉGAL : la dépense de base suit la loi.
+# Ses rythmes viennent de la mission IGF de juillet 2026, qui « tient compte de
+# la suspension de la réforme des retraites jusqu'en 2028 » (dépenses qui
+# « progressent moins vite qu'en 2027 du fait de la reprise de la réforme des
+# retraites à partir de 2028 »), puis du COR (rapport de juin 2026, législation
+# en vigueur, suspension comprise) : la montée vers 64 ans est DANS la base. Un
+# âge de l'année égal à l'âge légal de l'année ne chiffre donc rien ; tout autre
+# âge chiffre son écart à la loi, dans les quatre canaux (_seniors.py).
 RETRAITES_REF_AGE_ANS = RETRAITES_AOD_PAR_GENERATION[0][1]         # 62 ans et 9 mois (2026-2027)
 RETRAITES_REF_AGE_CIBLE_ANS = RETRAITES_AOD_PAR_GENERATION[-1][1]  # 64 ans (génération 1969)
 RETRAITES_REF_DUREE_ANS = 42.5           # référence 2025 : 170 trimestres
+
+# --- Âge quand aucun âge n'est posé : 62 ans et 9 mois POUR TOUJOURS ---
+# Décision du mainteneur du 23/11/2026 : le point de départ est l'âge valable
+# aujourd'hui (génération 1964, ligne 1 de la table ci-dessus), pas la loi. Une
+# requête sans âge (clé absente, ``null``, valeur non finie que la porte retire)
+# chiffre donc, contre la base qui porte la loi, le maintien de 62 ans et 9 mois
+# au-delà de 2027 : un écart nul en 2026-2027, puis −0,25 an en 2028 jusqu'à
+# −1,25 an dès 2033. Appliquer la loi est un choix explicite, la clé
+# ``retraites.age_suit_la_loi`` (écart nul chaque année) ; poser un âge X
+# l'applique dès l'année de début du programme, comme avant. Un seul nombre, gardé
+# par tests/test_age_statu_quo_et_loi.py contre l'âge légal de 2026.
+RETRAITES_AGE_STATU_QUO_ANS = 62.75
 
 
 def _calendrier_aod_par_annee(table) -> dict[int, float]:

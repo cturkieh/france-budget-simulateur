@@ -217,8 +217,9 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 | rabot_uniforme | taux_reduction | — | — | — | — | — | — | — | — | 0.08 | — |
 | recette_exceptionnelle | montant | — | — | 5 | — | — | — | 50 | — | — | — |
 | recherche_publique | budget | 10 | 20.7 | 36.74 | 10 | 10 | 10 | 18.91 | 10 | 10 | 10 |
-| retraites | age_depart | — | — | 60 | — | 65 | 65 | 62 | 62 | — | — |
-| retraites | duree_cotisation | 42.5 | 42.5 | 40 | 42.5 | 45 | 42.5 | 43 | 42.5 | 42.5 | 42.5 |
+| retraites | age_depart | — | 62 | 60 | — | 65 | 65 | 62 | 62 | — | — |
+| retraites | age_suit_la_loi | 1 | — | — | — | — | — | — | — | — | 1 |
+| retraites | duree_cotisation | 42.5 | 42 | 40 | 42.5 | 45 | 42.5 | 43 | 42.5 | 42.5 | 42.5 |
 | retraites | indexation | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 1 | 1 | 1 |
 | sante | effort_ambu | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
 | sante | effort_hopital | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |

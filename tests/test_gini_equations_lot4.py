@@ -172,7 +172,9 @@ def _parcours(levier, param, chemin, fixes=None):
 
 @pytest.mark.parametrize('levier,param,k,fixes', [
     ('prestations_indexation', 'taux_indexation', C.GINI_SOLIDARITE_PAR_MD, None),
-    ('retraites', 'indexation', C.GINI_PENSIONS_PAR_MD, {'duree_cotisation': C.RETRAITES_REF_DUREE_ANS}),
+    # Âge à la loi (clé « la loi ») : re-déclaré le 23/11/2026, sans âge le bloc porte le gel de 62,75.
+    ('retraites', 'indexation', C.GINI_PENSIONS_PAR_MD,
+     {'duree_cotisation': C.RETRAITES_REF_DUREE_ANS, 'age_suit_la_loi': 1}),
 ])
 @pytest.mark.parametrize('chemin', [
     [0.0] + [1.0] * 6,            # gel d'une année puis retour

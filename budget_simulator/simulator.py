@@ -1,3 +1,4 @@
+import copy
 import logging
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
@@ -51,6 +52,12 @@ from .depense.rythmes import copie_des_rythmes, rythmes_premiere_periode
 from .depense.trajectoires import trajectoires_en_vigueur
 
 logger = logging.getLogger(__name__)
+
+# Requête du budget voté, référence commune du canal recherche
+# (``_simuler_le_pib_de_reference``) : le droit en vigueur avec l'âge légal. La
+# requête vide porte 62 ans et 9 mois pour toujours (constants.py,
+# RETRAITES_AGE_STATU_QUO_ANS), une mesure d'âge.
+REQUETE_DE_REFERENCE = {'retraites': {'age_suit_la_loi': 1}}
 
 
 # === CONFIGURATION DE PERFORMANCE ===
@@ -1073,12 +1080,14 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         return gdp / pib_source
 
     def _simuler_le_pib_de_reference(self) -> Dict[int, float]:
-        """PIB nominal interne, année par année, du programme VIDE simulé dans le
+        """PIB nominal interne, année par année, du BUDGET VOTÉ simulé dans le
         même mode, avec le même début de cadre et le même horizon que la
-        simulation en cours. En mode cadre, le programme vide est le budget voté
-        (droit en vigueur réajusté : identique au bit à « Budget 2026 voté » du
-        site pour les débuts 2027, 2028 et 2032) ; en mode historique, qui ne lit
-        pas le droit en vigueur, c'est son statu quo. Une référence commune :
+        simulation en cours : la requête qui n'a que la clé « la loi » de l'âge
+        (``REQUETE_DE_REFERENCE``). En mode cadre, c'est le droit en vigueur
+        réajusté avec l'âge légal, identique au bit à « Budget 2026 voté » du
+        site ; en mode historique, qui ne lit pas le droit en vigueur, le statu
+        quo du moteur avec l'âge légal. Pas la requête vide : elle porte l'âge de
+        62 ans et 9 mois pour toujours, une mesure. Une référence commune :
         le canal recherche en tire son stock de base (_stock_de_base_du_canal),
         pour que la même dépense de recherche rapporte la même chose quel que
         soit le reste du programme (arbitrage du mainteneur du 23/11/2026).
@@ -1099,7 +1108,8 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         if self._est_reference:
             return self._pib_nominal_par_annee
         debut = cadre_temporel.annee_debut if cadre_temporel.actif else None
-        reference = BudgetSimulatorV45(periods=self.periods, mesures={}, annee_debut=debut)
+        reference = BudgetSimulatorV45(periods=self.periods, mesures=copy.deepcopy(REQUETE_DE_REFERENCE),
+                                       annee_debut=debut)
         reference._est_reference = True
         try:
             reference.simulate()

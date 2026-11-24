@@ -34,10 +34,15 @@ from budget_simulator.constants import (
 )
 from budget_simulator.simulator import BudgetSimulatorV45
 
+# Clé « la loi » posée avec l'indexation : l'âge ne porte aucun écart, seul le
+# levier d'indexation joue. Re-déclaré le 23/11/2026 : sans âge, un bloc
+# retraites vaut 62,75 pour toujours et ajouterait le coût de ce gel.
+LOI = {'age_suit_la_loi': 1}
+
 
 def _pension(indexation, year, inflation):
     sim = BudgetSimulatorV45(mesures={})
-    d, _, _ = sim._apply_retraites({}, {'indexation': indexation}, year, 3000.0, inflation, 0.075)
+    d, _, _ = sim._apply_retraites({}, {'indexation': indexation, **LOI}, year, 3000.0, inflation, 0.075)
     return d, sim
 
 
@@ -161,7 +166,7 @@ def test_pensions_historique_et_plateau_de_cohortes():
     des revalorisations écoulées, chacune à l'inflation N−1 ; il cesse de croître après
     RETRAITES_EROSION_PLATEAU_ANS revalorisations (renouvellement des cohortes), sans
     jamais se rembourser."""
-    dep, masses = _trajectoire('retraites', {'indexation': 0.8}, SCRIPT)
+    dep, masses = _trajectoire('retraites', {'indexation': 0.8, **LOI}, SCRIPT)
     for annee in range(2026, 2036):
         attendu = -masses['retraites'][annee] * _ecart(0.2, SCRIPT, annee, RETRAITES_EROSION_PLATEAU_ANS)
         assert dep[annee] == pytest.approx(attendu, rel=1e-12, abs=1e-12), annee
@@ -177,7 +182,7 @@ def test_pensions_l_ecart_constitue_ne_disparait_pas():
     2 % de 2026 et 2027), rien au-delà."""
     from budget_simulator.constants import REVALORISATION_PENSIONS_2026 as r26
     script = {a: (0.02 if a <= 2027 else 0.0) for a in range(2025, 2036)}
-    dep, masses = _trajectoire('retraites', {'indexation': 0.0}, script)
+    dep, masses = _trajectoire('retraites', {'indexation': 0.0, **LOI}, script)
     for annee in range(2028, 2036):
         # ratio exact v0.6.10 (v0.6.7 : 1 − (1 − r26) × 0,98²)
         assert dep[annee] / masses['retraites'][annee] == pytest.approx(
@@ -260,7 +265,7 @@ def _ecart_n_moins_1(delta, script, annee, n_max, pi_2025):
 
 
 @pytest.mark.parametrize('levier, params, n_max, cle', [
-    ('retraites', {'indexation': 0.8}, RETRAITES_EROSION_PLATEAU_ANS, 'retraites'),
+    ('retraites', {'indexation': 0.8, **LOI}, RETRAITES_EROSION_PLATEAU_ANS, 'retraites'),
     ('prestations_indexation', {'taux_indexation': 0.8}, 10, 'prestations'),
 ])
 def test_revalorisation_a_l_inflation_de_l_annee_precedente(levier, params, n_max, cle):

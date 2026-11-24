@@ -176,7 +176,10 @@ def test_groupes_a_un_seul_levier_sans_detail():
 def _cas_seuls():
     for g, valeurs in VALEURS.items():
         for cle, v in valeurs.items():
-            yield g, {cle: v}, cle
+            # Retraites : durée ou indexation seules avec l'âge à la loi (clé « la loi ») ; re-déclaré le 23/11/2026,
+            # sans âge le bloc porte le gel de 62,75, publié sous `age_depart`.
+            loi = {'age_suit_la_loi': 1} if g == 'retraites' and cle != 'age_depart' else {}
+            yield g, {cle: v, **loi}, cle
     # Modes montant : la clé suit le paramètre envoyé.
     yield 'chomage_alloc', {'montant': 30.0}, 'montant'
     yield 'multinationales', {'rendement_tsn_md': 2.0}, 'rendement_tsn_md'

@@ -120,12 +120,18 @@ def test_annee_debut_ecart_vaut_le_depart_pour_un_programme_immediat():
 
 
 def test_annee_debut_ecart_sans_curseur_retombe_sur_l_annee_de_depart():
-    """Écart identiquement nul (pas de curseur d'âge) : l'ancrage n'a aucun
-    effet observable, la fonction doit rendre le défaut sans lever ni boucler."""
+    """Écart identiquement nul (aucun levier retraites, ou la clé « la loi ») :
+    l'ancrage n'a aucun effet observable, la fonction doit rendre le défaut sans
+    lever ni boucler. Re-déclaré le 23/11/2026 : un bloc retraites SANS âge vaut
+    62,75 pour toujours, son écart s'ouvre comme celui du gel (2028)."""
     assert retraites_annee_debut_ecart_age({}) == POLICY_START_YEAR
-    assert retraites_annee_debut_ecart_age({'retraites': {}}) == POLICY_START_YEAR
     assert retraites_annee_debut_ecart_age(
-        {'retraites': {'indexation': 0.9}}) == POLICY_START_YEAR
+        {'retraites': {'age_suit_la_loi': 1}}) == POLICY_START_YEAR
+    assert retraites_annee_debut_ecart_age(
+        {'retraites': {'indexation': 0.9, 'age_suit_la_loi': 1}}) == POLICY_START_YEAR
+    assert retraites_annee_debut_ecart_age({'retraites': {}}) == PREMIERE_ANNEE_ECART
+    assert retraites_annee_debut_ecart_age(
+        {'retraites': {'indexation': 0.9}}) == PREMIERE_ANNEE_ECART
 
 
 @pytest.mark.parametrize('annee', list(range(POLICY_START_YEAR + 2,
@@ -217,14 +223,17 @@ def test_canaux_macro_et_canal_budgetaire_voient_le_meme_ecart(valeur, annee):
     compare ce que price le handler à ce que voient les canaux macro. Un
     booléen fait LEVER la porte depuis les gardes d'entrée du lot 3 (un âge est
     une quantité) : le levier est en échec, compté nul — écart nul des deux
-    côtés (tests/test_gardes_booleens.py)."""
+    côtés (tests/test_gardes_booleens.py). Re-déclaré le 23/11/2026 : l'échec
+    du levier est un écart nul, et non le handler sans âge (qui vaut désormais
+    62,75 pour toujours) ; NaN, retiré par la porte, vaut l'âge absent des deux
+    côtés."""
     brut = {'age_depart': valeur}
     try:
         borne = validate_param_domains('retraites', brut, strict=False)
     except TypeError:
         assert isinstance(valeur, bool)
-        borne = {}
-    attendu = retraites_ecart_age_ans(borne, annee)
+        borne = None
+    attendu = 0.0 if borne is None else retraites_ecart_age_ans(borne, annee)
     obtenu = retraites_ecart_age_ans_moteur({'retraites': brut}, annee)
     assert obtenu == pytest.approx(attendu), (
         f"canal budgetaire {attendu:+.3f} an vs canaux macro {obtenu:+.3f} an")
@@ -237,7 +246,10 @@ def test_nan_produit_la_meme_trajectoire_qu_un_age_non_pose():
     fichier). Attendu précédent : « la même trajectoire qu'un âge posé à la
     borne basse » — c'est-à-dire la retraite à 60 ans, +17,0 pt de dette 2035
     (179,1 contre 162,1), imputés par le moteur à un utilisateur qui n'avait
-    posé aucun âge. Attendu désormais : la trajectoire du calendrier légal.
+    posé aucun âge. Attendu : la trajectoire du même bloc retraites sans âge
+    (re-déclaré le 23/11/2026 : 62,75 pour toujours ; la référence n'est plus
+    la requête sans levier, qui en mode historique ne fait tourner aucun levier
+    retraites).
 
     Ce que le test continue de garder est inchangé et c'est le point : les
     quatre canaux décrivent LE MÊME programme. Un programme hybride se
@@ -245,7 +257,7 @@ def test_nan_produit_la_meme_trajectoire_qu_un_age_non_pose():
     with patch.dict(os.environ, {'BUDGETLAB_STRICT': ''}):
         nan_df, _, _ = BudgetSimulatorV45(
             periods=10, mesures=_mesures(float('nan'))).simulate()
-        ref_df, _, _ = BudgetSimulatorV45(periods=10).simulate()
+        ref_df, _, _ = BudgetSimulatorV45(periods=10, mesures={'retraites': {}}).simulate()
     assert nan_df['Dette/PIB %'].iloc[10] == pytest.approx(ref_df['Dette/PIB %'].iloc[10])
     assert nan_df['Chômage %'].iloc[10] == pytest.approx(ref_df['Chômage %'].iloc[10])
     assert nan_df['PIB'].iloc[10] == pytest.approx(ref_df['PIB'].iloc[10])
@@ -271,9 +283,14 @@ def test_une_valeur_non_numerique_reste_neutre_cote_moteur():
     """Contrat MIXIN_BAD_PARAMS préservé : une ``str`` doit lever DANS le
     handler (seul endroit tracé). Y lever depuis les canaux macro, évalués en
     amont de la boucle des mesures, court-circuiterait la porte unique — on
-    dégrade donc à neutre, sans rien avaler (le handler alerte la même année)."""
+    dégrade donc à neutre, sans rien avaler (le handler alerte la même année).
+    ``None`` n'est pas une valeur non numérique : la porte le retire et le
+    levier applique son défaut, 62,75 pour toujours (re-déclaré le 23/11/2026),
+    comme un âge absent."""
     assert retraites_ecart_age_ans_moteur(_mesures('soixante'), 2030) == 0.0
-    assert retraites_ecart_age_ans_moteur(_mesures(None), 2030) == 0.0
+    assert (retraites_ecart_age_ans_moteur(_mesures(None), 2030)
+            == retraites_ecart_age_ans_moteur({'retraites': {}}, 2030)
+            == 62.75 - retraites_ref_age_ans(2030))
 
 
 def test_une_valeur_hors_domaine_reste_bornee_comme_la_porte_unique():

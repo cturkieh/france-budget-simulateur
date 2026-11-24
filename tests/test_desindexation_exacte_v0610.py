@@ -53,8 +53,10 @@ def test_v2_03_dix_revalorisations_a_2_pourcent_ecart_exact():
     assert _ecart_hors_simulation(1.0, 10) * 100 == pytest.approx(17.965170, abs=5e-7)
 
 
+# Gel des pensions seul : clé « la loi » posée (re-déclaré le 23/11/2026 : sans âge, le bloc ajouterait le coût du
+# maintien de 62,75 ans). La valeur attendue n'est pas recalée ici (test déjà rouge avant ce lot, pour une autre cause).
 @pytest.mark.parametrize('mesures, dette_2035', [
-    pytest.param({'retraites': {'indexation': 0.0}}, 151.55, id='gel_pensions'),
+    pytest.param({'retraites': {'indexation': 0.0, 'age_suit_la_loi': 1}}, 151.55, id='gel_pensions'),
     pytest.param({'prestations_indexation': {'taux_indexation': 0.0}}, 153.37,
                  id='gel_prestations'),
 ])
@@ -190,13 +192,14 @@ def test_propriete_ii_surindexation_miroir_exact(ampleur, pi):
 
 def test_propriete_iii_pleine_indexation_ecart_nul():
     """(iii) δ = 0 : écart EXACTEMENT nul (pas seulement petit), toute année, toute
-    trajectoire d'inflation — le statu quo reste bit-identique."""
+    trajectoire d'inflation — le statu quo reste bit-identique (âge à la loi :
+    clé « la loi », re-déclaré le 23/11/2026)."""
     sim = _sim_historise(_INFL)
     for annee in range(POLICY_START_YEAR, 2036):
         for n_max in (7, 10):
             assert sim._ecart_revalorisations(0.0, annee, 0.03, n_max, _TAUX_2026) == 0.0
     d, _, _ = BudgetSimulatorV45(mesures={})._apply_retraites(
-        {}, {'indexation': 1.0}, 2030, 3000.0, 0.02, 0.075)
+        {}, {'indexation': 1.0, 'age_suit_la_loi': 1}, 2030, 3000.0, 0.02, 0.075)
     assert d == 0.0
 
 

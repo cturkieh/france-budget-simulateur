@@ -1,21 +1,15 @@
-"""Clôture de la revue adverse v0.6.1 — la sémantique de l'item I3 propagée partout.
+"""Clôture de la revue adverse v0.6.1 — la sémantique de l'âge propagée partout.
 
-L'item I3 a changé la SIGNIFICATION de la valeur 62,75 : la référence d'âge
-n'est plus un scalaire figé mais le calendrier légal (62,75 ans en 2026-2027,
-puis +3 mois par génération jusqu'à 64,0 ans en 2033). Poser 62,75 sur tout
-l'horizon ne décrit donc plus « je ne touche à rien » mais « je suspends la
-réforme DÉFINITIVEMENT » — une mesure, facturée jusqu'à 6,78 Md€/an de pensions
-à partir de 2032.
+La référence d'âge est le calendrier légal (62,75 ans en 2026-2027, 64,0 ans
+dès 2033), qui est dans la dépense de base. Sans âge posé, le moteur applique
+62 ans et 9 mois POUR TOUJOURS (décision du mainteneur du 23/11/2026,
+``constants.RETRAITES_AGE_STATU_QUO_ANS``) : le maintien de l'âge d'aujourd'hui
+au-delà de 2027, chiffré contre la loi, jusqu'à 6,78 Md€/an de pensions dès 2033.
+Appliquer la loi est la clé ``age_suit_la_loi`` ; elle seule est neutre.
 
-Le lot 3 a retiré cet encodage du seul scénario de référence `plf_2026`. La
-revue adverse a montré que l'artefact survivait sur DEUX autres surfaces
-publiées — le défaut du moteur (donc `/scenarios → status_quo`, donc le point
-de départ du simulateur) et le programme de parti `renaissance_2027` — et que
-le canal budgétaire gardait une horloge de montée en charge différente de celle
-des canaux macro.
-
-Ce fichier porte les gardes permanentes de cette clôture. Chaque test nomme la
-surface qu'il protège : ce sont toutes des surfaces PUBLIÉES.
+Ce fichier porte les gardes permanentes de cette sémantique et de l'horloge
+unique des quatre canaux. Chaque test nomme la surface qu'il protège : ce sont
+toutes des surfaces PUBLIÉES.
 """
 import json
 import os
@@ -32,7 +26,12 @@ from budget_simulator._seniors import (
     retraites_ecart_age_ans,
 )
 from budget_simulator.config import load_default_values
-from budget_simulator.constants import POLICY_START_YEAR, RETRAITES_REF_AGE_ANS
+from budget_simulator.constants import (
+    POLICY_START_YEAR,
+    RETRAITES_AGE_STATU_QUO_ANS,
+    RETRAITES_REF_AGE_ANS,
+    retraites_ref_age_ans,
+)
 from budget_simulator.simulator import BudgetSimulatorV45
 
 # Fenêtre de vérification : l'horizon publié (10 ans) plus une décennie, pour
@@ -63,23 +62,30 @@ def _scenarios_publies():
 
 
 @pytest.mark.parametrize('year', _MILLESIMES)
-def test_le_defaut_du_moteur_est_neutre_sur_tous_les_millesimes(year):
-    """Le défaut livré doit avoir un écart RIGOUREUSEMENT nul chaque année.
+def test_le_defaut_du_moteur_vaut_62_ans_et_9_mois_sur_tous_les_millesimes(year):
+    """Le défaut livré (aucun âge) vaut 62,75 pour toujours : son écart à la loi
+    est EXACTEMENT 62,75 − âge légal de l'année, nul en 2026-2027, −1,25 dès 2033.
 
-    C'est la définition opératoire du statu quo depuis I3, et elle ne peut pas
-    être satisfaite par un scalaire : la référence bouge de 62,75 à 64,0 entre
-    2026 et 2032. Un défaut figé à 62,75 devient une mesure dès 2028 — mesurée
-    à +3,65 pt de dette 2035 sur le tendanciel.
-    """
-    assert retraites_ecart_age_ans(load_default_values()['retraites'], year) == 0.0
+    Re-déclaré le 23/11/2026 (décision du mainteneur : le point de départ est
+    l'âge d'aujourd'hui) : ce test exigeait un écart nul chaque année, propriété
+    que porte désormais la seule clé « la loi » (test suivant)."""
+    attendu = RETRAITES_AGE_STATU_QUO_ANS - retraites_ref_age_ans(year)
+    assert retraites_ecart_age_ans(load_default_values()['retraites'], year) == attendu
+
+
+@pytest.mark.parametrize('year', _MILLESIMES)
+def test_la_cle_loi_est_neutre_sur_tous_les_millesimes(year):
+    """Le bloc par défaut AVEC la clé « la loi » a un écart RIGOUREUSEMENT nul
+    chaque année : c'est l'encodage du budget voté."""
+    bloc = {**load_default_values()['retraites'], 'age_suit_la_loi': 1}
+    assert retraites_ecart_age_ans(bloc, year) == 0.0
 
 
 def test_le_defaut_du_moteur_ne_change_pas_la_trajectoire():
-    """Même invariant, vu du seul endroit qui compte : la trajectoire publiée.
-
-    Simuler le bloc `retraites` par défaut doit rendre exactement la même dette
-    que simuler ce bloc privé de tout âge — sinon le « statu quo » de l'API
-    chiffre une réforme des retraites que personne n'a demandée.
+    """Vu de la trajectoire publiée : le bloc `retraites` par défaut ne pose
+    aucun âge, il rend donc exactement la même dette que ce bloc privé de tout
+    âge (62 ans et 9 mois pour toujours dans les deux cas). Un âge écrit dans le
+    défaut chiffrerait une réforme que personne n'a demandée.
     """
     defauts = load_default_values()['retraites']
     sans_age = {k: v for k, v in defauts.items() if k != 'age_depart'}
@@ -94,22 +100,13 @@ def test_le_defaut_du_moteur_ne_change_pas_la_trajectoire():
 
 
 def test_aucun_scenario_publie_nencode_le_gel_comme_statu_quo():
-    """Garde de NEUTRALITÉ, étendue des seuls `plf_2026` à TOUS les scénarios.
+    """Garde d'ENCODAGE UNIQUE, sur TOUS les scénarios.
 
-    `RETRAITES_REF_AGE_ANS` (62,75) est la valeur qui a changé de sens avec
-    I3 : elle était l'encodage conventionnel de « je ne touche pas aux
-    retraites », elle décrit désormais la suspension définitive de la réforme
-    — 4,01 pt de dette 2035 sur `renaissance_2027`, dont la fiche programme
-    n'annonce aucune mesure d'âge.
-
-    Le lot 3 n'avait nettoyé que le comparateur implicite (`plf_2026`) : un
-    programme de parti restait facturé l'artefact que le scénario de référence
-    venait de perdre. Exonérer le référentiel et pas les programmes est
-    exactement le biais que cet outil ne peut pas se permettre.
-
-    Un futur scénario qui voudrait VRAIMENT chiffrer une suspension définitive
-    reste possible — mais il devra modifier cette garde et le dire dans sa
-    fiche, ce qui est le but.
+    62,75 posé et l'âge absent chiffrent la même chose (62 ans et 9 mois pour
+    toujours, contre la loi). Un programme qui n'écrit aucun âge n'en porte
+    aucun dans `scenarios.json` : la valeur 62,75 écrite à la main ferait croire
+    à un choix du programme, et dériverait si la règle du statu quo changeait.
+    Un programme qui applique la loi porte la clé `age_suit_la_loi`.
     """
     fautifs = {
         nom: bloc['apiMeasures']['retraites']['age_depart']
@@ -118,9 +115,9 @@ def test_aucun_scenario_publie_nencode_le_gel_comme_statu_quo():
             == RETRAITES_REF_AGE_ANS)
     }
     assert not fautifs, (
-        f"scénario(s) encodant l'âge gelé {RETRAITES_REF_AGE_ANS} comme statu quo : "
-        f"{sorted(fautifs)} — depuis I3 cette valeur chiffre une suspension "
-        "définitive de la réforme des retraites, pas une absence de mesure"
+        f"scénario(s) encodant l'âge gelé {RETRAITES_REF_AGE_ANS} à la main : "
+        f"{sorted(fautifs)} — un programme sans âge n'en écrit aucun (même chiffrage, "
+        "un seul encodage)"
     )
 
 
@@ -263,9 +260,17 @@ def test_le_canal_emploi_seniors_ignore_la_duree_de_cotisation(year):
     celle-ci visible en CI, et le test suivant la rend visible au lecteur.
     """
     from budget_simulator._seniors import chomage_seniors_ecart, offre_seniors_niveau_pib
-    mesures = {'retraites': {'duree_cotisation': 40.0}}
+    # Clé « la loi » posée : l'âge ne porte aucun écart, la durée seule n'ouvre
+    # aucun canal (re-déclaré le 23/11/2026 : sans âge, le bloc porte le gel de
+    # 62,75, qui a ses propres canaux).
+    mesures = {'retraites': {'duree_cotisation': 40.0, 'age_suit_la_loi': 1}}
     assert offre_seniors_niveau_pib(mesures, year) == 0.0
     assert chomage_seniors_ecart(mesures, year) == 0.0
+    # Sans âge : la durée ne change rien au canal du gel.
+    sans_duree = {'retraites': {}}
+    avec_duree = {'retraites': {'duree_cotisation': 40.0}}
+    assert offre_seniors_niveau_pib(avec_duree, year) == offre_seniors_niveau_pib(sans_duree, year)
+    assert chomage_seniors_ecart(avec_duree, year) == chomage_seniors_ecart(sans_duree, year)
 
 
 def test_lasymetrie_duree_vs_age_est_declaree_dans_la_methodologie():

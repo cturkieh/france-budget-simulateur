@@ -117,7 +117,9 @@ VALEUR = {'intensite': 0.5, 'taux_remplacement': 0.6, 'montant': 30,
           'rendement_tsn_md': 1.0, 'taux_tsn': 0.05, 'erosion_tsn': 2.0,
           'rendement_ttf_md': 2.0, 'taux_ttf': 0.006, 'elasticite_volume': 0.1,
           # Lot 3 : mode montant des cotisations salariales.
-          'montant_md': 5.0, 'baisse_points': 2.0}
+          'montant_md': 5.0, 'baisse_points': 2.0,
+          # Âge de la retraite (23/11/2026) : la clé « la loi » masque l'âge posé.
+          'age_suit_la_loi': 1, 'age_depart': 64.0}
 
 
 def _simuler(mesures, periods=3, strict=False):
@@ -144,7 +146,9 @@ def test_module_genere_couvre_les_leviers_connus():
         ('fiscalite_capital', 'rendement_md'), ('multinationales', 'rendement_tsn_md'),
         ('operations_financieres', 'rendement_ttf_md'),
         # Lot 3 : mode montant des cotisations salariales (programmes écrits en Md€).
-        ('cotisations_salariales', 'montant_md')}
+        ('cotisations_salariales', 'montant_md'),
+        # Âge de la retraite (décision du mainteneur du 23/11/2026) : « appliquer la loi ».
+        ('retraites', 'age_suit_la_loi')}
     for mid, dom, cle in TOUS_LES_COUPLES:
         assert {dom, cle} <= NOMS_PARAMETRES_ADMIS[mid], (mid, dom, cle)
     # Un couple exercé a ses valeurs : le chantier qui retire son levier de

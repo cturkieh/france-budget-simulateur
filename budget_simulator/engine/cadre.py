@@ -759,12 +759,17 @@ def _lire_valeurs_datees(mesures: Dict, brut) -> Dict:
 # effet d'offre structurel (dépenses productives, compteur de délai propre),
 # passage de la TVA dans les prix (porte d'un an après l'entrée en vigueur).
 # Tant que le droit en vigueur reste au défaut du moteur sur ces canaux, la part
-# héritée y est nulle et la lecture sur l'horloge du programme est EXACTE. Un
-# droit en vigueur qui s'en écarte exige d'abord d'implémenter la composition
-# pour ces lecteurs : le chargement échoue (RuntimeError), il ne compose pas
-# faux en silence. Valeurs : défauts du moteur (config.load_default_values).
+# héritée y est nulle avant l'année de début et la lecture sur l'horloge du
+# programme est EXACTE. Âge de départ : le défaut (aucun âge, 62 ans et 9 mois
+# pour toujours) ne s'écarte de la loi qu'à partir de 2028 ; la lecture est donc
+# exacte pour une année de début ≤ 2028 (celle du site) ; au-delà, la part héritée
+# du gel avant le début n'est pas composée dans ces lecteurs (limite déclarée,
+# comportement inchangé). Un droit en vigueur qui s'écarte du défaut exige
+# d'abord d'implémenter la composition pour ces lecteurs : le chargement échoue
+# (RuntimeError), il ne compose pas faux en silence. Valeurs : défauts du moteur
+# (config.load_default_values).
 CANAUX_LATERAUX_HORS_HANDLERS = {
-    'retraites': ('age_depart',),
+    'retraites': ('age_depart', 'age_suit_la_loi'),
     'education': ('budget',),
     'recherche_publique': ('budget',),
     'transition_ecologique': ('investissement', 'renovation'),
@@ -775,8 +780,10 @@ CANAUX_LATERAUX_HORS_HANDLERS = {
 def valider_droit_composable(mesures: Dict, origine: str) -> None:
     """RuntimeError si le jeu de mesures serveur s'écarte du défaut sur un canal
     latéral non composé (cf. ``CANAUX_LATERAUX_HORS_HANDLERS``). ``age_depart``
-    doit être ABSENT : le statu quo de l'âge est le calendrier légal, qu'aucun
-    scalaire ne décrit (``config.load_default_values``)."""
+    et ``age_suit_la_loi`` doivent être ABSENTS : le droit en vigueur ne pose
+    aucun âge (``config.load_default_values`` : 62 ans et 9 mois pour toujours),
+    et toute autre valeur changerait les canaux macro avant l'année de début sans
+    composition."""
     from ..config import load_default_values
     defauts = load_default_values()
     for levier, cles in CANAUX_LATERAUX_HORS_HANDLERS.items():
@@ -885,6 +892,18 @@ def retirer_blocs_neutres(programme: Dict, droit_en_vigueur: Dict) -> Dict:
     return {levier: bloc for levier, bloc in programme.items() if levier not in retires}
 
 
+# Leviers à modes exclusifs qui héritent pourtant du droit en vigueur : leurs clés
+# de mode ne peuvent pas figurer au droit (``valider_droit_composable`` refuse
+# l'âge et la clé « la loi »), donc rien de ce qu'il transmet (indexation, durée)
+# ne peut en masquer une. Les autres leviers à modes exclusifs gardent la règle
+# de la v0.7.2 : aucun héritage.
+HERITAGE_MALGRE_MODES_EXCLUSIFS = frozenset({'retraites'})
+
+
+def _heritage_permis(levier: str) -> bool:
+    return levier not in MODES_EXCLUSIFS or levier in HERITAGE_MALGRE_MODES_EXCLUSIFS
+
+
 def heriter_du_droit(programme: Dict, droit_en_vigueur: Dict) -> Dict:
     """Mesures du programme par-dessus le droit en vigueur, réajustements de
     l'atterrissage compris (lot E).
@@ -900,7 +919,9 @@ def heriter_du_droit(programme: Dict, droit_en_vigueur: Dict) -> Dict:
       vaut le bloc complet qui reprend le droit en vigueur ;
     - exception, un levier à modes exclusifs : on n'y ajoute jamais une clé
       qui en masquerait une autre (le handler y lit alors ses défauts, comme
-      en mode historique) ;
+      en mode historique) ; sauf les retraites
+      (``HERITAGE_MALGRE_MODES_EXCLUSIFS``), dont le droit ne porte aucune clé
+      d'âge : elles héritent de l'indexation et de la durée ;
     - un levier absent du droit en vigueur reste le bloc du programme.
 
     Jusqu'en v0.7.1, un « pont » traitait un bloc ou un paramètre égal au voté
@@ -912,7 +933,7 @@ def heriter_du_droit(programme: Dict, droit_en_vigueur: Dict) -> Dict:
             continue
         reference = droit_en_vigueur.get(levier)
         if (isinstance(bloc, dict) and isinstance(reference, dict)
-                and levier not in MODES_EXCLUSIFS):
+                and _heritage_permis(levier)):
             # Un paramètre à ``null`` est ABSENT (v0.7.2, revue passe 1) : il
             # hérite, en strict comme en tolérant. Avant, le tolérant le
             # retirait à l'entrée (donc héritait) mais le strict le gardait

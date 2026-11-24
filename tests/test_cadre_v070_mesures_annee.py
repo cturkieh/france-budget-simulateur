@@ -75,12 +75,18 @@ def test_garde_le_budget_vote_de_l_app_egal_au_droit_en_vigueur():
     c'est-à-dire le point de départ commun du mode cadre (décision du mainteneur du
     08/11/2026 : le scénario reste égal au statu quo, avec ou sans pont). Le jour
     où un budget 2027 est voté, on remplace le fichier de données ET le scénario,
-    ensemble ; un nouveau réajustement de l'atterrissage se reporte au scénario."""
+    ensemble ; un nouveau réajustement de l'atterrissage se reporte au scénario.
+
+    Re-déclaré le 23/11/2026 (décision du mainteneur) : le budget voté applique la
+    loi sur l'âge, la clé ``retraites.age_suit_la_loi`` ; le droit en vigueur, lui,
+    ne pose aucun âge (62 ans et 9 mois pour toujours, le point de départ du
+    simulateur). Le scénario est donc le droit réajusté PLUS cette seule clé."""
     app = json.loads(FRONT_SCENARIOS.read_text(encoding='utf-8'))['plf_2026']['apiMeasures']
     # Release P : valeurs datées comprises, au premier budget du mandat (une
     # mesure votée pour une durée limitée n'est plus dans le droit de 2028).
     att, droit = cadre.charger_atterrissage(), cadre.charger_droit_en_vigueur()
-    attendu = cadre.droit_de_l_annee(droit.mesures, att, DEBUT, droit.valeurs_datees)
+    attendu = copy.deepcopy(cadre.droit_de_l_annee(droit.mesures, att, DEBUT, droit.valeurs_datees))
+    attendu['retraites']['age_suit_la_loi'] = 1
     assert app == attendu
     # Le réajustement est réel : le scénario n'est plus le voté brut.
     assert app != _droit()
@@ -215,11 +221,17 @@ def test_g_programme_vide_en_cadre_est_le_droit_en_vigueur():
     le droit réajusté posé explicitement, et ``plf_2026`` (« Budget 2026 voté,
     réajusté sur l'exécution 2026 ») quand scenarios.json est là, sont le statu
     quo au bit ; le voté
-    BRUT posé explicitement n'est plus le statu quo (57 / 100 / 7,3 imposés)."""
+    BRUT posé explicitement n'est plus le statu quo (57 / 100 / 7,3 imposés).
+
+    Re-déclaré le 23/11/2026 (décision du mainteneur) : ``plf_2026`` applique la
+    loi sur l'âge (clé ``retraites.age_suit_la_loi``), le droit en vigueur non
+    (62 ans et 9 mois pour toujours) ; le budget voté est donc au bit la requête
+    qui n'a que cette clé, et la requête vide reste le droit réajusté."""
     vide = simuler({}, annee_debut=DEBUT)
     egalite_bit_a_bit(vide, simuler(copy.deepcopy(DROIT_REAJUSTE), annee_debut=DEBUT))
     if SCENARIOS:
-        egalite_bit_a_bit(vide, simuler(SCENARIOS['plf_2026'], annee_debut=DEBUT))
+        loi = simuler({'retraites': {'age_suit_la_loi': 1}}, annee_debut=DEBUT)
+        egalite_bit_a_bit(loi, simuler(SCENARIOS['plf_2026'], annee_debut=DEBUT))
     assert _droit() != DROIT_REAJUSTE
     _, _, rapport_vote, _ = simuler(_droit(), annee_debut=DEBUT)
     assert set(rapport_vote['cadre']['leviers_modifies']) == {
@@ -290,8 +302,14 @@ def test_lecteurs_lateraux_lisent_les_mesures_de_l_annee(monkeypatch):
         else:
             assert mesures['asu'] == PROGRAMME_MIXTE['asu'], an
     autorises = {id(m) for m in annees.values()}
+    # La simulation de référence du canal recherche (budget voté : le droit et la
+    # clé « la loi » de l'âge, simulator.REQUETE_DE_REFERENCE) passe aussi par ces
+    # lecteurs, avec SES mesures de l'année. Re-déclaré le 23/11/2026 : elle
+    # simulait la requête vide, dont les mesures égalaient celles du droit.
+    droit_loi = {**droit, 'retraites': {**droit['retraites'], 'age_suit_la_loi': 1}}
     for nom, liste in vus.items():
-        assert all(id(m) in autorises or any(m == a for a in annees.values()) for m in liste), nom
+        assert all(id(m) in autorises or any(m == a for a in annees.values()) or m == droit
+                   or m == droit_loi for m in liste), nom
         assert any(id(m) in autorises for m in liste), nom
 
 
