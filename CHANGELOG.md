@@ -66,8 +66,8 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 - **Croissance potentielle année par année** (23/11/2026, au soir) : tendanciel de 1,1 % en 2026, 1,2 % en 2027 et
   2028, 1,0 % à partir de 2029 (prévision du Gouvernement, RAA 2026, reprise et jugée plausible par la mission de
   juillet 2026, prolongée comme elle), au lieu de 1,1 % chaque année. § Inflation et Courbe de Phillips.
-- **Recherche publique** (23/11/2026) : le stock de référence suit le PIB en valeur du programme vide du même mode
-  (en mode cadre, le budget voté), simulé à part seulement si le programme déplace le stock ; la productivité suit
+- **Recherche publique** (23/11/2026) : le stock de référence suit le PIB en valeur de la simulation de référence du même
+  mode (le droit en vigueur avec la loi des retraites ; en mode cadre, le budget voté), simulée à part seulement si le programme déplace le stock ; la productivité suit
   la dépense de **6,5 ans** (Jones & Summers, NBER WP 27863, 2020, p. 14 : moyenne de toute la recherche américaine ;
   un délai plus long serait défendable pour la recherche des administrations, limite écrite) ; une erreur du canal
   ou de la simulation de référence remonte nommée (HTTP 500) au lieu d'éteindre les effets d'offre de tous les
@@ -77,6 +77,15 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   10,83 / 12,02 / 12,62 / 13,22 / 13,82 Md€ de 2026 à 2030, volume stable ensuite ; ligne de l'investissement ;
   en dépense seulement, jamais au stock de recherche ajouté (double compte sinon). **Curseur recherche publique en
   écart au voté** : 10 = suivre la trajectoire votée, loi comprise. § « Ce que la base contient ».
+- **Âge de la retraite : le point zéro est l'âge d'aujourd'hui** (décisions du mainteneur du 23/11/2026) : sans âge
+  posé, 62 ans et 9 mois pour toujours (`RETRAITES_AGE_STATU_QUO_ANS`) ; « appliquer la loi » devient un choix
+  explicite, la clé `retraites.age_suit_la_loi` (seule valeur 1, exclusive de `age_depart`) ; un âge posé s'applique
+  dès l'année de début, son horloge s'ouvrant à cette année dès qu'il diffère de 62 ans et 9 mois ; le calendrier
+  légal est déduit de la table de la loi par génération (loi n° 2025-1403, art. 105 ; circulaire Cnav 2026-07) :
+  63,75 ans en 2031 et 2032, **64 ans dès 2033** (et non 2032) ; la dépense de base porte la loi, l'âge figé est un
+  écart compté ; la simulation de référence de la recherche simule la loi. Budget voté et Nouvelle Énergie
+  appliquent la loi (identiques au bit) ; les scénarios sans âge chiffrable gardent 62 ans et 9 mois ; RN encodé à
+  62 ans et 42 annuités. § Retraites, « le point zéro et la loi » ; limite 36.
 - **TVA dans les prix** (18 et 23/11/2026) : une seule règle, celle du pouvoir d'achat (1,0 d'une hausse, 0,5 d'une
   baisse, sans plafond), au lieu de 30 % d'une hausse plafonnés à 0,2 point et rien pour une baisse ; la TVA est
   comptée une fois dans le prix de la consommation (sa part dans le prix du PIB en est retirée, le coin fiscal la
@@ -110,7 +119,10 @@ aucune clé retirée : `par_levier` dans chaque groupe de `measure_impacts` (mon
 somme = effet du groupe ; demande du mainteneur ; § « Sorties publiées ») ; colonne `Part_TVA_Prix_PIB` du détail
 (part de la TVA dans le prix du PIB, pour rejouer le prix de la consommation depuis les sorties publiques) ;
 `recherche_publique.budget` garde sa formule (`budget − 10`) mais se lit en écart au voté, loi de programmation
-comprise ; une erreur du canal de la recherche répond HTTP 500 au lieu d'un résultat « valide ».
+comprise ; une erreur du canal de la recherche répond HTTP 500 au lieu d'un résultat « valide ». **Âge de la
+retraite** : clé nouvelle `retraites.age_suit_la_loi` ; une requête sans âge vaut désormais 62 ans et 9 mois, et non
+plus la loi : le site doit envoyer la clé pour le budget voté (sinon dette 2032 141,32 au lieu de 140,32), et une
+simulation enregistrée sans âge change de sens.
 
 **Documentation** : METHODOLOGIE et EXPLICATION mises d'accord avec ce qui précède (garde-fous BCE, inertie 0,33,
 partage 0,54 / 0,46 déclaré calibration, salaires publics et prix, ce que la base contient, découpage des lignes et
@@ -122,7 +134,7 @@ l'Insee, stock de référence, délai, loi de programmation), remise de taux, TV
 (revalorisation des pensions pas encore selon la loi, sujets reportés, TVA, garde de l'effet d'offre, nettoyage non
 fait, dette et croissance, multiplicateurs, recherche, potentiel, prime de taux) ; registre M36 et M37.
 
-**Assemblé** : tout ce qui précède. **En cours** : l'âge de la retraite (lot décrit à son assemblage) ; la garde de
+**Assemblé** : tout ce qui précède. **En cours** : la garde de
 la dépense de base (fourchette de la mission jusqu'en 2030, photo des valeurs ensuite ; 2026 mesuré à 1,4095 %
 depuis la défense à l'exécuté, au-dessus du plafond de 1,4 % : à trancher). **Reporté** (choix du mainteneur du
 23/11/2026) : revalorisation des pensions selon la loi (après la promulgation de la loi de financement de la sécurité

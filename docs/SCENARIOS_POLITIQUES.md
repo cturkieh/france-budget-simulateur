@@ -147,6 +147,30 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 
 ---
 
+## Âge de la retraite : ce que chaque scénario encode (vague du moteur de novembre 2026)
+
+Une seule règle pour tous (décisions du mainteneur du 23/11/2026 ; METHODOLOGIE, § Retraites, « le point zéro et la
+loi ») : le point zéro est l'âge en vigueur aujourd'hui, 62 ans et 9 mois ; un scénario qui applique la loi porte la
+clé `age_suit_la_loi` (64 ans en 2033, un trimestre par génération) ; un scénario qui écrit un âge le porte dès son
+année de début ; un scénario qui n'écrit aucun âge chiffrable garde 62 ans et 9 mois. Ce que le moteur ne sait pas
+représenter (un seul âge et une seule durée par scénario, montée en charge identique pour tous sur cinq ans) est dit
+ligne par ligne.
+
+| Scénario | Ce que la source écrit | Encodé | Non représentable ou non encodé |
+|---|---|---|---|
+| Budget 2026 voté | la loi en vigueur | la loi | — |
+| RN | « l'âge légal à 62 ans avec 42 annuités » pour le cas général ; 60 à 61,5 ans et 40 à 41,5 annuités selon l'âge du premier emploi ; abrogation de la réforme de 2023 au 1er janvier 2028, « pleinement opérationnelle en 2032 » (conférence de presse du 17/11/2026, transcription automatique de la vidéo officielle) | 62 ans, 42 annuités | âges et durées selon le premier emploi ; montée jusqu'en 2032 |
+| LFI | 60 ans, 40 annuités ; « objectif sur un mandat » | 60 ans, 40 annuités | rythme écrit |
+| Renaissance | suppression de l'âge légal, durée de cotisation avec décote et surcote, aucun chiffre | aucun âge : 62 ans et 9 mois | suppression de l'âge légal |
+| Horizons | 65 ans, 45 ans de cotisation, « progressivement […] en moins de dix ans » | 65 ans, 45 ans | rythme écrit |
+| LR | taux plein à 65 ans, départ dès 63 ans avec décote ; rythme écrit de 2028 à 2031 | 65 ans, 42,5 ans | départ avec décote ; rythme écrit ; durée écrite (43 ans) encodée à la référence |
+| PS | 62 ans, 43 annuités | 62 ans, 43 ans | — |
+| Écologistes | 62 ans, « immédiatement » | 62 ans | — |
+| Institut Montaigne (rabot) | aucun âge pour le scénario du rabot | aucun âge : 62 ans et 9 mois | — |
+| Nouvelle Énergie | « il ne faut pas défaire la réforme des retraites de 2023 » | la loi | le calendrier de 2023 d'origine n'est pas écrit en chiffres |
+
+---
+
 ## Paramètres injectés (généré — ne pas éditer à la main)
 
 > Tableau produit automatiquement par `scripts/generate_scenario_params.py` depuis `frontend-react/src/data/scenarios.json`. Toute modification manuelle entre les marqueurs sera écrasée. Ce tableau fait foi : en cas de doute, c'est lui qui décrit ce que simule l'outil.

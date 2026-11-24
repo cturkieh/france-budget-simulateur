@@ -147,8 +147,8 @@ leurs sorties clé par clé. Conséquences :
   2028 à 2032 ;
 - le **choc d'âge** des retraites est daté au plus tôt de l'année de début : ses montées en
   charge (pensions, offre de travail, chômage seniors) partent avec le programme ;
-- restent **calendaires** : le calendrier légal de l'âge (62,75 ans gelés jusqu'en 2027, puis
-  +3 mois par an jusqu'à 64 ans en 2032) et la revalorisation légale de 2026 ; la recette
+- restent **calendaires** : le calendrier légal de l'âge (62,75 ans jusqu'en 2027, puis +3 mois par
+  génération jusqu'à 64 ans en 2033, § Retraites) et la revalorisation légale de 2026 ; la recette
   d'un ISF climatique et l'IFI qu'il remplacerait suivent le PIB nominal de l'année (leur assiette),
   quelle que soit l'année d'entrée du programme ;
 - le passage d'une hausse de TVA dans les prix a lieu l'année qui suit son entrée en vigueur,
@@ -200,8 +200,10 @@ le 07/11/2026).
    (« defense.budget : 57,3 imposé (budget voté), annule le réajustement 2026 (58) ») ; le
    résultat reste valide. Jusqu'en v0.7.1, un « pont » traitait une valeur égale au voté comme
    non touchée et lui substituait le réajusté, sans le signaler. Le fichier du droit en vigueur reste le budget
-   VOTÉ ; le scénario « Budget 2026 voté, réajusté sur l'exécution 2026 » de l'application est ce droit réajusté,
-   donc le statu quo du mode cadre au bit, comme une requête vide.
+   VOTÉ ; le scénario « Budget 2026 voté, réajusté sur l'exécution 2026 » de l'application est ce droit réajusté
+   **plus** la clé « appliquer la loi » des retraites. Depuis la vague, une requête vide n'est plus ce scénario : elle
+   garde l'âge de la retraite d'aujourd'hui, 62 ans et 9 mois, pour toujours (§ Retraites, « le point zéro et la
+   loi »).
 
 | Levier | Voté → réajusté | Motif (source dans le fichier) |
 |---|---|---|
@@ -377,7 +379,8 @@ ensuite à la masse revalorisée de chaque année ; aucun rattrapage. L'économi
 donc assiette × π₂₀₂₇ / (1 + π₂₀₂₇) (pensions : depuis la vague de novembre 2026, les pensions dont la
 loi fixe la revalorisation, environ 302 Md€ en 2025, portées à l'année t, et non plus 0,86 de la masse de la
 ligne ; prestations : l'assiette en attente de 90 Md€, § « Ce que la base contient »), la même que celle
-d'un gel permanent en 2028. Au statu quo, un gel
+d'un gel permanent en 2028. Au statu quo avec la loi des retraites (clé « appliquer la loi », pour que l'âge
+de la retraite ne se mêle pas au gel ; § Retraites), un gel
 total des deux en 2028 rend 6,1 Md€ en 2028, puis 6,3, 6,5, 6,6 et 6,8 Md€ de 2029 à 2032 (inflation
 2027 du moteur : 1,46 %), contre 32,3 Md€ en 2032 pour un gel permanent (mesure du moteur, vague de
 novembre 2026, mode cadre 2028 ; 6,7 et 6,9 Md€ en 2031-2032 et inflation 2027 de 1,37 % avant). Avant cette correction, le
@@ -857,48 +860,68 @@ trois lignes (limite).
 
 | Parametre | Reference | Impact |
 |-----------|-----------|--------|
-| Age legal | le DROIT EN VIGUEUR de l'annee simulee : 62,75 ans (62 ans 9 mois) en 2026-2027, puis +3 mois par an jusqu'a 64,0 ans en 2032 | bareme PLAT et SYMETRIQUE : +/-6,0 Md EUR par annee d'age d'ecart a la reference, sur tout le domaine 60-67 ans ; phasing cohortes 5 ans |
+| Age legal | point zéro : l'âge en vigueur aujourd'hui, 62,75 ans (62 ans et 9 mois), quand aucun âge n'est choisi ; la loi, qui monte d'un trimestre par génération jusqu'à 64,0 ans en 2033, quand le programme l'applique ; sinon l'âge choisi, dès l'année de début | bareme PLAT et SYMETRIQUE : +/-6,0 Md EUR par annee d'age d'ecart a la loi de l'annee, sur tout le domaine 60-67 ans ; phasing cohortes 5 ans |
 | Duree cotisation | 42,5 ans (170 trimestres) | +/-2 Md EUR par semestre (+/-4 Md EUR par annee, phasing 5 ans) |
 | Indexation | 100% inflation | v0.6.7 : écart de niveau composé des revalorisations évitées (chacune à l'inflation de l'année précédente, N−1) sur les pensions dont la loi fixe la revalorisation (environ 302 Md€ en 2025 ; jusqu'à la vague de novembre 2026 : 0,86 de la masse nominale des pensions), SYMETRIQUE au premier ordre, plateau 7 ans |
 
 ### Hypotheses Economiques
 
-**Age de depart — la reference (refonte v0.6.1) :**
+**Âge de départ — le point zéro et la loi (vague du moteur de novembre 2026 ; décisions du mainteneur du 23/11/2026)**
 
-L'age de reference n'est plus une valeur figee : c'est **le calendrier legal**,
-annee par annee. La LFSS 2026 gele l'age d'ouverture des droits (AOD) a
-62 ans 9 mois a compter du 1er septembre 2026 et **jusqu'au 1er janvier 2028
-seulement** ; la montee en charge de la reforme 2023 (+3 mois par generation)
-**reprend ensuite** jusqu'a 64 ans.
+**Le point zéro est l'âge en vigueur aujourd'hui : 62 ans et 9 mois (62,75 ans).** C'est l'âge légal des personnes
+nées de 1963 à mars 1965, qui partent en 2026 et 2027. Un programme a trois choix :
 
-| Annee simulee | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 et apres |
-|---|---|---|---|---|---|---|---|
-| Age legal de reference | 62,75 | 62,75 | 63,00 | 63,25 | 63,50 | 63,75 | **64,0 ans en 2032** |
+1. **appliquer la loi** : l'âge monte d'un trimestre par génération jusqu'à 64 ans, que les personnes nées à partir
+   de 1969 atteignent en 2033 (clé `retraites.age_suit_la_loi`) ;
+2. **rester à 62 ans et 9 mois** : c'est ce que vaut un programme qui ne choisit aucun âge, pour toutes les années ;
+3. **poser un autre âge** (60, 62, 65 ans…) : il s'applique dès la première année du programme, et son effet se
+   monte sur cinq ans, le temps que les générations concernées partent à la retraite.
 
-Pourquoi c'est structurant : la baseline du simulateur est calee sur le
-tendanciel de la mission IGF de juillet 2026, dont les hypotheses retraites
-integrent explicitement la suspension jusqu'en 2028 — **la reprise vers 64 ans
-est donc DEJA dans la baseline**. Avec une reference figee a 62,75 ans, un
-programme qui dit « je maintiens 64 ans » etait credite d'une economie que la
-loi produit deja (double comptage), et un programme a 60 ans etait chiffre sur
-2,75 annees alors que l'ecart au droit en vigueur a horizon 2032 est de
-4,0 annees. La correction joue **dans les deux sens**.
+Sur le site, le budget voté applique la loi (affiché « 64 ans »). Un programme qui n'écrit rien sur l'âge n'est pas
+présumé appliquer la loi : il garde l'âge d'aujourd'hui (décision du mainteneur : le silence d'un programme ne vaut
+pas adhésion à la loi) ; la position de chaque programme vient de ses sources (`docs/SCENARIOS_POLITIQUES.md`).
 
-Consequence de lecture : un curseur laisse a 62,75 ans sur tout l'horizon ne
-decrit pas « je ne touche a rien », mais « je suspends la reforme
-definitivement » — ce qui a un cout (jusqu'a 7,5 Md EUR/an de pensions brutes
-a partir de 2032, 6,8 Md EUR net de la fuite sociale).
+**Le calendrier légal, année par année.** La loi fixe l'âge par année de naissance (loi n° 2025-1403 du 30/12/2025,
+art. 105, qui réécrit l'article L. 161-17-2 du code de la sécurité sociale ; circulaire Cnav 2026-07 du 05/03/2026 :
+« L'âge cible de 64 ans s'applique à compter de la génération 1969 (au lieu de 1968) » ; même table sur
+service-public.gouv.fr) : 62 ans et 9 mois jusqu'aux personnes nées en mars 1965, 63 ans pour avril à décembre 1965,
+63 ans et 3 mois pour 1966, 63 ans et 6 mois pour 1967, 63 ans et 9 mois pour 1968, 64 ans à partir de 1969. Pour le
+traduire par année civile, le simulateur retient l'âge de la **dernière génération qui atteint son âge légal dans
+l'année** (convention déclarée : la loi n'en donne aucune) :
 
-**Corollaire : le statu quo n'est pas un nombre.** Puisque la reference bouge
-de 62,75 a 64,0 ans entre 2026 et 2032, AUCUN age fixe ne decrit « je ne touche
-a rien » sur tout l'horizon. Le statu quo est donc encode par l'**absence** de
-curseur d'age : ni les valeurs par defaut du moteur (`/scenarios` →
-`status_quo`), ni le point de depart du simulateur, ni le scenario de reference
-« Budget 2026 (vote) » ne posent d'`age_depart`, et l'ecart au droit en vigueur
-y est rigoureusement nul chaque annee. Toute valeur posee — 62,75 comprise —
-est une MESURE, et elle est chiffree comme telle. Dans l'interface, la position
-neutre du curseur s'affiche « calendrier legal » ; on y revient par le bouton
-« Reinitialiser ».
+| Année | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 et après |
+|---|---|---|---|---|---|---|---|---|
+| Âge légal (la loi) | 62,75 | 62,75 | 63,00 | 63,25 | 63,50 | 63,75 | 63,75 | **64,0 ans en 2033** |
+
+Toutes les conventions raisonnables donnent 63,75 en 2032 et 64,0 dès 2033 ; une moyenne pondérée par mois
+d'entrée donnerait 63,42 en 2030 et 63,58 en 2031. *Corrigé dans la vague* : le moteur portait 64,0 ans dès 2032, un
+trimestre trop tôt.
+
+**Ce que contient la dépense de base : la loi.** Les rythmes des pensions viennent de la mission IGF de juillet 2026,
+qui « tient compte de la suspension de la réforme des retraites jusqu'en 2028 » et dont les dépenses « progressent
+moins vite qu'en 2027 du fait de la reprise de la réforme des retraites à partir de 2028 », puis du COR (rapport de
+juin 2026, législation en vigueur). La montée vers 64 ans est donc dans la base. Le moteur chiffre ainsi chaque
+choix par son **écart à la loi** de l'année, dans ses quatre canaux (pensions, offre de travail des seniors,
+chômage, inégalités, ce dernier à zéro faute de source) : appliquer la loi ne chiffre rien ; rester à 62 ans et 9 mois chiffre un écart de −0,25 an en
+2028 jusqu'à −1,25 an dès 2033, un **coût compté** ; un âge X chiffre X moins la loi de l'année. Lu contre le point
+zéro, l'effet d'un âge X vaut, sur les pensions, 6,0 Md€ par année d'écart à 62 ans et 9 mois (5,42 Md€ nets de la
+fuite vers les autres prestations), avec la montée en charge sur cinq ans ; appliquer la loi « rapporte » donc par rapport au point zéro.
+Gardes : `tests/test_age_statu_quo_et_loi.py`, `tests/test_retraites_v061.py`.
+
+**Ce qu'une requête vide veut dire désormais.** Une requête sans bloc retraites (ou sans âge) ne vaut plus « la
+loi » : elle vaut 62 ans et 9 mois pour toujours. En mode cadre, la requête vide reste le droit en vigueur réajusté
+sur l'exécution 2026, mais le budget voté, lui, est ce droit **plus** la clé « appliquer la loi ». La simulation de
+référence du canal de la recherche (§ Croissance Potentielle Supply-Side) simule la loi, pas la requête vide. En mode
+historique de l'API, une requête vide ne fait tourner aucun levier retraites : ni l'âge figé, ni la loi.
+
+**Limites déclarées** (limite 36 de « Limites et Précautions ») : continuité autour de 64 ans ; rythmes écrits par
+les programmes non encodés ; âges et durées par âge du premier emploi, décote, suppression de l'âge légal non
+représentables ; durée de cotisation de référence ; programme débutant en 2029 ou après ; mode historique ; loi de
+financement de la sécurité sociale pour 2027 en discussion.
+
+*Historique (v0.6.1 à la vague)* : la référence était le calendrier légal ET la valeur d'un programme sans âge ;
+un curseur laissé à 62,75 ans décrivait « je suspends la réforme définitivement », et le statu quo s'encodait par
+l'absence d'âge. Depuis la vague, le point zéro est 62,75 ans et « appliquer la loi » est un choix explicite.
 
 **Age de depart — le bareme (refonte v0.6.1) :**
 - **6,0 Md EUR par annee d'age** d'ecart a la reference legale de l'annee, en
@@ -4126,8 +4149,10 @@ lot 2 : pas avant 2033), donc après le mandat ; le capital public (délai 3 ans
 >    (`CAPITAL_RD_PUBLIC_MD_EUR`, `DEPRECIATION_RD_PUBLIQUE`).
 > 2. **Le stock de référence suit le PIB en valeur.** Le stock de référence d'une année vaut 133,81 Md€ × PIB en
 >    valeur de l'année / PIB de 2025 : sa part dans le PIB est stable depuis 2010 (4,42 à 4,55 % chaque année hors
->    2020-2021 ; Eurostat, `nama_10_nfa_bs`). Le PIB lu est celui du programme vide du même mode, simulé à part (en
->    mode cadre, le budget voté) : le même pour tous les programmes, si bien que la même dépense de recherche
+>    2020-2021 ; Eurostat, `nama_10_nfa_bs`). Le PIB lu est celui de la simulation de référence du même mode,
+>    simulée à part : le droit en vigueur **avec la loi des retraites** (`REQUETE_DE_REFERENCE` ; en mode cadre,
+>    identique au bit au budget voté ; en mode historique, le statu quo de ce mode avec la loi), pas la requête vide,
+>    qui garde l'âge de 62 ans et 9 mois : le même PIB pour tous les programmes, si bien que la même dépense de recherche
 >    rapporte la même chose quel que soit le reste du programme. Cette simulation n'est lancée que si le programme
 >    déplace le stock de recherche dans l'horizon.
 > 3. **La productivité suit la dépense de 6,5 ans** (`DELAI_EFFET_RD_PUBLIQUE_ANNEES`). Source : Jones & Summers,
@@ -4516,7 +4541,7 @@ verifie l'indice de pouvoir d'achat integre (10 scenarios, tolerance ±1,5 pt su
 **4e pattern, une seule mesure — l'horloge du CHOC (v0.6.1, lot 7)**. Les trois
 patterns ci-dessus partent tous de l'annee ou la MESURE apparait, ce qui suppose
 une reference FIXE. Le canal d'age des retraites n'en a pas : sa reference est le
-calendrier legal, qui monte de 62,75 ans (2026-2027) a 64,0 ans (2032). Un
+calendrier legal, qui monte de 62,75 ans (2026-2027) a 64,0 ans (2033 ; 2032 jusqu'a la correction de la vague de novembre 2026). Un
 programme qui figerait l'age a 62,75 a donc un ecart RIGOUREUSEMENT NUL en
 2026-2027 : servir l'effet plein en 2026 revenait a le servir sur zero, puis a ne
 laisser que le residu de flux (10 %) pour tout l'horizon — la mortalite
@@ -5329,6 +5354,56 @@ la règle est décrite ; la liste les rassemble.
 35. **Prime de taux** : seul le plafond de la remise (40 pb) vient d'une source (mission IGF, encadré 4) ; la
     pénalité de 60 pb, la pente de 20 pb par point d'effort et son amplification par la dette sont des choix du
     moteur (§ Taux d'Intérêt). Le taux ne lit pas l'inflation française : limite 19.
+36. **Âge de la retraite** (§ Retraites, « le point zéro et la loi ») : (a) 64 ans « selon la loi » monte d'un
+    trimestre par génération, alors que tout autre âge s'applique dès l'année de début : l'effet de la première
+    année n'est donc pas continu autour de 64 ans (64,25 ans s'applique d'un coup, la loi non) ; (b) les rythmes que
+    certains programmes écrivent pour leur âge (montée progressive, plein effet à une date donnée) ne sont pas
+    encodés : le moteur applique à tous la même montée en charge par générations, sur cinq ans ; (c) un seul âge et
+    une seule durée de cotisation par programme : des âges ou des durées qui dépendent de l'âge du premier emploi, un
+    départ possible avec décote avant l'âge du taux plein, ou la suppression de l'âge légal ne sont pas
+    représentables ; la position retenue pour chaque programme est dite dans `docs/SCENARIOS_POLITIQUES.md` ; (d) la
+    durée de cotisation de référence reste 42,5 ans (170 trimestres), alors que la loi la porte à 43 ans
+    (172 trimestres) pour les personnes nées à partir de 1966 : incohérence antérieure à la vague, non traitée ;
+    (e) un programme qui commence en 2029 ou après (possible par l'interface de programmation, pas sur le site) :
+    les canaux d'activité (offre de travail des seniors, chômage) ne comptent pas le maintien de 62 ans et 9 mois
+    avant son début, ils repartent à l'année de début (mesuré pour 65 ans dès 2030 : un niveau d'offre plus haut de 0,13 à 0,22 point de PIB
+    de 2030 à 2032 que si l'âge figé de 2028 était compté) ; (f) en mode historique de l'interface de programmation, une requête vide ne fait
+    tourner aucun levier retraites (ni l'âge figé, ni la loi), alors qu'un bloc retraites sans âge porte l'âge figé ;
+    (g) la loi de financement de la sécurité sociale pour 2027 est en discussion : le Sénat a adopté le 17/11/2026,
+    en première lecture et contre l'avis du Gouvernement, un amendement qui « annule la « suspension » et rétablit un
+    calendrier plus rapide d'élévation de l'âge d'ouverture des droits (jusqu'à 64 ans) » (Sénat, commission des
+    affaires sociales, « L'essentiel » ; Public Sénat du 17/11/2026) ; le texte définitif n'est pas connu : la loi du
+    moteur et le point zéro seront repris à la promulgation.
+
+**Limites constatées par les garde-fous, après la vague** (garde-fous gardés tels quels, écarts mesurés publiés ;
+décisions de la session du 24/11/2026, mandat de nuit du mainteneur ; mesures du lot de remise en état des tests).
+
+37. **Charge d'intérêts** : 129,8 Md€ en 2030 pour le scénario publié, contre 124 dans la mission de juillet 2026
+    (+5,8) ; de 2026 à 2029, l'écart reste dans ±3,5 Md€. Causes : taux des émissions nouvelles ancré à 2,82 %, dette
+    plus haute (131,7 % du PIB en 2030 contre 130,5).
+38. **Chemin de l'investissement public contre le tableau 3.4 du FMI** : au-dessus de la précision du tableau chaque
+    année, de +0,00085 à +0,00454 point de PIB sur les cinq premières années. Cause : pente de la courbe des prix
+    0,33 ; un nouveau calage du profil relève d'un lot de paramètres à part.
+39. **Déflateur moyen 2026-2030 du statu quo** : hors du corridor du dossier [1,40 ; 1,60 %] pour une inertie de
+    0,20 (+0,018 point) ou de 0,25 (+0,008), dedans de 0,30 à 0,50 (1,594 % à l'inertie retenue) ; le scénario publié
+    y reste toujours. Cause : écart de production de départ de +0,2 % (§ Inflation).
+40. **Déficit 2026 du budget voté** (mode historique) : −5,43 % du PIB, au niveau de l'atterrissage observé (−5,44 %,
+    projet de loi de finances de fin de gestion n° 3434), 0,43 point au-delà du voté (−5,0).
+41. **Biais d'indexation sur le prix du PIB plutôt que sur les prix à la consommation** : 4,9 points de dette 2035
+    (4,88 pour le statu quo, 4,87 pour le scénario publié) ; le choix flatte la dette et le déficit (§ Inflation, « Ce
+    que mesure la variable inflation »). Il valait 5,5 points au 26/08/2026 ; le recul vient du retrait de la traînée
+    de dette.
+42. **Hausse et baisse de même montant, pas tout à fait en miroir** : pour ±10 Md€, l'écart entre l'effet d'une
+    hausse et celui d'une baisse vaut 1,07 % à 4 ans pour la dotation des collectivités (mode historique ; 0,84 % en
+    mode cadre), 1,03 % à 3 ans pour la défense (0,99 % en cadre) ; asymétrie propre au moteur. Cause : pente de la courbe des prix 0,33.
+43. **Prévention** : au maximum du curseur, le ratio de dette passe sous le statu quo les trois premières années au
+    plus (−0,0012 point en mode historique, −0,0024 en mode cadre, la 3ᵉ année), autant qu'une dépense courante de
+    même montant, jamais ensuite ; la dette en euros reste toujours au-dessus. Causes : pente de la courbe des prix
+    0,33 ; effets des dépenses ordinaires gardés tels quels (décision du mainteneur du 23/11/2026).
+44. **Investissement vert tiré seul** : le ratio de dette 2035 baisse (budget voté, mode historique : −0,05 point à
+    1 Md€ par an, −0,91 à 20, −0,58 à 50) ; à prix gelés, le même investissement coûte (+0,09 / +1,98 / +6,66). Effet
+    de prix, pas d'activité : pente des prix 0,33 et taux d'emprunt qui ne lit pas l'inflation française (limite 19 ;
+    § Croissance Potentielle Supply-Side, encadré « Corrigé en v0.8.0 »).
 
 ---
 
@@ -5870,7 +5945,11 @@ contre 0,62 Md EUR par la cle, ecart de 14 %.
 **M14. Le choc est date une seule fois.** Le choix : les quatre canaux du levier
 d'age demarrent l'annee ou l'ecart au calendrier legal s'ouvre — pas l'annee ou
 la simulation commence — et un ecart qui s'ouvre progressivement porte **une
-seule** montee en charge. L'alternative ecartee : convoluer une suite de chocs
+seule** montee en charge. Depuis la vague de novembre 2026 (décision du mainteneur du
+23/11/2026), un âge posé autre que 62 ans et 9 mois ouvre son horloge à l'année de
+début du programme, même s'il égale la loi cette année-là (un âge de 63 ans,
+égal à la loi de 2028, n'attend plus 2029) ; l'âge de 62 ans et 9 mois d'un
+programme sans âge ouvre la sienne l'année où il s'écarte de la loi, 2028. L'alternative ecartee : convoluer une suite de chocs
 annuels. La justification : une convolution exigerait de decomposer un profil
 publie en reponses impulsionnelles, ce que le COR ne publie pas. Consequence
 chiffree, bornee et testee : l'increment annuel maximal de niveau de PIB par

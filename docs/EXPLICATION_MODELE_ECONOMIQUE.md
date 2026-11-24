@@ -236,6 +236,20 @@ La recurrence s'applique des l'annee 1 : plus de regime special 2026 (« bridgin
 
 **Ce que la base contient (vague du moteur de novembre 2026, non publiee).** Une depense votee est gardee pour sa duree votee ; un programme s'applique en difference avec le vote ; apres la duree votee, ce qui suit est une hypothese du simulateur. Pour prolonger ce qui n'est pas vote, trois familles : les droits ouverts (retraites, soins, allocations) suivent une prevision officielle a droit constant ; les enveloppes (investissements, credits, dotations) suivent les prix seuls ; les salaires suivent l'anciennete, les embauches et les hausses decidees. Dans le moteur : treize lignes, sommes de cases des comptes nationaux (montants de 2025 deduits des comptes de 2024 : limite), dont une ligne nouvelle « handicap, invalidite, arrets maladie » ; la ligne « collectivites » supprimee (les dotations passent d'une administration a une autre) ; les salaires des hopitaux comptes dans la sante, ceux des militaires dans la defense, les autres dans les salaires publics (0,3 % hors prix, COR) ; retraites 1,6 % hors prix jusqu'en 2030 puis 0,9 %, sante et handicap 1,9 %, personnes agees 2,1 %, aides sociales 0,7 %, enveloppes (investissements, education hors salaires, environnement, aides aux entreprises, autres) 0 % ; la loi de programmation militaire n° 2026-791 jusqu'en 2030 (2026 à l'exécuté, 57,8 Md€ ; volume stable ensuite, hypothese), la contribution europeenne (28,44 Md€ votes en 2026, 30,9 prevus en 2027, puis les prix) et la loi de programmation de la recherche n° 2020-1674 jusqu'en 2030 (lue comme le texte, 2026 au budget voté, en dépense seulement ; volume stable ensuite) dans la base ; curseurs defense et recherche publique lus en ecart au vote (58 Md€ = suivre la loi militaire ; 10 = suivre la loi de la recherche) ; supplements dates, facteur de conjoncture et regle de la transition retires ; effort de sante vote fige ; gel des pensions sur les pensions fixees par la loi (301,8 Md€). En attente d'une decision : assiettes du rabot uniforme et de la desindexation des aides sociales. Limite generale : apres 2030, la base ne prolonge que le vote, plus bas que les previsions officielles qui anticipent des besoins non votes. Tableau complet et sources : METHODOLOGIE, § « Ce que la base contient ».
 
+**Âge de la retraite : le point zéro est l'âge d'aujourd'hui** (vague du moteur de novembre 2026, décisions du
+mainteneur du 23/11/2026). Sans âge choisi, le simulateur garde l'âge légal d'aujourd'hui, 62 ans et 9 mois, pour
+toutes les années. La loi actuelle le porte à 64 ans pour les personnes nées à partir de 1969, qui atteignent cet âge
+en 2033 : un programme qui applique la loi le dit, et son âge suit alors ce calendrier (63 ans en 2028, 63 ans et
+3 mois en 2029, 63 ans et 6 mois en 2030, 63 ans et 9 mois en 2031 et 2032, 64 ans dès 2033 ; la loi fixe l'âge par
+année de naissance, le simulateur retient l'âge de la dernière génération qui atteint son âge légal dans l'année).
+Un autre âge (60, 62, 65 ans…) s'applique dès la première année du programme ; son effet se monte sur cinq ans, le
+temps que les générations concernées partent à la retraite. La dépense « si rien ne change » porte la loi : rester à
+62 ans et 9 mois est donc compté comme un coût, appliquer la loi comme un gain par rapport au point zéro. Exception
+assumée : 64 ans « selon la loi » monte d'un trimestre par génération, alors que 64 ans et 3 mois s'applique dès la
+première année ; le passage de l'un à l'autre n'est pas régulier. Limites (un seul âge et une seule durée par
+programme, rythmes écrits par les programmes non encodés, durée de référence de 42,5 ans, loi de financement de la
+sécurité sociale pour 2027 en discussion) : METHODOLOGIE, § Retraites et limite 36.
+
 **Taux de croissance reels par categorie (historique, v3.0 ; remplace par le tableau de METHODOLOGIE) :**
 
 | Categorie | Croissance reelle | Source |
@@ -271,8 +285,8 @@ Deficit = Depenses - Recettes
 > **Deux objets a ne pas confondre.** Ci-dessus, le **statu quo NU** : le moteur
 > sans aucune mesure. Ce n'est PAS ce que le site sert : le point de depart du
 > simulateur est le scenario **« Budget 2026 vote, reajuste sur l'execution 2026 »**, qui encode la loi de
-> finances reajustee sur l'execution 2026 et rend -5,39 % de deficit 2026, 129,41 % de
-> dette 2030 et 151,49 % en 2035 (depuis la v0.8.1, la surtaxe d'IS votee pour 2026 seulement
+> finances reajustee sur l'execution 2026, avec la loi des retraites, et rend -5,58 % de deficit 2026, 131,67 % de
+> dette 2030 et 152,65 % en 2035, en mode historique (depuis la v0.8.1, la surtaxe d'IS votee pour 2026 seulement
 > n'y est plus comptee, et ce mode l'applique des 2026 ; le site part de l'atterrissage 2026, -5,5 %). Jusqu'au 26/08/2026 cette page publiait -5,05 / ~129,5 / ~150 % —
 > des valeurs d'avant les lots 8 et 9, perimees de 10 a 12 points. Une garde de
 > la suite moteur (`tests/test_chiffres_publies_v061.py`) recalcule desormais
