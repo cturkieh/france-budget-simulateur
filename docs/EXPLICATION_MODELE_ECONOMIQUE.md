@@ -277,10 +277,10 @@ Deficit = Depenses - Recettes
 ```
 
 **Calibration baseline — statu quo NU, mesure sur l'etat livre (re-mesure de la vague du moteur de novembre 2026 ; avant : -5,30 / 129,23 / -9,06 / 151,32) :**
-- Deficit 2026 : -5,63% du PIB
-- Dette 2030 : 132,02% du PIB (HCFP : >125% sans ajustement ; mission de juillet 2026 : 130,5, que le moteur depasse desormais)
-- Deficit 2035 : -8,71% du PIB
-- Dette 2035 : 154,19% du PIB
+- Deficit 2026 : -5,65% du PIB
+- Dette 2030 : 131,67% du PIB (HCFP : >125% sans ajustement ; mission de juillet 2026 : 130,5, que le moteur depasse desormais)
+- Deficit 2035 : -8,58% du PIB
+- Dette 2035 : 153,40% du PIB
 
 > **Deux objets a ne pas confondre.** Ci-dessus, le **statu quo NU** : le moteur
 > sans aucune mesure. Ce n'est PAS ce que le site sert : le point de depart du
@@ -585,7 +585,7 @@ dotation comme de l'investissement public et l'autre moitié comme une dépense 
 compris quand la baisse vient du rabot uniforme : une
 baisse durable de 10 Md€ alourdit la dette 2032 de 0,25 point de plus qu'avant. Le budget 2026 voté place déjà
 la dotation 3,4 Md€ sous la valeur de base du moteur, si bien que toute simulation en mode cadre bouge un peu
-(+0,16 point de dette 2032 pour la référence). Pour l'effet sur la capacité de production, le moteur part de la
+(+0,15 point de dette 2032 pour la référence). Pour l'effet sur la capacité de production, le moteur part de la
 dotation du budget voté, afin de ne pas prêter au statu quo un effet qu'il n'a pas ; le mode historique, qui
 n'applique pas ce budget, ne compte donc pas cet effet (METHODOLOGIE, encadré du lot 5c).
 
@@ -757,11 +757,10 @@ prime (corrigé, cf. METHODOLOGIE). (Cette page écrivait `ln(1 + x)` ; le code 
 que la recherche. Depuis le lot 2, la recherche en est sortie : plus la réserve de connaissances est grande, moins
 un milliard de plus la fait progresser en proportion, si bien que chaque milliard rapporte un peu moins que le
 précédent, sans plafond fixe ; c'est la règle que l'étude de la Réserve fédérale de Dallas propose pour un modèle.
-Une baisse du budget pèse plus qu'une hausse du même montant : à long terme, 45 % de plus pour la plus forte baisse
-possible (10 Md€ par an), 4 % de plus pour 1 Md€. Deux variantes (effet deux ans après la dépense ; 30 % d'une
-hausse absorbés par les salaires des chercheurs) sont mesurées dans METHODOLOGIE, en sensibilité seulement.
-<!-- À MESURER (temps 2) : asymétrie coupe / hausse (45 % et 4 %) avec la réserve de l'Insee (133,81 Md€, usure
-20 %) et le stock de référence qui suit le PIB. -->
+Une baisse du budget pèse plus qu'une hausse du même montant : à long terme, rapporté à la réserve de 2025, 47 % de
+plus pour la plus forte baisse possible (10 Md€ par an), 4 % de plus pour 1 Md€ ; l'écart se réduit à mesure que la
+réserve grandit avec le PIB. Deux variantes (délai prudent de 10 ans ; 30 % d'une hausse absorbés par les salaires des
+chercheurs) sont mesurées dans METHODOLOGIE, en sensibilité seulement.
 
 **Recherche publique (lot 2, 15/11/2026 ; vague du moteur, 23/11/2026)** : le moteur compte les connaissances que
 la recherche accumule, une réserve que l'Insee publie : 133,81 Md€ pour les administrations fin 2025. Chaque année,
@@ -788,7 +787,9 @@ dépense, sans encore relever la productivité. Jusqu'au 23/11/2026, le moteur f
 suivait la dépense, si bien qu'une hausse « se remboursait » avant la fin du mandat ; ce n'est plus le cas. Mais
 l'étude dont vient la force de l'effet est américaine, son calendrier est une hypothèse, et le plus gros programme
 publié ajoute une part de la réserve bien au-delà des hausses que l'étude observe. Détail et chiffres : METHODOLOGIE.
-<!-- À MESURER (temps 2) : effet de 5 Md€ de plus par an sur la dette 2032 et 2035, à écrire ici. -->
+Mesure du moteur actuel (budget voté, 5 Md€ de plus par an dès 2028) : la dette 2032 est plus haute de 14 Md€ en
+euros et le solde 2032 dégradé, mais la dette en part du PIB est un peu plus basse (−0,07 point) par l'activité et
+les prix que la dépense entraîne ; en 2035, une fois la productivité arrivée, −0,43 point.
 
 **Investissement : une part de l'effet est comptée deux fois.** L'effet sur l'activité d'un euro investi est réglé
 sur une mesure du FMI qui comprend déjà le surcroît de capacité de production ; le moteur y ajoute son propre effet
@@ -1000,9 +1001,9 @@ Avec une dette a 115,7% du PIB, la France fait face a un trilemme impossible :
 Le simulateur a ete calibre avec l'assistance d'un agent economiste expert. Les trajectoires baseline sont coherentes :
 - Croissance reelle des depenses primaires : +0,8 a +1,4%/an de 2026 a 2030 (tendanciel officiel +1,0-1,2%) ; apres 2030, la base ne prolonge que le vote, et les valeurs mesurees sont figees par une photo
 - Elasticite recettes / PIB nominal : 1,00 (ratio recettes/PIB stable ~52,2%)
-- Deficit 2026 : -5,63% PIB en statu quo NU ; **-5,56% pour le scenario de reference** « Budget 2026 vote, reajuste sur l'execution 2026 », qui est ce que le site sert (loi votee : -5,0%)
-- Dette 2030 : 132,02% PIB en statu quo NU comme pour le scenario de reference (HCFP : >125% sans ajustement)
-- Dette 2035 : 154,19% PIB en statu quo NU ; 153,42% pour le scenario de reference, desormais en dessous du statu quo (il etait au-dessus avant la vague du moteur de novembre 2026). Deficit 2035 : -8,71% / -8,47%
+- Deficit 2026 : -5,65% PIB en statu quo NU ; **-5,58% pour le scenario de reference** « Budget 2026 vote, reajuste sur l'execution 2026 », qui est ce que le site sert (loi votee : -5,0%)
+- Dette 2030 : 131,67% PIB en statu quo NU comme pour le scenario de reference (HCFP : >125% sans ajustement)
+- Dette 2035 : 153,40% PIB en statu quo NU ; 152,65% pour le scenario de reference, desormais en dessous du statu quo (il etait au-dessus avant la vague du moteur de novembre 2026). Deficit 2035 : -8,58% / -8,34%
 - Croissance potentielle : tendanciel de 1,1 % en 2026, 1,2 % en 2027 et 2028, 1,0 % à partir de 2029 (prévision du Gouvernement reprise par la mission IGF 07/2026, prolongée comme elle) ; potentiel total du statu quo = tendanciel ; extensible avec investissement soutenu
 - Chomage NAIRU : ~7,5%
 - Inflation : point fixe 1,6% (`INFLATION_STRUCTURELLE`, deflateur du PIB), pente de moyen terme 0,33 (`PHILLIPS_PENTE_MT`), gap initial de +0,2% (`OUTPUT_GAP_INITIAL`), effective statu quo ~1,5-1,6% (ecart de production legerement positif ; ~1,2-1,5 % avant la vague de novembre 2026) ; cible BCE 2,0% : plus lue par le moteur (garde-fou de surchauffe retire par la vague de novembre 2026)

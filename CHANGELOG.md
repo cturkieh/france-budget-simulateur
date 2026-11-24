@@ -143,29 +143,45 @@ des départs de la fonction publique, quatre petits réglages ; limites écrites
 inclus** : prélèvement sur les collectivités de 2026, curseur « dotations », assiettes du rabot uniforme et de la
 désindexation des aides sociales, part de la recette de la TVA sur l'énergie qui passerait dans le prix du PIB.
 
-<!-- À MESURER (temps 2) : tableau ci-dessous et phrase qui suit, sur la tête assemblée (décisions des 23 et
-24/11/2026 et âge de la retraite comprises) ; attribution décision par décision. -->
-**Effets mesurés** (mode cadre 2027-2032, contrat du site ; v0.9.1 contre la branche assemblée, même mesure des
-deux moteurs) : la dette 2032 monte pour les dix scénarios, de +0,49 à +5,77 point ; les rangs de dette 2032
-changent (1 = la dette la plus basse).
+**Effets mesurés** (mode cadre 2027-2032, contrat du site, mêmes encodages des programmes pour les deux moteurs,
+ceux de la vague, âge de la retraite compris ; v0.9.1 contre la branche assemblée) : la dette 2032 monte pour les dix
+scénarios, de +0,78 à +5,53 point ; les rangs changent (1 = la dette la plus basse).
 
-| Scénario | Dette 2032, v0.9.1 → vague | Rang | Déficit 2032, v0.9.1 → vague |
-|---|---|---|---|
-| Budget 2026 voté | 138,51 → 140,97 (+2,46) | 6 → 5 | −7,34 → −7,43 |
-| RN | 136,37 → 138,33 (+1,96) | 2 → 1 | −7,15 → −7,19 |
-| LFI | 138,34 → 138,83 (+0,49) | 5 → 2 | −8,87 → −8,43 |
-| Renaissance | 138,62 → 141,20 (+2,58) | 7 → 7 | −7,36 → −7,47 |
-| Horizons | 136,89 → 139,96 (+3,07) | 3 → 4 | −6,69 → −6,87 |
-| LR | 138,75 → 142,50 (+3,75) | 8 → 9 | −5,54 → −5,87 |
-| PS | 136,96 → 139,20 (+2,24) | 4 → 3 | −7,61 → −7,66 |
-| Les Écologistes | 139,55 → 141,17 (+1,62) | 9 → 6 | −8,25 → −7,94 |
-| Institut Montaigne | 136,33 → 142,10 (+5,77) | 1 → 8 | −5,01 → −5,73 |
-| Nouvelle Énergie | 142,64 → 144,22 (+1,58) | 10 → 10 | −9,95 → −9,71 |
+| Scénario | Dette 2032, v0.9.1 → vague | Rang 2032 | Dette 2035, v0.9.1 → vague | Rang 2035 | Déficit 2032, v0.9.1 → vague |
+|---|---|---|---|---|---|
+| Budget 2026 voté | 138,51 → 140,32 (+1,82) | 6 → 3 | 153,05 → 153,02 | 5 → 4 | −7,34 → −7,35 |
+| RN | 138,44 → 141,25 (+2,81) | 5 → 5 | 153,92 → 156,62 | 7 → 8 | −7,86 → −8,15 |
+| LFI | 138,34 → 141,31 (+2,97) | 4 → 6 | 155,39 → 158,95 | 8 → 9 | −8,87 → −9,12 |
+| Renaissance | 138,62 → 141,55 (+2,93) | 7 → 8 | 153,37 → 156,04 | 6 → 7 | −7,36 → −7,70 |
+| Horizons | 136,89 → 139,15 (+2,26) | 2 → 1 | 149,01 → 150,02 | 3 → 1 | −6,69 → −6,71 |
+| LR | 138,75 → 141,46 (+2,70) | 8 → 7 | 148,63 → 151,85 | 2 → 3 | −5,54 → −5,67 |
+| PS | 136,96 → 140,09 (+3,13) | 3 → 2 | 151,58 → 154,30 | 4 → 5 | −7,61 → −7,92 |
+| Les Écologistes | 139,55 → 140,34 (+0,78) | 9 → 4 | 157,46 → 154,72 | 9 → 6 | −8,25 → −7,77 |
+| Institut Montaigne | 136,33 → 141,86 (+5,53) | 1 → 9 | 140,81 → 150,47 | 1 → 2 | −5,01 → −5,87 |
+| Nouvelle Énergie | 142,64 → 143,52 (+0,88) | 10 → 10 | 166,21 → 162,61 | 10 → 10 | −9,95 → −9,60 |
 
-Ce qui change de sens : l'Institut Montaigne passe de la dette 2032 la plus basse au 8e rang ; LFI passe du 5e au
-2e rang et les Écologistes du 9e au 6e ; trois programmes voient leur déficit 2032 se réduire (LFI, Écologistes,
-Nouvelle Énergie) quand les sept autres le voient s'alourdir. L'attribution de ces écarts décision par décision reste
-à écrire (oracles de l'assemblage, une étape par décision).
+Ce qui change de sens : l'Institut Montaigne passe de la dette 2032 la plus basse au 9e rang ; les Écologistes du 9e
+au 4e ; deux programmes voient leur déficit 2032 se réduire (Écologistes, Nouvelle Énergie), les huit autres
+s'alourdir (de très peu pour le budget voté). Le scénario du RN est mesuré à 62 ans dans les deux moteurs (même
+encodage).
+
+**Attribution, décision par décision** (écart de dette des dix scénarios, en points, mesuré sur l'export de chaque
+commit, contrat du site ; les décisions avant le 23/11/2026 sont regroupées ; encodages des programmes d'avant le lot
+de l'âge, sauf à la dernière étape, qui compte le lot et ses encodages) :
+
+| Étape | Dette 2032 | Dette 2035 |
+|---|---|---|
+| Lots de la vague jusqu'au 22/11/2026 (paie publique, inflation, dépense de base, loi militaire et contribution européenne, découpage, retours fiscaux…) | +0,49 à +5,77 | −3,46 à +9,19 |
+| Traînée de dette retirée | −1,18 à −0,97 | −3,24 à −2,64 |
+| Facteurs de conjoncture des multiplicateurs retirés | −0,61 à 0 | −0,90 à 0 |
+| Défense 2026 à l'exécuté | −0,15 à −0,14 | −0,25 à −0,24 |
+| Recherche : stock et usure de l'Insee, stock de référence sur le PIB, délai de 6,5 ans | 0 à +3,25 (trois programmes) | 0 à +8,20 |
+| Remise de taux plafonnée à 40 pb | 0 à +0,13 (deux programmes) | 0 à +0,30 |
+| Croissance potentielle année par année | +0,18 à +0,20 | +1,28 à +1,36 |
+| Loi de programmation de la recherche dans la base | +0,35 à +0,39 | +0,61 à +0,68 |
+| TVA dans les prix, sorties `par_levier` et `Part_TVA_Prix_PIB` | 0 (aucun programme ne touche la TVA) | 0 |
+| Calendrier légal de l'âge corrigé (64 ans en 2033) | −0,19 à 0 (cinq programmes) | −0,08 à 0 |
+| Âge de la retraite : point zéro à 62 ans et 9 mois, encodages | 0 à +1,80 (trois programmes) | 0 à +4,43 |
 
 ## [v0.9.1] — 2026-11-16 — cotisations salariales : le point suit son assiette
 
