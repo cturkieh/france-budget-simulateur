@@ -125,15 +125,22 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   `SPREAD_PENTE_AU_DELA_90`, remplace `SPREAD_PENTE_90_120`, `SPREAD_PENTE_120_150` et `SPREAD_PENTE_SUP_150` ; le
   journal « SPIRALE DETTE » part avec sa branche). Source : forme linéaire de Pamies, Carnot et Patarau (Commission
   européenne, DP 141, 2021, tableau 1 : 2,91 pb), du même ordre que Laubach 2009, Baldacci et Kumar 2010, Gruber et
-  Kamin 2010. Raison : aucune projection officielle (Gouvernement, Commission européenne, Haut-Commissariat au Plan) ne
-  fait monter les taux avec la dette, et la charge d'intérêts du budget voté en 2035 (228,6 Md€, 5,95 % du PIB) les
-  dépassait toutes ; avec 3 pb, 207,4 Md€ (5,40 %), au niveau des hypothèses de taux du projet de loi de finances
-  pour 2027 prolongées (207 à 216 Md€). Limite déclarée : les formes non linéaires de la même étude donnent davantage
-  quand la dette est déjà haute (4,4 pb par point à 120 %, 6,2 à 150 % ; 5,7 au-delà de 90 % pour la forme à
-  palier). Inchangés : ancre et point d'ancrage (3,64 %, AFT), amorce du stock, renouvellement, prime d'effort,
-  plafond de 8 % (atteint désormais au-delà de 260 % de dette seulement), prix. Seules bougent la dette, le déficit,
-  la charge d'intérêts et le taux apparent : toutes les autres sorties des dix scénarios, économies comptées
-  comprises, sont identiques au bit (mode cadre et mode historique). § Taux d'Intérêt (règle, source, limite,
+  Kamin 2010. Raison : les scénarios centraux des projections officielles (Gouvernement, Commission européenne,
+  Haut-commissariat à la Stratégie et au Plan) ne font pas monter les taux avec la dette ; avec les anciennes pentes, le
+  taux moyen de la dette du budget voté atteignait 4,11 % en 2035 (Commission : 3,74 %) et la charge 228,6 Md€ (5,95 %
+  du PIB), au-dessus de toutes ces projections. Avec 3 pb : taux moyen 3,76 %, charge 207,4 Md€ (5,40 %), qui reste
+  au-dessus de la Commission (5,0 %) parce que la dette est plus haute. Face aux hypothèses de taux du projet de loi
+  de finances pour 2027 prolongées (calcul de France Budget sur la dette d'avant la décision, environ un point plus
+  haute en 2034) : 2035, 207,4 Md€ au bas de leur fourchette (207 à 216) ; 2032, 157,4 Md€, sous elle (163 à 170).
+  Limite déclarée : les formes non linéaires de la même étude donnent davantage quand la dette est déjà haute (4,4 pb
+  par point à 120 %, 6,2 à 150 % ; 5,7 au-delà de 90 % pour la forme à palier) ; et la Commission, dans le scénario de
+  tension financière d'un an de son *Debt Sustainability Monitor 2025*, retient avec cette étude une prime de 0,06
+  point par point de dette au-dessus de 90 %, soit environ 6 pb (test de tension, pas scénario central). Inchangés :
+  ancre et point d'ancrage (3,64 %, AFT), amorce du stock, renouvellement, prime d'effort, plafond de 8 % (atteint
+  désormais au-delà de 260 % de dette seulement), prix. Seules bougent la dette, le déficit, la charge d'intérêts, le
+  taux apparent et les dépenses intérêts compris (`Dépenses/PIB %`, `Dépenses_Totales_Avec_Intérêts`) : toutes les
+  autres sorties des dix scénarios, économies comptées comprises, sont identiques au bit (mode cadre et mode
+  historique). § Taux d'Intérêt (règle, source, limite,
   comparaison aux projections officielles) ; limites 47 et 48 ; limite 37 re-mesurée (+5,8 → +3,6 Md€) ; effet
   ci-dessous (« Pente du taux selon la dette »).
 - Rythmes hors prix : retraites 1,6 % jusqu'en 2030 puis 0,9 % dès 2031 (COR, juin 2026, 19/11/2026) ; santé 1,9 %
@@ -171,9 +178,10 @@ SCENARIOS_POLITIQUES régénéré, treizième colonne du tableau agrégé de MET
 re-mesurés sur ces encodages. Pente du taux (24/11/2026, au soir) : § Taux d'Intérêt réécrit (pente unique, source,
 limite, « Comparaison aux projections officielles »), limites 47 (taux des émissions sous le marché de l'automne
 2026) et 48 (prix du corridor du Gouvernement, plus bas que ceux de la Commission, sensibilité de la dette aux prix,
-titres indexés non comptés), limite 37 re-mesurée, quinzième
-colonne du tableau agrégé, registre M38, baseline, corridor de la mission, encadrés et limites liés aux gardes
-re-mesurés ; EXPLICATION : pente et baseline.
+titres indexés non comptés), limites 37, 41, 43 et 44 re-mesurées, quinzième colonne du tableau agrégé, registre
+M38 (avec le scénario de tension de la Commission), baseline, corridor de la mission, point de TVA, exemple d'une
+économie de 10 Md€, encadrés et limites liés aux gardes re-mesurés ; « points de base » écrit en toutes lettres ;
+EXPLICATION : pente, baseline, limite 41.
 
 **Encodages de la veille des programmes** (24/11/2026, après-midi, décisions du mainteneur) : cinq programmes ré-encodés sur leurs sources relues ce jour-là (RN : TVA de l'énergie à 5,5 %, économies « immigration et priorité nationale », impôts de production −20 Md€ ; Nouvelle Énergie : 65 ans et 43,5 ans de cotisation, baisses selon la règle de partage écrite par le parti ; PS : SMIC du calculateur du candidat et baisse de CSG chiffrée par le simulateur ; LR : livret Immigration, baisses financées par des économies au rythme de ces économies, cotisations des employeurs comprises
 (calendrier « valeurs » du taux, ci-dessus) ; LFI : plan textile) ; METHODOLOGIE : règles d'encodage 8 (baisses liées aux économies) et 9 (barème publié sans coût), limites 45 et 46, quatorzième colonne du tableau agrégé, chiffres re-mesurés (SMIC, recherche, dotation, effet prix) ; bloc généré de SCENARIOS_POLITIQUES, photos et pouvoir d'achat 2029 figé re-mesurés. Aucune ligne de moteur modifiée. Les tableaux « Effets mesurés » ci-dessous restent ceux des encodages d'avant la veille ; dette 2032 avec ces encodages, avant la pente du taux décidée le soir même : RN 141,42, LFI 141,32, PS 140,78, LR 140,46, Nouvelle Énergie 139,76, les cinq autres inchangés.
@@ -210,7 +218,8 @@ La dette 2032 baisse de 0,45 à 0,52 point, la dette 2035 de 1,61 (Horizons) à 
 s'allège de 0,21 à 0,24 point. Le budget voté : charge d'intérêts 2035 de 228,6 à 207,4 Md€ (5,95 → 5,40 % du PIB),
 taux des emprunts nouveaux 2035 de 5,23 à 4,48 %. Aucun rang ne change ; en 2032, le budget voté et les Écologistes
 sont à égalité au centième (écart de 0,001 point, contre 0,010 avant). Économies comptées, activité, prix, chômage,
-inégalités, pouvoir d'achat, compétitivité : identiques au bit.
+inégalités, pouvoir d'achat, compétitivité : identiques au bit (bougent seulement la dette, le déficit, les
+intérêts, le taux apparent et les dépenses intérêts compris).
 
 **Après la veille des programmes (24/11/2026, encodage final du site, tête assemblée avec le calendrier « valeurs »
 du taux des cotisations patronales, pente du taux comprise).** Mêmes mesures que les tableaux 1 et 2 ci-dessous, refaites avec l'encodage

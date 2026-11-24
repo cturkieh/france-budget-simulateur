@@ -629,11 +629,14 @@ SPREAD_ANCRAGE = 0.0082
 # 2 pb/pt sous 90 % · 3 pb/pt au-delà, à tout niveau de dette : la forme
 # linéaire de Pamies, Carnot et Patarau 2021 (Commission européenne, DP 141,
 # tableau 1 : 2,91 pb), convergente avec Laubach 2009, Baldacci-Kumar 2010 et
-# Gruber-Kamin 2010 ; les projections officielles (Gouvernement, Commission
-# européenne, Haut-Commissariat au Plan) ne font pas monter les taux avec la
-# dette (arbitrage du mainteneur du 24/11/2026). Limite déclarée (METHODOLOGIE
-# § Taux) : les formes non linéaires de la même étude donnent davantage au-delà
-# de 90 % (quadratique : 4,4 pb à 120 %, 6,2 à 150 % ; par palier : 5,7).
+# Gruber-Kamin 2010 ; les scénarios centraux des projections officielles
+# (Gouvernement, Commission européenne, Haut-commissariat à la Stratégie et au
+# Plan) ne font pas monter les taux avec la dette (arbitrage du mainteneur du
+# 24/11/2026). Limite déclarée (METHODOLOGIE § Taux) : les formes non linéaires
+# de la même étude donnent davantage au-delà de 90 % (quadratique : 4,4 pb à
+# 120 %, 6,2 à 150 % ; par palier : 5,7), et la Commission, dans le scénario de
+# tension financière d'un an de son Debt Sustainability Monitor 2025, retient
+# avec cette étude 0,06 point de prime par point de dette au-dessus de 90 %.
 SPREAD_PENTE_SOUS_90 = 0.0002
 SPREAD_PENTE_AU_DELA_90 = 0.0003
 # Plafond absolu de stress (borne, pas une prévision). Ancrage épisode :

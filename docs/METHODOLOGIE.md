@@ -69,8 +69,9 @@ Ce document detaille les **hypotheses economiques** et les **mecanismes de calcu
   151,49 ; −9,06 / −9,04) : (1) le scénario de référence n'est plus au-dessus du statu quo nu, il est au
   même niveau de dette en 2030 et en dessous en 2035 ; (2) la dette 2030 passe AU-DESSUS du chiffre de la
   mission (131,58 contre 130,5), alors qu'elle était en dessous. L'attribution lot par lot de ces écarts
-  est à écrire dans la note de version (`CHANGELOG.md`). Re-mesurés avec la pente du taux de 3 pb par point de
-  dette au-delà de 120 % (décision du 24/11/2026, § Taux d'Intérêt) ; avant elle : 131,67 / 131,67 en 2030,
+  est à écrire dans la note de version (`CHANGELOG.md`). Re-mesurés avec la pente du taux de 3 points de base
+  (centièmes de point de pourcentage) par point de dette au-delà de 90 %, à tout niveau (décision du 24/11/2026,
+  § Taux d'Intérêt) ; avant elle : 131,67 / 131,67 en 2030,
   153,40 / 152,65 en 2035, −8,58 / −8,34 de déficit 2035.
 
   Chiffres re-mesures le 30/08/2026 (passe v0.6.3 : fin du double comptage de la duree
@@ -656,7 +657,7 @@ sont sous la trajectoire, si bien que la ligne revient à la cible de la loi dè
 s'il l'entend en plus de la loi ou loi comprise se vérifierait alors dans ses sources. Garde :
 `tests/test_loi_programmation_recherche.py`.
 
-**Effet de la loi** (mesure du moteur actuel, contrat du site, étape de la décision) : dette 2032 +0,35 à +0,39 point
+**Effet de la loi** (mesure faite le jour de la décision, avant la pente du taux du 24/11/2026, contrat du site) : dette 2032 +0,35 à +0,39 point
 pour les dix scénarios, 2035 +0,61 à +0,68 ; déficit 2032 −0,08 à −0,09 point ; aucun rang ne change.
 
 **Le découpage des lignes** (arbitrages du mainteneur des 22 et 23/11/2026). Chaque ligne est une somme
@@ -2730,7 +2731,7 @@ l'instrument (le signe dépend de l'instrument : § Méthode unique du Gini).
   (0,4 + 2,0 + 1,6 = 4,0 Md€ net par point, même tableau). Aucun scénario publié ne bouge (taux normal à 20 % partout,
   `tva_ciblee` nul). Pour un visiteur (budget voté, mode cadre, 2032) : +1 point améliore le déficit de 0,22 point
   de PIB et baisse la dette de 0,77 point (mesure du moteur actuel, TVA comptée une fois dans les prix, pente du taux
-  de 3 pb du 24/11/2026 ; 0,23 et 0,78 avant cette pente ; 0,21 et 0,55 avant la règle de la TVA dans les prix,
+  de 3 points de base du 24/11/2026 ; 0,23 et 0,78 avant cette pente ; 0,21 et 0,55 avant la règle de la TVA dans les prix,
   0,22 et 0,68 au lot 3, 0,43 et 1,32 avant le lot 3).
   Les coefficients par Md€ de `tva_ciblee` ne changent
   pas : leur recette de référence est figée (point suivant).
@@ -3739,7 +3740,8 @@ Lot 6 (release de paramètres, arbitrage du mainteneur) : les cinq premiers term
 
 **En clair** (décision du mainteneur du 23/11/2026, « taux d'emprunt inchangé ») : le taux d'une émission nouvelle =
 taux de la zone euro (l'ancre) + un supplément lié au niveau de la dette française + une remise d'effort (au plus
-40 pb) ou une pénalité (au plus 60 pb). Il ne lit pas l'inflation française (limite 19 de « Limites et
+40 points de base, notés « pb » dans cette section : un point de base est un centième de point de pourcentage) ou
+une pénalité (au plus 60 pb). Il ne lit pas l'inflation française (limite 19 de « Limites et
 Précautions »). Exemple 2032 (mesure du moteur actuel, budget voté, mode du site) : 2,82 + 1,38 − 0,06 = 4,14 % ; sur les dix
 scénarios publiés, de 3,80 à 4,80 %, la remise ou la pénalité d'effort allant de −0,40 point (plafond de la remise,
 atteint par deux programmes) à +0,56 (sous le plafond de la pénalité, 0,60).
@@ -3778,14 +3780,22 @@ de 5,5 puis 8 pb au-delà de 120 et de 150 %) : 4,26 / 5,36 / 6,96 % à 130 / 15
 linéaire de Pamies, Carnot et Patarau (Commission européenne, *Discussion Paper* 141, juin 2021, tableau 1 : 2,91 pb
 par point de dette, pays de la zone euro de 2000 à 2019), du même ordre que Laubach (2009), Baldacci et Kumar (2010)
 et Gruber et Kamin (2010). Jusqu'au 24/11/2026, la pente passait à 5,5 pb entre 120 et 150 % de dette, puis à 8 pb
-au-delà. Pourquoi ce changement : aucune des projections officielles de la charge d'intérêts (Gouvernement,
-Commission européenne, Haut-Commissariat au Plan) ne fait monter les taux avec la dette, et avec ces pentes la charge
-du budget voté en 2035 (229 Md€, 5,95 % du PIB) dépassait toutes ces projections (« Comparaison aux projections
+au-delà. Pourquoi ce changement : les scénarios centraux des projections officielles de la charge d'intérêts
+(Gouvernement, Commission européenne, Haut-commissariat à la Stratégie et au Plan) ne font pas monter les taux avec la
+dette. Avec les anciennes pentes, le taux moyen de la dette du budget voté atteignait 4,11 % en 2035, contre 3,74 %
+dans la projection de la Commission, et la charge 229 Md€ (5,95 % du PIB), au-dessus de toutes ces projections. Avec
+3 pb, le taux moyen de 2035 vaut 3,76 %, presque celui de la Commission ; la charge (207 Md€, 5,40 % du PIB) reste
+au-dessus de la sienne (5,0 %), parce que la dette du simulateur est plus haute (« Comparaison aux projections
 officielles », ci-dessous). **Limite** : la même étude trouve un effet plus fort quand la dette est déjà haute, par
 ses formes non linéaires (tableau 1 et graphique 3 : forme quadratique, 4,4 pb par point à 120 % de dette, 6,2 à
 150 %, 8,0 à 180 % ; forme à palier, 5,7 pb au-delà de 90 % ; les anciennes pentes de 5,5 et 8 pb en étaient
-proches), et ses auteurs écrivent que la sensibilité « may be
-underestimated when relying on a basic linear estimation » (p. 14). Si les marchés réagissent ainsi, le simulateur
+proches), et ses auteurs écrivent que la sensibilité « may be underestimated when relying on a basic linear
+estimation » (p. 14). La Commission européenne, quand elle se sert de cette étude, retient environ 6 pb par point au-delà
+de 90 % : le scénario de tension financière de son *Debt Sustainability Monitor 2025* ajoute, pendant un an, une prime
+de 0,06 point de taux par point de dette au-dessus de 90 % du PIB, « in line with the findings in Pamies et al.
+(2021) » (chapitre des tests de tension et note 16 ; pour la France, avec le choc commun de 1 point, une hausse des
+taux de marché de 2,6 points cette année-là, fiche France). C'est un test de tension d'un an, pas un scénario
+central ; le simulateur retient la forme linéaire. Si les marchés réagissent plus fortement à la dette, le simulateur
 sous-estime la charge d'intérêts des programmes qui font le plus monter la dette, et l'écart entre programmes.
 Plafond absolu de stress : 8 % (borne, pas une prevision ; épisode de référence : Portugal 2011, écart de 459 pb).
 Avec 3 pb par point, la courbe ne l'atteint qu'au-delà de 260 % de dette (240 % avec la pénalité d'effort
@@ -3817,9 +3827,10 @@ ainsi de 2,2 % vers ~3,0 % en 2030 (3,1 % dans le tendanciel officiel de la miss
 
 **Comparaison aux projections officielles** (rapport de France Budget du 24/11/2026, sources rouvertes ce jour-là).
 En clair : en 2030, la charge d'intérêts du simulateur est un peu au-dessus des projections officielles (3,79 % du PIB
-contre 3,5 à 3,7 %), parce que sa dette est plus haute, son taux étant un peu plus bas que celui du Gouvernement ;
-ensuite, elle reste au-dessus de celle de la Commission européenne, pour la même raison. Charge d'intérêts de toutes
-les administrations publiques :
+contre 3,5 à 3,7 %), surtout parce que sa dette est plus haute ; son taux moyen (3,02 %) est un peu plus bas que celui
+du Gouvernement (3,12 %), un peu plus haut que ceux de la mission (2,94 %) et de la Commission (2,89 %), taux calculés
+comme charge de l'année divisée par la dette de l'année précédente. Ensuite, elle reste au-dessus de celle de la
+Commission européenne, surtout pour la même raison. Charge d'intérêts de toutes les administrations publiques :
 
 | Projection | 2030 | 2032 | 2035 | Document |
 |---|---|---|---|---|
@@ -3830,12 +3841,14 @@ les administrations publiques :
 
 Les montants entre parenthèses sont convertis au PIB de chaque source ; les parts du PIB sont lues dans les documents.
 La Commission a publié une prévision plus récente (automne 2026, 17/11/2026), mais elle s'arrête en 2028 (3,3 % du
-PIB). Le Haut-Commissariat au Plan (avec l'OFCE, 17/07/2026) et le FMI (article IV, juillet 2026) ne publient pas le
-chiffre de 2035 ; on en déduit environ 4,0 % du PIB (graphique 2 du Haut-Commissariat) et 3,7 % (FMI : « +1½ point »
-depuis 2025, avec un redressement). En 2035,
-le taux moyen de la dette du simulateur (3,76 %) est presque celui de la Commission (3,74 %) : l'écart de charge vient
-de la dette, 151,4 % du PIB contre 140,8 % (déficit primaire plus lourd, le simulateur partant de l'exécution 2026 ;
-prix plus bas, limite 48). Avec les hypothèses de taux du Gouvernement (10 ans à 4,3 % à partir de fin 2027)
+PIB). Le Haut-commissariat à la Stratégie et au Plan (avec l'OFCE, 17/07/2026) et le FMI (article IV, juillet 2026) ne
+publient pas le chiffre de 2035 ; on en déduit environ 4,0 % du PIB (graphique 2 du Haut-commissariat) et 3,7 % (FMI :
+« +1½ point » depuis 2025, avec un redressement). En 2035, le taux moyen de la dette du simulateur (3,76 %) est
+presque celui de la Commission (3,74 %) : l'écart de charge vient de la dette, 151,4 % du PIB contre 140,8 % (déficit
+primaire plus lourd, le simulateur partant de l'exécution 2026 ; prix plus bas, limite 48). Être proche de ce taux
+n'est pas pour autant un gage de réalisme : la projection de la Commission repose sur les taux de marché de la fin
+2025 (taux à 10 ans de la France autour de 3,4 à 3,6 %, BCE), avant leur hausse de 2026 (4,89 % en octobre).
+Avec les hypothèses de taux du Gouvernement (10 ans à 4,3 % à partir de fin 2027)
 prolongées sur la dette du simulateur, on obtient 163 à 170 Md€ en 2032 et 207 à 216 Md€ en 2035 (calcul de France
 Budget, fait sur la dette du simulateur d'avant la décision, plus haute d'environ un point en 2034). Avant la décision
 sur la pente, le simulateur donnait 130,8, 164,8 et 228,6 Md€ (3,87, 4,63 et 5,95 % du PIB). Le taux des émissions
@@ -4020,11 +4033,12 @@ baisse, et l'inertie prolongeait le passage les années suivantes (la TVA entrai
 PIB) ; en v0.6.7, un seuil d'activation à 0,3 % du PIB de recettes avait été retiré.
 **Ce que cela donne** (mesure du moteur actuel, budget voté, mode cadre 2028, écart au budget voté) : +1 point de
 taux normal relève les prix à la consommation de 0,50 point en 2028 (leur niveau de 2032 de 0,29 %), le prix du PIB
-de 2032 de 0,04 % ; pouvoir d'achat 2032 −0,63 point d'indice ; dette 2032 −0,78 point, 2035 −1,55. −1 point : prix à
-la consommation −0,25 point en 2028 (niveau de 2032 −0,04 %), pouvoir d'achat 2032 +0,40 point, dette 2032 +0,57
-point, 2035 +1,30.
+de 2032 de 0,04 % ; pouvoir d'achat 2032 −0,63 point d'indice ; dette 2032 −0,77 point, 2035 −1,48. −1 point : prix à
+la consommation −0,25 point en 2028 (niveau de 2032 −0,04 %), pouvoir d'achat 2032 +0,40 point, dette 2032 +0,56
+point, 2035 +1,25. Dette re-mesurée avec la pente du taux du 24/11/2026 (avant elle : −0,78 et −1,55 ; +0,57 et
++1,30) ; prix et pouvoir d'achat inchangés.
 
-**Ce que mesure la variable `inflation` — une variable pour trois roles (v4.1)** : le moteur n'a qu'une variable la ou l'economie en distingue trois — (i) le **deflateur du PIB**, denominateur du ratio de dette ; (ii) l'**IPC**, pour le pouvoir d'achat ; (iii) l'**indice d'indexation** des prestations. L'arbitrage retenu est de la caler sur le **deflateur**, parce que l'INSEE tranche explicitement (blog sept. 2022 : « les ressources publiques etant plus ou moins fonction du PIB en valeur plutot que de la seule consommation, c'est plutot le deflateur du PIB qui importe pour apprecier le taux d'emprunt reel des administrations publiques »), et parce que la dette est la sortie principale du site. L'indexation **legale** des pensions suit, elle, l'IPC hors tabac. **Biais residuel declare : -0,15 pt/an** sur les roles (ii) et (iii) — ecart deflateur/prix a la consommation mesure a -0,1/-0,2 pt en regime normal, jusqu'a -0,6/-0,8 pt en annee de choc energetique. **Ce biais n'est PAS conservateur — il FLATTE les chiffres publies** (correction du 26/08/2026 ; cette page ecrivait l'inverse). Il minore la depense indexee, donc il AMELIORE le deficit et la dette — la sortie principale du site — et il minore la perte de pouvoir d'achat affichee, donc il embellit cet indicateur aussi. Les deux effets vont dans le meme sens, et c'est le sens favorable ; « conservateur » designerait l'erreur qui joue contre soi. **Magnitude, mesuree par contre-epreuve** (depense primaire indexee sur l'IPC — l'indice que l'indexation legale suit — tout le reste identique) : deficit 2030 -6,40 -> -6,86, deficit 2035 -10,70 -> -11,95 ; dette 2030 129,65 -> 130,93, **dette 2035 159,35 -> 164,85, soit 5,5 points de PIB** ; re-mesure de la vague du moteur de novembre 2026 : **4,9 points** (limite 41) (contre-epreuve mesuree le 26/08/2026 sur l'etat v0.6.1 ; l'ordre de grandeur — le seul message ici — est inchange par la passe v0.6.3, dont les valeurs étaient 129,35 / 158,85 / -10,68 ; v0.6.7, impulsions levier par levier : 129,91 / 160,69 / -10,99). Ce n'est pas un residu de second ordre. Il n'est pas corrige ici : tous les handlers consomment `inflation`, scinder en trois variables est un changement d'architecture instruit separement — ce qui est corrige, c'est ce qu'on en dit.
+**Ce que mesure la variable `inflation` — une variable pour trois roles (v4.1)** : le moteur n'a qu'une variable la ou l'economie en distingue trois — (i) le **deflateur du PIB**, denominateur du ratio de dette ; (ii) l'**IPC**, pour le pouvoir d'achat ; (iii) l'**indice d'indexation** des prestations. L'arbitrage retenu est de la caler sur le **deflateur**, parce que l'INSEE tranche explicitement (blog sept. 2022 : « les ressources publiques etant plus ou moins fonction du PIB en valeur plutot que de la seule consommation, c'est plutot le deflateur du PIB qui importe pour apprecier le taux d'emprunt reel des administrations publiques »), et parce que la dette est la sortie principale du site. L'indexation **legale** des pensions suit, elle, l'IPC hors tabac. **Biais residuel declare : -0,15 pt/an** sur les roles (ii) et (iii) — ecart deflateur/prix a la consommation mesure a -0,1/-0,2 pt en regime normal, jusqu'a -0,6/-0,8 pt en annee de choc energetique. **Ce biais n'est PAS conservateur — il FLATTE les chiffres publies** (correction du 26/08/2026 ; cette page ecrivait l'inverse). Il minore la depense indexee, donc il AMELIORE le deficit et la dette — la sortie principale du site — et il minore la perte de pouvoir d'achat affichee, donc il embellit cet indicateur aussi. Les deux effets vont dans le meme sens, et c'est le sens favorable ; « conservateur » designerait l'erreur qui joue contre soi. **Magnitude, mesuree par contre-epreuve** (depense primaire indexee sur l'IPC — l'indice que l'indexation legale suit — tout le reste identique) : deficit 2030 -6,40 -> -6,86, deficit 2035 -10,70 -> -11,95 ; dette 2030 129,65 -> 130,93, **dette 2035 159,35 -> 164,85, soit 5,5 points de PIB** ; re-mesure de la vague du moteur de novembre 2026 : **4,6 points** (limite 41 ; 4,9 avant la pente du taux du 24/11/2026) (contre-epreuve mesuree le 26/08/2026 sur l'etat v0.6.1 ; l'ordre de grandeur — le seul message ici — est inchange par la passe v0.6.3, dont les valeurs étaient 129,35 / 158,85 / -10,68 ; v0.6.7, impulsions levier par levier : 129,91 / 160,69 / -10,99). Ce n'est pas un residu de second ordre. Il n'est pas corrige ici : tous les handlers consomment `inflation`, scinder en trois variables est un changement d'architecture instruit separement — ce qui est corrige, c'est ce qu'on en dit.
 
 **Distinction importante — ne pas confondre** :
 - Le **point fixe** (1,6%, `INFLATION_STRUCTURELLE`) est l'inflation vers laquelle le regime converge quand output gap = 0.
@@ -4547,8 +4561,8 @@ française (limite 19 de « Limites et Précautions »). Pour lire l'effet d'un 
 la dette en euros et l'horizon 2035.
 **Exemple** (mesure du moteur actuel, budget voté, mode cadre 2028) : une économie ordinaire de 10 Md€ par an
 (budget de la défense 58 → 48) baisse la dette en euros de 17 Md€ en 2030, 31 Md€ en 2032 et 66 Md€ en 2035 ; en
-part du PIB, la dette est plus HAUTE de 0,05 point en 2030, plus basse de 0,15 point en 2032 et de 0,83 point en
-2035, le PIB en euros étant plus bas de 0,4 à 0,6 %.
+part du PIB, la dette est plus HAUTE de 0,05 point en 2030, plus basse de 0,15 point en 2032 et de 0,82 point en
+2035 (0,83 avant la pente du taux du 24/11/2026), le PIB en euros étant plus bas de 0,4 à 0,6 %.
 
 ### Effets NIVEAU vs FLUX
 
@@ -5554,8 +5568,8 @@ décisions de la session du 24/11/2026, mandat de nuit du mainteneur ; mesures d
 
 37. **Charge d'intérêts** : 127,6 Md€ en 2030 pour le scénario publié, contre 124 dans la mission de juillet 2026
     (+3,6) ; de 2026 à 2029, l'écart reste dans ±3,5 Md€. Causes : taux des émissions nouvelles ancré à 2,82 %, dette
-    plus haute (131,6 % du PIB en 2030 contre 130,5). Il valait +5,8 avant la pente de 3 pb au-delà de 120 % de dette
-    (décision du 24/11/2026, § Taux d'Intérêt).
+    plus haute (131,6 % du PIB en 2030 contre 130,5). Il valait +5,8 avant la pente de 3 pb par point de dette au-delà de 90 %,
+    à tout niveau (décision du 24/11/2026, § Taux d'Intérêt).
 38. **Chemin de l'investissement public contre le tableau 3.4 du FMI** : au-dessus de la précision du tableau chaque
     année, de +0,00085 à +0,00454 point de PIB sur les cinq premières années. Cause : pente de la courbe des prix
     0,33 ; un nouveau calage du profil relève d'un lot de paramètres à part.
@@ -5564,15 +5578,17 @@ décisions de la session du 24/11/2026, mandat de nuit du mainteneur ; mesures d
     y reste toujours. Cause : écart de production de départ de +0,2 % (§ Inflation).
 40. **Déficit 2026 du budget voté** (mode historique) : −5,43 % du PIB, au niveau de l'atterrissage observé (−5,44 %,
     projet de loi de finances de fin de gestion n° 3434), 0,43 point au-delà du voté (−5,0).
-41. **Biais d'indexation sur le prix du PIB plutôt que sur les prix à la consommation** : 4,9 points de dette 2035
-    (4,88 pour le statu quo, 4,87 pour le scénario publié) ; le choix flatte la dette et le déficit (§ Inflation, « Ce
-    que mesure la variable inflation »). Il valait 5,5 points au 26/08/2026 ; le recul vient du retrait de la traînée
-    de dette.
+41. **Biais d'indexation sur le prix du PIB plutôt que sur les prix à la consommation** : 4,6 points de dette 2035
+    (4,64 pour le statu quo, 4,65 pour le scénario publié, mesure du 24/11/2026 avec la pente du taux de 3 pb) ; le
+    choix flatte la dette et le déficit (§ Inflation, « Ce que mesure la variable inflation »). Il valait 5,5 points au
+    26/08/2026, 4,9 (4,88 / 4,87) avant la pente du taux ; les reculs viennent du retrait de la traînée de dette, puis
+    de la pente du taux, qui allège la charge d'intérêts de la dette supplémentaire.
 42. **Hausse et baisse de même montant, pas tout à fait en miroir** : pour ±10 Md€, l'écart entre l'effet d'une
     hausse et celui d'une baisse vaut 1,07 % à 4 ans pour la dotation des collectivités (mode historique ; 0,84 % en
     mode cadre), 1,03 % à 3 ans pour la défense (0,99 % en cadre) ; asymétrie propre au moteur. Cause : pente de la courbe des prix 0,33.
-43. **Prévention** : au maximum du curseur, le ratio de dette passe sous le statu quo les trois premières années au
-    plus (−0,0012 point en mode historique, −0,0024 en mode cadre, la 3ᵉ année), autant qu'une dépense courante de
+43. **Prévention** : le ratio de dette passe sous le statu quo les trois premières années au plus (à 8 Md€, la 3ᵉ
+    année : −0,0011 point en mode historique, −0,0023 en mode cadre ; au maximum du curseur, −0,008 et −0,017 ; mesure
+    du 24/11/2026 avec la pente du taux, −0,0012 et −0,0024 à 8 Md€ avant elle), autant qu'une dépense courante de
     même montant, jamais ensuite ; la dette en euros reste toujours au-dessus. Causes : pente de la courbe des prix
     0,33 ; effets des dépenses ordinaires gardés tels quels (décision du mainteneur du 23/11/2026).
 44. **Investissement vert tiré seul** : le ratio de dette 2035 baisse (budget voté, mode historique : −0,05 point à
@@ -5623,7 +5639,7 @@ même étude donnent davantage quand la dette est déjà haute).
     plus de deux places. Ce chiffre est un majorant : le taux des emprunts nouveaux du simulateur ne suit pas la
     hausse des prix française (limite 19), si bien que des prix plus hauts n'y alourdissent pas la charge d'intérêts.
     Sur l'écart de dette 2035 avec la projection de la Commission, mesuré avant la décision sur la pente (153,0 contre
-    140,8 % du PIB, +12,1 points), la croissance en valeur plus lente (prix plus bas, croissance en volume un peu plus
+    140,8 % du PIB, +12,2 points), la croissance en valeur plus lente (prix plus bas, croissance en volume un peu plus
     haute) compte pour environ +3,3 points, après le déficit primaire (+7,0) et avant le taux (+2,5), le point de
     départ comptant pour −0,6 (décomposition de France Budget, rapport du 24/11/2026). Le simulateur ne compte pas non
     plus la hausse du capital des titres indexés sur l'inflation, que la comptabilité nationale range dans les
@@ -6077,7 +6093,8 @@ la consomment, c'est un changement d'architecture instruit separement. La
 justification : l'INSEE tranche explicitement en faveur du deflateur pour
 apprecier les ressources publiques, et la dette est la sortie principale du
 site. **Le biais residuel de -0,15 pt/an n'est pas conservateur** : mesure par
-contre-epreuve, il vaut **4,9 points de dette 2035** (re-mesure de la vague de novembre 2026 ; 5,5 au 26/08/2026). Detail : § Inflation et
+contre-epreuve, il vaut **4,6 points de dette 2035** (re-mesure de la vague de novembre 2026, pente du taux du 24/11/2026 comprise ;
+4,9 avant elle ; 5,5 au 26/08/2026). Detail : § Inflation et
 Courbe de Phillips.
 
 **M5 (mise à jour, arbitrage du mainteneur du 18/11/2026). Output gap initial a +0,2 %.** Le choix :
@@ -6125,9 +6142,11 @@ relance. Détail : § Régimes conjoncturels à transition continue.
 
 **M38. Pente du taux de 3 pb par point de dette, à tout niveau (arbitrage du mainteneur du 24/11/2026).** Le choix :
 le taux des emprunts nouveaux monte de 3 pb par point de dette au-delà de 90 % du PIB, la forme linéaire de Pamies,
-Carnot et Patarau (2021), comme les projections officielles, qui ne font pas monter les taux avec la dette.
-L'alternative écartée : 5,5 pb entre 120 et 150 % et 8 pb au-delà, proches de la forme quadratique de la même étude
-(4,4 pb par point à 120 %, 6,2 à 150 %, 8,0 à 180 %). Sens : si l'effet de la dette sur les taux est plus fort
+Carnot et Patarau (2021), plus proche des scénarios centraux des projections officielles, qui ne font pas monter les
+taux avec la dette. L'alternative écartée : 5,5 pb entre 120 et 150 % et 8 pb au-delà, proches de la forme
+quadratique de la même étude (4,4 pb par point à 120 %, 6,2 à 150 %, 8,0 à 180 %). À savoir : la Commission
+européenne, dans le scénario de tension financière d'un an de son *Debt Sustainability Monitor 2025*, retient, avec
+cette étude, environ 6 pb par point de dette au-delà de 90 %. Sens : si l'effet de la dette sur les taux est plus fort
 quand la dette est haute, le moteur sous-estime la charge d'intérêts des programmes qui font le plus monter la
 dette, et les avantage dans cette mesure. Détail : § Taux d'Intérêt.
 
