@@ -3458,8 +3458,8 @@ dedie, pas d'un coefficient.
 > cycle comme celui d'une relance faite au même moment ; s'ils ne le sont pas, il n'y a rien à corriger. Le facteur
 > × 0,95 au-delà de 110 % de dette reste (§ Mécanismes de second ordre) ; inerte dans le domaine publié, son retrait
 > changerait des sorties au bit et n'est pas fait. Garde : `tests/test_multiplicateurs_sans_conjoncture.py`.
-> **Effet du retrait** (mesure du moteur, contrat du site, étape de la décision) : dette 2032 de −0,61 point à 0
-> (cinq programmes inchangés : ceux dont l'économie simulée ne s'approchait d'aucun seuil), 2035 de −0,90 à 0 ;
+> **Effet du retrait** (mesure du moteur, contrat du site, étape de la décision) : dette 2032 de −0,61 point à +0,01
+> (cinq programmes inchangés : ceux dont l'économie simulée ne s'approchait d'aucun seuil), 2035 de −0,90 à +0,01 ;
 > déficit 2032 au plus +0,11 point ; aucun rang de dette 2032 ne change.
 
 **Ce qui change.** Jusqu'en v0.6.6, chaque dépendance du moteur à la conjoncture était une MARCHE : multiplicateurs ×1,15 si output gap < −2 % ou écart de chômage > 2 pts, ×0,85 si gap > 2 % et écart < −1 pt, ×1,3 (ZLB) si taux < 2 % et gap < −2 % ; dépenses en volume ×0,90 si gap < −2 %, ×1,02 si gap > 2 % ; inflation ×0,80 si gap < −2,5 % et écart > 1 pt, ×1,08 si gap > 2 % et écart < −1 pt ; chômage +0,2 pt si croissance < −1,5 %, −0,1 pt si croissance > 2 % ; potentiel ×0,997 / ×1,002 au-delà de ∓2 % de croissance ; plancher monétaire accommodant (sous 0,8 % d'inflation, π → 0,7 π + 0,3 π*), qui faisait REMONTER l'inflation de 0,80 à 1,04 % au franchissement. Une marche transforme une variation infinitésimale d'un paramètre en saut : la prévention de `im_rabot_2029` poussée de 10⁻⁹ Md€ au-delà de 7,6 Md€ coûtait −1,67 pt de dette 2035, et un balayage systématique (chaque paramètre de `PARAM_DOMAINS` × 10 scénarios publiés, bissection à 10⁻⁹ : `scripts/scan_discontinuites.py`) trouvait ce type de saut en 26 points (20 couples scénario × paramètre), de +1,92 pt (curseur `rabot_uniforme` de « Budget 2026 (voté) ») à −0,20 pt ; deux de plus (plancher monétaire, −0,66 et −0,69 pt sur le même curseur de « Budget 2026 (voté) » et d'Horizons) sont apparus une fois la marche récession lissée, qui les masquait.
@@ -3908,8 +3908,8 @@ différentes). *Historique* : de la v0.6.7 au 23/11/2026, une « traînée de de
 potentielle par point de dette au-delà de 90 % du PIB (`debt_drag`, présenté comme un compromis entre
 Reinhart-Rogoff, −0,008, et Herndon-Ash-Pollin, −0,003), et le tendanciel de départ était relevé d'autant pour que le
 potentiel total vaille 1,1 % à la dette de 2025 ; jusqu'en v0.6.6, elle frappait la croissance effective.
-**Effet du retrait** (mesure du moteur, contrat du site, étape de la décision) : dette 2032 −1,18 à −0,97 point,
-2035 −3,24 à −2,64 ; croissance moyenne 2028-2032 +0,07 point ; déficit 2032 +0,23 à +0,26 point ; aucun rang de
+**Effet du retrait** (mesure du moteur, contrat du site, étape de la décision) : dette 2032 −1,18 à −0,99 point,
+2035 −3,24 à −2,77 ; croissance moyenne 2028-2032 +0,07 à +0,08 point ; déficit 2032 +0,24 à +0,26 point ; aucun rang de
 dette 2032 ne change.
 
 **Conjoncture observée (v0.6.9 — case VIDE)** : deux tables par année calendaire, identiques pour tous les scénarios (`constants.py`). `CHOCS_DEMANDE_OBSERVES` ajoute à la croissance (2) de l'année un choc de demande DÉJÀ CONSTATÉ par la statistique publique, après son calcul et avant tous ses lecteurs (PIB, Okun, recettes, écart de production (1), hystérèse du potentiel) : comme tout choc de demande, il ouvre un écart que la Phillips lit l'année suivante et que le rappel referme ensuite ; il n'est ni une impulsion budgétaire (aucun multiplicateur) ni un choc d'offre, et n'est pas écrêté par le filet de la croissance modélisée (c'est une donnée). `COIN_PRIX_CONSOMMATION`, cumulé en niveau, sépare le prix de la consommation des ménages du déflateur du PIB (termes de l'échange : prix importés) et n'entre que dans le prix de l'indice de pouvoir d'achat (§ Indice de pouvoir d'achat) ; déflateur, recettes, dépenses indexées et dette n'y voient rien. En v0.6.9 les deux tables sont vides : sorties identiques au bit. Leur remplissage, sourcé année par année, est une release distincte. Une année hors des années simulées, une clé non entière, une valeur non finie ou au-delà de ±0,03 lèvent une erreur à l'import et à chaque simulation : au-delà de 3 points, le choc n'est pas écrêté mais les filets du modèle qui le reçoit (croissance, chômage, inflation) mordent en silence — un choc de l'ampleur de 2020 n'est donc pas encodable tel quel ; même en deçà, un test vérifie qu'une valeur livrée ne fait mordre aucun filet de plus qu'à tables vides. Verrouillé par `tests/test_conjoncture_observee_v069.py`.
@@ -4232,7 +4232,7 @@ lot 2 : pas avant 2033), donc après le mandat ; le capital public (délai 3 ans
 > canaux : limite 29). Gardes : `tests/test_recherche_publique_insee.py`, `tests/test_recherche_stock_suit_le_pib.py`,
 > `tests/test_recherche_delai.py`, `tests/test_recherche_pannes.py`, `tests/test_loi_programmation_recherche.py`.
 > **Effet** (mesure du moteur, contrat du site, étapes des décisions, de la défense de 2026 au délai) : pour les
-> trois programmes qui relèvent la recherche, dette 2032 +1,68 à +3,25 point, 2035 +3,64 à +8,20, surtout par le
+> trois programmes qui relèvent la recherche, dette 2032 +1,45 à +3,04 point, 2035 +3,33 à +7,94, surtout par le
 > délai (la productivité n'arrive plus avant 2034) ; les sept autres sont inchangés. Levier 10 → 37 seul sur le
 > budget voté : dette 2032 −0,36 point, 2035 −2,06. Avec un délai de 10 ans au lieu de 6,5 : variante (i)
 > ci-dessous.
@@ -4259,9 +4259,9 @@ Variantes de la recherche, en sensibilité seulement (encadré ci-dessus ; mesur
 
 | Écart de recherche du programme en 2032 | (i) Délai de 10 ans | (ii) 30 % d'une hausse en salaires |
 |---|---|---|
-| +26,7 Md€ | +0,78 / −0,22 / −0,069 | +0,23 / −0,07 / −0,020 |
-| +10,7 Md€ | +0,39 / −0,11 / −0,035 | +0,11 / −0,03 / −0,010 |
-| +8,9 Md€ | +0,41 / −0,12 / −0,038 | +0,12 / −0,03 / −0,011 |
+| +26,2 Md€ | +0,69 / −0,20 / −0,062 | +0,20 / −0,06 / −0,018 |
+| +10,1 Md€ | +0,30 / −0,09 / −0,027 | +0,09 / −0,03 / −0,008 |
+| +8,4 Md€ | +0,33 / −0,09 / −0,030 | +0,10 / −0,03 / −0,009 |
 | aucun (sept scénarios) | 0 | 0 |
 | droit en vigueur, +5 Md€ par an (version principale : −0,43 / +0,04 / +0,035) | +0,55 / −0,15 / −0,049 | +0,16 / −0,04 / −0,015 |
 
@@ -5469,18 +5469,18 @@ est le comparateur implicite de tous les programmes de parti.
 Ecart de dette 2035 de chaque programme AU scenario de reference, en points de
 PIB (un ecart plus grand = programme plus couteux que la politique votee) :
 
-| Scenario | Ecart moteur v0.6.0 | Ecart moteur v0.6.1 | Ecart au 30/08/2026 (re-encodage scenarios) | Ecart moteur v0.6.3 | Ecart moteur v0.6.4 | Ecart au 07/10/2026 (re-encodage scenarios) | Ecart moteur v0.6.7 | Ecart moteur v0.6.10 | Ecart au 02/11/2026 (re-encodage scenarios) | Ecart moteur v0.7.0 (cadre 2027-2032, dette 2032) | Ecart au 12/11/2026 (moteur v0.8.0 et release de parametres P, dette 2032) | Ecart moteur v0.9.0 (16/11/2026, dette 2032) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `rn_2027` | +3,4 | +10,9 | +10,6 | +7,0 | +7,1 | +6,7 | +2,9 | +3,0 | +3,0 | +1,4 | -0,3 | -2,1 |
-| `lfi_2027` | +13,2 | +25,0 | +25,0 | +17,8 | +17,7 | +17,7 | +2,0 | +2,0 | +2,0 | -1,8 | +6,2 | -0,2 |
-| `renaissance_2027` | -7,1 | -4,9 | -1,5 | -0,9 | -0,9 | -0,9 | +1,9 | +1,9 | +1,9 | +0,9 | -0,2 | +0,1 |
-| `horizons_2027` | -10,8 | -7,0 | -1,3 | -0,8 | -0,8 | -8,8 | -4,8 | -4,8 | -4,8 | -1,7 | -2,1 | -1,6 |
-| `lr_2027` | -13,3 | -6,3 | -4,0 | -3,3 | -3,3 | +8,0 | +6,4 | +6,4 | +0,4 | -0,0 | -3,6 | +0,2 |
-| `ps_2027` | +0,1 | +8,4 | +8,4 | +3,8 | +3,7 | +3,7 | -5,0 | -5,1 | -5,1 | -2,3 | +1,5 | -1,5 |
-| `ecologistes_2027` | — | — | -2,2 | -5,8 | -5,8 | -5,8 | -12,7 | -12,7 | -12,7 | -4,7 | +2,6 | +1,0 |
-| `im_rabot_2029` | -33,6 | -26,7 | -27,0 | -26,8 | -26,8 | -26,8 | -15,4 | -15,4 | -15,4 | -3,2 | -3,7 | -2,2 |
-| `im_competitivite_2029` | -36,4 | -24,2 | -24,7 | -25,1 | -25,0 | -25,0 | -22,2 | -22,2 | -22,2 | -7,9 | — | — |
-| `nouvelle_energie_2027` | — | — | — | — | — | — | — | — | — | — | +5,2 | +4,1 |
+| Scenario | Ecart moteur v0.6.0 | Ecart moteur v0.6.1 | Ecart au 30/08/2026 (re-encodage scenarios) | Ecart moteur v0.6.3 | Ecart moteur v0.6.4 | Ecart au 07/10/2026 (re-encodage scenarios) | Ecart moteur v0.6.7 | Ecart moteur v0.6.10 | Ecart au 02/11/2026 (re-encodage scenarios) | Ecart moteur v0.7.0 (cadre 2027-2032, dette 2032) | Ecart au 12/11/2026 (moteur v0.8.0 et release de parametres P, dette 2032) | Ecart moteur v0.9.0 (16/11/2026, dette 2032) | Ecart vague du moteur de novembre 2026 (non publiée, 24/11/2026, dette 2032) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `rn_2027` | +3,4 | +10,9 | +10,6 | +7,0 | +7,1 | +6,7 | +2,9 | +3,0 | +3,0 | +1,4 | -0,3 | -2,1 | +0,9 |
+| `lfi_2027` | +13,2 | +25,0 | +25,0 | +17,8 | +17,7 | +17,7 | +2,0 | +2,0 | +2,0 | -1,8 | +6,2 | -0,2 | +1,0 |
+| `renaissance_2027` | -7,1 | -4,9 | -1,5 | -0,9 | -0,9 | -0,9 | +1,9 | +1,9 | +1,9 | +0,9 | -0,2 | +0,1 | +1,2 |
+| `horizons_2027` | -10,8 | -7,0 | -1,3 | -0,8 | -0,8 | -8,8 | -4,8 | -4,8 | -4,8 | -1,7 | -2,1 | -1,6 | -1,2 |
+| `lr_2027` | -13,3 | -6,3 | -4,0 | -3,3 | -3,3 | +8,0 | +6,4 | +6,4 | +0,4 | -0,0 | -3,6 | +0,2 | +1,1 |
+| `ps_2027` | +0,1 | +8,4 | +8,4 | +3,8 | +3,7 | +3,7 | -5,0 | -5,1 | -5,1 | -2,3 | +1,5 | -1,5 | -0,2 |
+| `ecologistes_2027` | — | — | -2,2 | -5,8 | -5,8 | -5,8 | -12,7 | -12,7 | -12,7 | -4,7 | +2,6 | +1,0 | +0,0 |
+| `im_rabot_2029` | -33,6 | -26,7 | -27,0 | -26,8 | -26,8 | -26,8 | -15,4 | -15,4 | -15,4 | -3,2 | -3,7 | -2,2 | +1,5 |
+| `im_competitivite_2029` | -36,4 | -24,2 | -24,7 | -25,1 | -25,0 | -25,0 | -22,2 | -22,2 | -22,2 | -7,9 | — | — | — |
+| `nouvelle_energie_2027` | — | — | — | — | — | — | — | — | — | — | +5,2 | +4,1 | +3,2 |
 
 **Mise à jour du 07/10/2026 — sixième colonne : re-encodage de trois scénarios,
 aucune ligne de moteur modifiée.** Les sept autres scénarios ont des trajectoires
@@ -5592,6 +5592,14 @@ référence (quelques centièmes de milliard, sans effet au dixième). La réfé
 onzième colonne, de −2,2 à +4,1 à la douzième ; l'écart moyen, en valeur absolue, passe de 2,8 à 1,4 point (valeurs du tableau). Quatre
 programmes changent de signe, deux dans chaque sens. Cette colonne ne sépare pas la part du moteur de celle des
 ré-encodages : chaque bloc du CHANGELOG donne l'effet de son lot.
+
+**Mise à jour du 24/11/2026 — treizième colonne : vague du moteur de novembre 2026 (non publiée).** Même objet (dette
+2032, mode cadre), mesuré sur le moteur assemblé avec les encodages finaux du site : âge de la retraite (point zéro à
+62 ans et 9 mois, budget voté et un programme qui appliquent la loi), objectifs écrits en part du PIB comptés en écart à
+ce que la dépense de base porte déjà, loi de programmation de la recherche comprise. La référence monte : dette 2032 de
+138,51 à 140,32 %. Les écarts à la référence vont de −1,2 à +3,2 points ; l'écart moyen, en valeur absolue, passe de
+1,4 à 1,2 point (valeurs du tableau). Trois programmes changent de signe, tous dans le même sens (désormais plus
+endettés que la référence en 2032). Effets décision par décision : CHANGELOG du moteur, section « Non publiée ».
 
 **Mise a jour du 31/08/2026 — sens agrege de la v0.6.4 (calage chomage,
 cinquieme colonne).** Le recalage de la base du canal taux (40 -> 36,6 Md EUR,
