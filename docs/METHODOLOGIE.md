@@ -5298,8 +5298,9 @@ vigueur » désigne toujours cette référence.
      économies » (livret « Rétablir l'ordre dans les comptes publics », fiche 14,
      octobre 2026). Les baisses que le livret finance par des économies montent au même
      rythme que ces économies, un cinquième par an de 2028 à 2032 : cotisations des
-     salariés (15 Md€) et impôts de production (15 Md€). La baisse des cotisations des
-     employeurs n'a pas pu suivre ce rythme (limite 45).
+     salariés (15 Md€), cotisations des employeurs (15 Md€) et impôts de production
+     (15 Md€) ; ce que le livret présente comme financé autrement (seuil zéro
+     cotisation, 10 Md€) s'applique en entier dès 2028.
    Renaissance, Horizons et le PS écrivent aussi un lien de ce type ; leur encodage le
    respecte déjà, la baisse et l'économie ayant le même montant et le même rythme.
    Calcul et garde : `scripts/baisses_liees_aux_economies.py` du dépôt parent (`--check`).
@@ -5537,10 +5538,9 @@ décisions de la session du 24/11/2026, mandat de nuit du mainteneur ; mesures d
     économies que le simulateur compte. Nouvelle Énergie annonce 200 Md€ d'économies, dont environ 45 sont détaillées
     en mesures : ses baisses comptées sont donc bien plus petites que les 120 Md€ de cotisations et 40 Md€ d'impôts de
     production annoncés. Les économies comptées comprennent les effets des mesures sur l'activité, les mêmes pour
-    tous les programmes. Pour LR, le simulateur ne sait donner à un taux qu'une valeur entière dès 2028 ou une montée
-    régulière : les cotisations des employeurs (25 Md€, dont 15 financés par des économies) sont comptées entières
-    dès 2028 ; si les 15 Md€ suivaient les économies, la dette 2032 de LR serait plus basse d'environ 0,3 point
-    (mesuré le 24/11/2026, hors publication).
+    tous les programmes. Pour LR, le rythme des économies qui financent les baisses est celui que le simulateur leur
+    donne (un cinquième par an), pas un calendrier écrit par le parti, qui n'en publie que pour 2027, 2029, 2031 et
+    2032.
 46. **Coût d'une baisse de CSG calculé par le simulateur (règle d'encodage n° 9)** : le levier de la CSG compte un
     montant fixe en euros de 2026, qui ne suit ni les prix ni les salaires, alors que le coût réel suit la masse des
     salaires (au rythme de croissance du simulateur, environ 16 % de moins que le coût réel en 2032 ; même limite pour
@@ -5570,7 +5570,7 @@ PIB (un ecart plus grand = programme plus couteux que la politique votee) :
 | `lfi_2027` | +13,2 | +25,0 | +25,0 | +17,8 | +17,7 | +17,7 | +2,0 | +2,0 | +2,0 | -1,8 | +6,2 | -0,2 | +1,0 | +1,0 |
 | `renaissance_2027` | -7,1 | -4,9 | -1,5 | -0,9 | -0,9 | -0,9 | +1,9 | +1,9 | +1,9 | +0,9 | -0,2 | +0,1 | +1,2 | +1,2 |
 | `horizons_2027` | -10,8 | -7,0 | -1,3 | -0,8 | -0,8 | -8,8 | -4,8 | -4,8 | -4,8 | -1,7 | -2,1 | -1,6 | -1,2 | -1,2 |
-| `lr_2027` | -13,3 | -6,3 | -4,0 | -3,3 | -3,3 | +8,0 | +6,4 | +6,4 | +0,4 | -0,0 | -3,6 | +0,2 | +1,1 | +0,5 |
+| `lr_2027` | -13,3 | -6,3 | -4,0 | -3,3 | -3,3 | +8,0 | +6,4 | +6,4 | +0,4 | -0,0 | -3,6 | +0,2 | +1,1 | +0,1 |
 | `ps_2027` | +0,1 | +8,4 | +8,4 | +3,8 | +3,7 | +3,7 | -5,0 | -5,1 | -5,1 | -2,3 | +1,5 | -1,5 | -0,2 | +0,5 |
 | `ecologistes_2027` | — | — | -2,2 | -5,8 | -5,8 | -5,8 | -12,7 | -12,7 | -12,7 | -4,7 | +2,6 | +1,0 | +0,0 | +0,0 |
 | `im_rabot_2029` | -33,6 | -26,7 | -27,0 | -26,8 | -26,8 | -26,8 | -15,4 | -15,4 | -15,4 | -3,2 | -3,7 | -2,2 | +1,5 | +1,5 |
@@ -5696,14 +5696,16 @@ ce que la dépense de base porte déjà, loi de programmation de la recherche co
 1,4 à 1,1 point (valeurs du tableau). Trois programmes changent de signe, tous dans le même sens (désormais plus
 endettés que la référence en 2032). Effets décision par décision : CHANGELOG du moteur, section « Non publiée ».
 
-**Mise à jour du 24/11/2026 après-midi — quatorzième colonne : encodages de la veille des programmes, aucune ligne de
-moteur modifiée.** Même objet (dette 2032, mode cadre), même moteur que la treizième colonne ; seuls changent cinq
-programmes, ré-encodés sur leurs sources relues le 24/11/2026 (règle « Règle d'encodage des programmes politiques »,
+**Mise à jour du 24/11/2026 après-midi — quatorzième colonne : encodages de la veille des programmes.** Même objet
+(dette 2032, mode cadre), même moteur que la treizième colonne, à une différence près : le taux des cotisations
+patronales admet un calendrier « valeurs » (§ « Calendrier du taux des cotisations patronales »), que seul LR utilise ;
+seuls changent cinq programmes, ré-encodés sur leurs sources relues le 24/11/2026 (règle « Règle d'encodage des programmes politiques »,
 points 8 et 9 ajoutés le même jour) : RN (TVA de l'énergie à 5,5 %, tract officiel ; économies « immigration et
 priorité nationale » et baisse des impôts de production de 20 Md€, site de campagne), Nouvelle Énergie (65 ans et 43,5 ans de cotisation ; baisses de cotisations
 et d'impôts de production selon la règle de partage écrite par le parti, appliquée aux économies détaillées), PS
 (SMIC du calculateur du candidat ; baisse de CSG chiffrée par le simulateur), LR (livret Immigration ; baisses
-financées par des économies au rythme de ces économies), LFI (plan textile). Les écarts vont de −1,2 à +1,5 point ;
+financées par des économies au rythme de ces économies, cotisations des employeurs comprises), LFI (plan textile).
+Les écarts vont de −1,2 à +1,5 point ;
 l'écart moyen, en valeur absolue, passe de 1,1 à 0,8 point (valeurs du tableau). Deux programmes changent de signe,
 en sens contraires : Nouvelle Énergie passe sous la référence (+3,2 → −0,6), le PS au-dessus (−0,2 → +0,5).
 

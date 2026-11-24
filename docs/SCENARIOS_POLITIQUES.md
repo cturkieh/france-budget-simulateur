@@ -277,6 +277,7 @@ ligne par ligne.
 - Calendrier, Programme Horizons Philippe 2027, `subventions_tge.montant` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme LR Retailleau 2027, `chomage_alloc.montant` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme LR Retailleau 2027, `collectivites.dotation` : montée progressive jusqu'à la fin du mandat (rampe)
+- Calendrier, Programme LR Retailleau 2027, `cotisations_patronales.taux` : valeur fixée pour chaque année, 2028 : 0.261576, 2029 : 0.259632, 2030 : 0.257688, 2031 : 0.255744, 2032 : 0.2538 (valeurs)
 - Calendrier, Programme LR Retailleau 2027, `cotisations_salariales.montant_md` : montant fixé pour chaque année, 2028 : 3, 2029 : 6, 2030 : 9, 2031 : 12, 2032 : 15 (valeurs)
 - Calendrier, Programme LR Retailleau 2027, `depenses_publiques.credits_etat` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme LR Retailleau 2027, `depenses_publiques.ondam` : montée progressive jusqu'à la fin du mandat (rampe)
