@@ -120,6 +120,22 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 - Plafond de la remise de taux accordée à la consolidation : 40 pb au lieu de 45 (mission de juillet 2026, encadré 4 :
   « une baisse des taux de l'ordre de 0,4 % » ; 23/11/2026, au soir) ; pénalité 60 pb, pente et amplification par
   la dette inchangées (choix du moteur). § Taux d'Intérêt.
+- **Pente du taux des émissions selon la dette** (décision du mainteneur du 24/11/2026, au soir) : 3 pb par point de
+  dette au-delà de 90 %, à tout niveau, au lieu de 5,5 pb entre 120 et 150 % et 8 pb au-delà (une constante,
+  `SPREAD_PENTE_AU_DELA_90`, remplace `SPREAD_PENTE_90_120`, `SPREAD_PENTE_120_150` et `SPREAD_PENTE_SUP_150` ; le
+  journal « SPIRALE DETTE » part avec sa branche). Source : forme linéaire de Pamies, Carnot et Patarau (Commission
+  européenne, DP 141, 2021, tableau 1 : 2,91 pb), du même ordre que Laubach 2009, Baldacci et Kumar 2010, Gruber et
+  Kamin 2010. Raison : aucune projection officielle (Gouvernement, Commission européenne, Haut-Commissariat au Plan) ne
+  fait monter les taux avec la dette, et la charge d'intérêts du budget voté en 2035 (228,6 Md€, 5,95 % du PIB) les
+  dépassait toutes ; avec 3 pb, 207,4 Md€ (5,40 %), au niveau des hypothèses de taux du projet de loi de finances
+  pour 2027 prolongées (207 à 216 Md€). Limite déclarée : les formes non linéaires de la même étude donnent davantage
+  quand la dette est déjà haute (4,4 pb par point à 120 %, 6,2 à 150 % ; 5,7 au-delà de 90 % pour la forme à
+  palier). Inchangés : ancre et point d'ancrage (3,64 %, AFT), amorce du stock, renouvellement, prime d'effort,
+  plafond de 8 % (atteint désormais au-delà de 260 % de dette seulement), prix. Seules bougent la dette, le déficit,
+  la charge d'intérêts et le taux apparent : toutes les autres sorties des dix scénarios, économies comptées
+  comprises, sont identiques au bit (mode cadre et mode historique). § Taux d'Intérêt (règle, source, limite,
+  comparaison aux projections officielles) ; limites 47 et 48 ; limite 37 re-mesurée (+5,8 → +3,6 Md€) ; effet
+  ci-dessous (« Pente du taux selon la dette »).
 - Rythmes hors prix : retraites 1,6 % jusqu'en 2030 puis 0,9 % dès 2031 (COR, juin 2026, 19/11/2026) ; santé 1,9 %
   (20/11/2026) ; personnes âgées 2,1 % (HCSP, 21/11/2026) ; handicap, invalidité, arrêts maladie 1,9 %, au rythme
   de la santé (23/11/2026) ; salaires publics hors santé et armées 0,3 % (moyenne 2026-2032 du profil du COR,
@@ -152,10 +168,14 @@ fait, dette et croissance, multiplicateurs, recherche, potentiel, prime de taux)
 finaux du site (24/11/2026) : principe de la convention des objectifs écrits en part du PIB (écart à ce que la dépense
 de base porte déjà, loi de programmation de la recherche comprise ; référence = budget voté), bloc généré de
 SCENARIOS_POLITIQUES régénéré, treizième colonne du tableau agrégé de METHODOLOGIE, effets, variantes et attribution
-re-mesurés sur ces encodages.
+re-mesurés sur ces encodages. Pente du taux (24/11/2026, au soir) : § Taux d'Intérêt réécrit (pente unique, source,
+limite, « Comparaison aux projections officielles »), limites 47 (taux des émissions sous le marché de l'automne
+2026) et 48 (prix plus bas que ceux de la Commission, titres indexés non comptés), limite 37 re-mesurée, quinzième
+colonne du tableau agrégé, registre M38, baseline, corridor de la mission, encadrés et limites liés aux gardes
+re-mesurés ; EXPLICATION : pente et baseline.
 
 **Encodages de la veille des programmes** (24/11/2026, après-midi, décisions du mainteneur) : cinq programmes ré-encodés sur leurs sources relues ce jour-là (RN : TVA de l'énergie à 5,5 %, économies « immigration et priorité nationale », impôts de production −20 Md€ ; Nouvelle Énergie : 65 ans et 43,5 ans de cotisation, baisses selon la règle de partage écrite par le parti ; PS : SMIC du calculateur du candidat et baisse de CSG chiffrée par le simulateur ; LR : livret Immigration, baisses financées par des économies au rythme de ces économies, cotisations des employeurs comprises
-(calendrier « valeurs » du taux, ci-dessus) ; LFI : plan textile) ; METHODOLOGIE : règles d'encodage 8 (baisses liées aux économies) et 9 (barème publié sans coût), limites 45 et 46, quatorzième colonne du tableau agrégé, chiffres re-mesurés (SMIC, recherche, dotation, effet prix) ; bloc généré de SCENARIOS_POLITIQUES, photos et pouvoir d'achat 2029 figé re-mesurés. Aucune ligne de moteur modifiée. Les tableaux « Effets mesurés » ci-dessous restent ceux des encodages d'avant la veille ; dette 2032 avec ces encodages : RN 141,42, LFI 141,32, PS 140,78, LR 140,46, Nouvelle Énergie 139,76, les cinq autres inchangés.
+(calendrier « valeurs » du taux, ci-dessus) ; LFI : plan textile) ; METHODOLOGIE : règles d'encodage 8 (baisses liées aux économies) et 9 (barème publié sans coût), limites 45 et 46, quatorzième colonne du tableau agrégé, chiffres re-mesurés (SMIC, recherche, dotation, effet prix) ; bloc généré de SCENARIOS_POLITIQUES, photos et pouvoir d'achat 2029 figé re-mesurés. Aucune ligne de moteur modifiée. Les tableaux « Effets mesurés » ci-dessous restent ceux des encodages d'avant la veille ; dette 2032 avec ces encodages, avant la pente du taux décidée le soir même : RN 141,42, LFI 141,32, PS 140,78, LR 140,46, Nouvelle Énergie 139,76, les cinq autres inchangés.
 
 **Assemblé** : tout ce qui précède. **En cours** : la garde de
 la dépense de base (fourchette de la mission jusqu'en 2030, photo des valeurs ensuite ; 2026 mesuré à 1,4095 %
@@ -168,42 +188,66 @@ désindexation des aides sociales, part de la recette de la TVA sur l'énergie q
 
 **Effets mesurés** (mode cadre 2027-2032, contrat du site ; 1 = la dette la plus basse).
 
+**Pente du taux selon la dette (24/11/2026, au soir ; mêmes encodages, ceux de la veille des programmes).** Effet
+de la pente de 3 pb par point de dette au-delà de 90 % (paramètres, ci-dessus), avant → après, la seule différence
+entre les deux moteurs ; rang de dette après, identique au rang avant pour les dix scénarios, en 2032 comme en 2035 :
+
+| Scénario | Dette 2030 | Dette 2032 (rang) | Dette 2035 (rang) | Déficit 2032 | Intérêts 2032, Md€ | Intérêts 2035, Md€ | Taux moyen de la dette 2035 |
+|---|---|---|---|---|---|---|---|
+| Budget 2026 voté | 132,59 → 132,47 | 140,32 → 139,87 (3) | 153,02 → 151,35 (5) | −7,35 → −7,14 | 164,8 → 157,4 | 228,6 → 207,4 | 4,11 → 3,76 % |
+| RN | 132,75 → 132,63 | 141,42 → 140,96 (8) | 156,33 → 154,59 (9) | −8,03 → −7,82 | 171,1 → 163,5 | 245,8 → 222,5 | 4,30 → 3,93 % |
+| LFI | 131,78 → 131,66 | 141,32 → 140,85 (7) | 159,00 → 157,13 (10) | −9,12 → −8,90 | 181,3 → 173,2 | 275,4 → 248,3 | 4,63 → 4,21 % |
+| Renaissance | 132,82 → 132,69 | 141,55 → 141,09 (9) | 156,04 → 154,27 (7) | −7,70 → −7,49 | 166,2 → 158,5 | 235,4 → 212,3 | 4,19 → 3,81 % |
+| Horizons | 132,25 → 132,13 | 139,15 → 138,70 (1) | 150,02 → 148,41 (2) | −6,71 → −6,51 | 160,9 → 153,6 | 217,4 → 197,5 | 3,98 → 3,65 % |
+| LR | 132,95 → 132,82 | 140,46 → 139,99 (5) | 149,68 → 148,00 (1) | −5,59 → −5,37 | 152,6 → 145,2 | 200,4 → 181,0 | 3,84 → 3,50 % |
+| PS | 132,35 → 132,23 | 140,78 → 140,32 (6) | 156,22 → 154,46 (8) | −8,25 → −8,03 | 175,2 → 167,4 | 254,9 → 231,1 | 4,42 → 4,03 % |
+| Les Écologistes | 131,60 → 131,48 | 140,33 → 139,87 (4) | 154,72 → 152,95 (6) | −7,77 → −7,55 | 164,8 → 157,1 | 234,8 → 211,4 | 4,17 → 3,79 % |
+| Institut Montaigne | 134,21 → 134,07 | 141,86 → 141,34 (10) | 150,47 → 148,63 (3) | −5,87 → −5,64 | 149,4 → 141,6 | 197,6 → 177,3 | 3,88 → 3,51 % |
+| Nouvelle Énergie | 132,43 → 132,31 | 139,76 → 139,31 (2) | 151,78 → 150,14 (4) | −7,17 → −6,97 | 165,5 → 158,1 | 228,9 → 208,1 | 4,13 → 3,78 % |
+
+La dette 2032 baisse de 0,45 à 0,52 point, la dette 2035 de 1,61 (Horizons) à 1,87 point (LFI) ; le déficit 2032
+s'allège de 0,21 à 0,24 point. Le budget voté : charge d'intérêts 2035 de 228,6 à 207,4 Md€ (5,95 → 5,40 % du PIB),
+taux des emprunts nouveaux 2035 de 5,23 à 4,48 %. Aucun rang ne change ; en 2032, le budget voté et les Écologistes
+sont à égalité au centième (écart de 0,001 point, contre 0,010 avant). Économies comptées, activité, prix, chômage,
+inégalités, pouvoir d'achat, compétitivité : identiques au bit.
+
 **Après la veille des programmes (24/11/2026, encodage final du site, tête assemblée avec le calendrier « valeurs »
-du taux des cotisations patronales).** Mêmes mesures que les tableaux 1 et 2 ci-dessous, refaites avec l'encodage
+du taux des cotisations patronales, pente du taux comprise).** Mêmes mesures que les tableaux 1 et 2 ci-dessous, refaites avec l'encodage
 final (RN : TVA de l'énergie, économies « immigration et priorité nationale », impôts de production −20 Md€ ; Nouvelle
 Énergie : 65 ans, 43,5 ans, règle de partage ; PS : SMIC et CSG ; LR : livret Immigration, baisses au rythme des
 économies, cotisations des employeurs comprises ; LFI : plan textile). Les tableaux 1 et 2 et l'attribution qui les
-suivent restent ceux des encodages d'avant la veille (S3), gardés pour l'histoire ; l'attribution décision par
-décision n'a pas été refaite.
+suivent restent ceux des encodages d'avant la veille (S3) et d'avant la pente du taux, gardés pour l'histoire ;
+l'attribution décision par décision n'a pas été refaite.
 
 | Scénario | Dette 2032, en ligne → cette version | Rang 2032 | Dette 2035, en ligne → cette version | Rang 2035 |
 |---|---|---|---|---|
-| Budget 2026 voté | 138,51 → 140,32 (+1,81) | 6 → 3 | 153,05 → 153,02 (−0,03) | 6 → 5 |
-| RN | 136,37 → 141,42 (+5,05) | 2 → 8 | 149,01 → 156,33 (+7,32) | 3 → 9 |
-| LFI | 138,34 → 141,32 (+2,98) | 5 → 7 | 155,39 → 159,00 (+3,61) | 8 → 10 |
-| Renaissance | 138,62 → 141,55 (+2,93) | 7 → 9 | 153,37 → 156,04 (+2,67) | 7 → 7 |
-| Horizons | 136,89 → 139,15 (+2,26) | 3 → 1 | 149,01 → 150,02 (+1,01) | 4 → 2 |
-| LR | 138,75 → 140,46 (+1,71) | 8 → 5 | 148,63 → 149,68 (+1,05) | 2 → 1 |
-| PS | 136,96 → 140,78 (+3,82) | 4 → 6 | 151,58 → 156,22 (+4,64) | 5 → 8 |
-| Les Écologistes | 139,55 → 140,33 (+0,78) | 9 → 4 | 157,46 → 154,72 (−2,74) | 9 → 6 |
-| Institut Montaigne | 136,33 → 141,86 (+5,53) | 1 → 10 | 140,81 → 150,47 (+9,66) | 1 → 3 |
-| Nouvelle Énergie | 142,64 → 139,76 (−2,88) | 10 → 2 | 166,21 → 151,78 (−14,43) | 10 → 4 |
+| Budget 2026 voté | 138,51 → 139,87 (+1,36) | 6 → 3 | 153,05 → 151,35 (−1,70) | 6 → 5 |
+| RN | 136,37 → 140,96 (+4,59) | 2 → 8 | 149,01 → 154,59 (+5,58) | 3 → 9 |
+| LFI | 138,34 → 140,85 (+2,51) | 5 → 7 | 155,39 → 157,13 (+1,74) | 8 → 10 |
+| Renaissance | 138,62 → 141,09 (+2,47) | 7 → 9 | 153,37 → 154,27 (+0,90) | 7 → 7 |
+| Horizons | 136,89 → 138,70 (+1,81) | 3 → 1 | 149,01 → 148,41 (−0,60) | 4 → 2 |
+| LR | 138,75 → 139,99 (+1,24) | 8 → 5 | 148,63 → 148,00 (−0,63) | 2 → 1 |
+| PS | 136,96 → 140,32 (+3,36) | 4 → 6 | 151,58 → 154,46 (+2,88) | 5 → 8 |
+| Les Écologistes | 139,55 → 139,87 (+0,32) | 9 → 4 | 157,46 → 152,95 (−4,51) | 9 → 6 |
+| Institut Montaigne | 136,33 → 141,34 (+5,01) | 1 → 10 | 140,81 → 148,63 (+7,82) | 1 → 3 |
+| Nouvelle Énergie | 142,64 → 139,31 (−3,33) | 10 → 2 | 166,21 → 150,14 (−16,07) | 10 → 4 |
 
 Part des encodages et part du moteur (v0.9.1 rejouée avec l'encodage final ; v0.9.1 ignore la clé « appliquer la loi »
-et le calendrier « valeurs » du taux des cotisations patronales, qu'elle ne connaît pas : LR y a ses 25 Md€ entiers dès 2028) :
+et le calendrier « valeurs » du taux des cotisations patronales, qu'elle ne connaît pas : LR y a ses 25 Md€ entiers dès 2028 ;
+la part « moteur » comprend la pente du taux, qui ne déplace pas la part « encodages », mesurée sur la v0.9.1) :
 
 | Scénario | Dette 2032 : écart | dont encodages | dont moteur | Dette 2035 : écart | dont encodages | dont moteur |
 |---|---|---|---|---|---|---|
-| Budget 2026 voté | +1,81 | +0,00 | +1,81 | −0,03 | +0,00 | −0,03 |
-| RN | +5,05 | +2,34 | +2,71 | +7,32 | +4,67 | +2,65 |
-| LFI | +2,98 | +0,21 | +2,77 | +3,61 | +0,30 | +3,31 |
-| Renaissance | +2,93 | +0,00 | +2,93 | +2,67 | +0,00 | +2,67 |
-| Horizons | +2,26 | +0,00 | +2,26 | +1,01 | +0,00 | +1,01 |
-| LR | +1,71 | −0,93 | +2,64 | +1,05 | −1,77 | +2,82 |
-| PS | +3,82 | +1,34 | +2,48 | +4,64 | +3,04 | +1,60 |
-| Les Écologistes | +0,78 | +0,00 | +0,78 | −2,74 | −0,01 | −2,73 |
-| Institut Montaigne | +5,53 | +0,00 | +5,53 | +9,66 | +0,00 | +9,66 |
-| Nouvelle Énergie | −2,88 | −5,23 | +2,35 | −14,43 | −14,99 | +0,56 |
+| Budget 2026 voté | +1,36 | +0,00 | +1,36 | −1,70 | +0,00 | −1,70 |
+| RN | +4,59 | +2,34 | +2,25 | +5,58 | +4,67 | +0,91 |
+| LFI | +2,51 | +0,21 | +2,30 | +1,74 | +0,30 | +1,44 |
+| Renaissance | +2,47 | +0,00 | +2,47 | +0,90 | +0,00 | +0,90 |
+| Horizons | +1,81 | +0,00 | +1,81 | −0,60 | +0,00 | −0,60 |
+| LR | +1,24 | −0,93 | +2,17 | −0,63 | −1,77 | +1,14 |
+| PS | +3,36 | +1,34 | +2,02 | +2,88 | +3,04 | −0,16 |
+| Les Écologistes | +0,32 | +0,00 | +0,32 | −4,51 | −0,01 | −4,50 |
+| Institut Montaigne | +5,01 | +0,00 | +5,01 | +7,82 | +0,00 | +7,82 |
+| Nouvelle Énergie | −3,33 | −5,23 | +1,90 | −16,07 | −14,99 | −1,08 |
 
 **1. Ce que le site publiait (v0.9.1, encodages d'alors) → ce qu'il publie (cette version, encodages mis à jour).**
 Avant : le précalcul en ligne, identique au centième à la v0.9.1 rejouée avec les encodages en ligne du site. Après :

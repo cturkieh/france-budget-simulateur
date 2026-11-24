@@ -276,17 +276,17 @@ sécurité sociale pour 2027 en discussion) : METHODOLOGIE, § Retraites et limi
 Deficit = Depenses - Recettes
 ```
 
-**Calibration baseline — statu quo NU, mesure sur l'etat livre (re-mesure de la vague du moteur de novembre 2026 ; avant : -5,30 / 129,23 / -9,06 / 151,32) :**
+**Calibration baseline — statu quo NU, mesure sur l'etat livre (re-mesure de la vague du moteur de novembre 2026, pente du taux du 24/11/2026 comprise ; avant la vague : -5,30 / 129,23 / -9,06 / 151,32) :**
 - Deficit 2026 : -5,65% du PIB
-- Dette 2030 : 131,67% du PIB (HCFP : >125% sans ajustement ; mission de juillet 2026 : 130,5, que le moteur depasse desormais)
-- Deficit 2035 : -8,58% du PIB
-- Dette 2035 : 153,40% du PIB
+- Dette 2030 : 131,58% du PIB (HCFP : >125% sans ajustement ; mission de juillet 2026 : 130,5, que le moteur depasse desormais)
+- Deficit 2035 : -8,05% du PIB
+- Dette 2035 : 151,86% du PIB
 
 > **Deux objets a ne pas confondre.** Ci-dessus, le **statu quo NU** : le moteur
 > sans aucune mesure. Ce n'est PAS ce que le site sert : le point de depart du
 > simulateur est le scenario **« Budget 2026 vote, reajuste sur l'execution 2026 »**, qui encode la loi de
-> finances reajustee sur l'execution 2026, avec la loi des retraites, et rend -5,58 % de deficit 2026, 131,67 % de
-> dette 2030 et 152,65 % en 2035, en mode historique (depuis la v0.8.1, la surtaxe d'IS votee pour 2026 seulement
+> finances reajustee sur l'execution 2026, avec la loi des retraites, et rend -5,58 % de deficit 2026, 131,58 % de
+> dette 2030 et 151,12 % en 2035, en mode historique (depuis la v0.8.1, la surtaxe d'IS votee pour 2026 seulement
 > n'y est plus comptee, et ce mode l'applique des 2026 ; le site part de l'atterrissage 2026, -5,5 %). Jusqu'au 26/08/2026 cette page publiait -5,05 / ~129,5 / ~150 % —
 > des valeurs d'avant les lots 8 et 9, perimees de 10 a 12 points. Une garde de
 > la suite moteur (`tests/test_chiffres_publies_v061.py`) recalcule desormais
@@ -457,7 +457,7 @@ Dette/PIB en hausse
 ```
 
 **Effet** : la dette élevée s'auto-entretient par les intérêts (effet « boule de neige »)
-**Calibration** : écart de taux selon la dette (2 à 8 pb par point de dette selon le niveau) et prime d'effort de
+**Calibration** : écart de taux selon la dette (2 pb par point de dette sous 90 %, 3 pb au-delà, à tout niveau) et prime d'effort de
 20 pb par point de PIB, remise plafonnée à 40 pb (mission IGF, encadré 4) ; détail : METHODOLOGIE, § Taux d'Intérêt
 **Ce qui n'y est plus** : la dette ne freine plus directement la croissance (traînée de dette retirée le
 23/11/2026, faute de coefficient établi dans les études)
@@ -1002,8 +1002,8 @@ Le simulateur a ete calibre avec l'assistance d'un agent economiste expert. Les 
 - Croissance reelle des depenses primaires : +0,8 a +1,4%/an de 2026 a 2030 (tendanciel officiel +1,0-1,2%) ; apres 2030, la base ne prolonge que le vote, et les valeurs mesurees sont figees par une photo
 - Elasticite recettes / PIB nominal : 1,00 (ratio recettes/PIB stable ~52,2%)
 - Deficit 2026 : -5,65% PIB en statu quo NU ; **-5,58% pour le scenario de reference** « Budget 2026 vote, reajuste sur l'execution 2026 », qui est ce que le site sert (loi votee : -5,0%)
-- Dette 2030 : 131,67% PIB en statu quo NU comme pour le scenario de reference (HCFP : >125% sans ajustement)
-- Dette 2035 : 153,40% PIB en statu quo NU ; 152,65% pour le scenario de reference, desormais en dessous du statu quo (il etait au-dessus avant la vague du moteur de novembre 2026). Deficit 2035 : -8,58% / -8,34%
+- Dette 2030 : 131,58% PIB en statu quo NU comme pour le scenario de reference (HCFP : >125% sans ajustement)
+- Dette 2035 : 151,86% PIB en statu quo NU ; 151,12% pour le scenario de reference, desormais en dessous du statu quo (il etait au-dessus avant la vague du moteur de novembre 2026). Deficit 2035 : -8,05% / -7,82%
 - Croissance potentielle : tendanciel de 1,1 % en 2026, 1,2 % en 2027 et 2028, 1,0 % à partir de 2029 (prévision du Gouvernement reprise par la mission IGF 07/2026, prolongée comme elle) ; potentiel total du statu quo = tendanciel ; extensible avec investissement soutenu
 - Chomage NAIRU : ~7,5%
 - Inflation : point fixe 1,6% (`INFLATION_STRUCTURELLE`, deflateur du PIB), pente de moyen terme 0,33 (`PHILLIPS_PENTE_MT`), gap initial de +0,2% (`OUTPUT_GAP_INITIAL`), effective statu quo ~1,5-1,6% (ecart de production legerement positif ; ~1,2-1,5 % avant la vague de novembre 2026) ; cible BCE 2,0% : plus lue par le moteur (garde-fou de surchauffe retire par la vague de novembre 2026)
