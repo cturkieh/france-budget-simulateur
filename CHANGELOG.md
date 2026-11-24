@@ -97,8 +97,8 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   dès l'année de début, son horloge s'ouvrant à cette année dès qu'il diffère de 62 ans et 9 mois ; le calendrier
   légal est déduit de la table de la loi par génération (loi n° 2025-1403, art. 105 ; circulaire Cnav 2026-07) :
   63,75 ans en 2031 et 2032, **64 ans dès 2033** (et non 2032) ; la dépense de base porte la loi, l'âge figé est un
-  écart compté ; la simulation de référence de la recherche simule la loi. Budget voté et Nouvelle Énergie
-  appliquent la loi (identiques au bit) ; les scénarios sans âge chiffrable gardent 62 ans et 9 mois ; RN encodé à
+  écart compté ; la simulation de référence de la recherche simule la loi. Le budget voté applique la loi
+  (Nouvelle Énergie aussi jusqu'à la veille du 24/11/2026 : 65 ans depuis) ; les scénarios sans âge chiffrable gardent 62 ans et 9 mois ; RN encodé à
   62 ans et 42 annuités. § Retraites, « le point zéro et la loi » ; limite 36.
 - **TVA dans les prix** (18 et 23/11/2026) : une seule règle, celle du pouvoir d'achat (1,0 d'une hausse, 0,5 d'une
   baisse, sans plafond), au lieu de 30 % d'une hausse plafonnés à 0,2 point et rien pour une baisse ; la TVA est
@@ -153,6 +153,8 @@ finaux du site (24/11/2026) : principe de la convention des objectifs écrits en
 de base porte déjà, loi de programmation de la recherche comprise ; référence = budget voté), bloc généré de
 SCENARIOS_POLITIQUES régénéré, treizième colonne du tableau agrégé de METHODOLOGIE, effets, variantes et attribution
 re-mesurés sur ces encodages.
+
+**Encodages de la veille des programmes** (24/11/2026, après-midi, décisions du mainteneur) : cinq programmes ré-encodés sur leurs sources relues ce jour-là (RN : TVA de l'énergie à 5,5 % et économies « immigration et priorité nationale » ; Nouvelle Énergie : 65 ans et 43,5 ans de cotisation, baisses selon la règle de partage écrite par le parti ; PS : SMIC du calculateur du candidat et baisse de CSG chiffrée par le simulateur ; LR : livret Immigration, baisses financées par des économies au rythme de ces économies ; LFI : plan textile) ; METHODOLOGIE : règles d'encodage 8 (baisses liées aux économies) et 9 (barème publié sans coût), limites 45 et 46, quatorzième colonne du tableau agrégé, chiffres re-mesurés (SMIC, recherche, dotation, effet prix) ; bloc généré de SCENARIOS_POLITIQUES, photos et pouvoir d'achat 2029 figé re-mesurés. Aucune ligne de moteur modifiée. Les tableaux « Effets mesurés » ci-dessous restent ceux des encodages d'avant la veille ; dette 2032 avec ces encodages : RN 141,31, LFI 141,32, PS 140,78, LR 140,80, Nouvelle Énergie 139,76, les cinq autres inchangés.
 
 **Assemblé** : tout ce qui précède. **En cours** : la garde de
 la dépense de base (fourchette de la mission jusqu'en 2030, photo des valeurs ensuite ; 2026 mesuré à 1,4095 %

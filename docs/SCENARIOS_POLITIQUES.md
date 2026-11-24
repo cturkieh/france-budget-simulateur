@@ -95,7 +95,7 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 <!-- scenario:rn_2027 -->
 
 - **Source** : Conférence de presse du 6 octobre 2026 (M. Le Pen, trajectoire financière 2027-2032 ; J. Bardella, contre-budget 2027), vidéos publiées sur rassemblementnational.fr, transcrites et relues le 12/11/2026
-- **Orientation** : trajectoire financière 2027-2032 et contre-budget 2027 présentés le 6 octobre 2026 : objectif affiché d'économies nettes en 2032, annoncées sur l'immigration, les retraites et la Sécurité sociale sans ventilation par mesure ; baisse d'impôts de production, retour du prélèvement forfaitaire unique à son taux d'avant 2026, contribution à l'Union européenne réduite, effort de recherche publique accru et enveloppe pour les outre-mer. Le paramétrage encode les mesures chiffrées par nature qui ont un levier dans le simulateur ; les enveloppes d'économies sans ventilation sont affichées dans la fiche du programme, non comptées, et les cibles de déficit et de dette annoncées sont des résultats, pas des paramètres.
+- **Orientation** : trajectoire financière 2027-2032 et contre-budget 2027 présentés le 6 octobre 2026 : objectif affiché d'économies nettes en 2032, annoncées sur l'immigration, les retraites et la Sécurité sociale sans ventilation par mesure ; baisse d'impôts de production, retour du prélèvement forfaitaire unique à son taux d'avant 2026, contribution à l'Union européenne réduite, effort de recherche publique accru et enveloppe pour les outre-mer. Le paramétrage encode les mesures chiffrées par nature qui ont un levier dans le simulateur ; les enveloppes d'économies sans ventilation sont affichées dans la fiche du programme, non comptées, et les cibles de déficit et de dette annoncées sont des résultats, pas des paramètres. Depuis le 24/11/2026 : TVA de l'énergie à 5,5 % (tract officiel « Une énergie moins chère ») et économies « immigration et priorité nationale » (15 Md€ la première année, 29 Md€ ensuite, site de campagne) comptées.
 
 ### Programme LFI Mélenchon 2027
 <!-- scenario:lfi_2027 -->
@@ -112,7 +112,7 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 ### Programme Horizons Philippe 2027
 <!-- scenario:horizons_2027 -->
 
-- **Source** : Priorités d'É. Philippe (Horizons) sur edouardphilippe.fr et annonces de « l’Heure de vérité » du 08/10/2026, lues le 11/11/2026
+- **Source** : Programme d'É. Philippe (Horizons), pages thématiques de edouardphilippe.fr/programme mises à jour le 18/11/2026, et annonces de « l’Heure de vérité » du 08/10/2026, lus le 24/11/2026
 - **Orientation** : compétitivité et maîtrise affichée des comptes : « pacte fiscal » avec les entreprises (forte baisse de la fiscalité de production intégralement compensée par la réduction des aides et niches, à somme nulle pour l'État), durcissement de l'assurance chômage (12 mois d'indemnisation maximum pour les moins de 50 ans, encodé au paramètre annoncé — le modèle applique la durée à tous les allocataires, donc chiffre en borne haute), fin de la surtaxe provisoire sur les grandes entreprises, et, depuis la réforme des retraites présentée le 29 septembre 2026, un relèvement de l'âge légal et de la durée de cotisation au-delà de la réforme de 2023 (encodés aux paramètres annoncés ; les départs anticipés et le pilier de capitalisation ne sont pas modélisés). Depuis la réécriture de la page de priorités (consultée le 2 novembre 2026), le non-remplacement d'un départ en retraite sur trois dans la fonction publique est encodé au nombre de postes annoncé par le candidat (montée en charge linéaire 2027-2032, même règle que les autres programmes), et la réforme des agences, dont l'intensité était jusque-là une hypothèse de modélisation, revient au droit en vigueur (même vivier de départs : la garder serait compter deux fois). La revalorisation des enseignants annoncée le 23 octobre 2026 est encodée à son coût brut : le financement « par la baisse démographique » affirmé par le candidat n'est pas crédité (règle d'encodage, point 3). La cible de déficit à 2 % du PIB en fin de quinquennat est un résultat annoncé, non une mesure : seules les mesures publiquement chiffrées sont paramétrées, l'écart entre la cible et la trajectoire calculée mesurant la part non ventilée du programme.
 
 ### Programme LR Retailleau 2027
@@ -137,7 +137,7 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 <!-- scenario:nouvelle_energie_2027 -->
 
 - **Source** : Programme D. Lisnard (Nouvelle Énergie) — pages « Notre programme » et « Questions » de unenouvelleenergie.fr, entretien du 27/10/2026 publié le 28/10/2026 et « Livre noir de la bureaucratie », consultés le 11/11/2026
-- **Orientation** : réduction de la dépense publique présentée comme préalable à la baisse des prélèvements, avec une répartition annoncée entre salaire net des actifs, impôts de production (en commençant par la suppression de la C3S) et désendettement ; suppressions de postes publics et redéploiement d'agents vers le terrain ; condition de résidence pour les allocations non contributives ; remplacement de l'aide médicale d'État par une aide d'urgence ; revalorisation des rémunérations des enseignants, conditionnée à une réorganisation. Le paramétrage encode les mesures chiffrées qui ont un levier dans le simulateur ; l'enveloppe globale d'économies, non ventilée, est affichée dans la fiche du programme, non comptée.
+- **Orientation** : réduction de la dépense publique présentée comme préalable à la baisse des prélèvements, avec une répartition annoncée entre salaire net des actifs, impôts de production (en commençant par la suppression de la C3S) et désendettement ; suppressions de postes publics et redéploiement d'agents vers le terrain ; condition de résidence pour les allocations non contributives ; remplacement de l'aide médicale d'État par une aide d'urgence ; revalorisation des rémunérations des enseignants, conditionnée à une réorganisation. Le paramétrage encode les mesures chiffrées qui ont un levier dans le simulateur ; l'enveloppe globale d'économies, non ventilée, est affichée dans la fiche du programme, non comptée. Depuis le 24/11/2026 : les baisses de cotisations et d'impôts de production sont comptées selon la règle de partage écrite par le parti (60 % et 20 % des économies), appliquée aux seules économies détaillées en mesures (METHODOLOGIE, règle d'encodage n° 8) ; retraite à 65 ans avec 43,5 ans de cotisation (orientation présentée le 22/11/2026, réforme à détailler en décembre ou en janvier).
 
 ### Institut Montaigne — Rabot -8%
 <!-- scenario:im_rabot_2029 -->
@@ -167,7 +167,7 @@ ligne par ligne.
 | PS | 62 ans, 43 annuités | 62 ans, 43 ans | — |
 | Écologistes | « Abroger l’âge légal de départ à la retraite à 64 ans (réforme Borne) pour revenir immédiatement à un âge minimum à 62 ans » (fiche du programme) | 62 ans | — |
 | Institut Montaigne (rabot) | aucun âge pour le scénario du rabot | aucun âge : 62 ans et 9 mois | — |
-| Nouvelle Énergie | « il ne faut pas défaire la réforme des retraites de 2023 » | la loi | le calendrier de 2023 d'origine n'est pas écrit en chiffres |
+| Nouvelle Énergie | « Il propose de porter l'âge légal de départ à 65 ans, avec 43 années et demie de cotisation » (compte rendu de l'émission du 22/11/2026 sur le site du parti ; réforme à détailler « en décembre ou en janvier ») | 65 ans, 43,5 ans | rythme non écrit : montée commune du moteur |
 
 ---
 
@@ -189,11 +189,11 @@ ligne par ligne.
 | collectivites | investissement | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | cotisations_patronales | taux | 0.27 | 0.27 | 0.27 | 0.27 | 0.27 | 0.2538 | 0.27 | 0.28 | 0.27 | 0.27 |
 | cotisations_salariales | baisse_points | 0 | 0 | 0 | — | 0 | — | 0 | 0 | 0 | — |
-| cotisations_salariales | montant_md | — | — | — | 5 | — | 15 | — | — | — | 120 |
+| cotisations_salariales | montant_md | — | — | — | 5 | — | 15 | — | — | — | 27.05 |
 | csg | progressive | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| csg | taux | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.108039 | 0.098039 | 0.098039 |
+| csg | taux | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.085523 | 0.108039 | 0.098039 | 0.098039 |
 | defense | budget | 58 | 58 | 58 | 58 | 58 | 58.1 | 58 | 58 | 58 | 58 |
-| depenses_publiques | credits_etat | — | 3.24 | 27.2 | 10 | — | -58.4145 | 2.6 | 3 | — | — |
+| depenses_publiques | credits_etat | — | 3.24 | 27.2 | 10 | — | -55.9112 | 2.6 | 3 | — | — |
 | depenses_publiques | ondam | — | — | 2.4 | — | — | -5.9861 | 9.6 | — | — | 0.75 |
 | depenses_publiques | transferts_capital | — | — | — | 0.66 | — | — | — | — | — | — |
 | droits_succession | variation | — | — | 20 | — | — | — | 25 | — | — | — |
@@ -220,7 +220,7 @@ ligne par ligne.
 | impot_revenu_cible | montant | — | — | — | — | -3 | — | — | — | — | — |
 | impot_societes | niches | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | impot_societes | taux | 0.25 | 0.25 | 0.2639 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 |
-| impots_production | montant | 97 | 80 | 100 | 92.89 | 47 | 82 | 97 | 97 | 97 | 57 |
+| impots_production | montant | 97 | 80 | 100 | 92.89 | 47 | 82 | 97 | 97 | 97 | 87.98 |
 | is_exceptionnel_tge | montant | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | isf_climatique | intensite | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | multinationales | benefices_recuperes | — | — | 5 | — | — | — | — | — | — | — |
@@ -235,33 +235,34 @@ ligne par ligne.
 | optimisation_dette | intensite | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | prestations_indexation | taux_indexation | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 1 | 1 | 1 |
 | prestations_menages | pensions | — | — | — | — | — | -13.2783 | — | — | — | — |
-| prestations_menages | solidarite | — | — | 22.8 | — | — | -16.5289 | 20 | 8.89 | — | -8 |
+| prestations_menages | solidarite | — | -29 | 22.8 | — | — | -16.5289 | 20 | 8.89 | — | -8 |
 | rabot_uniforme | exclure_defense | — | — | — | — | — | — | — | — | 1 | — |
 | rabot_uniforme | exclure_dette | — | — | — | — | — | — | — | — | 1 | — |
 | rabot_uniforme | exclure_ue | — | — | — | — | — | — | — | — | 1 | — |
 | rabot_uniforme | taux_reduction | — | — | — | — | — | — | — | — | 0.08 | — |
 | recette_exceptionnelle | montant | — | — | 5 | — | — | — | 50 | — | — | — |
 | recherche_publique | budget | 10 | 20.15 | 36.16 | 10 | 10 | 10 | 18.37 | 10 | 10 | 10 |
-| retraites | age_depart | — | 62 | 60 | — | 65 | 65 | 62 | 62 | — | — |
-| retraites | age_suit_la_loi | 1 | — | — | — | — | — | — | — | — | 1 |
-| retraites | duree_cotisation | 42.5 | 42 | 40 | 42.5 | 45 | 42.5 | 43 | 42.5 | 42.5 | 42.5 |
+| retraites | age_depart | — | 62 | 60 | — | 65 | 65 | 62 | 62 | — | 65 |
+| retraites | age_suit_la_loi | 1 | — | — | — | — | — | — | — | — | — |
+| retraites | duree_cotisation | 42.5 | 42 | 40 | 42.5 | 45 | 42.5 | 43 | 42.5 | 42.5 | 43.5 |
 | retraites | indexation | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 1 | 1 | 1 |
 | sante | effort_ambu | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
 | sante | effort_hopital | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
 | sante | effort_prev_org | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 |
 | sante | franchise_participation_taux | 120 | 120 | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
 | sante | prevention_budget | 7.5 | 7.5 | 7.5 | 7.5 | 7.5 | 7.5 | 11.2 | 7.5 | 7.5 | 7.5 |
-| smic | montant_brut | 1867.02 | 1867.02 | 2147.55 | 1867.02 | 1867.02 | 1867.02 | 2147.55 | 2000 | 1867.02 | 1867.02 |
+| smic | montant_brut | 1867.02 | 1867.02 | 2147.55 | 1867.02 | 1867.02 | 1867.02 | 2040.65 | 2000 | 1867.02 | 1867.02 |
 | subventions_tge | montant | 33 | 33 | 33 | 33 | 14.67 | 28.6464 | 33 | 33 | 33 | 33 |
 | taxe_superprofits | intensite | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | transferts_etranger | montant | — | -9 | 10.14 | — | — | -3.8094 | 10.14 | 10.14 | — | — |
-| transition_ecologique | investissement | 0 | 0 | 6.36 | 0 | 1.02 | 0 | 20 | 7 | 0 | 0 |
+| transition_ecologique | investissement | 0 | 0 | 6.6 | 0 | 1.02 | 0 | 20 | 7 | 0 | 0 |
 | transition_ecologique | renovation | 0 | 0 | 7.05 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | transition_ecologique | taxe_carbone | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 |
-| tva_energie | taux | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 |
+| tva_energie | taux | 0.2 | 0.055 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 |
 | tva_rate | taux | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 |
 
 - Calendrier, Programme RN Le Pen 2027, `depenses_publiques.credits_etat` : montée progressive jusqu'à la fin du mandat (rampe)
+- Calendrier, Programme RN Le Pen 2027, `prestations_menages.solidarite` : montant fixé pour chaque année, 2028 : -15, 2029 : -29, 2030 : -29, 2031 : -29, 2032 : -29 (valeurs)
 - Calendrier, Programme RN Le Pen 2027, `recherche_publique.budget` : montant fixé pour chaque année, 2028 : 11.87, 2029 : 14.3, 2030 : 16.75, 2031 : 19.61, 2032 : 20.15 (valeurs)
 - Calendrier, Programme LFI Mélenchon 2027, `depenses_publiques.credits_etat` : montant fixé pour chaque année, 2028 : 17.12, 2029 : 19.64, 2030 : 22.16, 2031 : 24.68, 2032 : 27.2 (valeurs)
 - Calendrier, Programme LFI Mélenchon 2027, `recette_exceptionnelle.montant` : une seule année, 2028 (annee)
@@ -276,9 +277,11 @@ ligne par ligne.
 - Calendrier, Programme Horizons Philippe 2027, `subventions_tge.montant` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme LR Retailleau 2027, `chomage_alloc.montant` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme LR Retailleau 2027, `collectivites.dotation` : montée progressive jusqu'à la fin du mandat (rampe)
+- Calendrier, Programme LR Retailleau 2027, `cotisations_salariales.montant_md` : montant fixé pour chaque année, 2028 : 3, 2029 : 6, 2030 : 9, 2031 : 12, 2032 : 15 (valeurs)
 - Calendrier, Programme LR Retailleau 2027, `depenses_publiques.credits_etat` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme LR Retailleau 2027, `depenses_publiques.ondam` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme LR Retailleau 2027, `education.budget` : montée progressive jusqu'à la fin du mandat (rampe)
+- Calendrier, Programme LR Retailleau 2027, `impots_production.montant` : montant fixé pour chaque année, 2028 : 94, 2029 : 91, 2030 : 88, 2031 : 85, 2032 : 82 (valeurs)
 - Calendrier, Programme LR Retailleau 2027, `niches_fiscales_tge.montant` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme LR Retailleau 2027, `prestations_menages.pensions` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme LR Retailleau 2027, `prestations_menages.solidarite` : montée progressive jusqu'à la fin du mandat (rampe)
@@ -296,9 +299,9 @@ ligne par ligne.
 - Calendrier, Programme Les Écologistes Tondelier 2027, `prestations_menages.solidarite` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme Les Écologistes Tondelier 2027, `transferts_etranger.montant` : montant fixé pour chaque année, 2028 : 2.03, 2029 : 4.05, 2030 : 6.08, 2031 : 8.11, 2032 : 10.14 (valeurs)
 - Calendrier, Programme Les Écologistes Tondelier 2027, `transition_ecologique.investissement` : montée progressive jusqu'à la fin du mandat (rampe)
-- Calendrier, Programme Nouvelle Énergie Lisnard 2027, `cotisations_salariales.montant_md` : montant fixé pour chaque année, 2028 : 48, 2029 : 66, 2030 : 84, 2031 : 102, 2032 : 120 (valeurs)
+- Calendrier, Programme Nouvelle Énergie Lisnard 2027, `cotisations_salariales.montant_md` : montant fixé pour chaque année, 2028 : 5.76, 2029 : 11.26, 2030 : 16.45, 2031 : 21.46, 2032 : 27.05 (valeurs)
 - Calendrier, Programme Nouvelle Énergie Lisnard 2027, `education.salaires` : montée progressive jusqu'à la fin du mandat (rampe)
-- Calendrier, Programme Nouvelle Énergie Lisnard 2027, `impots_production.montant` : montant fixé pour chaque année, 2028 : 81, 2029 : 75, 2030 : 69, 2031 : 63, 2032 : 57 (valeurs)
+- Calendrier, Programme Nouvelle Énergie Lisnard 2027, `impots_production.montant` : montant fixé pour chaque année, 2028 : 95.08, 2029 : 93.25, 2030 : 91.52, 2031 : 89.85, 2032 : 87.98 (valeurs)
 - Calendrier, Programme Nouvelle Énergie Lisnard 2027, `prestations_menages.solidarite` : montée progressive jusqu'à la fin du mandat (rampe)
 <!-- SCENARIO_PARAMS:END -->
 

@@ -2325,8 +2325,8 @@ l'emploi, par hypothèse de la source) et traite chacun selon sa nature :
      chiffre −0,0105 point de PIB par point de hausse (modèle statique, sans effet sur l'emploi) ; l'OFCE, −0,020
      (2012) à −0,024 (2024 : −0,3 point de PIB pour 12,4 %) point (modèle e-mod, dynamique, emploi compris, à un
      an). Si l'écart entre les deux sources était entièrement réel, ajouté chaque année en coût budgétaire pur,
-     sans effet sur la demande, la dette 2032 serait plus haute de 0,23 à 0,66 point (écart de l'OFCE 2012) et de
-     0,33 à 0,95 point (OFCE 2024).
+     sans effet sur la demande, la dette 2032 serait plus haute de 0,23 à 0,65 point (écart de l'OFCE 2012) et de
+     0,33 à 0,94 point (OFCE 2024).
      Aucune des deux sources n'est « la bonne » : l'une exclut l'emploi par hypothèse, l'autre est un seul modèle.
   2. *Effet direct sur le chômage au-dessus de l'effet net de l'OFCE* — sens contraire : défavorable aux
      programmes qui relèvent le SMIC. Le moteur ajoute 0,025 point de chômage par point de hausse ; l'effet net
@@ -3202,7 +3202,7 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > 2032), et un scénario sans levier de paie relevé a l'effet prix de la référence, à 0,001 point près. **Seuls les rapports au PIB bougent** : la dette et le déficit en euros ne changent pas, ni les recettes ni
 > les dépenses ; c'est le PIB en valeur publié, au dénominateur, qui est relevé. Dette rapportée au PIB en 2032 :
 > −1,640 et −1,613 point pour les deux qui relèvent le point d'indice (PIB publié 2032 plus haut de 1,16 et 1,15 %),
-> −0,744 point pour un programme qui revalorise les enseignants et relève le SMIC, de −0,091 à −0,323 point pour les
+> −0,611 point pour un programme qui revalorise les enseignants et relève le SMIC, de −0,091 à −0,323 point pour les
 > quatre autres ; déficit 2032 rapporté au PIB plus faible de 0,005 à 0,106 point ; recettes et dépenses rapportées
 > au PIB plus faibles dans la même proportion ; inflation du déflateur publiée plus haute de 0,013 à 0,236 point par
 > an en moyenne sur 2028-2032 (jusqu'à 1,14 point l'année d'une forte hausse) ; indice des prix à la consommation,
@@ -3337,7 +3337,7 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > les deux autres » et « offre du rabot doublée » : toutes rouges). **Ce qui bouge** (mode cadre 2028, dix scénarios
 > publiés, par rapport au lot 5e ; écarts calculés en pleine précision, sans les arrondis de sortie du moteur) :
 > tous, et la référence sans programme, puisque le droit en vigueur porte une dotation sous le défaut ; dette 2032
-> de +0,152 à +0,153 point pour les six qui gardent la dotation du droit (référence : +0,154), de +0,200 à +0,331
+> de +0,152 à +0,154 point pour les six qui gardent la dotation du droit (référence : +0,154), de +0,200 à +0,331
 > point pour les trois programmes qui la baissent de 7 à 12 Md€, +0,376 point pour celui qui utilise le rabot
 > uniforme (dont +0,212 pour sa coupe de dotation) ; déficit 2032 de −0,023 à −0,099 point ; croissance moyenne
 > 2028-2032 de −0,004 à −0,029 point ; Gini inchangé (écart inférieur à 0,0001). **Décomposition** (même mesure, les
@@ -4292,7 +4292,7 @@ Variantes de la recherche, en sensibilité seulement (encadré ci-dessus ; mesur
 | Écart de recherche du programme en 2032 | (i) Délai de 10 ans | (ii) 30 % d'une hausse en salaires |
 |---|---|---|
 | +26,2 Md€ | +0,69 / −0,20 / −0,062 | +0,20 / −0,06 / −0,018 |
-| +10,1 Md€ | +0,30 / −0,09 / −0,027 | +0,09 / −0,03 / −0,008 |
+| +10,1 Md€ | +0,30 / −0,08 / −0,027 | +0,09 / −0,03 / −0,008 |
 | +8,4 Md€ | +0,33 / −0,09 / −0,030 | +0,10 / −0,03 / −0,009 |
 | aucun (sept scénarios) | 0 | 0 |
 | droit en vigueur, +5 Md€ par an (version principale : −0,43 / +0,04 / +0,035) | +0,55 / −0,15 / −0,049 | +0,16 / −0,04 / −0,015 |
@@ -5276,6 +5276,50 @@ vigueur » désigne toujours cette référence.
    enveloppe d'économies annoncés sont des résultats. L'écart entre ces cibles et
    la trajectoire calculée mesure la part non modélisée ou non ventilée du
    programme.
+8. **Baisses liées aux économies.** Quand un programme écrit que ses baisses de
+   prélèvements sont une part de ses économies, ou qu'elles ne viennent qu'après elles,
+   le simulateur applique ce lien aux économies qu'il sait compter, année par année.
+   Ces économies sont celles des mesures que le programme détaille, comptées contre le
+   budget voté ; une enveloppe d'économies sans mesure n'en fait pas partie, et la part
+   de baisse qui lui serait liée n'est pas comptée non plus. Deux programmes l'écrivent
+   aujourd'hui :
+   - Nouvelle Énergie : « Sur 100 euros économisés, 60 reviennent à ceux qui
+     travaillent, 20 baissent les impôts de production, 20 réduisent la dette ou
+     modernisent l’État. » et « la répartition suit la trajectoire, elle ne l’attend
+     pas » (unenouvelleenergie.fr, « Que ferait David Lisnard des 200 milliards
+     d'économies annoncés ? », lu le 24/11/2026). Chaque année, la baisse des
+     cotisations des salariés vaut 60 % des économies comptées, celle des impôts de
+     production 20 %. Ces baisses changent elles-mêmes l'activité, donc les économies
+     que le simulateur compte : les montants sont recalculés jusqu'à ce qu'ils ne
+     bougent plus, au centième de milliard près.
+   - LR : « Rien n’est rendu avant d’être gagé. 51 Md€ sont financés par des
+     économies » (livret « Rétablir l'ordre dans les comptes publics », fiche 14,
+     octobre 2026). Les baisses que le livret finance par des économies montent au même
+     rythme que ces économies, un cinquième par an de 2028 à 2032 : cotisations des
+     salariés (15 Md€) et impôts de production (15 Md€). La baisse des cotisations des
+     employeurs n'a pas pu suivre ce rythme (limite 45).
+   Renaissance, Horizons et le PS écrivent aussi un lien de ce type ; leur encodage le
+   respecte déjà, la baisse et l'économie ayant le même montant et le même rythme.
+   Calcul et garde : `scripts/baisses_liees_aux_economies.py` du dépôt parent (`--check`).
+9. **Un barème publié sans coût est chiffré par le simulateur.** Quand un programme
+   publie un barème ou un taux sans en donner le coût, le simulateur calcule ce coût à
+   partir d'une statistique officielle nommée, puis le traduit dans son levier. Cas
+   d'aujourd'hui : la baisse de la CSG sur les salaires du PS (« CSG progressive
+   jusqu’à 4 000 € net par mois avant impôt sur le revenu », calculateur officiel du
+   candidat, monsalaire.glucks2027.fr, lu le 24/11/2026 ; barème lu dans le code de la
+   page). Méthode : le barème est appliqué à chaque niveau de salaire de la répartition
+   publiée par l'Insee (secteur privé en 2025, Insee Première n° 2132 ; fonctions
+   publiques de l'État, territoriale et hospitalière, n° 2100 à 2102), en équivalents
+   temps plein, salaires portés en 2026. Résultat : 21,8 Md€ par an (21,5 à 23,0 selon
+   les hypothèses ; un second calcul, à partir des masses de salaires de l'Urssaf
+   publiées par la Commission des comptes de la Sécurité sociale, donne 21,1 à 22,9).
+   Contrôle : un point de CSG sur les revenus d'activité vaut 11,74 Md€ en 2026 (même
+   Commission, octobre 2026, tableau 6) ; 21,8 Md€ en font près de 1,9. Comme pour toutes les
+   baisses de prélèvements sur les salaires, le supplément d'impôt sur le revenu
+   qu'elle entraîne (17,1 % du montant, valeur déjà retenue pour les cotisations des
+   salariés) est retiré : 18,1 Md€. Le levier de la CSG baisse le taux moyen de toute
+   la CSG d'autant ; ce taux n'est pas un taux réel, seul le montant a un sens.
+   Limites : n° 46.
 
 En résumé, chaque scénario porte ce que sa source chiffre, ni plus ni moins, et
 ses hypothèses de modélisation sont écrites dans sa fiche.
@@ -5487,6 +5531,23 @@ décisions de la session du 24/11/2026, mandat de nuit du mainteneur ; mesures d
     1 Md€ par an, −0,91 à 20, −0,58 à 50) ; à prix gelés, le même investissement coûte (+0,09 / +1,98 / +6,66). Effet
     de prix, pas d'activité : pente des prix 0,33 et taux d'emprunt qui ne lit pas l'inflation française (limite 19 ;
     § Croissance Potentielle Supply-Side, encadré « Corrigé en v0.8.0 »).
+45. **Baisses liées aux économies (règle d'encodage n° 8)** : le lien écrit par un programme ne s'applique qu'aux
+    économies que le simulateur compte. Nouvelle Énergie annonce 200 Md€ d'économies, dont environ 45 sont détaillées
+    en mesures : ses baisses comptées sont donc bien plus petites que les 120 Md€ de cotisations et 40 Md€ d'impôts de
+    production annoncés. Les économies comptées comprennent les effets des mesures sur l'activité, les mêmes pour
+    tous les programmes. Pour LR, le simulateur ne sait donner à un taux qu'une valeur entière dès 2028 ou une montée
+    régulière : les cotisations des employeurs (25 Md€, dont 15 financés par des économies) sont comptées entières
+    dès 2028 ; si les 15 Md€ suivaient les économies, la dette 2032 de LR serait plus basse d'environ 0,3 point
+    (mesuré le 24/11/2026, hors publication).
+46. **Coût d'une baisse de CSG calculé par le simulateur (règle d'encodage n° 9)** : le levier de la CSG compte un
+    montant fixe en euros de 2026, qui ne suit ni les prix ni les salaires, alors que le coût réel suit la masse des
+    salaires (au rythme de croissance du simulateur, environ 16 % de moins que le coût réel en 2032 ; même limite pour
+    la hausse d'un point de CSG des Écologistes). Il baisse toute la CSG en moyenne : l'effet sur les inégalités est
+    celui de la CSG prise dans son ensemble, alors que la mesure vise les salaires bas et moyens (sens réel inconnu,
+    aucune source). Le supplément d'impôt sur le revenu est retiré au taux moyen de 17,1 %, celui des cotisations des
+    salariés. Champ : salariés du privé et des trois fonctions publiques, en équivalents temps plein, temps partiel
+    compté au prorata ; militaires, salariés agricoles et salariés des particuliers employeurs ne sont pas comptés
+    (0,5 à 1,2 Md€ de plus).
 
 ---
 
@@ -5501,18 +5562,18 @@ est le comparateur implicite de tous les programmes de parti.
 Ecart de dette 2035 de chaque programme AU scenario de reference, en points de
 PIB (un ecart plus grand = programme plus couteux que la politique votee) :
 
-| Scenario | Ecart moteur v0.6.0 | Ecart moteur v0.6.1 | Ecart au 30/08/2026 (re-encodage scenarios) | Ecart moteur v0.6.3 | Ecart moteur v0.6.4 | Ecart au 07/10/2026 (re-encodage scenarios) | Ecart moteur v0.6.7 | Ecart moteur v0.6.10 | Ecart au 02/11/2026 (re-encodage scenarios) | Ecart moteur v0.7.0 (cadre 2027-2032, dette 2032) | Ecart au 12/11/2026 (moteur v0.8.0 et release de parametres P, dette 2032) | Ecart moteur v0.9.0 (16/11/2026, dette 2032) | Ecart vague du moteur de novembre 2026 (non publiée, 24/11/2026, dette 2032) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `rn_2027` | +3,4 | +10,9 | +10,6 | +7,0 | +7,1 | +6,7 | +2,9 | +3,0 | +3,0 | +1,4 | -0,3 | -2,1 | +0,9 |
-| `lfi_2027` | +13,2 | +25,0 | +25,0 | +17,8 | +17,7 | +17,7 | +2,0 | +2,0 | +2,0 | -1,8 | +6,2 | -0,2 | +1,0 |
-| `renaissance_2027` | -7,1 | -4,9 | -1,5 | -0,9 | -0,9 | -0,9 | +1,9 | +1,9 | +1,9 | +0,9 | -0,2 | +0,1 | +1,2 |
-| `horizons_2027` | -10,8 | -7,0 | -1,3 | -0,8 | -0,8 | -8,8 | -4,8 | -4,8 | -4,8 | -1,7 | -2,1 | -1,6 | -1,2 |
-| `lr_2027` | -13,3 | -6,3 | -4,0 | -3,3 | -3,3 | +8,0 | +6,4 | +6,4 | +0,4 | -0,0 | -3,6 | +0,2 | +1,1 |
-| `ps_2027` | +0,1 | +8,4 | +8,4 | +3,8 | +3,7 | +3,7 | -5,0 | -5,1 | -5,1 | -2,3 | +1,5 | -1,5 | -0,2 |
-| `ecologistes_2027` | — | — | -2,2 | -5,8 | -5,8 | -5,8 | -12,7 | -12,7 | -12,7 | -4,7 | +2,6 | +1,0 | +0,0 |
-| `im_rabot_2029` | -33,6 | -26,7 | -27,0 | -26,8 | -26,8 | -26,8 | -15,4 | -15,4 | -15,4 | -3,2 | -3,7 | -2,2 | +1,5 |
-| `im_competitivite_2029` | -36,4 | -24,2 | -24,7 | -25,1 | -25,0 | -25,0 | -22,2 | -22,2 | -22,2 | -7,9 | — | — | — |
-| `nouvelle_energie_2027` | — | — | — | — | — | — | — | — | — | — | +5,2 | +4,1 | +3,2 |
+| Scenario | Ecart moteur v0.6.0 | Ecart moteur v0.6.1 | Ecart au 30/08/2026 (re-encodage scenarios) | Ecart moteur v0.6.3 | Ecart moteur v0.6.4 | Ecart au 07/10/2026 (re-encodage scenarios) | Ecart moteur v0.6.7 | Ecart moteur v0.6.10 | Ecart au 02/11/2026 (re-encodage scenarios) | Ecart moteur v0.7.0 (cadre 2027-2032, dette 2032) | Ecart au 12/11/2026 (moteur v0.8.0 et release de parametres P, dette 2032) | Ecart moteur v0.9.0 (16/11/2026, dette 2032) | Ecart vague du moteur de novembre 2026 (non publiée, 24/11/2026, dette 2032) | Ecart au 24/11/2026 après la veille des programmes (non publiée, dette 2032) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `rn_2027` | +3,4 | +10,9 | +10,6 | +7,0 | +7,1 | +6,7 | +2,9 | +3,0 | +3,0 | +1,4 | -0,3 | -2,1 | +0,9 | +1,0 |
+| `lfi_2027` | +13,2 | +25,0 | +25,0 | +17,8 | +17,7 | +17,7 | +2,0 | +2,0 | +2,0 | -1,8 | +6,2 | -0,2 | +1,0 | +1,0 |
+| `renaissance_2027` | -7,1 | -4,9 | -1,5 | -0,9 | -0,9 | -0,9 | +1,9 | +1,9 | +1,9 | +0,9 | -0,2 | +0,1 | +1,2 | +1,2 |
+| `horizons_2027` | -10,8 | -7,0 | -1,3 | -0,8 | -0,8 | -8,8 | -4,8 | -4,8 | -4,8 | -1,7 | -2,1 | -1,6 | -1,2 | -1,2 |
+| `lr_2027` | -13,3 | -6,3 | -4,0 | -3,3 | -3,3 | +8,0 | +6,4 | +6,4 | +0,4 | -0,0 | -3,6 | +0,2 | +1,1 | +0,5 |
+| `ps_2027` | +0,1 | +8,4 | +8,4 | +3,8 | +3,7 | +3,7 | -5,0 | -5,1 | -5,1 | -2,3 | +1,5 | -1,5 | -0,2 | +0,5 |
+| `ecologistes_2027` | — | — | -2,2 | -5,8 | -5,8 | -5,8 | -12,7 | -12,7 | -12,7 | -4,7 | +2,6 | +1,0 | +0,0 | +0,0 |
+| `im_rabot_2029` | -33,6 | -26,7 | -27,0 | -26,8 | -26,8 | -26,8 | -15,4 | -15,4 | -15,4 | -3,2 | -3,7 | -2,2 | +1,5 | +1,5 |
+| `im_competitivite_2029` | -36,4 | -24,2 | -24,7 | -25,1 | -25,0 | -25,0 | -22,2 | -22,2 | -22,2 | -7,9 | — | — | — | — |
+| `nouvelle_energie_2027` | — | — | — | — | — | — | — | — | — | — | +5,2 | +4,1 | +3,2 | -0,6 |
 
 **Mise à jour du 07/10/2026 — sixième colonne : re-encodage de trois scénarios,
 aucune ligne de moteur modifiée.** Les sept autres scénarios ont des trajectoires
@@ -5632,6 +5693,17 @@ ce que la dépense de base porte déjà, loi de programmation de la recherche co
 138,51 à 140,32 %. Les écarts à la référence vont de −1,2 à +3,2 points ; l'écart moyen, en valeur absolue, passe de
 1,4 à 1,1 point (valeurs du tableau). Trois programmes changent de signe, tous dans le même sens (désormais plus
 endettés que la référence en 2032). Effets décision par décision : CHANGELOG du moteur, section « Non publiée ».
+
+**Mise à jour du 24/11/2026 après-midi — quatorzième colonne : encodages de la veille des programmes, aucune ligne de
+moteur modifiée.** Même objet (dette 2032, mode cadre), même moteur que la treizième colonne ; seuls changent cinq
+programmes, ré-encodés sur leurs sources relues le 24/11/2026 (règle « Règle d'encodage des programmes politiques »,
+points 8 et 9 ajoutés le même jour) : RN (TVA de l'énergie à 5,5 %, tract officiel ; économies « immigration et
+priorité nationale », site de campagne), Nouvelle Énergie (65 ans et 43,5 ans de cotisation ; baisses de cotisations
+et d'impôts de production selon la règle de partage écrite par le parti, appliquée aux économies détaillées), PS
+(SMIC du calculateur du candidat ; baisse de CSG chiffrée par le simulateur), LR (livret Immigration ; baisses
+financées par des économies au rythme de ces économies), LFI (plan textile). Les écarts vont de −1,2 à +1,5 point ;
+l'écart moyen, en valeur absolue, passe de 1,1 à 0,8 point (valeurs du tableau). Deux programmes changent de signe,
+en sens contraires : Nouvelle Énergie passe sous la référence (+3,2 → −0,6), le PS au-dessus (−0,2 → +0,5).
 
 **Mise a jour du 31/08/2026 — sens agrege de la v0.6.4 (calage chomage,
 cinquieme colonne).** Le recalage de la base du canal taux (40 -> 36,6 Md EUR,
