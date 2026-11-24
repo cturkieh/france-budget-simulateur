@@ -218,7 +218,19 @@ def _premiere_annee_ecart_non_nul(ecart_de_lannee: Callable[[int], float],
     ``origine`` (v0.7.0) : première année où le programme s'applique —
     POLICY_START_YEAR en mode historique, ``annee_debut`` sinon. Le choc ne peut
     pas s'ouvrir avant que le programme s'applique : un âge de 65 ans entré en
-    2028 ouvre son écart en 2028, pas en 2026."""
+    2028 ouvre son écart en 2028, pas en 2026.
+
+    Un âge qui n'est pas 62 ans et 9 mois s'écarte du point de départ dès
+    l'origine : son horloge part à l'origine, même si son écart à la loi y est
+    nul (63 ans en 2028, quand la loi vaut 63 ans). Il démarre ainsi en même
+    temps que le gel de 62,75 (qui s'ouvre en 2028), et son effet compté depuis
+    le point de départ est exactement (âge − 62,75) × barème × montée en charge.
+    On le reconnaît à son écart de l'origine, différent de celui du statu quo ;
+    sans cette règle, 63 ans ouvrait son écart en 2029 et son effet affiché
+    dépassait de 0,8 Md€ la valeur de plein régime en 2032 (+2,17 au lieu de
+    +1,36 Md€)."""
+    if ecart_de_lannee(origine) != RETRAITES_AGE_STATU_QUO_ANS - retraites_ref_age_ans(origine):
+        return origine
     for annee in range(origine, max(_ANNEE_PLATEAU_REF_AGE, origine) + 1):
         if ecart_de_lannee(annee) != 0.0:
             return annee

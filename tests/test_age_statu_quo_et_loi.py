@@ -197,3 +197,38 @@ def test_un_bloc_retraites_partiel_herite_du_droit_en_vigueur():
         effectif = heriter_du_droit({'retraites': dict(programme)}, droit)['retraites']
         assert effectif == {**droit['retraites'], **programme}, programme
     assert heriter_du_droit({'chomage_alloc': {'montant': 30.0}}, droit)['chomage_alloc'] == {'montant': 30.0}
+
+
+# --- Horloge du choc : ouverte à l'année de début dès que l'âge posé n'est pas 62,75 -------------------------------
+
+@pytest.mark.parametrize('age', [63.0, 63.25, 65.0, 60.0])
+def test_horloge_ouverte_a_l_annee_de_debut_des_que_l_age_n_est_pas_le_statu_quo(age):
+    """Un âge posé s'écarte de 62,75 dès l'année de début, même quand il égale l'âge légal de cette année (63 ans en
+    2028) : son horloge part à l'année de début, celle du gel aussi. Les deux lectures de l'horloge le disent."""
+    assert _seniors.retraites_annee_debut_ecart_age({'retraites': {'age_depart': age}}, DEBUT) == DEBUT
+    assert _seniors.retraites_annee_debut_ecart_age_handler({'age_depart': age}, DEBUT) == DEBUT
+
+
+def test_horloge_du_gel_et_de_la_loi_inchangees():
+    """Sans âge (gel) : l'écart s'ouvre la première année où la loi dépasse 62,75 ; la clé « la loi » : aucun écart,
+    l'horloge rend l'année de début (inobservable)."""
+    assert _seniors.retraites_annee_debut_ecart_age({'retraites': {}}, POLICY_START_YEAR) == 2028
+    assert _seniors.retraites_annee_debut_ecart_age_handler({}, POLICY_START_YEAR) == 2028
+    assert _seniors.retraites_annee_debut_ecart_age({'retraites': dict(LOI)}, DEBUT) == DEBUT
+
+
+def test_effet_affiche_de_63_ans_contre_le_point_zero_au_centime():
+    """Effet direct du curseur à 63 ans, compté depuis le point de départ (requête vide, 62,75 pour toujours) :
+    0,25 an × 6,0 Md€ × (1 − fuite sociale) × montée en charge par cohortes depuis 2028, chaque année, au centime.
+    Sans l'horloge ouverte à l'année de début, 63 ans (égal à la loi en 2028) ouvrait son écart en 2029 et
+    affichait +2,17 Md€ en 2032 au lieu de +1,36."""
+    from budget_simulator.constants import PHASING_RETRAITES_5ANS
+    _, _, rapport_vide, _ = simuler({}, annee_debut=DEBUT)
+    _, _, rapport_63, _ = simuler({'retraites': {'age_depart': 63.0}}, annee_debut=DEBUT)
+    net = RETRAITES_COEFF_AGE_MD_EUR * (1 - FUITE_SOCIALE_RESIDUELLE)
+    for annee in range(DEBUT, 2036):
+        def solde(rapport):
+            groupe = _impacts(rapport, annee)
+            return groupe.get('recettes', 0.0) - groupe.get('depenses', 0.0)
+        montee = PHASING_RETRAITES_5ANS[min(annee - DEBUT, len(PHASING_RETRAITES_5ANS) - 1)]
+        assert solde(rapport_63) - solde(rapport_vide) == pytest.approx(0.25 * net * montee, abs=0.005), annee
