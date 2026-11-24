@@ -302,3 +302,54 @@ def test_api_cle_a_zero_et_age(client_api, monkeypatch, strict):
     assert corps['report']['valid'] is True
     sans = _poster(client_api, {'age_depart': 62.0}, monkeypatch, strict).json()
     assert corps['results'] == sans['results']
+
+
+# Entier JSON de 401 chiffres : au-delà des flottants. La porte le traite comme une valeur non finie
+# (`_param_domain._est_fini`) ; le canal macro, qui tourne avant elle, testait la finitude de la clé avec
+# `math.isfinite`, qui lève OverflowError : erreur 500 en strict (réfutation du 24/11/2026, § 14.2).
+GEANT = 10 ** 400
+
+
+@pytest.mark.parametrize('strict', [False, True], ids=['tolerant', 'strict'])
+@pytest.mark.parametrize('debut', [DEBUT, None], ids=['cadre2028', 'historique'])
+@pytest.mark.parametrize('cle', ['age_suit_la_loi', 'age_depart'])
+def test_api_entier_geant_refuse_en_strict(client_api, monkeypatch, cle, debut, strict):
+    """422 en strict pour la clé comme pour l'âge, jamais une erreur 500 ; en tolérant, 200, valeur retirée et
+    signalée (`valid` faux)."""
+    monkeypatch.setenv('BUDGETLAB_STRICT', '1' if strict else '')
+    corps = {'mesures': {'retraites': {cle: GEANT}}}
+    if debut is not None:
+        corps['annee_debut'] = debut
+    reponse = client_api.post('/simulate', json=corps)
+    if strict:
+        assert reponse.status_code == 422, reponse.text[:300]
+    else:
+        assert reponse.status_code == 200, reponse.text[:300]
+        assert reponse.json()['report']['valid'] is False
+
+
+@pytest.mark.parametrize('debut', [DEBUT, None], ids=['cadre2028', 'historique'])
+@pytest.mark.parametrize('cle', ['age_suit_la_loi', 'age_depart'])
+def test_simulateur_strict_entier_geant_refuse_par_la_porte(cle, debut):
+    """Simulateur appelé directement, strict : la porte lève (entrée invalide), rien d'autre ne lève avant elle."""
+    with pytest.raises(ExceptionGroup) as excinfo:
+        simuler({'retraites': {cle: GEANT}}, periods=3, strict=True, annee_debut=debut)
+    assert all(isinstance(e, EntreeInvalide) for e in excinfo.value.exceptions), excinfo.value.exceptions
+
+
+@pytest.mark.parametrize('debut', [DEBUT, None], ids=['cadre2028', 'historique'])
+def test_entier_geant_tolerant_vaut_la_cle_absente(debut):
+    """Tolérant : la porte retire la valeur non finie (signalé) ; même trajectoire que le bloc sans la clé."""
+    sortie = simuler({'retraites': {'age_suit_la_loi': GEANT, 'indexation': 0.9}}, annee_debut=debut)
+    ref = simuler({'retraites': {'indexation': 0.9}}, annee_debut=debut)
+    assert sortie[2]['valid'] is False
+    assert _tableaux(sortie) == _tableaux(ref)
+
+
+@pytest.mark.parametrize('annee', ANNEES)
+def test_lecture_macro_entier_geant_vaut_la_cle_absente(annee):
+    """Lecture macro sur l'entrée brute (celle du mode strict) : non fini, donc clé absente, sans lever."""
+    assert (_seniors.retraites_ecart_age_ans_moteur({'retraites': {'age_suit_la_loi': GEANT}}, annee)
+            == RETRAITES_AGE_STATU_QUO_ANS - retraites_ref_age_ans(annee))
+    assert (_seniors.retraites_ecart_age_ans_moteur({'retraites': {'age_suit_la_loi': -GEANT}}, annee)
+            == RETRAITES_AGE_STATU_QUO_ANS - retraites_ref_age_ans(annee))

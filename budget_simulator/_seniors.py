@@ -61,7 +61,6 @@ au-delà de dix ans est donc conservateur CONTRE les programmes de report
 d'âge, et il faut le dire plutôt que d'extrapoler des points que le COR ne
 publie pas.
 """
-import math
 from typing import Callable, Dict
 
 from .constants import (
@@ -75,6 +74,7 @@ from .constants import (
     RETRAITES_REF_AGE_ANNEE_CIBLE,
     retraites_ref_age_ans,
 )
+from .engine._param_domain import _est_fini
 from .handlers._phasing import _year_phasing
 
 __all__ = [
@@ -172,12 +172,15 @@ def retraites_ecart_age_ans_moteur(mesures: Dict, year: int) -> float:
     # échouer le levier (écart nul) ; un nombre fini est borné à [0, 1] puis
     # seul 1 pose la clé (écart nul). 0, toute valeur ramenée à 0 ou comprise
     # entre 0 et 1, `None` et les non-finis : la porte RETIRE la clé, qui ne
-    # pose donc rien (lecture de l'âge ci-dessous).
+    # pose donc rien (lecture de l'âge ci-dessous). La finitude se teste comme
+    # à la porte (`_est_fini`) : un entier JSON trop grand pour un flottant est
+    # non fini ; `math.isfinite` lèverait OverflowError ici, avant la porte
+    # (erreur 500 en strict, réfutation du 24/11/2026, § 14.2).
     loi = bloc.get('age_suit_la_loi')
     if loi is not None:
         if isinstance(loi, bool) or not isinstance(loi, (int, float)):
             return 0.0
-        if math.isfinite(loi) and loi >= 1:
+        if _est_fini(loi) and loi >= 1:
             return 0.0
     age = bloc.get('age_depart')
     # `None` : la porte le RETIRE (null = pas de valeur, 2026-10) et le

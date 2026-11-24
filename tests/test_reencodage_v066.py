@@ -209,6 +209,17 @@ def _autres_modes(levier, cle):
                                       if cle in masquees}
 
 
+def _sans_presences_a_zero(plat):
+    """Une clé de PRÉSENCE à 0 vaut la clé absente (``constants.PARAM_PRESENCES``, lu
+    dans le registre ; la porte des valeurs la retire)."""
+    from budget_simulator.constants import PARAM_PRESENCES
+
+    def a_zero(k, v):
+        levier, cle = k.split('.', 1)
+        return cle in PARAM_PRESENCES.get(levier, ()) and not isinstance(v, bool) and v == 0
+    return {k: v for k, v in plat.items() if not a_zero(k, v)}
+
+
 def _ecarts_a_sourcer(ref, scn):
     """(écarts, écarts qui exigent leur propre entrée de source), dictionnaires à plat.
 
@@ -218,7 +229,9 @@ def _ecarts_a_sourcer(ref, scn):
     clé posée (24/11/2026, réfutation du lot âge, constat 10 : `retraites.age_suit_la_loi`
     du budget voté face à l'âge d'un programme ; même cas que
     `chomage_alloc.taux_remplacement` face à `montant`). Rien d'autre n'est couvert :
-    une clé présente à valeur changée garde sa propre source."""
+    une clé présente à valeur changée garde sa propre source. Une clé de présence à 0
+    est absente, des deux côtés (même règle que la porte des valeurs)."""
+    ref, scn = _sans_presences_a_zero(ref), _sans_presences_a_zero(scn)
     ecarts = {k for k in set(ref) | set(scn) if scn.get(k, '<absent>') != ref.get(k, '<absent>')}
     couverts = set()
     for k in ecarts:
@@ -248,8 +261,14 @@ def test_b_tout_parametre_non_source_vaut_le_droit_en_vigueur(sid):
     ({'retraites': {'indexation': 1.0}}, {'retraites.age_suit_la_loi'}),
     # Âge posé : la clé absente est couverte, l'âge exige sa source.
     ({'retraites': {'indexation': 1.0, 'age_depart': 62.0}}, {'retraites.age_depart'}),
-    # Clé présente à valeur changée : jamais couverte.
+    # Clé de présence à 0 sans âge : c'est l'absence, non couverte.
     ({'retraites': {'indexation': 1.0, 'age_suit_la_loi': 0}}, {'retraites.age_suit_la_loi'}),
+    # Clé de présence à 0 avec un âge : l'absence, couverte par l'âge (porte des valeurs : {clé 0, âge 62} = 62 ans).
+    ({'retraites': {'indexation': 1.0, 'age_suit_la_loi': 0, 'age_depart': 62.0}}, {'retraites.age_depart'}),
+    # Clé présente à valeur changée : jamais couverte, même si l'autre mode est posé à côté.
+    ({'retraites': {'indexation': 1.0, 'age_suit_la_loi': 1}, 'chomage_alloc': {'duree': 18, 'taux_remplacement': 0.6,
+                                                                              'montant': -2.0}},
+     {'chomage_alloc.taux_remplacement', 'chomage_alloc.montant'}),
     # Autre mode posé dans l'autre sens du masque (montant face à taux_remplacement).
     ({'retraites': {'indexation': 1.0, 'age_suit_la_loi': 1},
       'chomage_alloc': {'duree': 18, 'montant': -2.0}}, {'chomage_alloc.montant'}),
@@ -261,7 +280,8 @@ def test_b_tout_parametre_non_source_vaut_le_droit_en_vigueur(sid):
     ({'retraites': {'indexation': 1.0, 'age_suit_la_loi': 1}, 'chomage_alloc': {'duree': 18, 'taux_remplacement': 0.57},
       'operations_financieres': {'rendement_ttf_md': 3.0}},
      {'operations_financieres.rendement_ttf_md'}),
-], ids=['cle_retiree_sans_age', 'age_pose', 'cle_changee', 'autre_sens_du_masque', 'meme_mode', 'mode_quitte'])
+], ids=['cle_retiree_sans_age', 'age_pose', 'cle_a_zero_sans_age', 'cle_a_zero_avec_age', 'cle_changee_autre_mode_pose',
+        'autre_sens_du_masque', 'meme_mode', 'mode_quitte'])
 def test_b_regle_de_couverture_par_l_autre_mode(scn, requis):
     """Règle de ``_ecarts_a_sourcer`` sur une référence d'essai (indépendante du site)."""
     ref = {'retraites': {'indexation': 1.0, 'age_suit_la_loi': 1},
