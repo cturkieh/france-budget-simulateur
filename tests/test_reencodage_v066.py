@@ -198,16 +198,80 @@ def test_b0_registre_et_scenarios_couvrent_les_memes_programmes():
     assert REFERENCE in SCENARIOS and _params(SCENARIOS[REFERENCE]) == attendu
 
 
+def _autres_modes(levier, cle):
+    """Clés de l'AUTRE mode de ``cle`` dans son levier, lues dans ``MODES_EXCLUSIFS``
+    (module généré depuis les handlers, jamais une liste écrite ici) : celles que
+    ``cle`` masque et celles qui la masquent. Deux clés du même mode ne sont pas
+    « l'autre mode » l'une de l'autre."""
+    from budget_simulator.engine._noms_parametres import MODES_EXCLUSIFS
+    modes = MODES_EXCLUSIFS.get(levier, {})
+    return set(modes.get(cle, ())) | {masquante for masquante, masquees in modes.items()
+                                      if cle in masquees}
+
+
+def _ecarts_a_sourcer(ref, scn):
+    """(écarts, écarts qui exigent leur propre entrée de source), dictionnaires à plat.
+
+    Écart : paramètre de valeur différente, présent d'un seul côté compris. Une clé
+    ABSENTE du programme est couverte, sans entrée propre, quand le programme pose une
+    clé de l'autre mode du même levier : le choix de mode est l'écart, sourcé par la
+    clé posée (24/11/2026, réfutation du lot âge, constat 10 : `retraites.age_suit_la_loi`
+    du budget voté face à l'âge d'un programme ; même cas que
+    `chomage_alloc.taux_remplacement` face à `montant`). Rien d'autre n'est couvert :
+    une clé présente à valeur changée garde sa propre source."""
+    ecarts = {k for k in set(ref) | set(scn) if scn.get(k, '<absent>') != ref.get(k, '<absent>')}
+    couverts = set()
+    for k in ecarts:
+        if k in scn:
+            continue
+        levier, cle = k.split('.', 1)
+        if any(f'{levier}.{autre}' in scn for autre in _autres_modes(levier, cle)):
+            couverts.add(k)
+    return ecarts, ecarts - couverts
+
+
 @_REGISTRE
 @pytest.mark.parametrize('sid', PROGRAMMES_SOURCES)
 def test_b_tout_parametre_non_source_vaut_le_droit_en_vigueur(sid):
     """Tout paramètre qui s'écarte de la référence (présent d'un seul côté
-    compris) a une entrée de source ; aucune entrée sans écart."""
-    ref, scn = _a_plat(SCENARIOS[REFERENCE]), _a_plat(SCENARIOS[sid])
-    ecarts = {k for k in set(ref) | set(scn) if scn.get(k, '<absent>') != ref.get(k, '<absent>')}
+    compris) a une entrée de source, sauf une clé absente couverte par l'autre mode
+    du même levier (``_ecarts_a_sourcer``, re-déclaré le 24/11/2026) ; aucune entrée
+    sans écart."""
+    ecarts, requis = _ecarts_a_sourcer(_a_plat(SCENARIOS[REFERENCE]), _a_plat(SCENARIOS[sid]))
     entrees = set((SOURCES[sid].get('parametres') or {}))
-    assert not ecarts - entrees, f"paramètres {sid} encodés sans source : {sorted(ecarts - entrees)}"
+    assert not requis - entrees, f"paramètres {sid} encodés sans source : {sorted(requis - entrees)}"
     assert not entrees - ecarts, f"entrées {sid} sans écart correspondant : {sorted(entrees - ecarts)}"
+
+
+@pytest.mark.parametrize('scn, requis', [
+    # Clé « la loi » retirée sans âge ni source : reste à sourcer.
+    ({'retraites': {'indexation': 1.0}}, {'retraites.age_suit_la_loi'}),
+    # Âge posé : la clé absente est couverte, l'âge exige sa source.
+    ({'retraites': {'indexation': 1.0, 'age_depart': 62.0}}, {'retraites.age_depart'}),
+    # Clé présente à valeur changée : jamais couverte.
+    ({'retraites': {'indexation': 1.0, 'age_suit_la_loi': 0}}, {'retraites.age_suit_la_loi'}),
+    # Autre mode posé dans l'autre sens du masque (montant face à taux_remplacement).
+    ({'retraites': {'indexation': 1.0, 'age_suit_la_loi': 1},
+      'chomage_alloc': {'duree': 18, 'montant': -2.0}}, {'chomage_alloc.montant'}),
+    # Deux clés du même mode ne se couvrent pas (élasticité absente, taux posé).
+    ({'retraites': {'indexation': 1.0, 'age_suit_la_loi': 1}, 'chomage_alloc': {'duree': 18, 'taux_remplacement': 0.57},
+      'operations_financieres': {'taux_ttf': 0.004}},
+     {'operations_financieres.elasticite_volume'}),
+    # L'autre mode posé couvre toutes les clés absentes du mode quitté.
+    ({'retraites': {'indexation': 1.0, 'age_suit_la_loi': 1}, 'chomage_alloc': {'duree': 18, 'taux_remplacement': 0.57},
+      'operations_financieres': {'rendement_ttf_md': 3.0}},
+     {'operations_financieres.rendement_ttf_md'}),
+], ids=['cle_retiree_sans_age', 'age_pose', 'cle_changee', 'autre_sens_du_masque', 'meme_mode', 'mode_quitte'])
+def test_b_regle_de_couverture_par_l_autre_mode(scn, requis):
+    """Règle de ``_ecarts_a_sourcer`` sur une référence d'essai (indépendante du site)."""
+    ref = {'retraites': {'indexation': 1.0, 'age_suit_la_loi': 1},
+           'chomage_alloc': {'duree': 18, 'taux_remplacement': 0.57},
+           'operations_financieres': {'taux_ttf': 0.004, 'elasticite_volume': 1.0}}
+    if 'operations_financieres' not in scn:
+        scn = {**scn, 'operations_financieres': dict(ref['operations_financieres'])}
+    if 'chomage_alloc' not in scn:
+        scn = {**scn, 'chomage_alloc': dict(ref['chomage_alloc'])}
+    assert _ecarts_a_sourcer(_a_plat(ref), _a_plat(scn))[1] == requis
 
 
 @_REGISTRE
