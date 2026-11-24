@@ -3734,6 +3734,136 @@ Lot 6 (release de paramètres, arbitrage du mainteneur) : les cinq premiers term
 
 > **Note — ce qui N'EST PAS en production.** Un mecanisme de *re-impulsion annuelle* (dit « Type B » : chaque tranche annuelle d'investissement aurait genere une nouvelle impulsion de demande, en plus de l'impulsion declenchee au changement de curseur) a ete prototype puis **reverte (commit `11d979e` — « revert annual re-impulse, keep differentiated decay profiles only »)**. Il n'est **pas actif** : il re-multipliait le NIVEAU de la dépense chaque année, donc la comptait plusieurs fois. La v0.6.7 fait l'inverse : seule la VARIATION annuelle de l'effort est une impulsion, si bien que la somme des impulsions d'un levier égale exactement son niveau — chaque euro est multiplié une fois (`tests/test_impulsions_v067.py`).
 
+### Pourquoi les dettes des programmes sont proches en 2032 (décision du mainteneur du 24/11/2026)
+
+**La question.** En 2032, les dettes des dix scénarios publiés tiennent dans une bande étroite : de 138,7 à
+141,3 % du PIB en 2032 (mode cadre 2028, mesure de cette version, taux à 3 pb par point de dette au-delà de 90 %).
+Est-ce un artefact du réglage des multiplicateurs ? **Décision du mainteneur du 24/11/2026** : aucun multiplicateur
+n'est changé ; ce passage explique le résultat et dit à quel point il dépend du réglage.
+
+**En français courant.** Une économie budgétaire freine l'activité et les prix. Le PIB en euros, qui sert de
+dénominateur au ratio de dette, baisse alors presque autant que la dette en euros : avec une dette d'environ 140 % du
+PIB, chaque point de PIB perdu ajoute à lui seul 1,4 point au ratio. Le simulateur suit sur ce point les modèles de
+référence pour la France : Mésange, le modèle de l'Institut national de la statistique et des études économiques
+(Insee) et de la direction générale du Trésor, et e-mod.fr, celui de l'Observatoire français des conjonctures
+économiques (OFCE). Dans les deux, l'effet sur l'activité est encore là au bout de cinq ans. Après 2032, cet effet
+s'estompe pendant que les économies continuent de réduire la dette en euros et ses intérêts : les trajectoires
+s'écartent, de 148,0 à 157,1 % du PIB en 2035. C'est 2035 qui départage les programmes ; l'ordre de 2032, lui, dépend
+du réglage (sensibilité plus bas). Voir aussi « Une économie et la dette en part du PIB, à cinq ans » (§ Notes
+Methodologiques Generales).
+
+**Réponse du simulateur à une coupe de dépense, face aux sources.** Choc : coupe de dépense courante de 1 point de
+PIB chaque année dès 2028, ajoutée au budget voté (`plf_2026`, mode cadre 2028 ; levier des collectivités, comme le
+banc des multiplicateurs). Effet sur le niveau du PIB en volume, en % (une baisse), année par année depuis le choc :
+
+| Source | an 1 | an 2 | an 3 | an 5 |
+|---|---|---|---|---|
+| Simulateur : PIB en volume | 0,68 | 0,93 | 0,98 | 0,80 |
+| Mésange 2017, dépense publique générique (document de travail de l'Insee G2017/04, p. 105) | 0,78 | 1,06 | 1,03 | 0,86 |
+| e-mod.fr de l'OFCE, baisse uniforme de la dépense publique (*Policy Brief* n° 17, avril 2017, tableau 5, p. 14) | 0,6 | 0,9 | 0,9 | 0,6 |
+| Commission européenne, convention de l'analyse de soutenabilité de la dette (chemin déduit) | 0,6 | 0,4 | 0,2 | 0 |
+| Simulateur : ratio de dette (écart au budget voté, en points de PIB) | +0,22 | +0,25 | +0,18 | −0,43 |
+
+- Mésange publie une **hausse** de dépense ; le modèle est linéaire (p. 100 : « la linéarité du modèle permet de
+  simuler un scénario réaliste comme une combinaison linéaire de chocs analytiques »), et une baisse y a donc le même
+  effet, de signe contraire (déduit). Ses variantes sont faites « à taux d'intérêt réels constants » et « à taux de
+  change nominaux constants » (p. 100).
+- Commission : *Debt Sustainability Monitor 2025* (Institutional Paper 332, février 2026). Chapitre 2 : « a fiscal
+  consolidation of 1 pp. of GDP reduces GDP growth by 0.6 pp. in the same year » (0,6 depuis ce rapport, au lieu de
+  0,75 : encadré 2.5) ; note (1) de l'encadré 2.5 : l'écart de production se referme ensuite « by one third every
+  year ». Le chemin 0,6 / 0,4 / 0,2 / 0 en est déduit. C'est une convention de surveillance, pas une estimation de la
+  durée de l'effet.
+- Lecture : le simulateur est entre e-mod.fr et Mésange à 1, 2, 3 et 5 ans. Son effet s'efface lentement : il culmine
+  à 0,98 point la 3ᵉ année et en garde 0,80 la 5ᵉ (82 % de son pic) ; Mésange en garde 81 % (0,86 pour un pic de
+  1,06), e-mod.fr 67 % (0,6 pour 0,9). Les profils du simulateur agissent six ans (§ DECAY_PROFILE), et le rappel
+  vers le potentiel referme l'écart de 20 % par an (§ Inflation et Courbe de Phillips, équation (2)).
+- Prix : à cinq ans, le PIB en valeur est plus bas de 1,78 % : le PIB en volume de 0,80 % et le prix du PIB de 0,98 %.
+  Les deux modèles français ont plus de baisse de prix (limite 51 de « Limites et Precautions »).
+
+**Le seuil de la première année.** Une économie de 1 point de PIB réduit la dette de 1 point de PIB. Mais si elle
+fait perdre m point de PIB, le ratio remonte d'environ m × (dette + recettes) : m × dette par le dénominateur, et
+m × recettes par les impôts que l'activité perdue ne rapporte plus. Le ratio varie donc d'environ
+−1 + m × (dette + recettes), et il monte la première année dès que m dépasse 1 / (dette + recettes). C'est la forme
+d'Eyraud et Weber (Fonds monétaire international, FMI, document de travail WP/13/67, 2013, p. 4 imprimée, p. 5 du
+PDF), reconstituée depuis leur exemple chiffré : avec une dette de 80 % du PIB, des recettes de 40 % et m = 0,6, le
+ratio ne baisse « by only 0.3 percentage points » (dans le document, la formule est une image). Pour le budget voté,
+avec la dette de fin 2027 et les recettes de 2028 en part du PIB : 1 / (1,22 + 0,52) ≈ 0,57. L'effet de première
+année du simulateur vaut 0,68 pour une coupe de dépense courante, 0,66 pour une baisse de transferts, 0,57 pour une
+hausse d'impôts (un impôt sans effet sur les prix, levier de la TVA). Mesure : la coupe fait monter le ratio de
++0,22 point (+0,20 par la formule, qui ne compte ni les intérêts ni les prix), la baisse de transferts de +0,18, et
+la hausse d'impôts le laisse à +0,00. Ces effets de première année ne sont pas les coefficients k du tableau des
+multiplicateurs (0,811 pour la coupe) : k est un coefficient d'impact, réparti sur six ans par le profil.
+
+**L'année où le ratio repasse sous le budget voté.** Économie de 1 point de PIB par an ajoutée au budget voté ;
+année à partir de laquelle le ratio de dette reste sous celui du budget voté jusqu'en 2035 :
+
+| Économie de 1 point de PIB | posée d'un coup en 2028 | montée d'un cinquième par an (pleine en 2032) |
+|---|---|---|
+| Coupe de dépense courante | 2031 | 2033 |
+| Baisse de transferts | 2030 | 2031 |
+| Hausse d'impôts | 2029 | 2028 |
+
+Eyraud et Weber décrivent le même phénomène pour un ajustement répété dans un pays très endetté : « a notable decline
+may only occur in the third year » (p. 9 imprimée), avec un effet sur l'activité qui « fades away within 5 years—a
+standard assumption in the literature » (p. 8 imprimée).
+
+**Sensibilité : l'écart et l'ordre en 2032 et en 2035.** Quatre réglages des multiplicateurs, chacun calé dans le
+simulateur sur le chemin publié d'une source (coefficients k et profils recalculés, le reste du simulateur inchangé).
+Chaque réglage reproduit le chemin de sa source à la précision publiée (une demi-unité de sa dernière décimale) :
+
+- **A, simulateur** : les réglages de cette version.
+- **B, bas de la fourchette publiée (e-mod.fr de l'OFCE)** : la dépense courante suit e-mod.fr, 0,6 / 0,9 / 0,9 /
+  0,7 / 0,6 les cinq premières années ; dans le simulateur, ce profil est aussi celui des impôts. L'OFCE ne publie pas
+  d'effet à cinq ans pour les impôts ni pour les transferts : leur effet à cinq ans est déduit, réduit dans le même
+  rapport que celui de la dépense (0,6 pour 0,80 dans le simulateur). Investissement : Mésange à cinq ans (0,93,
+  p. 102).
+- **C, haut de la fourchette publiée (Mésange 2017)** : la dépense courante suit la dépense générique, 0,78 / 1,06 /
+  1,03 / 0,945 / 0,86 (la 4ᵉ année, que Mésange ne publie pas, est déduite par interpolation) ; impôts : hausse de la
+  TVA, 0,81 à cinq ans (p. 112), avec la forme de la dépense, le simulateur n'ayant qu'un profil pour les deux (la
+  persistance propre de la TVA n'est pas reproduite) ; transferts : moyenne des baisses d'impôt sur le revenu (p. 117)
+  et de CSG (p. 115), 0,41 / 0,835 / 0,89 / 0,85 / 0,81 (4ᵉ année déduite de même ; ces deux variantes portent aussi
+  des effets d'offre) ; investissement : celui du simulateur, déjà au-dessus de Mésange à cinq ans.
+- **D, l'effet s'efface en trois ans (convention de la Commission)** : toutes les familles 0,6 / 0,4 / 0,2, puis 0.
+
+Écart entre la plus haute et la plus basse des dettes des dix scénarios, en points de PIB :
+
+| Année | A simulateur | B bas (e-mod.fr) | C haut (Mésange) | D s'efface (Commission) |
+|---|---|---|---|---|
+| 2032 | 2,6 | 6,3 | 5,0 | 19,9 |
+| 2035 | 9,1 | 19,2 | 12,1 | 43,4 |
+
+Dette en % du PIB sous le réglage A et rang sous A / B / C / D (1 = la dette la plus basse ; rangs calculés à pleine
+précision ; scénarios dans l'ordre alphabétique de leur identifiant) :
+
+| Scénario | Dette 2032 (A) | Rang 2032 (A / B / C / D) | Dette 2035 (A) | Rang 2035 (A / B / C / D) |
+|---|---|---|---|---|
+| `ecologistes_2027` | 139,9 | 4 / 6 / 8 / 5 | 152,9 | 6 / 6 / 8 / 6 |
+| `horizons_2027` | 138,7 | 1 / 3 / 1 / 3 | 148,4 | 2 / 3 / 2 / 3 |
+| `im_rabot_2029` | 141,3 | 10 / 1 / 9 / 1 | 148,6 | 3 / 1 / 4 / 1 |
+| `lfi_2027` | 140,9 | 7 / 10 / 10 / 10 | 157,1 | 10 / 10 / 10 / 10 |
+| `lr_2027` | 140,0 | 5 / 2 / 3 / 2 | 148,0 | 1 / 2 / 1 / 2 |
+| `nouvelle_energie_2027` | 139,3 | 2 / 4 / 2 / 4 | 150,1 | 4 / 4 / 3 / 4 |
+| `plf_2026` | 139,9 | 3 / 5 / 5 / 6 | 151,4 | 5 / 5 / 5 / 5 |
+| `ps_2027` | 140,3 | 6 / 9 / 7 / 9 | 154,5 | 8 / 9 / 9 / 9 |
+| `renaissance_2027` | 141,1 | 9 / 7 / 6 / 7 | 154,3 | 7 / 7 / 7 / 7 |
+| `rn_2027` | 141,0 | 8 / 8 / 4 / 8 | 154,6 | 9 / 8 / 6 / 8 |
+
+Ce que le tableau montre :
+- **En 2035, l'ordre change peu** : aucun scénario ne bouge de plus de 3 rangs d'un réglage à l'autre, et trois
+  gardent le même rang sous les quatre réglages (`lfi_2027`, `plf_2026`, `renaissance_2027`).
+- **En 2032, l'ordre dépend du réglage** : entre les seuls réglages calés sur les modèles français (A, B, C), des
+  scénarios changent de quatre rangs ou plus : `ecologistes_2027` (rangs 4 à 8), `im_rabot_2029` (rangs 1 à 10),
+  `rn_2027` (rangs 4 à 8). Un classement fin de 2032, ou un écart de quelques dixièmes de point, ne se lit donc pas.
+- Sous les quatre réglages, l'écart de 2035 est plus grand que celui de 2032.
+- Le bas de la fourchette (B) laisse en 2032 un écart de 6,3 points : la proximité des dettes de 2032 tient à la durée
+  de l'effet dans les modèles français, pas à un réglage du haut de la fourchette. Seule la convention de la
+  Commission, où l'effet disparaît en trois ans, écarte fortement les dettes dès 2032 ; ni Mésange (0,86 à cinq ans)
+  ni e-mod.fr (0,6) ne la reproduisent.
+
+Mesure : France Budget, 24/11/2026, sur cette version du simulateur ; garde : `tests/test_dettes_proches_2032.py`,
+qui recalcule chaque chiffre de ce passage et vérifie que chaque réglage reproduit sa source. Limites : 49 à 52 de
+« Limites et Precautions » ; registre : M39.
+
 ### Taux d'Interet (v0.6.0 : ancre + spread, audit externe 08/2026)
 
 **Architecture** : `taux_marginal(dette, effort) = ancre_zone_euro + spread_France`.
@@ -5646,6 +5776,36 @@ même étude donnent davantage quand la dette est déjà haute).
     intérêts (environ +3 Md€ de charge l'année même par point d'inflation, d'après le Gouvernement, Haut Conseil des
     finances publiques, avis 2026-5, § 115) : sa charge est un peu basse en 2026-2028 (limite 19).
 
+**Limites déclarées avec la décision du 24/11/2026 sur les multiplicateurs (aucun multiplicateur changé).** Détail
+et mesures : § Multiplicateurs, « Pourquoi les dettes des programmes sont proches en 2032 ».
+
+49. **Forme des profils des impôts et des transferts** : une convention de la v3.1, sans calage sur une source
+    (§ DECAY_PROFILE) ; seul leur niveau à quatre ans est calé (§ « Recalibrage central des familles »). Face à
+    Mésange (document de travail de l'Insee G2017/04), l'effet du simulateur est plus fort la première année (0,57 et
+    0,66 point de PIB pour 1 point de PIB d'impôts et de transferts, contre 0,32 pour une hausse de TVA et 0,41 pour
+    une baisse d'impôt sur le revenu ou de CSG) et plus faible à cinq ans (0,67 et 0,66, contre 0,81 dans les trois
+    cas). Le simulateur n'a qu'un profil pour les impôts et la dépense courante : la persistance propre de la TVA dans
+    Mésange (0,78 à dix ans) ne peut pas y être reproduite. Caler ces profils sur Mésange (réglage C) déplace l'ordre
+    des dettes de 2032.
+50. **Rappel vers le potentiel sans source française** : l'écart de production se referme de 20 % par an (λ = 0,2,
+    `OUTPUT_GAP_RAPPEL`), un choix dans la fourchette citée par le FMI pour ce type d'équation, sans estimation
+    publiée pour la France ni pour une équation annuelle (§ Inflation et Courbe de Phillips, équation (2)). Il règle
+    surtout la décroissance de l'effet au-delà des six années des profils, donc l'horizon 2035 : l'effet d'une coupe
+    de dépense courante d'un point de PIB vaut encore 0,44 la 8ᵉ année dans le simulateur, contre 0,53 à dix ans dans
+    Mésange (p. 105).
+51. **Canal des prix plus faible que dans Mésange et e-mod.fr** : à cinq ans, une coupe de dépense courante d'un point
+    de PIB abaisse le prix du PIB de 0,98 % dans le simulateur, contre 1,4 % pour le prix de la consommation dans
+    e-mod.fr (OFCE, tableau 5) ; dans Mésange, une hausse de même taille relève de 1,42 % le prix de la consommation
+    et de 1,51 % celui de la valeur ajoutée marchande (p. 105). Le PIB en euros baisse donc moins que dans ces
+    modèles ; avec leurs prix, une économie ferait moins baisser encore le ratio de dette de 2032 (déduit, non mesuré
+    ici). Causes : pente de la courbe des prix 0,33 (M1) ; taux d'emprunt qui ne lit pas les prix français
+    (limite 19), quand Mésange fait ses variantes à taux d'intérêt réels constants.
+52. **Ordre de 2032 sensible au réglage des multiplicateurs** : entre le réglage du simulateur et ceux calés sur
+    e-mod.fr et sur Mésange, l'écart entre la plus haute et la plus basse des dix dettes de 2032 va de 2,6 à
+    6,3 points et un scénario change de 9 rangs ; en 2035, aucun ne bouge de plus de 3 rangs sous les quatre réglages
+    (convention de la Commission comprise). Le simulateur publie un seul réglage ; c'est 2035 qui départage les
+    programmes.
+
 ---
 
 ## Neutralite : ce que la version v0.6.1 du moteur deplace, EN AGREGE
@@ -6149,6 +6309,15 @@ européenne, dans le scénario de tension financière d'un an de son *Debt Susta
 cette étude, environ 6 pb par point de dette au-delà de 90 %. Sens : si l'effet de la dette sur les taux est plus fort
 quand la dette est haute, le moteur sous-estime la charge d'intérêts des programmes qui font le plus monter la
 dette, et les avantage dans cette mesure. Détail : § Taux d'Intérêt.
+
+**M39. Multiplicateurs gardés, ordre de 2032 déclaré sensible (arbitrage du mainteneur du 24/11/2026).** Le choix :
+garder les coefficients et les profils des multiplicateurs, dont l'effet sur l'activité est dans la fourchette des
+deux modèles français cités (Mésange, e-mod.fr) à 1, 2, 3 et 5 ans, et écrire pourquoi les dettes de 2032 sont
+proches. Les alternatives écartées : caler les profils des impôts et des transferts sur Mésange (limite 49), ou un
+effet qui s'efface en trois ans (convention de surveillance de la Commission européenne), qu'aucun des deux modèles ne
+reproduit. Sens : sans sens unique entre les réglages calés sur les modèles français ; l'ordre de 2032 en dépend,
+celui de 2035 très peu (limite 52). Détail : § Multiplicateurs, « Pourquoi les dettes des programmes sont proches en
+2032 ».
 
 ### Retraites : bareme d'age et canal emploi seniors
 

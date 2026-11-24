@@ -181,7 +181,14 @@ limite, « Comparaison aux projections officielles »), limites 47 (taux des ém
 titres indexés non comptés), limites 37, 41, 43 et 44 re-mesurées, quinzième colonne du tableau agrégé, registre
 M38 (avec le scénario de tension de la Commission), baseline, corridor de la mission, point de TVA, exemple d'une
 économie de 10 Md€, encadrés et limites liés aux gardes re-mesurés ; « points de base » écrit en toutes lettres ;
-EXPLICATION : pente, baseline, limite 41.
+EXPLICATION : pente, baseline, limite 41. Multiplicateurs (décision du mainteneur du 24/11/2026 : aucun
+multiplicateur changé, l'explication écrite) : § « Pourquoi les dettes des programmes sont proches en 2032 »
+(réponse du simulateur à une coupe de dépense d'un point de PIB face à Mésange, e-mod.fr de l'OFCE et la convention
+de la Commission ; seuil de première année d'Eyraud et Weber ; année où le ratio repasse sous le budget voté ;
+sensibilité des dix scénarios à quatre réglages calés sur ces sources, écart et rangs en 2032 et 2035), limites 49 à
+52 (forme des profils des impôts et des transferts, rappel vers le potentiel, canal des prix, ordre de 2032), registre
+M39 ; EXPLICATION : renvoi. Garde : `tests/test_dettes_proches_2032.py` (chaque chiffre recalculé, chaque réglage
+reproduit sa source à sa précision publiée). Aucune ligne de moteur modifiée.
 
 **Encodages de la veille des programmes** (24/11/2026, après-midi, décisions du mainteneur) : cinq programmes ré-encodés sur leurs sources relues ce jour-là (RN : TVA de l'énergie à 5,5 %, économies « immigration et priorité nationale », impôts de production −20 Md€ ; Nouvelle Énergie : 65 ans et 43,5 ans de cotisation, baisses selon la règle de partage écrite par le parti ; PS : SMIC du calculateur du candidat et baisse de CSG chiffrée par le simulateur ; LR : livret Immigration, baisses financées par des économies au rythme de ces économies, cotisations des employeurs comprises
 (calendrier « valeurs » du taux, ci-dessus) ; LFI : plan textile) ; METHODOLOGIE : règles d'encodage 8 (baisses liées aux économies) et 9 (barème publié sans coût), limites 45 et 46, quatorzième colonne du tableau agrégé, chiffres re-mesurés (SMIC, recherche, dotation, effet prix) ; bloc généré de SCENARIOS_POLITIQUES, photos et pouvoir d'achat 2029 figé re-mesurés. Aucune ligne de moteur modifiée. Les tableaux « Effets mesurés » ci-dessous restent ceux des encodages d'avant la veille ; dette 2032 avec ces encodages, avant la pente du taux décidée le soir même : RN 141,42, LFI 141,32, PS 140,78, LR 140,46, Nouvelle Énergie 139,76, les cinq autres inchangés.

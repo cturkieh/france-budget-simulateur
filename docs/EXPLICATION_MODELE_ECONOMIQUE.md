@@ -649,6 +649,17 @@ Depuis le lot 6 (decision du mainteneur), ce profil suit l'estimation publiee du
 
 **Cap par mesure** : L'effort est plafonne a 2% du PIB par impulsion (contraintes d'offre, rendements decroissants).
 
+**Pourquoi les dettes des programmes sont proches en 2032 (décision du mainteneur du 24/11/2026 : aucun
+multiplicateur changé).** Une économie budgétaire freine l'activité et les prix : le PIB en euros, dénominateur du
+ratio de dette, baisse alors presque autant que la dette en euros (avec une dette d'environ 140 % du PIB, chaque point
+de PIB perdu ajoute 1,4 point au ratio). La première année, le ratio monte dès que la perte d'activité, par point de
+PIB d'économie, dépasse 1 / (dette + recettes), la forme d'Eyraud et Weber (FMI, 2013). Dans le simulateur, cet effet
+dure plusieurs années, entre ceux des deux modèles de référence pour la France (Mésange de l'Insee et de la direction
+générale du Trésor, e-mod.fr de l'OFCE) ;
+il s'estompe ensuite, et les trajectoires s'écartent : c'est 2035 qui départage les programmes, l'ordre de 2032
+dépendant du réglage. Chiffres, comparaison aux sources et sensibilité : METHODOLOGIE, § « Pourquoi les dettes des
+programmes sont proches en 2032 » et limites 49 à 52.
+
 ### Ajustements Contextuels
 
 | Contexte | Coefficient | Condition |
