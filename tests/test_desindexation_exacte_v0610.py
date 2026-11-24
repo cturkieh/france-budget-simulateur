@@ -54,7 +54,8 @@ def test_v2_03_dix_revalorisations_a_2_pourcent_ecart_exact():
 
 
 # Gel des pensions seul : clé « la loi » posée (re-déclaré le 23/11/2026 : sans âge, le bloc ajouterait le coût du
-# maintien de 62,75 ans). La valeur attendue n'est pas recalée ici (test déjà rouge avant ce lot, pour une autre cause).
+# maintien de 62,75 ans). Valeurs attendues re-mesurées à chaque décision qui déplace la dette (docstring ci-dessous,
+# dernière : la pente du taux du 24/11/2026).
 @pytest.mark.parametrize('mesures, dette_2035', [
     pytest.param({'retraites': {'indexation': 0.0, 'age_suit_la_loi': 1}}, 149.32, id='gel_pensions'),
     pytest.param({'prestations_indexation': {'taux_indexation': 0.0}}, 151.07,
@@ -100,7 +101,8 @@ def test_v2_03_dette_2035_des_gels_totaux(mesures, dette_2035):
     âge pour les pensions : la clé « la loi » posée par le lot « âge de la retraite » ; re-mesuré à la tête
     c6d6163 : 150,82 et 152,60, inchangés.
     Décision du mainteneur du 24/11/2026 (re-déclaré le même jour) : pente du taux des émissions de 3 pb par
-    point de dette au-delà de 120 %, au lieu de 5,5 puis 8 ; la charge d'intérêts baisse, le gel reste une
+    point de dette au-delà de 90 %, à tout niveau, au lieu de 5,5 puis 8 au-delà de 120 et 150 % ; la charge
+    d'intérêts baisse, le gel reste une
     consolidation : 150,82 → 149,32 et 152,60 → 151,07."""
     df, _, _ = BudgetSimulatorV45(periods=10, mesures=mesures).simulate()
     dette = df.loc[df['Année'] == 2035, 'Dette/PIB %'].iloc[0]

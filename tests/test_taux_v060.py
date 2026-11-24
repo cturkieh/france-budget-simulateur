@@ -7,7 +7,8 @@ Contrat : taux_marginal(dette, effort) = ancre zone euro + spread France piloté
   la mise à jour de novembre 2026 (valeur et date : test_taux_reference_aft.py).
 - Pentes du spread : 2 pb/pt (< 90 %), 3 pb/pt au-delà, à tout niveau de
   dette (décision du mainteneur du 24/11/2026 ; jusque-là 5,5 pb/pt entre 120
-  et 150 % et 8 au-delà, sans source ; propriétés : test_pente_taux_dette.py).
+  et 150 % et 8 au-delà, proches de la forme quadratique de Pamies et al. 2021,
+  limite déclarée dans METHODOLOGIE § Taux ; propriétés : test_pente_taux_dette.py).
 - Monotonie STRICTE en dette à effort constant (le moteur v0.5.1 la violait :
   remise BCE inconditionnelle à > 150 % — contraire au critère d'éligibilité
   TPI, BCE 21/07/2022, qui exige de ne pas être en procédure de déficit
@@ -55,7 +56,7 @@ def test_table_ancrage(sim):
     Mise à jour de novembre 2026 : toute la table monte de 17 pb (3,47 → 3,64 %
     au point d'ancrage) ; table d'août : 2,94 / 3,39 / 4,09 / 5,19 / 6,79 %.
     RE-DÉCLARÉ le 24/11/2026 (décision du mainteneur : 3 pb par point de dette
-    au-delà de 120 %, au lieu de 5,5 puis 8) : 130 / 150 / 170 % passent de
+    au-delà de 90 %, à tout niveau, au lieu de 5,5 puis 8 au-delà de 120 et 150 %) : 130 / 150 / 170 % passent de
     4,26 / 5,36 / 6,96 % à 4,01 / 4,61 / 5,21 % ; 100 et 115 % inchangés."""
     attendus = {1.00: 0.0311, 1.15: 0.0356, 1.30: 0.0401, 1.50: 0.0461, 1.70: 0.0521}
     for d, taux in attendus.items():

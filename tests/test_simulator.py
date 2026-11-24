@@ -536,7 +536,7 @@ def test_calculate_interest_rate_explosive(simulator):
     effort_budgetaire = -0.02  # Expansion risquée
     rate = simulator.calculate_interest_rate(debt_ratio, year, effort_budgetaire)
     # RE-DÉCLARÉ le 24/11/2026 (décision du mainteneur : 3 pb par point de dette au-delà
-    # de 120 %, au lieu de 5,5 entre 120 et 150 % et 8 au-delà). Jusque-là : spread(180)
+    # de 90 %, à tout niveau, au lieu de 5,5 entre 120 et 150 % et 8 au-delà). Jusque-là : spread(180)
     # = 254,2 + 8 × 30 pb, + pénalité plafonnée +60 pb → 8,19 % → plafond 8,0 %, et un
     # journal « SPIRALE DETTE » (branche d'extrapolation au-delà de 150 %, retirée).
     # Désormais : point d'ancrage AFT + 3 pb × (180 − 117,6) + pénalité plafonnée

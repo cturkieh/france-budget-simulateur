@@ -785,12 +785,15 @@ def test_le_biais_d_indexation_flatte_la_sortie_titre_du_site():
         # l'acte est la décision « traînée de dette retirée » du mainteneur du
         # 23/11/2026 (7dd4976 ; 4,86 à 3d86ef6). Bande de même largeur (1 pt)
         # recentrée : [4,4 ; 5,4] ; ancienne bande [5,0 ; 6,0]. Les signes (dette et
-        # déficit dégradés par l'indexation sur l'IPC) restent gardés ci-dessus. La
-        # Documentation publie 4,9.
+        # déficit dégradés par l'indexation sur l'IPC) restent gardés ci-dessus.
+        # Pente du taux de 3 pb par point de dette au-delà de 90 %, à tout niveau
+        # (décision du mainteneur du 24/11/2026) : +4,64 (statu quo) et +4,65 (scénario
+        # publié), mesurés sur la tête de la pente ; la Documentation publie 4,6 (limite
+        # 41). Bande inchangée : elle n'avait pas vu ce recul de 0,24 point.
         assert 4.4 <= ecart_dette <= 5.4, (
-            f"écart de dette 2035 {ecart_dette:+.2f} pt — mesuré 4,88 au "
-            f"2026-11-24 (5,50 au 2026-08-26) ; encadré des deux côtés pour que sa dérive soit un "
-            f"acte et non un effet de bord")
+            f"écart de dette 2035 {ecart_dette:+.2f} pt — mesuré 4,64 / 4,65 le "
+            f"2026-11-24 avec la pente du taux de 3 pb (4,88 avant elle, 5,50 au 2026-08-26) ; "
+            f"encadré des deux côtés pour que sa dérive soit un acte et non un effet de bord")
 
 
 def test_le_sens_du_biais_d_indexation_est_publie_sans_euphemisme():
