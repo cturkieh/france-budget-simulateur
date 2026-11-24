@@ -170,7 +170,8 @@ de base porte déjà, loi de programmation de la recherche comprise ; référenc
 SCENARIOS_POLITIQUES régénéré, treizième colonne du tableau agrégé de METHODOLOGIE, effets, variantes et attribution
 re-mesurés sur ces encodages. Pente du taux (24/11/2026, au soir) : § Taux d'Intérêt réécrit (pente unique, source,
 limite, « Comparaison aux projections officielles »), limites 47 (taux des émissions sous le marché de l'automne
-2026) et 48 (prix plus bas que ceux de la Commission, titres indexés non comptés), limite 37 re-mesurée, quinzième
+2026) et 48 (prix du corridor du Gouvernement, plus bas que ceux de la Commission, sensibilité de la dette aux prix,
+titres indexés non comptés), limite 37 re-mesurée, quinzième
 colonne du tableau agrégé, registre M38, baseline, corridor de la mission, encadrés et limites liés aux gardes
 re-mesurés ; EXPLICATION : pente et baseline.
 

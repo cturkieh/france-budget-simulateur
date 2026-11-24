@@ -5608,17 +5608,27 @@ même étude donnent davantage quand la dette est déjà haute).
     haute : de l'ordre de 182 Md€ en 2032 et de 234 Md€ en 2035 pour le budget voté, au lieu de 157 et 207 (calcul de
     France Budget, émissions à 4,7 % sur la dette du simulateur d'avant la décision sur la pente, rapport du
     24/11/2026). Le chiffre de l'Agence France Trésor est repris à chaque version (§ Taux d'Intérêt).
-48. **Prix plus bas que ceux de la Commission européenne, titres indexés non comptés** : les prix du simulateur
-    (prix du PIB) montent d'environ 1,5 % par an, au niveau du Gouvernement (1,6 %), moins que dans la projection de
-    la Commission européenne (de 1,7 % en 2026 à 2,3 % en 2035, déduits du *Debt Sustainability Monitor 2025*). À taux
-    d'intérêt égal, le PIB en valeur monte moins vite, et la dette en part du PIB plus vite. Sur l'écart de dette 2035
-    avec la projection de la Commission, mesuré avant la décision sur la pente (153,0 contre 140,8 % du PIB, +12,1
-    points), la croissance en valeur plus lente (prix plus bas, croissance en volume un peu plus haute) compte pour
-    environ +3,3 points, après le déficit primaire (+7,0) et avant le taux (+2,5), le point de départ comptant pour
-    −0,6 (décomposition de France Budget, rapport du 24/11/2026). Le simulateur ne compte pas non plus la hausse du
-    capital des titres indexés sur l'inflation, que la comptabilité nationale range dans les intérêts (environ
-    +3 Md€ de charge l'année même par point d'inflation, d'après le Gouvernement, Haut Conseil des finances
-    publiques, avis 2026-5, § 115) : sa charge est un peu basse en 2026-2028 (limite 19).
+48. **Prix : le corridor du Gouvernement, plus bas que celui de la Commission européenne ; titres indexés non
+    comptés** : les prix du simulateur (prix du PIB) montent d'environ 1,5 % par an (1,48 % en moyenne de 2028 à 2032
+    pour le budget voté), comme dans le corridor du Gouvernement (projet de loi de finances pour 2027 : 1,7 % en 2027,
+    puis 1,6 % par an de 2028 à 2030 : avis 2026-5 du Haut Conseil des finances publiques, tableau des prévisions et
+    § 123) et de la mission de juillet 2026 (1,5 à 1,6 % de 2027 à 2030). La Commission européenne retient des prix
+    plus hauts (de 1,7 % en 2026 à 2,3 % en 2035, déduits du *Debt Sustainability Monitor 2025*) mais une croissance
+    en volume plus basse (0,6 à 1,0 % par an) : les deux donnent à peu près la même croissance en valeur (Gouvernement
+    et mission : 2,6 à 2,9 % par an de 2027 à 2030 ; Commission : 2,7 à 3,0 % de 2027 à 2035) ; celle du simulateur
+    est un peu plus basse (2,5 à 2,7 % par an de 2028 à 2035 pour le budget voté). **Sensibilité** (mesure du moteur
+    actuel, prix de long terme portés de 1,6 à 2,1 %, soit environ un demi-point de prix de plus chaque année) : la
+    dette de 2032 baisserait d'environ 4,6 points pour tous les scénarios (de 4,5 à 4,8 ; budget voté 139,87 →
+    135,30 % du PIB), celle de 2035 d'environ 7,7 points (de 7,6 à 8,0), et l'ordre des scénarios ne bougerait pas de
+    plus de deux places. Ce chiffre est un majorant : le taux des emprunts nouveaux du simulateur ne suit pas la
+    hausse des prix française (limite 19), si bien que des prix plus hauts n'y alourdissent pas la charge d'intérêts.
+    Sur l'écart de dette 2035 avec la projection de la Commission, mesuré avant la décision sur la pente (153,0 contre
+    140,8 % du PIB, +12,1 points), la croissance en valeur plus lente (prix plus bas, croissance en volume un peu plus
+    haute) compte pour environ +3,3 points, après le déficit primaire (+7,0) et avant le taux (+2,5), le point de
+    départ comptant pour −0,6 (décomposition de France Budget, rapport du 24/11/2026). Le simulateur ne compte pas non
+    plus la hausse du capital des titres indexés sur l'inflation, que la comptabilité nationale range dans les
+    intérêts (environ +3 Md€ de charge l'année même par point d'inflation, d'après le Gouvernement, Haut Conseil des
+    finances publiques, avis 2026-5, § 115) : sa charge est un peu basse en 2026-2028 (limite 19).
 
 ---
 
