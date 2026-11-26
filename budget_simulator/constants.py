@@ -1721,7 +1721,8 @@ RETRAITES_GINI_RESIDU_FLUX = 0.10
 # === PROFILS DE PHASING (montée en charge progressive) ===
 # Format : tableau indexé par year_idx (0=Y1=2026, 1=Y2=2027, ...), borné à la dernière valeur.
 # Retraites : montée en charge sur cinq ans (linéaire 0,2 → 1,0), hypothèse commune de mise en œuvre, la même pour
-# tous les programmes, et non un délai mesuré. Cinq ans de montée puis un palier, c'est la forme de la courbe « AOD − 1
+# tous les programmes qui n'écrivent aucun rythme (un rythme écrit : `_seniors.termes_ecart_age`), et non un délai
+# mesuré. Cinq ans de montée puis un palier, c'est la forme de la courbe « AOD − 1
 # an » de la Cour des comptes (« Situation financière et perspectives du système de retraites », février 2025,
 # graphique n° 32, p. 71 : âge maintenu à 63 ans à partir de la génération 1964, quand la loi de 2023 montait d'un
 # trimestre par génération) ; la courbe « AOD + 1 an symétrique (générations 1964 à 1968) » du même graphique atteint

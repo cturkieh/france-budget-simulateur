@@ -129,7 +129,7 @@
           "step": 1,
           "label": "Durée de cotisation : années de montée",
           "type": "number",
-          "tooltip": "Nombre d'années jusqu'au plein effet d'un changement de la durée de cotisation, pour un programme qui l'écrit : un N-ième par an à partir de l'année de début, en entier la N-ième année (à la place des cinquièmes ; 5 = la règle commune). Sans effet sur l'âge et sur l'indexation des pensions. Un nombre entier : une autre valeur est ramenée à l'entier le plus proche et signalée, refusée en mode strict."
+          "tooltip": "Nombre d'années jusqu'au plein effet d'un changement de la durée de cotisation, pour un programme qui l'écrit : un N-ième par an à partir de l'année de début, en entier la N-ième année (à la place des cinquièmes ; 5 = la règle commune). Sans effet sur l'âge et sur l'indexation des pensions, et sans effet du tout tant que la durée de cotisation est celle de référence (42,5 ans, posée ou absente : aucun écart à monter). Un nombre entier : une autre valeur est ramenée à l'entier le plus proche et signalée, refusée en mode strict."
         }
       }
     },

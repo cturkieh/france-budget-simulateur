@@ -53,8 +53,9 @@ le COR ne publie pas.
 RYTHME ÉCRIT PAR UN PROGRAMME (décision du mainteneur du 26/11/2026) — la règle
 commune ci-dessus (une montée, cinq ans, la même pour tous) vaut quand un programme
 n'écrit aucun rythme, et pour le curseur du simulateur. Un programme qui en écrit un
-le pose par deux clés facultatives, lues ici et nulle part ailleurs
-(``termes_ecart_age``, la fonction unique des quatre canaux) :
+le pose, pour un début jusqu'en 2028 (``annee_debut_max_du_rythme_de_l_age``), par
+deux clés facultatives, lues ici et nulle part ailleurs (``termes_ecart_age``, la
+fonction unique des quatre canaux) :
 
 - ``age_immediat`` (A1) : l'écart à la loi de l'année jusqu'à A1 compte EN ENTIER
   dès l'année de début — pensions et fuite à 100 %, offre de travail et chômage aux

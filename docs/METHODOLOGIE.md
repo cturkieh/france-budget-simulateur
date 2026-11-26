@@ -1000,9 +1000,10 @@ nées de 1963 à mars 1965, qui partent en 2026 et 2027. Un programme a trois ch
    lui aussi par la montée en charge de cinq ans, si bien que l'âge compté monte d'abord (62,95 ans en 2028, 63,05 en
    2029 et 2030, 62,95 en 2031) avant de revenir à 62,75 en 2032 (tableau ci-dessous) ;
 3. **poser un autre âge** (60, 62, 65 ans…) : son écart à la loi de l'année s'ouvre la première année du programme
-   et se monte sur cinq ans : le simulateur en compte 20 % en 2028, puis 40 %, 60 %, 80 %, et 100 % en 2032. Rien ne
-   s'applique en entier la première année. Cette montée est une hypothèse commune de mise en œuvre, la même pour
-   tous, pas un délai mesuré (limite 36 b).
+   et se monte sur cinq ans : le simulateur en compte 20 % en 2028, puis 40 %, 60 %, 80 %, et 100 % en 2032. Sans
+   rythme écrit par le programme, rien ne s'applique en entier la première année : cette montée est une hypothèse
+   commune de mise en œuvre, la même pour tous les programmes qui n'écrivent aucun rythme, pas un délai mesuré
+   (limite 36 b ; un rythme écrit, paragraphe suivant).
 
 **Le rythme qu'écrit un programme** (décision du mainteneur du 26/11/2026). La montée de cinq ans est la règle commune :
 celle du curseur du simulateur, et celle d'un programme qui n'écrit aucun rythme. Un programme qui en écrit un le garde,
@@ -6066,8 +6067,10 @@ la règle est décrite ; la liste les rassemble.
     durée de cotisation, un entier de 2 à 10 ; une autre valeur est ramenée à l'entier le plus proche, signalée,
     refusée en mode strict) : un N-ième de l'écart par an à partir de l'année de début, en entier la N-ième
     année (pour l'âge, début jusqu'en 2028 ; pour la durée de cotisation, tout début), à la place des cinquièmes et
-    jamais en plus d'eux ; pour l'offre de travail et le chômage, le profil du COR
-    multiplié par la même montée (convention M11) ; cinq ans est la règle commune, au bit ; la montée de l'âge ne touche
+    jamais en plus d'eux ; pour l'offre de travail et le chômage, le profil du COR multiplié par la même montée
+    (convention M11) ; la durée de la montée de la durée de cotisation est sans effet tant que la durée de cotisation
+    est celle de référence (42,5 ans, posée ou absente : aucun écart à monter ; aucune règle ne la refuse, le résultat
+    reste valide) ; cinq ans est la règle commune, au bit ; la montée de l'âge ne touche
     ni la durée de cotisation ni l'indexation des pensions, et réciproquement. Les années se comptent depuis l'année de
     début : une date écrite (« plein régime en 2031 ») devient un nombre d'années pour l'année de début du site (2028 :
     quatre). Ordre de grandeur (mesure du 26/11/2026, budget voté, contrat du site, début 2028) : un retour tout de
