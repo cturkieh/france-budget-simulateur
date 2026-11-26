@@ -3944,10 +3944,10 @@ productives chaque année ») ; aucune source dans l'historique du dépôt. Effe
 (banc historique) : 0,69 point de PIB la première année au lieu de 0,28, 0,79 à 4 ans au lieu de 0,77 ; leur
 chemin est, au bit près, celui d'un levier de dépense courante de même coefficient, dans les deux sens et les deux
 modes (`tests/test_symetrie_depense_courante.py`). Conséquence, déclarée : le curseur de prévention fait passer le
-ratio de dette sous le statu quo les deux premières années, comme toute dépense courante de même montant (au
-maximum du curseur, −0,019 puis −0,007 point en mode historique, −0,024 puis −0,014 en mode cadre), par le
-dénominateur ; la dette en euros reste au-dessus du statu quo chaque année, et le ratio dès la troisième année
-(`tests/test_prevention_v061.py`, deux modes).
+ratio de dette sous le statu quo les trois premières années, comme toute dépense courante de même montant (au
+maximum du curseur, −0,020, −0,019 puis −0,008 point en mode historique, −0,024, −0,026 puis −0,017 en mode cadre ;
+mesure du 26/11/2026, pleine précision), par le dénominateur ; la dette en euros reste au-dessus du statu quo chaque
+année, et le ratio dès la quatrième année (`tests/test_prevention_v061.py`, deux modes ; limite 43).
 
 **Profils par famille** (choc permanent d'un point de PIB posé au premier budget, mode cadre 2028 ; PIB en volume,
 écart en % au cas sans choc ; H0 = année du premier budget, H4 = « quatre ans après » ; coefficients recalés ;
