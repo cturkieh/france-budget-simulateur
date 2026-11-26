@@ -4,7 +4,7 @@ Versions publiées : tags git (`vX.Y.Z`). Ce fichier commence à la v0.6.8 ;
 l'historique antérieur est décrit dans les messages de tags et dans
 `docs/METHODOLOGIE.md` (encadrés « Corrigé en v0.6.x »).
 
-## [v0.10.0] — 2026-11-26 — vague du moteur de novembre 2026 : équations et paramètres sourcés, base de dépense votée, âge de la retraite au rythme de chaque programme
+## [v0.10.0] — 2026-11-27 — vague du moteur de novembre 2026 : équations et paramètres sourcés, base de dépense votée, âge de la retraite au rythme de chaque programme
 
 **Statut** : v0.10.0, numéro posé le 26/11/2026 au lot de publication ; deux contre-vérifications indépendantes de
 tout le lot avant publication (décision du mainteneur). Tous les arbitrages cités sont ceux du mainteneur, datés ;
