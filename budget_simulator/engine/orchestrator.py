@@ -691,12 +691,15 @@ class OrchestratorMixin:
                     corrections=self._corrections,
                 )
                 # Rythme de l'âge (26/11/2026) : part tout de suite et durée de la
-                # montée qualifient un âge posé ; la part tout de suite est une
-                # baisse, entre l'âge posé et la loi de l'année de début (horloge
-                # du levier). STRICT : ValeurInvalide (422) ; tolérant : la même
-                # règle est appliquée par le handler et les canaux macro
-                # (`_seniors.regles_du_rythme_age` : clé ignorée sans âge posé,
-                # part ramenée dans l'intervalle), et signalée ici.
+                # montée qualifient un âge posé, pour un début jusqu'à l'année
+                # limite dérivée du droit en vigueur (2028) ; la part tout de suite
+                # est une baisse, entre l'âge posé et la loi de l'année de début
+                # (horloge du levier) ; les deux durées de montée sont des entiers.
+                # STRICT : ValeurInvalide (422) ; tolérant : la même règle est
+                # appliquée par le handler et les canaux macro
+                # (`_seniors.regles_du_rythme_age`, `_seniors.annees_de_montee` :
+                # clé ignorée sans âge posé ou après l'année limite, part ramenée
+                # dans l'intervalle, durée ramenée à l'entier), et signalée ici.
                 valider_rythme_de_l_age(
                     measure_id, parameters, origine=self._origine(measure_id),
                     strict=strict_mode, warned=self._domain_clamp_warned,
