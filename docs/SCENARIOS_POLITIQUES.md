@@ -158,7 +158,7 @@ chacun des autres postes que son objet laisse possibles ; quand le simulateur ne
 dit. Résumé : limite 54 de METHODOLOGIE ; calcul et garde : `tests/test_rangements_publies.py`.
 
 - **RN** : montant annoncé sans détail par mesure (économies « immigration et priorité nationale », 15 Md€ en 2028 puis 29 Md€ par an) ; rangé, faute de précision, en baisse des prestations de solidarité versées aux ménages ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 141,30 au lieu de 140,87 (10ᵉ au lieu de 9ᵉ).
-- **LFI** : montant annoncé sans détail par mesure (22 Md€ d'exonérations supprimées) ; rangé, faute de précision, en niches fiscales et niches sociales des grandes entreprises, au prorata de ce que le simulateur compte de chacune (57 et 68 Md€) ; avec un autre rangement (tout en niches fiscales), dette 2032 141,32 au lieu de 141,16 (10ᵉ, inchangé) ; avec un autre rangement (tout en niches sociales), dette 2032 141,02 au lieu de 141,16 (10ᵉ, inchangé).
+- **LFI** : montant annoncé sans détail par mesure (22 Md€ d'exonérations supprimées) ; rangé, faute de précision, en niches fiscales et niches sociales des grandes entreprises, au prorata de ce que le simulateur compte de chacune (57 et 68 Md€) ; avec un autre rangement (tout en niches fiscales), dette 2032 141,32 au lieu de 141,16 (10ᵉ, inchangé) ; avec un autre rangement (tout en niches sociales), dette 2032 141,01 au lieu de 141,16 (10ᵉ, inchangé).
 - **Renaissance** : montant annoncé sans détail par mesure (« plus de 7 milliards » d'économies par la réorganisation de l'État et des collectivités, lus comme 7 Md€ par an) ; rangé, faute de précision, en dotations aux collectivités ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 139,83 au lieu de 140,01 (5ᵉ, inchangé).
 - **Horizons** : montant annoncé sans détail par mesure (50 Md€ d'« aides publiques improductives » en moins) ; rangé, faute de précision, en niches fiscales et subventions des grandes entreprises, au prorata de ce que le simulateur compte de chacune (57 et 33 Md€) ; avec un autre rangement (tout en niches fiscales), dette 2032 139,10 au lieu de 139,35 (1ᵉʳ au lieu de 2ᵉ) ; avec un autre rangement (tout en subventions), impossible dans le simulateur (le simulateur ne compte que 33 Md€ de subventions).
 - **PS** : montant annoncé sans détail par mesure (« plus de 7,5 Mds € » d'économies par la suppression des doublons entre l'État et les collectivités, lus comme 7,5 Md€ par an) ; rangé, faute de précision, en dotations aux collectivités ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 140,19 au lieu de 140,24 (6ᵉ ex aequo au lieu de 7ᵉ).
@@ -198,7 +198,7 @@ ligne.
 déjà aux personnes nées à partir de 1966. Le simulateur compte la durée contre une référence de 42,5 ans (limite 36 d
 de METHODOLOGIE) : encodés à 43, ils recevraient une économie pour la loi elle-même. Les deux sont encodés à la
 référence, sans économie. Pour le PS (mesure du 26/11/2026, contrat du site) : dette 2032 140,24 % du PIB au lieu de
-140,23 encodé à 43 ans, 2035 154,35 au lieu de 154,25, déficit 2032 −8,03 au lieu de −7,99 ; aucun rang ne change.
+140,23 encodé à 43 ans, 2035 154,35 au lieu de 154,25, déficit 2032 −8,02 au lieu de −7,99 ; aucun rang ne change.
 
 **Égalité au centième** (limite 55 de METHODOLOGIE). En 2032, LR (139,77 % du PIB) et le budget voté (139,78) sont
 séparés d'un centième de point (mesure du 26/11/2026, contrat du site) : égalité de fait, leur ordre ne se lit
@@ -228,7 +228,7 @@ pas.
 | csg | progressive | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | csg | taux | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.085523 | 0.108039 | 0.098039 | 0.098039 |
 | defense | budget | 58 | 58 | 58 | 58 | 58 | 58.1 | 58 | 58 | 58 | 58 |
-| depenses_publiques | credits_etat | — | 3.24 | 27.2 | 10 | — | -55.9112 | 2.6 | 3 | — | — |
+| depenses_publiques | credits_etat | — | 3.24 | 27.19 | 10 | — | -55.9112 | 2.6 | 3 | — | — |
 | depenses_publiques | ondam | — | — | 2.4 | — | — | -5.9861 | 9.6 | — | — | 0.75 |
 | depenses_publiques | transferts_capital | — | — | — | 0.66 | — | — | — | — | — | — |
 | droits_succession | variation | — | — | 20 | — | — | — | 25 | — | — | — |
@@ -292,7 +292,7 @@ pas.
 | smic | montant_brut | 1867.02 | 1867.02 | 2147.55 | 1867.02 | 1867.02 | 1867.02 | 2040.65 | 2000 | 1867.02 | 1867.02 |
 | subventions_tge | montant | 33 | 33 | 33 | 33 | 14.67 | 28.6464 | 33 | 33 | 33 | 33 |
 | taxe_superprofits | intensite | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| transferts_etranger | montant | — | -9 | 10.14 | — | — | -3.8094 | 10.14 | 10.14 | — | — |
+| transferts_etranger | montant | — | -9 | 10.13 | — | — | -3.8094 | 10.13 | 10.13 | — | — |
 | transition_ecologique | investissement | 0 | 0 | 6.6 | 0 | 1.02 | 0 | 20 | 7 | 0 | 0 |
 | transition_ecologique | renovation | 0 | 0 | 7.05 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | transition_ecologique | taxe_carbone | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 |
@@ -302,10 +302,10 @@ pas.
 - Calendrier, Programme RN Le Pen 2027, `depenses_publiques.credits_etat` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme RN Le Pen 2027, `prestations_menages.solidarite` : montant fixé pour chaque année, 2028 : -15, 2029 : -29, 2030 : -29, 2031 : -29, 2032 : -29 (valeurs)
 - Calendrier, Programme RN Le Pen 2027, `recherche_publique.budget` : montant fixé pour chaque année, 2028 : 11.87, 2029 : 14.3, 2030 : 16.75, 2031 : 19.61, 2032 : 20.15 (valeurs)
-- Calendrier, Programme LFI Mélenchon 2027, `depenses_publiques.credits_etat` : montant fixé pour chaque année, 2028 : 17.12, 2029 : 19.64, 2030 : 22.16, 2031 : 24.68, 2032 : 27.2 (valeurs)
+- Calendrier, Programme LFI Mélenchon 2027, `depenses_publiques.credits_etat` : montant fixé pour chaque année, 2028 : 17.12, 2029 : 19.64, 2030 : 22.15, 2031 : 24.67, 2032 : 27.19 (valeurs)
 - Calendrier, Programme LFI Mélenchon 2027, `recette_exceptionnelle.montant` : une seule année, 2028 (annee)
-- Calendrier, Programme LFI Mélenchon 2027, `recherche_publique.budget` : montant fixé pour chaque année, 2028 : 14.61, 2029 : 19.78, 2030 : 24.96, 2031 : 30.55, 2032 : 36.16 (valeurs)
-- Calendrier, Programme LFI Mélenchon 2027, `transferts_etranger.montant` : montant fixé pour chaque année, 2028 : 2.03, 2029 : 4.05, 2030 : 6.08, 2031 : 8.11, 2032 : 10.14 (valeurs)
+- Calendrier, Programme LFI Mélenchon 2027, `recherche_publique.budget` : montant fixé pour chaque année, 2028 : 14.61, 2029 : 19.77, 2030 : 24.95, 2031 : 30.55, 2032 : 36.16 (valeurs)
+- Calendrier, Programme LFI Mélenchon 2027, `transferts_etranger.montant` : montant fixé pour chaque année, 2028 : 2.03, 2029 : 4.05, 2030 : 6.08, 2031 : 8.1, 2032 : 10.13 (valeurs)
 - Calendrier, Programme Renaissance Attal 2027, `impots_production.montant` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme Renaissance Attal 2027, `prestations_indexation.taux_indexation` : une seule année, 2028 (annee)
 - Calendrier, Programme Renaissance Attal 2027, `retraites.indexation` : une seule année, 2028 (annee)
@@ -331,12 +331,12 @@ pas.
 - Calendrier, Programme PS 2027, `recette_exceptionnelle.montant` : une seule année, 2028 (annee)
 - Calendrier, Programme PS 2027, `recherche_publique.budget` : montant fixé pour chaque année, 2028 : 12.09, 2029 : 14.74, 2030 : 17.4, 2031 : 17.87, 2032 : 18.37 (valeurs)
 - Calendrier, Programme PS 2027, `sante.prevention_budget` : montée progressive jusqu'à la fin du mandat (rampe)
-- Calendrier, Programme PS 2027, `transferts_etranger.montant` : montant fixé pour chaque année, 2028 : 2.03, 2029 : 4.05, 2030 : 6.08, 2031 : 8.11, 2032 : 10.14 (valeurs)
+- Calendrier, Programme PS 2027, `transferts_etranger.montant` : montant fixé pour chaque année, 2028 : 2.03, 2029 : 4.05, 2030 : 6.08, 2031 : 8.1, 2032 : 10.13 (valeurs)
 - Calendrier, Programme Les Écologistes Tondelier 2027, `cotisations_patronales.taux` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme Les Écologistes Tondelier 2027, `depenses_publiques.credits_etat` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme Les Écologistes Tondelier 2027, `education.salaires` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme Les Écologistes Tondelier 2027, `prestations_menages.solidarite` : montée progressive jusqu'à la fin du mandat (rampe)
-- Calendrier, Programme Les Écologistes Tondelier 2027, `transferts_etranger.montant` : montant fixé pour chaque année, 2028 : 2.03, 2029 : 4.05, 2030 : 6.08, 2031 : 8.11, 2032 : 10.14 (valeurs)
+- Calendrier, Programme Les Écologistes Tondelier 2027, `transferts_etranger.montant` : montant fixé pour chaque année, 2028 : 2.03, 2029 : 4.05, 2030 : 6.08, 2031 : 8.1, 2032 : 10.13 (valeurs)
 - Calendrier, Programme Les Écologistes Tondelier 2027, `transition_ecologique.investissement` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme Nouvelle Énergie Lisnard 2027, `cotisations_salariales.montant_md` : montant fixé pour chaque année, 2028 : 5.76, 2029 : 11.26, 2030 : 16.44, 2031 : 21.45, 2032 : 27.03 (valeurs)
 - Calendrier, Programme Nouvelle Énergie Lisnard 2027, `education.salaires` : montée progressive jusqu'à la fin du mandat (rampe)

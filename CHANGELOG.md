@@ -292,11 +292,14 @@ l'âge (S5) ; chaque programme reçoit le rythme d'âge qu'il écrit (Écologist
 « plein régime en 2031 », quatre ans ; Horizons : « en moins de dix ans », dix ans pour l'âge et la durée) ; la durée
 de cotisation du PS (43 ans, la loi pour les personnes nées à partir de 1966) est encodée à la référence, comme celle
 de LR ; les économies « immigration et priorité nationale » du RN restent comptées, rangées faute de détail en baisse
-des prestations de solidarité (S6) ; le calendrier de point fixe de Nouvelle Énergie (baisses liées aux économies)
-est recalculé sur cette version par le générateur du site (S7 : baisse de cotisations salariales 16,44 / 21,45 /
-27,03 Md€ de 2030 à 2032 au lieu de 16,45 / 21,46 / 27,05, impôts de production 87,99 au lieu de 87,98 en 2032 ;
-mesuré : aucune dette, aucun déficit en % du PIB de 2032, aucune dette de 2035 ni aucun des sept indicateurs notés ne
-bouge, pour aucun scénario). Les chiffres de cette version, plus bas, sont mesurés avec ces encodages.
+des prestations de solidarité (S6) ; les valeurs que le site dérive du moteur sont recalculées sur cette version par
+ses deux générateurs (S7, 21 valeurs, d'un ou deux centièmes) : objectifs en part de la richesse (LFI : crédits des
+ministères 27,19 Md€ en 2032 au lieu de 27,2, recherche 2029 et 2030 ; aide publique au développement de LFI, du PS et
+des Écologistes 10,13 en 2032 au lieu de 10,14) et baisses liées aux économies de Nouvelle Énergie (cotisations
+salariales 16,44 / 21,45 / 27,03 Md€ de 2030 à 2032 au lieu de 16,45 / 21,46 / 27,05, impôts de production 87,99 au
+lieu de 87,98 en 2032). Mesuré : les dix dettes de 2032 et tous les rangs sont inchangés ; trois chiffres affichés
+bougent d'un centième (LFI, déficit 2032 −8,89 au lieu de −8,90 ; PS, déficit 2032 −8,02 au lieu de −8,03 ; Écologistes,
+dette 2035 153,35 au lieu de 153,36). Les chiffres de cette version, plus bas, sont mesurés avec ces encodages.
 
 **Garde de la dépense de base** : fourchette de la mission jusqu'en 2030, photo des valeurs ensuite ; la borne de
 2026 lue à la précision de la source, sous 1,45 % (lot de corrections sourcées du 26/11/2026). **Reporté** (choix du mainteneur du
@@ -316,12 +319,12 @@ du site). Après : cette version avec les encodages finaux (S7).
 |---|---|---|---|
 | Budget 2026 voté | 138,51 → 139,78 (+1,27) ; 6 → 4 | 153,05 → 151,14 (−1,91) ; 6 → 5 | −7,34 → −7,10 (+0,24) ; 5 → 5 |
 | RN | 136,37 → 140,87 (+4,50) ; 2 → 9 | 149,01 → 154,37 (+5,36) ; 4 → 9 | −7,15 → −7,78 (−0,63) ; 4 → 8 |
-| LFI | 138,34 → 141,16 (+2,82) ; 5 → 10 | 155,39 → 157,53 (+2,14) ; 8 → 10 | −8,87 → −8,90 (−0,03) ; 9 → 10 |
+| LFI | 138,34 → 141,16 (+2,82) ; 5 → 10 | 155,39 → 157,53 (+2,14) ; 8 → 10 | −8,87 → −8,89 (−0,02) ; 9 → 10 |
 | Renaissance | 138,62 → 140,01 (+1,39) ; 7 → 5 | 153,37 → 151,55 (−1,82) ; 7 → 6 | −7,36 → −7,13 (+0,23) ; 6 → 6 |
 | Horizons | 136,89 → 139,35 (+2,46) ; 3 → 2 | 149,01 → 149,42 (+0,41) ; 3 → 3 | −6,69 → −6,76 (−0,07) ; 3 → 3 |
 | LR | 138,75 → 139,77 (+1,02) ; 8 → 3 | 148,63 → 147,58 (−1,05) ; 2 → 2 | −5,54 → −5,33 (+0,21) ; 2 → 2 |
-| PS | 136,96 → 140,24 (+3,28) ; 4 → 7 | 151,58 → 154,35 (+2,77) ; 5 → 8 | −7,61 → −8,03 (−0,42) ; 7 → 9 |
-| Les Écologistes | 139,55 → 140,19 (+0,64) ; 9 → 6 | 157,46 → 153,36 (−4,10) ; 9 → 7 | −8,25 → −7,55 (+0,70) ; 8 → 7 |
+| PS | 136,96 → 140,24 (+3,28) ; 4 → 7 | 151,58 → 154,35 (+2,77) ; 5 → 8 | −7,61 → −8,02 (−0,41) ; 7 → 9 |
+| Les Écologistes | 139,55 → 140,19 (+0,64) ; 9 → 6 | 157,46 → 153,35 (−4,11) ; 9 → 7 | −8,25 → −7,55 (+0,70) ; 8 → 7 |
 | Institut Montaigne | 136,33 → 140,26 (+3,93) ; 1 → 8 | 140,81 → 145,98 (+5,17) ; 1 → 1 | −5,01 → −5,29 (−0,28) ; 1 → 1 |
 | Nouvelle Énergie | 142,64 → 139,22 (−3,42) ; 10 → 1 | 166,21 → 149,92 (−16,29) ; 10 → 4 | −9,95 → −6,93 (+3,02) ; 10 → 4 |
 
@@ -348,7 +351,7 @@ programme sans âge ; leur effet tombe donc dans la part du moteur. Parts en poi
 | Horizons | +2,46 | +0,00 | +2,46 | +0,41 | +0,00 | +0,41 |
 | LR | +1,02 | −0,93 | +1,95 | −1,05 | −1,77 | +0,72 |
 | PS | +3,28 | +1,38 | +1,90 | +2,77 | +3,20 | −0,43 |
-| Les Écologistes | +0,64 | +0,00 | +0,64 | −4,10 | −0,01 | −4,09 |
+| Les Écologistes | +0,64 | +0,00 | +0,64 | −4,11 | −0,01 | −4,10 |
 | Institut Montaigne | +3,93 | +0,00 | +3,93 | +5,17 | +0,00 | +5,17 |
 | Nouvelle Énergie | −3,42 | −5,23 | +1,81 | −16,29 | −14,99 | −1,30 |
 
