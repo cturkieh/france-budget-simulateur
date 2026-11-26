@@ -674,8 +674,9 @@ de PIB perdu ajoute 1,4 point au ratio). La première année, le ratio monte dè
 PIB d'économie, dépasse 1 / (dette + recettes), la forme d'Eyraud et Weber (FMI, 2013). Dans le simulateur, cet effet
 dure plusieurs années, entre ceux des deux modèles de référence pour la France (Mésange de l'Insee et de la direction
 générale du Trésor, e-mod.fr de l'OFCE) ;
-il s'estompe ensuite, et les trajectoires s'écartent : c'est 2035 qui départage les programmes, l'ordre de 2032
-dépendant du réglage. Chiffres, comparaison aux sources et sensibilité : METHODOLOGIE, § « Pourquoi les dettes des
+il s'estompe ensuite, et les trajectoires s'écartent. L'ordre de 2032 dépend du réglage des multiplicateurs ; celui
+de 2035 en dépend peu, mais il dépend de la pente de la courbe des prix et de la vitesse du retour vers le potentiel :
+au haut de l'étendue publiée de l'une, ou avec un retour deux fois plus lent, les dix rangs de 2035 changent. Chiffres, comparaison aux sources et sensibilité : METHODOLOGIE, § « Pourquoi les dettes des
 programmes sont proches en 2032 » et limites 49 à 52.
 
 ### Ajustements Contextuels

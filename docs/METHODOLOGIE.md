@@ -4003,12 +4003,12 @@ référence pour la France : Mésange, le modèle de l'Institut national de la s
 (Insee) et de la direction générale du Trésor, et e-mod.fr, celui de l'Observatoire français des conjonctures
 économiques (OFCE). Dans les deux, l'effet sur l'activité est encore là au bout de cinq ans. Après 2032, cet effet
 s'estompe pendant que les économies continuent de réduire la dette en euros et ses intérêts : les trajectoires
-s'écartent, de 146,0 à 157,5 % du PIB en 2035. Sous les réglages des multiplicateurs testés plus bas, c'est 2035 qui
-départage les programmes ; l'ordre de 2032, lui, dépend du réglage (sensibilité plus bas). Ces réglages ne touchent
-ni la pente de la courbe des prix ni le rappel vers le potentiel : dans les étendues que le simulateur cite pour l'une
-et pour l'autre (§ Inflation et Courbe de Phillips ; limite 50), l'ordre de 2035 peut changer lui aussi (constat
-d'une contre-vérification interne du 26/11/2026, à mesurer dans ce paragraphe au lot de mesure final). Voir aussi « Une économie et la dette en part du PIB, à cinq ans » (§ Notes
-Methodologiques Generales).
+s'écartent, de 146,0 à 157,5 % du PIB en 2035. Sous les réglages des multiplicateurs testés plus bas, l'ordre de 2035
+change peu et celui de 2032 dépend du réglage (sensibilité plus bas). Ce n'est plus vrai dans toute l'étendue de la
+pente de la courbe des prix et du rappel vers le potentiel que le simulateur cite (§ Inflation et Courbe de Phillips ;
+limite 50) : au haut de l'étendue de la pente, ou avec un rappel plus lent, les dix rangs de 2035 changent (mesure plus
+bas, « Pente des prix et rappel vers le potentiel »). Voir aussi « Une économie et la dette en part du PIB, à cinq
+ans » (§ Notes Methodologiques Generales).
 
 **Réponse du simulateur à une coupe de dépense, face aux sources.** Choc : coupe de dépense courante de 1 point de
 PIB chaque année dès 2028, ajoutée au budget voté (`plf_2026`, mode cadre 2028 ; levier des collectivités, comme le
@@ -4107,8 +4107,8 @@ précision ; scénarios dans l'ordre alphabétique de leur identifiant) :
 | `rn_2027` | 140,9 | 9 / 8 / 4 / 8 | 154,4 | 9 / 8 / 7 / 8 |
 
 Ce que le tableau montre :
-- **En 2035, sous ces quatre réglages des multiplicateurs, l'ordre change peu** (la pente des prix et le rappel vers
-  le potentiel ne sont pas testés ici, voir plus haut) : aucun scénario ne bouge de plus de 2 rangs d'un réglage à l'autre, et cinq
+- **En 2035, sous ces quatre réglages des multiplicateurs, l'ordre change peu** (pour la pente des prix et le rappel
+  vers le potentiel, voir plus bas) : aucun scénario ne bouge de plus de 2 rangs d'un réglage à l'autre, et cinq
   gardent le même rang sous les quatre réglages (`horizons_2027`, `lfi_2027`, `nouvelle_energie_2027`, `plf_2026`,
   `renaissance_2027`).
 - **En 2032, l'ordre dépend du réglage** : entre les seuls réglages calés sur les modèles français (A, B, C), des
@@ -4120,8 +4120,34 @@ Ce que le tableau montre :
   Commission, où l'effet disparaît en trois ans, écarte fortement les dettes dès 2032 ; ni Mésange (0,86 à cinq ans)
   ni e-mod.fr (0,6) ne la reproduisent.
 
+**Pente des prix et rappel vers le potentiel.** Les quatre réglages ci-dessus ne touchent que les multiplicateurs.
+Deux autres réglages du simulateur décident de ce que devient l'effet d'une économie au-delà de cinq ans : la pente de
+la courbe des prix (0,33, § Inflation et Courbe de Phillips), par laquelle une économie fait baisser les prix, donc
+le PIB en euros qui sert de dénominateur au ratio, et le rappel vers le potentiel (0,2 par an, limite 50), qui règle
+la vitesse à laquelle l'activité perdue revient. Chacun est changé seul, dans l'étendue que la Documentation cite, le
+reste inchangé (dix scénarios publiés, mode cadre 2028, pleine précision) :
+
+| Réglage | Écart entre la plus haute et la plus basse des dix dettes, 2032 / 2035 (points de PIB) | Rangs changés sur dix par rapport au simulateur, 2032 / 2035 |
+|---|---|---|
+| Simulateur : pente 0,33, rappel 0,2 | 1,9 / 11,5 | — |
+| Pente 0 (mêmes prix pour tous les programmes) | 8,9 / 28,8 | 8 / 2 |
+| Pente 0,065 (bas de l'étendue citée) | 7,3 / 25,5 | 8 / 2 |
+| Pente 0,20 (valeur de la version 0.9.1) | 4,1 / 18,5 | 8 / 2 |
+| Pente 0,65 (haut de l'étendue citée) | 5,0 / 4,8 | 10 / 10 |
+| Rappel 0,1 | 4,7 / 5,8 | 7 / 10 |
+| Rappel 0,3 | 5,2 / 21,4 | 8 / 2 |
+
+Ce que le tableau montre : avec une pente plus faible que celle du simulateur, ou un rappel plus rapide, l'ordre de
+2032 change presque entièrement, mais au plus 2 des dix rangs de 2035 changent, et l'écart de 2035 grandit. Avec la
+pente au haut de l'étendue citée, ou un rappel deux fois plus lent, les dix rangs de 2035 changent et l'écart de 2035
+tombe sous 6 points : les programmes d'économies, dont l'activité et les prix se redressent alors plus lentement,
+gardent un dénominateur plus bas. Avec la pente au haut de l'étendue, la borne basse de l'inflation du simulateur est
+atteinte (−0,30 %, avis du simulateur). L'ordre de 2035 est donc robuste aux multiplicateurs, pas à la pente des
+prix ni au rappel : il ne se lit qu'avec ces deux réglages.
+
 Mesure : France Budget, réglages calés le 24/11/2026, chiffres re-mesurés le 26/11/2026 sur cette version du
-simulateur et les encodages publiés ; garde : `tests/test_dettes_proches_2032.py`,
+simulateur et les encodages publiés (pente des prix et rappel : mesure du 26/11/2026) ; garde :
+`tests/test_dettes_proches_2032.py`,
 qui recalcule chaque chiffre de ce passage et vérifie que chaque réglage reproduit sa source. Limites : 49 à 52 de
 « Limites et Precautions » ; registre : M39.
 
@@ -6257,10 +6283,10 @@ et mesures : § Multiplicateurs, « Pourquoi les dettes des programmes sont proc
     e-mod.fr et sur Mésange, l'écart entre la plus haute et la plus basse des dix dettes de 2032 va de 1,9 à
     7,8 points et un scénario change de 7 rangs ; en 2035, aucun ne bouge de plus de 2 rangs sous les quatre réglages
     (convention de la Commission comprise). Le simulateur publie un seul réglage ; sous ces réglages des
-    multiplicateurs, c'est 2035 qui départage les programmes. La pente de la courbe des prix et le rappel vers le
-    potentiel n'y sont pas testés : dans les étendues que le simulateur cite (§ Inflation et Courbe de Phillips ;
-    limite 50), l'ordre de 2035 peut changer lui aussi (constat d'une contre-vérification interne du 26/11/2026, à
-    mesurer au lot de mesure final).
+    multiplicateurs, l'ordre de 2035 change peu. Il change entièrement dans l'étendue de la pente de la courbe des
+    prix et du rappel vers le potentiel que le simulateur cite : avec la pente au haut de l'étendue (0,65) ou un
+    rappel de 0,1 au lieu de 0,2, les dix rangs de 2035 changent (§ « Pourquoi les dettes des programmes sont
+    proches en 2032 », « Pente des prix et rappel vers le potentiel »).
 53. **Plafond de 5 % du PIB par mesure** (§ « Le plafond de 5 % du PIB par mesure ») : il rabote le montant d'un
     groupe sans invalider le résultat (un avis seulement), et sa référence, « FMI, 2010 » dans le code, n'a ni
     titre ni page (non rouverte : réglage sans source vérifiée). Il mord sur deux positions d'un curseur du site
@@ -6776,7 +6802,8 @@ deux modèles français cités (Mésange, e-mod.fr) à 1, 2, 3 et 5 ans, et écr
 proches. Les alternatives écartées : caler les profils des impôts et des transferts sur Mésange (limite 49), ou un
 effet qui s'efface en trois ans (convention de surveillance de la Commission européenne), qu'aucun des deux modèles ne
 reproduit. Sens : sans sens unique entre les réglages calés sur les modèles français ; l'ordre de 2032 en dépend,
-celui de 2035 très peu (limite 52). Détail : § Multiplicateurs, « Pourquoi les dettes des programmes sont proches en
+celui de 2035 très peu ; celui de 2035 dépend en revanche de la pente des prix et du rappel vers le potentiel
+(limite 52). Détail : § Multiplicateurs, « Pourquoi les dettes des programmes sont proches en
 2032 ».
 
 ### Retraites : bareme d'age et canal emploi seniors
