@@ -6118,9 +6118,12 @@ la règle est décrite ; la liste les rassemble.
     refusée en mode strict) : un N-ième de l'écart par an à partir de l'année de début, en entier la N-ième
     année (pour l'âge, début jusqu'en 2028 ; pour la durée de cotisation, tout début), à la place des cinquièmes et
     jamais en plus d'eux ; pour l'offre de travail et le chômage, le profil du COR multiplié par la même montée
-    (convention M11) ; la durée de la montée de la durée de cotisation est sans effet tant que la durée de cotisation
-    est celle de référence (42,5 ans, posée ou absente : aucun écart à monter ; aucune règle ne la refuse, le résultat
-    reste valide) ; cinq ans est la règle commune, au bit ; la montée de l'âge ne touche
+    (convention M11) ; pour un début jusqu'en 2028, la durée de la montée de la durée de cotisation est sans effet
+    tant que la durée de cotisation est celle de référence (42,5 ans, posée ou absente : aucun écart à monter ; aucune
+    règle ne la refuse, le résultat reste valide) ; pour un début en 2029 ou après, elle déplace le résultat comme
+    toute clé du bloc des retraites, « 62 ans et 9 mois » posé compris (point e ci-dessous ; quatre ans de montée
+    posés seuls dans une requête vide : dette 2032 −0,33 point pour un début en 2029, −0,57 en 2030, −0,73 en 2032, résultat
+    valide, mesure du 26/11/2026) ; cinq ans est la règle commune, au bit ; la montée de l'âge ne touche
     ni la durée de cotisation ni l'indexation des pensions, et réciproquement. Les années se comptent depuis l'année de
     début : une date écrite (« plein régime en 2031 ») devient un nombre d'années pour l'année de début du site (2028 :
     quatre). Ordre de grandeur (mesure du 26/11/2026, budget voté, contrat du site, début 2028) : un retour tout de
