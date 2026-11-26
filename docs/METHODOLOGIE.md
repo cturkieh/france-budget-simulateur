@@ -6132,7 +6132,8 @@ la règle est décrite ; la liste les rassemble.
     Conséquence : une durée écrite par un programme se compte contre 42,5 ans, et non contre la loi : une durée de
     43 ans, qui est la loi, est comptée comme un allongement d'une demi-année (2,0 Md€ d'économie par an dès 2032 ;
     dette 2032 −0,01 point, 2035 −0,11, budget voté, mesure du 26/11/2026), une durée plus courte comme un écart à la
-    loi trop petit d'une demi-année. Incohérence antérieure à la vague ; le barème et la référence ne changent pas
+    loi trop petit d'une demi-année ; c'est pourquoi un programme qui écrit 43 ans est encodé à la référence, sans
+    économie (`docs/SCENARIOS_POLITIQUES.md`). Incohérence antérieure à la vague ; le barème et la référence ne changent pas
     dans cette version (le chiffrage de la durée et son effet sur l'activité : § Retraites, « Canal emploi du levier
     durée de cotisation ») ;
     (e) un programme qui commence en 2029 ou après (possible par l'interface de programmation, pas sur le site) :

@@ -95,7 +95,7 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 <!-- scenario:rn_2027 -->
 
 - **Source** : Conférence de presse du 6 octobre 2026 (M. Le Pen, trajectoire financière 2027-2032 ; J. Bardella, contre-budget 2027), vidéos publiées sur rassemblementnational.fr, transcrites et relues le 12/11/2026
-- **Orientation** : trajectoire financière 2027-2032 et contre-budget 2027 présentés le 6 octobre 2026 : objectif affiché d'économies nettes en 2032, annoncées sur l'immigration, les retraites et la Sécurité sociale sans ventilation par mesure ; baisse d'impôts de production, retour du prélèvement forfaitaire unique à son taux d'avant 2026, contribution à l'Union européenne réduite, effort de recherche publique accru et enveloppe pour les outre-mer. Le paramétrage encode les mesures chiffrées par nature qui ont un levier dans le simulateur ; les enveloppes d'économies sans ventilation sont affichées dans la fiche du programme, non comptées, et les cibles de déficit et de dette annoncées sont des résultats, pas des paramètres. Depuis le 24/11/2026 : TVA de l'énergie à 5,5 % (tract officiel « Une énergie moins chère »), économies « immigration et priorité nationale » (15 Md€ la première année, 29 Md€ ensuite) et baisse des impôts de production de 20 Md€ (au lieu des 17 Md€ du contre-budget 2027), écrites sur le site de campagne, comptées.
+- **Orientation** : trajectoire financière 2027-2032 et contre-budget 2027 présentés le 6 octobre 2026 : objectif affiché d'économies nettes en 2032, annoncées sur l'immigration, les retraites et la Sécurité sociale sans ventilation par mesure ; baisse d'impôts de production, retour du prélèvement forfaitaire unique à son taux d'avant 2026, contribution à l'Union européenne réduite, effort de recherche publique accru et enveloppe pour les outre-mer. Le paramétrage encode les mesures chiffrées par nature qui ont un levier dans le simulateur ; les enveloppes d'économies sans ventilation sont affichées dans la fiche du programme, non comptées, et les cibles de déficit et de dette annoncées sont des résultats, pas des paramètres. Depuis le 24/11/2026 : TVA de l'énergie à 5,5 % (tract officiel « Une énergie moins chère »), économies « immigration et priorité nationale » (15 Md€ la première année, 29 Md€ ensuite) et baisse des impôts de production de 20 Md€ (au lieu des 17 Md€ du contre-budget 2027), écrites sur le site de campagne, comptées. Les économies « immigration et priorité nationale » sont annoncées sans détail par mesure (le parti n'en a pas publié le détail) : faute de précision, nous avons fait le choix de les ranger en baisse des prestations de solidarité versées aux ménages (règle d'encodage n° 5 de METHODOLOGIE, « montant et objet écrits, partage inconnu ») ; le rangement sera remplacé par le détail dès qu'il sera publié. Un autre rangement plausible déplace le résultat (mesure du 26/11/2026, contrat du site, dette en % du PIB) : rangées en crédits des ministères et des opérateurs, dette 2032 141,30 au lieu de 140,87 (10ᵉ au lieu de 9ᵉ), 2035 155,12 au lieu de 154,37 (9ᵉ, inchangé), déficit 2032 −7,87 au lieu de −7,78 (8ᵉ, inchangé) ; partagées par moitié entre les deux, dette 2032 141,09 et 2035 154,75, aucun rang ne change.
 
 ### Programme LFI Mélenchon 2027
 <!-- scenario:lfi_2027 -->
@@ -149,25 +149,33 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 
 ## Âge de la retraite : ce que chaque scénario encode (vague du moteur de novembre 2026)
 
-Une seule règle pour tous (décisions du mainteneur du 23/11/2026 ; METHODOLOGIE, § Retraites, « le point zéro et la
-loi ») : le point zéro est l'âge en vigueur aujourd'hui, 62 ans et 9 mois ; un scénario qui applique la loi porte la
-clé `age_suit_la_loi` (64 ans en 2033, un trimestre par génération) ; un scénario qui écrit un âge le porte dès son
-année de début ; un scénario qui n'écrit aucun âge chiffrable garde 62 ans et 9 mois. Ce que le moteur ne sait pas
-représenter (un seul âge et une seule durée par scénario, montée en charge identique pour tous sur cinq ans) est dit
-ligne par ligne.
+Mêmes règles pour tous (décisions du mainteneur des 23 et 26/11/2026 ; METHODOLOGIE, § Retraites, « le point zéro et
+la loi » et « Le rythme qu'écrit un programme ») : le point zéro est l'âge en vigueur aujourd'hui, 62 ans et 9 mois ;
+un scénario qui applique la loi porte la clé `age_suit_la_loi` (64 ans en 2033, un trimestre par génération), et c'est
+le cas des deux scénarios qui n'écrivent aucun âge chiffrable ; un scénario qui écrit un âge le porte dès son année de
+début, et l'écart à la loi se compte par cinquièmes (en entier la cinquième année, 2032), sauf si le programme écrit
+un autre rythme : il le garde, et la lecture retenue quand le texte donne une date ou une durée sans forme est écrite
+sur sa ligne. Ce que le moteur ne sait pas représenter (un seul âge et une seule durée par scénario) est dit ligne par
+ligne.
 
 | Scénario | Ce que la source écrit | Encodé | Non représentable ou non encodé |
 |---|---|---|---|
 | Budget 2026 voté | la loi en vigueur | la loi | — |
-| RN | « l'âge légal à 62 ans avec 42 annuités » pour le cas général ; 60 à 61,5 ans et 40 à 41,5 annuités selon l'âge du premier emploi ; abrogation de la réforme de 2023 au 1er janvier 2028, « pleinement opérationnelle en 2032 » (conférence de presse du 17/11/2026 ; citation tirée de la transcription automatique de la vidéo officielle du 17/11/2026) | 62 ans, 42 annuités | âges et durées selon le premier emploi ; montée jusqu'en 2032 |
-| LFI | 60 ans, 40 annuités ; « objectif sur un mandat » | 60 ans, 40 annuités | rythme écrit |
-| Renaissance | suppression de l'âge légal, durée de cotisation avec décote et surcote, aucun chiffre | aucun âge : 62 ans et 9 mois | suppression de l'âge légal |
-| Horizons | 65 ans, 45 ans de cotisation, « progressivement […] en moins de dix ans » | 65 ans, 45 ans | rythme écrit |
-| LR | taux plein à 65 ans, départ dès 63 ans avec décote ; rythme écrit de 2028 à 2031 | 65 ans, 42,5 ans | départ avec décote ; rythme écrit ; durée écrite (43 ans) encodée à la référence |
-| PS | 62 ans, 43 annuités | 62 ans, 43 ans | — |
-| Écologistes | « Abroger l’âge légal de départ à la retraite à 64 ans (réforme Borne) pour revenir immédiatement à un âge minimum à 62 ans » (fiche du programme) | 62 ans | — |
-| Institut Montaigne (rabot) | aucun âge pour le scénario du rabot | aucun âge : 62 ans et 9 mois | — |
-| Nouvelle Énergie | « Il propose de porter l'âge légal de départ à 65 ans, avec 43 années et demie de cotisation » (compte rendu de l'émission du 22/11/2026 sur le site du parti ; réforme à détailler « en décembre ou en janvier ») | 65 ans, 43,5 ans | rythme non écrit : montée commune du moteur |
+| RN | « l'âge légal à 62 ans avec 42 annuités » pour le cas général ; 60 à 61,5 ans et 40 à 41,5 annuités selon l'âge du premier emploi ; abrogation de la réforme de 2023 au 1er janvier 2028, réforme « progressive », « pleinement opérationnelle en 2032 » (conférence de presse du 17/11/2026 ; citation tirée de la transcription automatique de la vidéo officielle du 17/11/2026) | 62 ans, 42 annuités ; écart compté par cinquièmes, en entier en 2032 (règle commune : elle finit l'année que le programme écrit) | âges et durées selon le premier emploi ; forme de la montée, non écrite |
+| LFI | « nous abrogerons la réforme Borne […] Cette abrogation immédiate sera un premier pas vers le retour à la retraite à 60 ans avec 40 annuités, objectif sur un mandat » (document du 14/10/2026, p. 11) | 60 ans, 40 annuités ; 62 ans comptés en entier dès 2028, puis la baisse jusqu'à 60 ans par cinquièmes, en entier en 2032. Notre lecture : le passage n'écrit ni « 62 ans » (l'âge d'avant la réforme de 2023) ni « 2028 » (« dès l'année prochaine ») | rythme de 62 à 60 ans, non écrit |
+| Renaissance | suppression de l'âge légal, durée de cotisation avec décote et surcote, aucun chiffre | la loi (décision du mainteneur du 26/11/2026) | suppression de l'âge légal |
+| Horizons | « Porter progressivement l'âge de départ à 65 ans et la durée de cotisation à 45 ans, en moins de dix ans » | 65 ans, 45 ans, montés en dix ans à partir de 2028, un dixième de l'écart par an, atteints en 2037. Notre lecture : l'année où la montée commence n'est pas écrite | — |
+| LR | taux plein à 65 ans, départ dès 63 ans avec décote ; « Pour un départ en 2027, le droit actuel s'applique. Ensuite, l'écart entre la pension calculée selon l'ancien système et celle calculée selon le nouveau est plafonné […] à 3 % en 2028, 6 % en 2029 et 12 % en 2030, avant le plein régime en 2031 » (mesure n° 108) | 65 ans, monté en quatre ans, un quart de l'écart par an, en entier en 2031 ; 42,5 ans. Notre traduction : le texte plafonne l'écart de pension, il ne fait pas monter l'âge par paliers | départ avec décote ; durée écrite (43 ans) encodée à la référence |
+| PS | 62 ans ; « une durée de cotisation fixée à 43 annuités » | 62 ans, écart compté par cinquièmes, en entier en 2032 (rythme non écrit : règle commune) ; 42,5 ans | durée écrite (43 annuités) encodée à la référence : c'est la durée que la loi demande déjà aux personnes nées à partir de 1966, sans économie à compter |
+| Écologistes | « Abroger l’âge légal de départ à la retraite à 64 ans (réforme Borne) pour revenir immédiatement à un âge minimum à 62 ans » (programme de juillet 2026) | 62 ans, compté en entier dès 2028. Notre lecture : « immédiatement » ne donne pas d'année, 2028 est la première année du programme | « viser une retraite à 60 ans », sans date ni public clair |
+| Institut Montaigne (rabot) | aucun âge pour le scénario du rabot | la loi (décision du mainteneur du 26/11/2026) | — |
+| Nouvelle Énergie | « Il propose de porter l'âge légal de départ à 65 ans, avec 43 années et demie de cotisation » (compte rendu de l'émission du 22/11/2026 sur le site du parti ; réforme à détailler « en décembre ou en janvier ») | 65 ans, 43,5 ans, écart compté par cinquièmes, en entier en 2032 (rythme non écrit : règle commune) | forme de la montée, non écrite |
+
+**Durée de cotisation écrite à 43 ans.** Deux programmes écrivent 43 ans (LR, PS) ; c'est la durée que la loi demande
+déjà aux personnes nées à partir de 1966. Le simulateur compte la durée contre une référence de 42,5 ans (limite 36 d
+de METHODOLOGIE) : encodés à 43, ils recevraient une économie pour la loi elle-même. Les deux sont encodés à la
+référence, sans économie. Pour le PS (mesure du 26/11/2026, contrat du site) : dette 2032 140,24 % du PIB au lieu de
+140,23 encodé à 43 ans, 2035 154,35 au lieu de 154,25, déficit 2032 −8,03 au lieu de −7,99 ; aucun rang ne change.
 
 ---
 
