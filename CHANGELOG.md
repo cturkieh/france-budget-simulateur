@@ -24,7 +24,8 @@ année. Aucune donnée que le site lisait n'est retirée (détail : « Contrat l
 - **Inflation : règle monétaire retirée** (`rappel_bce`, 18/11/2026) : le moteur ne fait plus réagir la BCE à
   l'inflation française. **Régimes « déflation » et « tensions » retirés** (18/11/2026) : la courbe de Phillips est
   une seule droite, l'écart de chômage n'y entre plus. La borne [−0,3 % ; 3 %] reste (réglage technique). Ce retrait
-  déplace des rangs de dette (à chiffrer à la publication). § Inflation et Courbe de Phillips.
+  déplace des rangs de dette ; son effet n'est pas chiffré à part : il est compris dans la part « moteur » des
+  « Effets mesurés » ci-dessous. § Inflation et Courbe de Phillips.
 - **Avis de la borne d'inflation** (lot de corrections sourcées, 26/11/2026) : l'année où la borne [−0,3 % ; 3 %]
   mord, `report.warnings` porte un avis « borne d'inflation […] atteinte », avec l'inflation calculée et l'inflation
   retenue de chaque année, sur le modèle du filet de croissance ; le calcul ne change pas, le résultat reste valide.

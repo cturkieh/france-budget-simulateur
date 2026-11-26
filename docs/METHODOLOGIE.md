@@ -3751,7 +3751,8 @@ dedie, pas d'un coefficient.
 > **Effet du retrait** (mesure du moteur, contrat du site, étape de la décision) : dette 2032 de −0,61 point à +0,01
 > (cinq programmes inchangés : ceux dont l'économie simulée ne s'approchait d'aucun seuil), 2035 de −0,90 à +0,01 ;
 > déficit 2032 au plus +0,11 point ; aucun rang de dette 2032 ne change (mesure à l'étape de la décision, avec les
-> encodages d'alors : à re-mesurer avec les encodages finaux au lot de mesure final).
+> encodages d'alors ; non re-mesuré sur les encodages finaux, l'effet d'une décision se mesurant à son étape : l'effet
+> d'ensemble de la vague sur les encodages finaux est au journal des changements, v0.10.0, « Effets mesurés »).
 
 **Ce qui change.** Jusqu'en v0.6.6, chaque dépendance du moteur à la conjoncture était une MARCHE : multiplicateurs ×1,15 si output gap < −2 % ou écart de chômage > 2 pts, ×0,85 si gap > 2 % et écart < −1 pt, ×1,3 (ZLB) si taux < 2 % et gap < −2 % ; dépenses en volume ×0,90 si gap < −2 %, ×1,02 si gap > 2 % ; inflation ×0,80 si gap < −2,5 % et écart > 1 pt, ×1,08 si gap > 2 % et écart < −1 pt ; chômage +0,2 pt si croissance < −1,5 %, −0,1 pt si croissance > 2 % ; potentiel ×0,997 / ×1,002 au-delà de ∓2 % de croissance ; plancher monétaire accommodant (sous 0,8 % d'inflation, π → 0,7 π + 0,3 π*), qui faisait REMONTER l'inflation de 0,80 à 1,04 % au franchissement. Une marche transforme une variation infinitésimale d'un paramètre en saut : la prévention de `im_rabot_2029` poussée de 10⁻⁹ Md€ au-delà de 7,6 Md€ coûtait −1,67 pt de dette 2035, et un balayage systématique (chaque paramètre de `PARAM_DOMAINS` × 10 scénarios publiés, bissection à 10⁻⁹ : `scripts/scan_discontinuites.py`) trouvait ce type de saut en 26 points (20 couples scénario × paramètre), de +1,92 pt (curseur `rabot_uniforme` de « Budget 2026 (voté) ») à −0,20 pt ; deux de plus (plancher monétaire, −0,66 et −0,69 pt sur le même curseur de « Budget 2026 (voté) » et d'Horizons) sont apparus une fois la marche récession lissée, qui les masquait.
 
@@ -4400,7 +4401,8 @@ structurelle + offre de travail, ces deux dernières nulles au statu quo. Garde 
 2025 et 2026 en écrivant la source muette sur ces années, à tort.
 **Effet** (mesure du moteur, contrat du site, étape de la décision du 23/11/2026) : dette 2032 +0,18 à +0,20 point,
 2035 +1,28 à +1,36 ; croissance moyenne 2028-2032 −0,06 point ; aucun rang de dette 2032 ne change (encodages
-d'alors : à re-mesurer avec les encodages finaux). **Effet de la
+d'alors ; non re-mesuré sur les encodages finaux : l'effet d'ensemble de la vague est au journal des changements,
+v0.10.0, « Effets mesurés »). **Effet de la
 correction de 2026** (mesure du 26/11/2026, dix scénarios au contrat du site) : dette 2032 −0,08 à −0,10 point,
 dette 2035 −0,21 à −0,23, déficit 2032 +0,04 ; aucun rang de dette 2032 ni 2035 ne change.
 
