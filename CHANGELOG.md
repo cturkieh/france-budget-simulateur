@@ -97,10 +97,14 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   en dépense seulement, jamais au stock de recherche ajouté (double compte sinon). **Curseur recherche publique en
   écart au voté** : 10 = suivre la trajectoire votée, loi comprise. § « Ce que la base contient ».
 - **Âge de la retraite : le point zéro est l'âge d'aujourd'hui** (décisions du mainteneur du 23/11/2026) : sans âge
-  posé, 62 ans et 9 mois pour toujours (`RETRAITES_AGE_STATU_QUO_ANS`) ; « appliquer la loi » devient un choix
+  posé, 62 ans et 9 mois demandés chaque année (`RETRAITES_AGE_STATU_QUO_ANS` ; atteints en 2032, l'écart à la loi
+  passant par la montée en charge de cinq ans : âge compté 62,95 / 63,05 / 63,05 / 62,95 de 2028 à 2031, précisé le
+  26/11/2026) ; « appliquer la loi » devient un choix
   explicite, la clé `retraites.age_suit_la_loi` (1 = appliquer la loi ; 0 ou absente = pas de clé ; exclusive de
-  `age_depart`) ; un âge posé s'applique
-  dès l'année de début, son horloge s'ouvrant à cette année dès qu'il diffère de 62 ans et 9 mois ; le calendrier
+  `age_depart`) ; un âge posé ouvre son écart à la loi
+  dès l'année de début, son horloge s'ouvrant à cette année dès qu'il diffère de 62 ans et 9 mois, et cet écart se
+  monte sur cinq ans (20 % en 2028, 100 % en 2032 ; hypothèse commune de mise en œuvre, la mention « COR 2024 » retirée
+  du code le 26/11/2026 faute de source de ce nom, limite 36 b) ; le calendrier
   légal est déduit de la table de la loi par génération (loi n° 2025-1403, art. 105 ; circulaire Cnav 2026-07) :
   63,75 ans en 2031 et 2032, **64 ans dès 2033** (et non 2032) ; la dépense de base porte la loi, l'âge figé est un
   écart compté ; la simulation de référence de la recherche simule la loi. Le budget voté applique la loi

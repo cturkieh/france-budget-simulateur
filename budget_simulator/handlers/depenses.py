@@ -5,8 +5,9 @@ Mesures couvertes (6 handlers) :
   indexation des pensions. Barème d'âge PLAT et SYMÉTRIQUE à 6,0 Md€/an par
   année d'écart au DROIT EN VIGUEUR de l'année (calendrier légal post-LFSS
   2026 : 62,75 ans jusqu'en 2027, puis 63 à 63,75 de 2028 à 2032, 64,0 dès 2033),
-  net de 9,6 % de fuite sociale résiduelle, montée en charge 5 ans (cohortes
-  COR). Sans âge posé, 62,75 ans pour toujours ; la clé ``age_suit_la_loi``
+  net de 9,6 % de fuite sociale résiduelle, montée en charge sur cinq ans
+  (hypothèse commune, constants.PHASING_RETRAITES_5ANS). Sans âge posé, 62,75 ans
+  demandés chaque année (atteints en 2032) ; la clé ``age_suit_la_loi``
   applique la loi (écart nul). Gini/PA modulés selon la mortalité différentielle et la
   désindexation. Le « -16 Md€/an » de la v0.5.1 et le barème à deux segments
   de la v0.6.0 (14,2 sous 64 ans) sont RETIRÉS : ils venaient d'une collision
@@ -442,8 +443,9 @@ class DepensesMixin(_MixinBase):
             # test : la porte refuse les deux ensemble).
             ecart_age, annee_ouverture_age = 0.0, origine
         else:
-            # Âge posé, appliqué dès l'année de début ; sans âge, 62 ans et
-            # 9 mois pour toujours (constants.RETRAITES_AGE_STATU_QUO_ANS).
+            # Âge posé : son écart à la loi de l'année s'ouvre l'année de début et
+            # se monte sur cinq ans ; sans âge, 62 ans et 9 mois demandés chaque
+            # année (constants.RETRAITES_AGE_STATU_QUO_ANS), atteints en 2032.
             ecart_age = retraites_ecart_age_ans(params, year)
             annee_ouverture_age = retraites_annee_debut_ecart_age_handler(params, origine)
         # NOTE (lot 7) : il n'y a plus de clé d'identité `age` dans le gating
@@ -454,7 +456,8 @@ class DepensesMixin(_MixinBase):
         # l'effet du calendrier légal 2028-2033.
         indexation = params.get('indexation', 1.0)
         duration = params.get('duree_cotisation', RETRAITES_REF_DUREE_ANS)
-        # Montee en charge cohortes 5 ans (COR 2024). Formules SYMETRIQUES
+        # Montee en charge sur cinq ans (PHASING_RETRAITES_5ANS : hypothese commune de mise en oeuvre,
+        # sources et limite dans constants.py). Formules SYMETRIQUES
         # autour des references : hausse = economie, baisse = surcout miroir
         # (cf METHODOLOGIE.md § Retraites).
         year_idx = max(0, year - origine)

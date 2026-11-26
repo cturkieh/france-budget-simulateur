@@ -28,7 +28,8 @@ def load_default_values():
         # simulée (64 ans dès 2033, cf. constants.retraites_ref_age_ans), qui est
         # dans la dépense de base : le statu quo de l'âge chiffre donc le maintien
         # de 62,75 au-delà de 2027. Appliquer la loi est la clé
-        # `age_suit_la_loi` ; un âge posé s'applique dès l'année de début.
+        # `age_suit_la_loi` ; un âge posé ouvre son écart l'année de début, monté
+        # sur cinq ans.
         # Conséquence pour les consommateurs : `/scenarios → status_quo` ne
         # publie pas d'`age_depart`, et une UI qui affiche un curseur traite son
         # absence comme « 62 ans et 9 mois ».

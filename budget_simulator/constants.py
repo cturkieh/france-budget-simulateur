@@ -1441,7 +1441,7 @@ MONTAIGNE_DEFENSE_PART_PIB = 0.027
 # remboursement du plan de relance) : elle suit le chemin de sa catégorie.
 CONTRIBUTION_UE_2025_MD = 22.983
 
-# === CALIBRATION RETRAITES (COR 2024, METHODOLOGIE.md § Retraites) ===
+# === CALIBRATION RETRAITES (METHODOLOGIE.md § Retraites ; source de chaque barème à son bloc) ===
 # Coefficients budgétaires du handler retraites (handlers/depenses.py), nommés
 # pour la garde CODE→DOC de tests/test_methodologie_consistency.py — la dérive
 # ×2 constatée le 2026-08-04 (code 16/4 vs doc et tooltips 8/2) est le mode de
@@ -1487,16 +1487,20 @@ RETRAITES_REF_AGE_ANS = RETRAITES_AOD_PAR_GENERATION[0][1]         # 62 ans et 9
 RETRAITES_REF_AGE_CIBLE_ANS = RETRAITES_AOD_PAR_GENERATION[-1][1]  # 64 ans (génération 1969)
 RETRAITES_REF_DUREE_ANS = 42.5           # référence 2025 : 170 trimestres
 
-# --- Âge quand aucun âge n'est posé : 62 ans et 9 mois POUR TOUJOURS ---
+# --- Âge quand aucun âge n'est posé : 62 ans et 9 mois demandés chaque année ---
 # Décision du mainteneur du 23/11/2026 : le point de départ est l'âge valable
 # aujourd'hui (génération 1964, ligne 1 de la table ci-dessus), pas la loi. Une
 # requête sans âge (clé absente, ``null``, valeur non finie que la porte retire)
 # chiffre donc, contre la base qui porte la loi, le maintien de 62 ans et 9 mois
 # au-delà de 2027 : un écart nul en 2026-2027, puis −0,25 an en 2028 jusqu'à
-# −1,25 an dès 2033. Appliquer la loi est un choix explicite, la clé
-# ``retraites.age_suit_la_loi`` (écart nul chaque année) ; poser un âge X
-# l'applique dès l'année de début du programme, comme avant. Un seul nombre, gardé
-# par tests/test_age_statu_quo_et_loi.py contre l'âge légal de 2026.
+# −1,25 an dès 2033. Cet écart passe, comme tout écart d'âge, par la montée en
+# charge de cinq ans (PHASING_RETRAITES_5ANS, 20 % en 2028 … 100 % en 2032) : l'âge
+# effectivement compté vaut 62,95 / 63,05 / 63,05 / 62,95 ans de 2028 à 2031 et
+# 62,75 ans à partir de 2032 seulement (mesure du 26/11/2026, METHODOLOGIE
+# § Retraites, tableau de l'âge compté). Appliquer la loi est un choix explicite,
+# la clé ``retraites.age_suit_la_loi`` (écart nul chaque année) ; poser un âge X
+# ouvre son écart à la loi l'année de début du programme, monté sur cinq ans. Un
+# seul nombre, gardé par tests/test_age_statu_quo_et_loi.py contre l'âge légal de 2026.
 RETRAITES_AGE_STATU_QUO_ANS = 62.75
 
 
@@ -1560,8 +1564,12 @@ def retraites_ref_age_ans(year: int) -> float:
 #    générations 1964-1968, exercice 2035, Md€ constants 2024) : +6,0 Md€ de
 #    moindres dépenses par année d'âge (4,3 base + 1,7 complémentaires).
 #    https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de%20retraites.pdf
-# Base de conversion validée par le COR lui-même (Dossier en bref du
-# 26/03/2026 : « 0,2 point de PIB ex ante (6 milliards d'euros) »).
+# Repère de conversion, pas une validation du barème d'âge : le Dossier en bref du
+# COR du 26/03/2026 écrit « une consolidation financière de 0,2 point de PIB ex ante
+# (6 milliards d'euros) pour la baisse du niveau des pensions ou la hausse des
+# cotisations salariales ou employeurs » (relu le 26/11/2026) : le rapport 0,2 point
+# = 6 Md€ y porte sur les pensions et les cotisations ; pour l'âge, le même calibrage
+# pose « un relèvement d'un an de l'âge effectif de liquidation ».
 #
 # PLAT sur tout le domaine [60 ; 67] et SYMÉTRIQUE dans les deux sens
 # (arbitrage du propriétaire, 25/08/2026). Deux choix à assumer, déclarés dans
@@ -1687,7 +1695,13 @@ RETRAITES_GINI_RESIDU_FLUX = 0.10
 
 # === PROFILS DE PHASING (montée en charge progressive) ===
 # Format : tableau indexé par year_idx (0=Y1=2026, 1=Y2=2027, ...), borné à la dernière valeur.
-# Retraites — COR 2024 : montée en charge cohortes 5 ans (linéaire 0.2 → 1.0).
+# Retraites : montée en charge sur cinq ans (linéaire 0,2 → 1,0), hypothèse commune de mise en œuvre, la même pour
+# tous les programmes, et non un délai mesuré. Sa forme est celle d'un âge qui change génération par génération : Cour
+# des comptes, « Situation financière et perspectives du système de retraites », février 2025, graphique n° 32, p. 71
+# (âge changé pour les générations 1964 à 1968 : effet croissant sur cinq ans, puis palier). Pour un âge changé d'un
+# coup, les sources donnent un effet presque complet en un à deux ans (même rapport, annexe n° 3, p. 95 ; COR, séance
+# du 26/03/2026, document n° 3, tableau 4) : limite 36 b de la METHODOLOGIE. La mention « COR 2024 » qui figurait ici
+# est retirée (26/11/2026) : aucune source de ce nom n'est citée pour cette montée.
 PHASING_RETRAITES_5ANS = (0.20, 0.40, 0.60, 0.80, 1.00, 1.00)
 # Niches fiscales TGE — Cour des comptes 2024 : débouclage 30-50% Y1, 70% Y2, 100% Y3+.
 PHASING_NICHES_FISCALES_TGE = (0.40, 0.70, 1.00, 1.00, 1.00, 1.00)
@@ -1759,7 +1773,8 @@ PHASING_OFFRE_SENIORS = (0.025, 0.139, 0.236, 0.357, 0.507,
 #
 # DÉRIVATION MAISON, à ne JAMAIS présenter comme une estimation officielle :
 # la valeur ex ante est irréductiblement NON TRANCHÉE entre les équipes du
-# COR (Doc n° 2, T4, à 1 an : DG Trésor 0,00 / I-MIP −0,40 / OFCE +0,55).
+# COR (Doc n° 2, T4, à 1 an : DG Trésor 0,00 / I-MIP −0,15 / OFCE +0,55 ; à long
+# terme, I-MIP −0,40 et OFCE 0,00 ; relu le 26/11/2026).
 # Trois routes indépendantes, convergentes à ±0,04 pt, donnent 0,13 / 0,19 /
 # 0,21 (moyenne 0,18) ; elles partent de la part « chômage » du devenir des
 # séniors décalés, stable à 26-27 % sur deux méthodologies et deux sources

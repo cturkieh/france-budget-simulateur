@@ -210,8 +210,8 @@ le 07/11/2026).
    non touchée et lui substituait le réajusté, sans le signaler. Le fichier du droit en vigueur reste le budget
    VOTÉ ; le scénario « Budget 2026 voté, réajusté sur l'exécution 2026 » de l'application est ce droit réajusté
    **plus** la clé « appliquer la loi » des retraites. Depuis la vague, une requête vide n'est plus ce scénario : elle
-   garde l'âge de la retraite d'aujourd'hui, 62 ans et 9 mois, pour toujours (§ Retraites, « le point zéro et la
-   loi »).
+   demande l'âge de la retraite d'aujourd'hui, 62 ans et 9 mois, chaque année (atteint en 2032 seulement, par la
+   montée en charge de cinq ans ; § Retraites, « le point zéro et la loi »).
 
 | Levier | Voté → réajusté | Motif (source dans le fichier) |
 |---|---|---|
@@ -898,7 +898,7 @@ trois lignes (limite).
 
 | Parametre | Reference | Impact |
 |-----------|-----------|--------|
-| Age legal | point zéro : l'âge en vigueur aujourd'hui, 62,75 ans (62 ans et 9 mois), quand aucun âge n'est choisi ; la loi, qui monte d'un trimestre par génération jusqu'à 64,0 ans en 2033, quand le programme l'applique ; sinon l'âge choisi, dès l'année de début | bareme PLAT et SYMETRIQUE : +/-6,0 Md EUR par annee d'age d'ecart a la loi de l'annee, sur tout le domaine 60-67 ans ; phasing cohortes 5 ans |
+| Age legal | point zéro : l'âge en vigueur aujourd'hui, 62,75 ans (62 ans et 9 mois), quand aucun âge n'est choisi ; la loi, qui monte d'un trimestre par génération jusqu'à 64,0 ans en 2033, quand le programme l'applique ; sinon l'âge choisi, dont l'écart à la loi s'ouvre l'année de début et se monte sur cinq ans (20 % en 2028, 100 % en 2032) | bareme PLAT et SYMETRIQUE : +/-6,0 Md EUR par annee d'age d'ecart a la loi de l'annee, sur tout le domaine 60-67 ans ; phasing cohortes 5 ans |
 | Duree cotisation | 42,5 ans (170 trimestres) | +/-2 Md EUR par semestre (+/-4 Md EUR par annee, phasing 5 ans) |
 | Indexation | 100% inflation | v0.6.7 : écart de niveau composé des revalorisations évitées (chacune à l'inflation de l'année précédente, N−1) sur les pensions dont la loi fixe la revalorisation (environ 302 Md€ en 2025 ; jusqu'à la vague de novembre 2026 : 0,86 de la masse nominale des pensions), SYMETRIQUE au premier ordre, plateau 7 ans |
 
@@ -913,9 +913,14 @@ nées de 1963 à mars 1965, qui partent en 2026 et 2027. Un programme a trois ch
    de 1969 atteignent en 2033 (clé `retraites.age_suit_la_loi` : 1 = appliquer la loi ; 0 ou absente = pas de clé ;
    une autre valeur est refusée en mode strict, ramenée au domaine sinon, et seul 1 applique la loi ; un booléen ou
    un texte est refusé ; 1 avec un âge posé est refusé en mode strict, l'âge ignoré et signalé sinon) ;
-2. **rester à 62 ans et 9 mois** : c'est ce que vaut un programme qui ne choisit aucun âge, pour toutes les années ;
-3. **poser un autre âge** (60, 62, 65 ans…) : il s'applique dès la première année du programme, et son effet se
-   monte sur cinq ans, le temps que les générations concernées partent à la retraite.
+2. **rester à 62 ans et 9 mois** : c'est ce que demande, chaque année, un programme qui ne choisit aucun âge. L'âge
+   effectivement compté n'y arrive qu'en 2032 : l'écart à la loi, qui s'ouvre d'un trimestre par génération, passe
+   lui aussi par la montée en charge de cinq ans, si bien que l'âge compté monte d'abord (62,95 ans en 2028, 63,05 en
+   2029 et 2030, 62,95 en 2031) avant de revenir à 62,75 en 2032 (tableau ci-dessous) ;
+3. **poser un autre âge** (60, 62, 65 ans…) : son écart à la loi de l'année s'ouvre la première année du programme
+   et se monte sur cinq ans : le simulateur en compte 20 % en 2028, puis 40 %, 60 %, 80 %, et 100 % en 2032. Rien ne
+   s'applique en entier la première année. Cette montée est une hypothèse commune de mise en œuvre, la même pour
+   tous, pas un délai mesuré (limite 36 b).
 
 Sur le site, le budget voté applique la loi (affiché « 64 ans »). Quand un programme n'écrit rien sur l'âge, le
 simulateur ne lui prête ni la loi ni un autre âge : il garde l'âge en vigueur aujourd'hui, et la fiche du programme
@@ -938,6 +943,23 @@ Toutes les conventions raisonnables donnent 63,75 en 2032 et 64,0 dès 2033 ; un
 d'entrée donnerait 63,42 en 2030 et 63,58 en 2031. *Corrigé dans la vague* : le moteur portait 64,0 ans dès 2032, un
 trimestre trop tôt.
 
+**L'âge effectivement compté, année par année** (mesure du 26/11/2026, budget voté au contrat du site, début 2028 ;
+âge compté = âge de la loi de l'année + économie de pensions mesurée / 5,424 Md€, le barème de 6,0 Md€ par année
+d'âge net de la fuite de 9,6 % vers les autres prestations) :
+
+| Âge demandé | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 et après |
+|---|---|---|---|---|---|---|
+| la loi | 63,00 | 63,25 | 63,50 | 63,75 | 63,75 | 64,00 |
+| aucun âge (62 ans et 9 mois) | 62,95 | 63,05 | 63,05 | 62,95 | 62,75 | 62,75 |
+| 60 ans | 62,40 | 61,95 | 61,40 | 60,75 | 60,00 | 60,00 |
+| 62 ans | 62,80 | 62,75 | 62,60 | 62,35 | 62,00 | 62,00 |
+| 64 ans posé | 63,20 | 63,55 | 63,80 | 63,95 | 64,00 | 64,00 |
+| 65 ans | 63,40 | 63,95 | 64,40 | 64,75 | 65,00 | 65,00 |
+
+Lecture : un programme qui demande 62 ans dès 2028 voit compter 62,80 ans en 2028, plus que l'âge d'aujourd'hui ;
+« 64 ans posé » n'est pas la loi (il est au-dessus d'elle jusqu'en 2032, puis égal) ; l'âge demandé n'est atteint
+qu'en 2032. Gardes de la montée en charge : `tests/test_age_statu_quo_et_loi.py`, `tests/test_retraites_v061.py`.
+
 **Ce que contient la dépense de base : la loi.** Les rythmes des pensions viennent de la mission IGF de juillet 2026,
 qui « tient compte de la suspension de la réforme des retraites jusqu'en 2028 » et dont les dépenses « progressent
 moins vite qu'en 2027 du fait de la reprise de la réforme des retraites à partir de 2028 », puis du COR (rapport de
@@ -950,7 +972,7 @@ fuite vers les autres prestations), avec la montée en charge sur cinq ans ; app
 Gardes : `tests/test_age_statu_quo_et_loi.py`, `tests/test_retraites_v061.py`.
 
 **Ce qu'une requête vide veut dire désormais.** Une requête sans bloc retraites (ou sans âge) ne vaut plus « la
-loi » : elle vaut 62 ans et 9 mois pour toujours. En mode cadre, la requête vide reste le droit en vigueur réajusté
+loi » : elle demande 62 ans et 9 mois chaque année (atteints en 2032, tableau ci-dessus). En mode cadre, la requête vide reste le droit en vigueur réajusté
 sur l'exécution 2026, mais le budget voté, lui, est ce droit **plus** la clé « appliquer la loi ». La simulation de
 référence du canal de la recherche (§ Croissance Potentielle Supply-Side) simule la loi, pas la requête vide. En mode
 historique de l'API (sans année de début), une requête sans bloc retraites n'applique aucune mesure sur les
@@ -1054,8 +1076,8 @@ Une partie des seniors maintenus en activite bascule au chomage plutot qu'en
 emploi. Cette valeur est une **DERIVATION PROPRE A CE SIMULATEUR — elle n'est
 publiee par aucune institution**, et il faut le dire clairement, parce que
 c'est le point ou les modeles officiels divergent le plus : a un an, la
-DG Tresor trouve **0,00**, l'I-MIP **-0,40** et l'OFCE **+0,55** (COR
-26/03/2026, Document n 2, tableau 4). La divergence est irreductible a court
+DG Tresor trouve **0,00**, l'I-MIP **-0,15** (-0,40 a long terme) et l'OFCE
+**+0,55** (COR 26/03/2026, Document n 2, tableau 4, relu le 26/11/2026). La divergence est irreductible a court
 terme ; nous ne tranchons pas a leur place, nous nous positionnons entre eux
 et nous publions comment.
 
@@ -1176,6 +1198,26 @@ des APU +17,7). Le simulateur ne cale rien sur ce total : il le retrouve.
    l'ecart s'ouvre le plus tard — la valeur gelee, 62,75 ans. C'est une
    propriete de la convention, pas une estimation ; elle est bornee et testee
    (test-propriete P7, forme rampe).
+   **Consequence sur les pensions du maintien de l'age d'aujourd'hui** (constat
+   du 26/11/2026, sans correctif dans cette version) : l'ecart a la loi d'un
+   programme qui garde 62 ans et 9 mois s'ouvre deja d'un trimestre par
+   generation (0,25 / 0,50 / 0,75 / 1,00 / 1,00 an de 2028 a 2032), et le
+   moteur le multiplie encore par la rampe de cinq ans : il compte 0,30 /
+   1,19 / 2,70 / 4,80 / 6,00 Md EUR bruts de pensions en plus de 2028 a 2032
+   (5 / 20 / 45 / 80 / 100 % du plein effet d'une annee d'age ; mesure du
+   26/11/2026, budget voté, contrat du site), soit l'age compte du tableau du
+   § « le point zero et la loi » (63,05 ans en 2029 et 2030). Pour un ecart
+   qui s'ouvre ainsi, la Cour des comptes (fevrier 2025, graphique n 32,
+   p. 71, scenario « AOD - 1 an », generation 1964 et suivantes ; lecture a
+   l'oeil, a 0,2 Md EUR pres : -0,9 / -1,7 / -2,3 / -3,2 / -4,2 Md EUR de 2028
+   a 2032) compte environ 21 / 40 / 55 / 76 / 100 % du plein effet. Ordre de
+   grandeur, deduit a l'echelle du bareme de 6,0 Md EUR : environ 2,5 Md EUR
+   bruts de pensions non comptes de 2028 a 2031 (1,0 / 1,2 / 0,6 / -0,2), pour
+   tous les programmes qui posent un age ou n'en posent pas, et rien pour
+   ceux qui suivent la loi ; l'offre de travail et le chomage suivent la meme
+   double montee. Garder l'age compte de ce tableau ou corriger la regle
+   (seul l'ecart du programme a 62 ans et 9 mois monterait sur cinq ans) est
+   une decision du mainteneur.
 
 **Ce qui n'est deliberement PAS modelise** (et pourquoi — c'est de la sobriete,
 pas un oubli) :
@@ -1187,7 +1229,7 @@ pas un oubli) :
 | Baisse de l'epargne par anticipation | Non identifiable en France ; la DG Tresor emet elle-meme un doute (COR, Document n 3, annexe p. 8-9) |
 | Elasticite OFCE 0,30 (emploi / population active) | Decrit un choc « soudain » et indifferencie ; l'ex post francais donne 0,60-0,70, la population touchee etant deja en emploi |
 | Effet du canal sur les **inegalites** | **NON ETABLI** : l'heterogeneite est forte et documentee (capital humain eleve prolonge son activite, carrieres discontinues basculent en chomage ou invalidite), mais aucune source ne la chiffre. Le coefficient Gini du levier d'age reste **inchange** par ce canal |
-| **Canal emploi du levier « duree de cotisation »** | **ASYMETRIE ASSUMEE, ET C'EST LA PLUS IMPORTANTE A CONNAITRE.** Le canal n'est cable que sur l'age d'ouverture des droits. Une duree d'assurance deplace pourtant le meme age effectif de depart — 40 annuites au lieu de 42,5, c'est partir plus tot — mais le levier ne produit que sa ligne de depense : ni offre de travail vers le PIB, ni bosse de chomage, ni fuite sociale. Mesure : un mouvement de 2,5 ans obtenu par la duree vaut +2,3 points de dette 2035, le meme mouvement obtenu par l'age en vaut +10,4, soit un rapport de 1 a 4,5. **Ce n'est pas neutre en pratique** : le plus gros mouvement a la baisse de la duree est celui de LFI (non taxe par le canal), les mouvements a la hausse sont ceux du PS, des Republicains, d'Horizons et de l'Institut Montaigne (non credites). Le calibrage du levier de duree n'a pas ete audite par la passe de sourcing v0.6.1 ; tant qu'il ne l'est pas, l'asymetrie est **dite** plutot que corrigee a l'aveugle — corriger un levier non source pour « faire symetrique » deplacerait des programmes sur une valeur inventee |
+| **Canal emploi du levier « duree de cotisation »** | **ASYMETRIE ASSUMEE, ET C'EST LA PLUS IMPORTANTE A CONNAITRE.** Le canal n'est cable que sur l'age d'ouverture des droits. Une duree d'assurance deplace pourtant le meme age effectif de depart — 40 annuites au lieu de 42,5, c'est partir plus tot — mais le levier ne produit que sa ligne de depense : ni offre de travail vers le PIB, ni bosse de chomage, ni fuite sociale. Mesure (26/11/2026, budget voté, contrat du site ; jusque-la, « +2,3 contre +10,4 », chiffres perimes) : 40 ans au lieu de 42,5 vaut +0,53 point de dette 2035, le meme mouvement de 2,5 ans obtenu par l'age (61,5 ans) +5,36, soit un rapport d'environ 1 a 10. **Sens de l'effet sur l'activite** : dans le moteur, allonger la duree abaisse le PIB, par la demande (moins de pensions versees : 45 ans, PIB en volume -0,20 % en 2032, chomage +0,06 point ; 40 ans, +0,21 % et -0,06 point, et le ratio de dette baisse les trois premieres annees, -0,006 / -0,023 / -0,015 point) ; la Cour des comptes chiffre au contraire, pour un an de duree en plus, un effet favorable en 2035 de 3,9 Md EUR sur les depenses de retraite, 1,3 sur les cotisations et 4,5 sur les autres recettes publiques (tableau n 7, p. 75, Md EUR constants 2024 ; un an de moins : 3,1, 0,8 et 3,2 dans l'autre sens), et ecrit que ces effets « sont plus faibles les premieres annees mais ils s'amplifient dans le temps » (p. 73). Le bareme du moteur (4,0 Md EUR par annee de duree, monte sur cinq ans puis constant) ne compte aucune recette d'activite. **Ce n'est pas neutre en pratique** : le plus gros mouvement a la baisse de la duree est celui de LFI (non taxe par le canal), les mouvements a la hausse sont ceux du PS, des Republicains, d'Horizons et de l'Institut Montaigne (non credites). Le calibrage du levier de duree n'a pas ete audite par la passe de sourcing v0.6.1 ; tant qu'il ne l'est pas, l'asymetrie est **dite** plutot que corrigee a l'aveugle — corriger un levier non source pour « faire symetrique » deplacerait des programmes sur une valeur inventee |
 
 **Piege de lecture a connaitre : les deux « 17,7 Md EUR » n'ont aucun rapport**
 
@@ -5690,24 +5732,57 @@ la règle est décrite ; la liste les rassemble.
     pénalité de 60 pb, la pente de 20 pb par point d'effort et son amplification par la dette sont des choix du
     moteur (§ Taux d'Intérêt). Le taux ne lit pas l'inflation française : limite 19.
 36. **Âge de la retraite** (§ Retraites, « le point zéro et la loi ») : (a) 64 ans « selon la loi » monte d'un
-    trimestre par génération, alors que tout autre âge s'applique dès l'année de début : l'effet de la première
-    année n'est donc pas continu autour de 64 ans (64,25 ans s'applique d'un coup, la loi non) ; (b) les rythmes que
-    certains programmes écrivent pour leur âge (montée progressive, plein effet à une date donnée) ne sont pas
-    encodés : le moteur applique à tous la même montée en charge par générations, sur cinq ans ; (c) un seul âge et
+    trimestre par génération, sans écart à la loi, alors que tout autre âge ouvre l'année de début un écart à la loi
+    de l'année, dont le moteur compte 20 % la première année (tableau de l'âge compté, § Retraites) : l'effet de la
+    première année n'est donc pas continu autour de 64 ans (64,25 ans ouvre en 2028 un écart de 1,25 an à la loi de
+    63 ans, dont 0,25 an est compté ; la loi n'en ouvre aucun) ; (b) **montée en charge de cinq ans**. Ce que disent
+    les sources : pour un âge changé d'un coup, l'effet est presque complet en un à deux ans. Cour des comptes,
+    *Situation financière et perspectives du système de retraites*, février 2025, annexe n° 3, p. 95 (un trimestre
+    d'âge ajouté ou retiré d'un coup aux générations 1964 et suivantes) : « Les scénarios d'AOD dépassent le milliard
+    d'euros d'impact sur le solde dès 2027 » ; COR, séance du 26/03/2026, document n° 3 (DG Trésor), tableau 4,
+    « décalage de l'AOD de 64 ans à 65 ans, avec montée en charge immédiate » : solde du système de retraites +0,1
+    point de PIB à un an, +0,2 à deux ans ; le dossier en bref de la même séance : « Il n'intègre aucun délai de
+    progressivité ». La montée sur cinq ans est, elle, la forme d'un âge qui change génération par génération (même
+    rapport de la Cour, graphique n° 32, p. 71, générations 1964 à 1968). Ce que fait le moteur : il étale tout
+    changement d'âge sur cinq ans, de la même façon pour tous les programmes, y compris un âge qu'un programme écrit
+    « dès 2028 » ; les rythmes que certains programmes écrivent (montée progressive, plein effet à une date donnée) ne
+    sont pas encodés. Un retour d'un coup à 62 ans compterait 15,0 Md€ de pensions de plus de 2028 à 2031 (4,8 + 4,5
+    + 3,6 + 2,1, barème de 6,0 Md€ par année d'âge ; 13,6 Md€ après la fuite vers les autres prestations). Ordre de
+    grandeur sur la dette (mesure du 26/11/2026, budget voté, contrat du site ; essai sans montée en charge sur les
+    pensions, l'offre de travail et le chômage, aux profils du COR) : 62 ans, dette 2032 +2,20 point par rapport à la
+    loi au lieu de +1,79, 2035 +4,84 au lieu de +4,21 ; 60 ans, +4,99 au lieu de +3,95 et +10,42 au lieu de +8,80 ;
+    65 ans, −1,95 au lieu de −1,42 et −3,40 au lieu de −2,58. Le choix d'une convention ou de l'autre appartient au
+    mainteneur ; (c) un seul âge et
     une seule durée de cotisation par programme : des âges ou des durées qui dépendent de l'âge du premier emploi, un
     départ possible avec décote avant l'âge du taux plein, ou la suppression de l'âge légal ne sont pas
     représentables ; la position retenue pour chaque programme est dite dans `docs/SCENARIOS_POLITIQUES.md` ; (d) la
-    durée de cotisation de référence reste 42,5 ans (170 trimestres), alors que la loi la porte à 43 ans
-    (172 trimestres) pour les personnes nées à partir de 1966 : incohérence antérieure à la vague, non traitée ;
+    durée de cotisation de référence reste 42,5 ans (170 trimestres), alors que la loi demande 172 trimestres
+    (43 ans) aux personnes nées à partir de 1966 (service-public.gouv.fr, actualité A18825 du 27/02/2026, relue le
+    26/11/2026 : 170 trimestres pour 1964 et début 1965, 171 pour avril à décembre 1965, 172 pour 1966, 1967 et 1968 ;
+    la réforme de 2023 les demandait dès 1965, Cour des comptes, février 2025, annexe n° 3, tableau n° 13).
+    Conséquence : une durée écrite par un programme se compte contre 42,5 ans, et non contre la loi : une durée de
+    43 ans, qui est la loi, est comptée comme un allongement d'une demi-année (2,0 Md€ d'économie par an dès 2032 ;
+    dette 2032 −0,01 point, 2035 −0,11, budget voté, mesure du 26/11/2026), une durée plus courte comme un écart à la
+    loi trop petit d'une demi-année. Incohérence antérieure à la vague ; le barème et la référence ne changent pas
+    dans cette version (le chiffrage de la durée et son effet sur l'activité : § Retraites, « Canal emploi du levier
+    durée de cotisation ») ;
     (e) un programme qui commence en 2029 ou après (possible par l'interface de programmation, pas sur le site) :
     les canaux d'activité (offre de travail des seniors, chômage) ne comptent pas le maintien de 62 ans et 9 mois
     avant son début, ils repartent à l'année de début (mesuré pour 65 ans dès 2030 : un niveau d'offre plus haut de 0,13 à 0,22 point de PIB
     de 2030 à 2032 que si l'âge figé de 2028 était compté) ; un programme qui commence en 2027 (interface de
     programmation seulement) voit un coude à 62 ans et 9 mois : l'âge figé n'ouvre son écart qu'en 2028, tout autre âge
     dès 2027 (pente de 3,25 puis 1,08 Md€ par année d'âge de 2028 à 2031, mesure de la réfutation du 24/11/2026),
-    propriété de la montée en charge par générations ; (f) sans année de début (mode historique de l'interface de
+    propriété de la montée en charge par générations. Deux autres comportements hors du site (mesures du 26/11/2026,
+    budget voté, par année de début) : « 62 ans et 9 mois » posé ne vaut plus « aucun âge » pour un début en 2029 ou
+    après (dette 2032 plus basse de 0,33 point pour un début en 2029, 0,56 en 2030, 0,69 en 2031, 0,72 en 2032 ;
+    dette 2035 −1,15 pour 2032 : les pensions sont les mêmes, l'offre de travail et le chômage repartent de zéro au
+    début) ; « appliquer la loi » coûte quand le début est postérieur à 2028, parce que le droit en vigueur ne porte
+    aucun âge et que les années d'avant le début gardent 62 ans et 9 mois (dette 2032 +0,01 point pour un début en
+    2029, +0,05 en 2030, +0,11 en 2031, +0,24 en 2032 ; +0,49 en 2035 pour 2032, par rapport à un début en 2028). Le
+    site envoie toujours 2028 ; avant tout changement de l'année de début du site, faire porter la loi au droit en
+    vigueur ; (f) sans année de début (mode historique de l'interface de
     programmation), une requête sans bloc retraites n'applique aucune mesure sur les retraites : l'âge suit la loi ; un
-    bloc retraites, même vide ou limité à l'indexation, applique 62 ans et 9 mois pour toujours, comme sur le site ;
+    bloc retraites, même vide ou limité à l'indexation, demande 62 ans et 9 mois chaque année, comme sur le site ;
     (g) si le levier retraites est refusé à cause d'un autre paramètre (une valeur illisible pour l'indexation,
     par exemple), sa dépense est comptée nulle mais l'offre de travail et le chômage restent à l'âge figé : un
     résultat hybride, signalé comme invalide par la réponse (refusé en mode strict) ; cas d'erreur, hors du site ;
@@ -6439,16 +6514,27 @@ annuels. La justification : une convolution exigerait de decomposer un profil
 publie en reponses impulsionnelles, ce que le COR ne publie pas. Consequence
 chiffree, bornee et testee : l'increment annuel maximal de niveau de PIB par
 annee d'age atteint **0,177 pt** au lieu de 0,120 pour un ecart maintenu
-constant.
+constant. Seconde consequence, sur les pensions (26/11/2026) : l'ecart d'un
+programme qui garde 62 ans et 9 mois s'ouvrant deja d'un trimestre par
+generation, la rampe s'y ajoute, et le maintien de l'age d'aujourd'hui est
+compte 5 / 20 / 45 / 80 / 100 % de son plein effet de 2028 a 2032, quand la
+Cour des comptes en compte environ 21 / 40 / 55 / 76 / 100 % pour un ecart qui
+s'ouvre ainsi : environ 2,5 Md EUR bruts de pensions non comptes de 2028 a
+2031, pour tous les programmes qui ne suivent pas la loi (detail : § Canal
+emploi seniors, « Consequence sur les pensions »). Sans correctif dans cette
+version.
 
 **M15. Le canal emploi n'est cable que sur l'age d'ouverture des droits.** Le
 choix : le levier « duree de cotisation » ne produit que sa ligne de depense —
 ni offre de travail vers le PIB, ni bosse de chomage, ni fuite sociale. La
 justification : son calibrage (4,0 Md EUR/an par annee) n'a pas ete audite par
 la passe de sourcing v0.6.1. **Asymetrie assumee et mesuree** : un mouvement de
-2,5 ans obtenu par la duree vaut +2,3 points de dette 2035, le meme mouvement
-obtenu par l'age en vaut +10,4 — un rapport de 1 a 4,5, qui n'est pas neutre en
-pratique. Corriger un levier non source pour « faire symetrique » deplacerait
+2,5 ans obtenu par la duree vaut +0,53 point de dette 2035, le meme mouvement
+obtenu par l'age +5,36 — un rapport d'environ 1 a 10 (mesure du 26/11/2026 ;
+« +2,3 contre +10,4 » avant, chiffres perimes), qui n'est pas neutre en
+pratique. Et le sens de l'effet sur l'activite est contraire a celui de la
+Cour des comptes : allonger la duree abaisse le PIB dans le moteur (demande),
+la Cour y compte des recettes en plus (tableau n 7, p. 75). Corriger un levier non source pour « faire symetrique » deplacerait
 des programmes sur une valeur inventee : l'asymetrie est **dite** plutot que
 comblee. Detail : § Canal emploi seniors.
 

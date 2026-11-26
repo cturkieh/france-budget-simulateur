@@ -238,16 +238,20 @@ La recurrence s'applique des l'annee 1 : plus de regime special 2026 (« bridgin
 **Ce que la base contient (vague du moteur de novembre 2026, non publiee).** Une depense votee est gardee pour sa duree votee ; un programme s'applique en difference avec le vote ; apres la duree votee, ce qui suit est une hypothese du simulateur. Pour prolonger ce qui n'est pas vote, trois familles : les droits ouverts (retraites, soins, allocations) suivent une prevision officielle a droit constant ; les enveloppes (investissements, credits, dotations) suivent les prix seuls ; les salaires suivent l'anciennete, les embauches et les hausses decidees. Dans le moteur : treize lignes, sommes de cases des comptes nationaux (montants de 2025 deduits des comptes de 2024 : limite), dont une ligne nouvelle « handicap, invalidite, arrets maladie » ; la ligne « collectivites » supprimee (les dotations passent d'une administration a une autre) ; les salaires des hopitaux comptes dans la sante, ceux des militaires dans la defense, les autres dans les salaires publics (0,3 % hors prix, COR) ; retraites 1,6 % hors prix jusqu'en 2030 puis 0,9 %, sante et handicap 1,9 %, personnes agees 2,1 %, aides sociales 0,7 %, enveloppes (investissements, education hors salaires, environnement, aides aux entreprises, autres) 0 % ; la loi de programmation militaire n° 2026-791 jusqu'en 2030 (2026 à l'exécuté, 57,8 Md€ ; volume stable ensuite, hypothese), la contribution europeenne (28,44 Md€ votes en 2026, 30,9 prevus en 2027, puis les prix) et la loi de programmation de la recherche n° 2020-1674 jusqu'en 2030 (lue comme le texte, 2026 au budget voté, en dépense seulement ; volume stable ensuite) dans la base ; curseurs defense et recherche publique lus en ecart au vote (58 Md€ = suivre la loi militaire ; 10 = suivre la loi de la recherche) ; supplements dates, facteur de conjoncture et regle de la transition retires ; effort de sante vote fige ; gel des pensions sur les pensions fixees par la loi (301,8 Md€). En attente d'une decision : assiettes du rabot uniforme et de la desindexation des aides sociales. Limite generale : apres 2030, la base ne prolonge que le vote, plus bas que les previsions officielles qui anticipent des besoins non votes. Tableau complet et sources : METHODOLOGIE, § « Ce que la base contient ».
 
 **Âge de la retraite : le point zéro est l'âge d'aujourd'hui** (vague du moteur de novembre 2026, décisions du
-mainteneur du 23/11/2026). Sans âge choisi, le simulateur garde l'âge légal d'aujourd'hui, 62 ans et 9 mois, pour
-toutes les années. La loi actuelle le porte à 64 ans pour les personnes nées à partir de 1969, qui atteignent cet âge
+mainteneur du 23/11/2026). Sans âge choisi, le simulateur demande chaque année l'âge légal d'aujourd'hui, 62 ans et
+9 mois ; l'âge effectivement compté n'y arrive qu'en 2032 (il monte d'abord à 63 ans et des poussières en 2029 et
+2030, par la montée en charge décrite plus bas). La loi actuelle le porte à 64 ans pour les personnes nées à partir de 1969, qui atteignent cet âge
 en 2033 : un programme qui applique la loi le dit, et son âge suit alors ce calendrier (63 ans en 2028, 63 ans et
 3 mois en 2029, 63 ans et 6 mois en 2030, 63 ans et 9 mois en 2031 et 2032, 64 ans dès 2033 ; la loi fixe l'âge par
 année de naissance, le simulateur retient l'âge de la dernière génération qui atteint son âge légal dans l'année).
-Un autre âge (60, 62, 65 ans…) s'applique dès la première année du programme ; son effet se monte sur cinq ans, le
-temps que les générations concernées partent à la retraite. La dépense « si rien ne change » porte la loi : rester à
+Un autre âge (60, 62, 65 ans…) ouvre son écart à la loi la première année du programme, et le simulateur n'en compte
+que 20 % en 2028, puis 40 %, 60 %, 80 %, et 100 % en 2032 : rien ne s'applique en entier la première année. Cette
+montée sur cinq ans est une hypothèse commune à tous les programmes ; pour un âge changé d'un coup, les sources
+(Cour des comptes, COR) donnent un effet presque complet en un à deux ans (METHODOLOGIE, limite 36 b). La dépense « si rien ne change » porte la loi : rester à
 62 ans et 9 mois est donc compté comme un coût, appliquer la loi comme un gain par rapport au point zéro. Exception
-assumée : 64 ans « selon la loi » monte d'un trimestre par génération, alors que 64 ans et 3 mois s'applique dès la
-première année ; le passage de l'un à l'autre n'est pas régulier. Limites (un seul âge et une seule durée par
+assumée : 64 ans « selon la loi » monte d'un trimestre par génération, sans écart à la loi, alors que 64 ans et
+3 mois ouvre dès la première année un écart à la loi de l'année (compté à 20 % la première année) ; le passage de
+l'un à l'autre n'est pas régulier. Limites (un seul âge et une seule durée par
 programme, rythmes écrits par les programmes non encodés, durée de référence de 42,5 ans, loi de financement de la
 sécurité sociale pour 2027 en discussion) : METHODOLOGIE, § Retraites et limite 36.
 
