@@ -6338,18 +6338,18 @@ est le comparateur implicite de tous les programmes de parti.
 Ecart de dette 2035 de chaque programme AU scenario de reference, en points de
 PIB (un ecart plus grand = programme plus couteux que la politique votee) :
 
-| Scenario | Ecart moteur v0.6.0 | Ecart moteur v0.6.1 | Ecart au 30/08/2026 (re-encodage scenarios) | Ecart moteur v0.6.3 | Ecart moteur v0.6.4 | Ecart au 07/10/2026 (re-encodage scenarios) | Ecart moteur v0.6.7 | Ecart moteur v0.6.10 | Ecart au 02/11/2026 (re-encodage scenarios) | Ecart moteur v0.7.0 (cadre 2027-2032, dette 2032) | Ecart au 12/11/2026 (moteur v0.8.0 et release de parametres P, dette 2032) | Ecart moteur v0.9.0 (16/11/2026, dette 2032) | Ecart vague du moteur de novembre 2026 (non publiée, 24/11/2026, dette 2032) | Ecart au 24/11/2026 après la veille des programmes (non publiée, dette 2032) | Ecart après la pente du taux de 3 pb (non publiée, 24/11/2026 au soir, dette 2032) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `rn_2027` | +3,4 | +10,9 | +10,6 | +7,0 | +7,1 | +6,7 | +2,9 | +3,0 | +3,0 | +1,4 | -0,3 | -2,1 | +0,9 | +1,1 | +1,1 |
-| `lfi_2027` | +13,2 | +25,0 | +25,0 | +17,8 | +17,7 | +17,7 | +2,0 | +2,0 | +2,0 | -1,8 | +6,2 | -0,2 | +1,0 | +1,0 | +1,0 |
-| `renaissance_2027` | -7,1 | -4,9 | -1,5 | -0,9 | -0,9 | -0,9 | +1,9 | +1,9 | +1,9 | +0,9 | -0,2 | +0,1 | +1,2 | +1,2 | +1,2 |
-| `horizons_2027` | -10,8 | -7,0 | -1,3 | -0,8 | -0,8 | -8,8 | -4,8 | -4,8 | -4,8 | -1,7 | -2,1 | -1,6 | -1,2 | -1,2 | -1,2 |
-| `lr_2027` | -13,3 | -6,3 | -4,0 | -3,3 | -3,3 | +8,0 | +6,4 | +6,4 | +0,4 | -0,0 | -3,6 | +0,2 | +1,1 | +0,1 | +0,1 |
-| `ps_2027` | +0,1 | +8,4 | +8,4 | +3,8 | +3,7 | +3,7 | -5,0 | -5,1 | -5,1 | -2,3 | +1,5 | -1,5 | -0,2 | +0,5 | +0,4 |
-| `ecologistes_2027` | — | — | -2,2 | -5,8 | -5,8 | -5,8 | -12,7 | -12,7 | -12,7 | -4,7 | +2,6 | +1,0 | +0,0 | +0,0 | +0,0 |
-| `im_rabot_2029` | -33,6 | -26,7 | -27,0 | -26,8 | -26,8 | -26,8 | -15,4 | -15,4 | -15,4 | -3,2 | -3,7 | -2,2 | +1,5 | +1,5 | +1,5 |
-| `im_competitivite_2029` | -36,4 | -24,2 | -24,7 | -25,1 | -25,0 | -25,0 | -22,2 | -22,2 | -22,2 | -7,9 | — | — | — | — | — |
-| `nouvelle_energie_2027` | — | — | — | — | — | — | — | — | — | — | +5,2 | +4,1 | +3,2 | -0,6 | -0,6 |
+| Scenario | Ecart moteur v0.6.0 | Ecart moteur v0.6.1 | Ecart au 30/08/2026 (re-encodage scenarios) | Ecart moteur v0.6.3 | Ecart moteur v0.6.4 | Ecart au 07/10/2026 (re-encodage scenarios) | Ecart moteur v0.6.7 | Ecart moteur v0.6.10 | Ecart au 02/11/2026 (re-encodage scenarios) | Ecart moteur v0.7.0 (cadre 2027-2032, dette 2032) | Ecart au 12/11/2026 (moteur v0.8.0 et release de parametres P, dette 2032) | Ecart moteur v0.9.0 (16/11/2026, dette 2032) | Ecart vague du moteur de novembre 2026 (non publiée, 24/11/2026, dette 2032) | Ecart au 24/11/2026 après la veille des programmes (non publiée, dette 2032) | Ecart après la pente du taux de 3 pb (non publiée, 24/11/2026 au soir, dette 2032) | Ecart v0.10.0, encodages finaux du site (26/11/2026, dette 2032) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `rn_2027` | +3,4 | +10,9 | +10,6 | +7,0 | +7,1 | +6,7 | +2,9 | +3,0 | +3,0 | +1,4 | -0,3 | -2,1 | +0,9 | +1,1 | +1,1 | +1,1 |
+| `lfi_2027` | +13,2 | +25,0 | +25,0 | +17,8 | +17,7 | +17,7 | +2,0 | +2,0 | +2,0 | -1,8 | +6,2 | -0,2 | +1,0 | +1,0 | +1,0 | +1,4 |
+| `renaissance_2027` | -7,1 | -4,9 | -1,5 | -0,9 | -0,9 | -0,9 | +1,9 | +1,9 | +1,9 | +0,9 | -0,2 | +0,1 | +1,2 | +1,2 | +1,2 | +0,2 |
+| `horizons_2027` | -10,8 | -7,0 | -1,3 | -0,8 | -0,8 | -8,8 | -4,8 | -4,8 | -4,8 | -1,7 | -2,1 | -1,6 | -1,2 | -1,2 | -1,2 | -0,4 |
+| `lr_2027` | -13,3 | -6,3 | -4,0 | -3,3 | -3,3 | +8,0 | +6,4 | +6,4 | +0,4 | -0,0 | -3,6 | +0,2 | +1,1 | +0,1 | +0,1 | -0,0 |
+| `ps_2027` | +0,1 | +8,4 | +8,4 | +3,8 | +3,7 | +3,7 | -5,0 | -5,1 | -5,1 | -2,3 | +1,5 | -1,5 | -0,2 | +0,5 | +0,4 | +0,5 |
+| `ecologistes_2027` | — | — | -2,2 | -5,8 | -5,8 | -5,8 | -12,7 | -12,7 | -12,7 | -4,7 | +2,6 | +1,0 | +0,0 | +0,0 | +0,0 | +0,4 |
+| `im_rabot_2029` | -33,6 | -26,7 | -27,0 | -26,8 | -26,8 | -26,8 | -15,4 | -15,4 | -15,4 | -3,2 | -3,7 | -2,2 | +1,5 | +1,5 | +1,5 | +0,5 |
+| `im_competitivite_2029` | -36,4 | -24,2 | -24,7 | -25,1 | -25,0 | -25,0 | -22,2 | -22,2 | -22,2 | -7,9 | — | — | — | — | — | — |
+| `nouvelle_energie_2027` | — | — | — | — | — | — | — | — | — | — | +5,2 | +4,1 | +3,2 | -0,6 | -0,6 | -0,6 |
 
 **Mise à jour du 07/10/2026 — sixième colonne : re-encodage de trois scénarios,
 aucune ligne de moteur modifiée.** Les sept autres scénarios ont des trajectoires
@@ -6468,7 +6468,8 @@ ré-encodages : chaque bloc du CHANGELOG donne l'effet de son lot.
 ce que la dépense de base porte déjà, loi de programmation de la recherche comprise. La référence monte : dette 2032 de
 138,51 à 140,32 %. Les écarts à la référence vont de −1,2 à +3,2 points ; l'écart moyen, en valeur absolue, passe de
 1,4 à 1,1 point (valeurs du tableau). Trois programmes changent de signe, tous dans le même sens (désormais plus
-endettés que la référence en 2032). Effets décision par décision : CHANGELOG du moteur, section « Non publiée ».
+endettés que la référence en 2032). Effet d'ensemble de la vague sur les encodages finaux : journal des changements,
+v0.10.0, « Effets mesurés » (l'attribution décision par décision du 24/11/2026 n'y est pas reprise).
 
 **Mise à jour du 24/11/2026 après-midi — quatorzième colonne : encodages de la veille des programmes.** Même objet
 (dette 2032, mode cadre), même moteur que la treizième colonne, à une différence près : le taux des cotisations
@@ -6492,6 +6493,14 @@ est la plus haute). Les écarts à la référence
 bougent de −0,06 point au plus (Institut Montaigne, +1,53 → +1,47) ; au dixième, seul le PS change (+0,452 → +0,446,
 soit +0,5 → +0,4). Aucun changement de signe ; l'écart moyen reste de 0,8 point. Rangs de dette 2032 et 2035
 inchangés ; en 2032, le budget voté et les Écologistes sont à égalité au centième (139,87 %, écart de 0,001 point).
+
+**Mise à jour du 26/11/2026 — seizième colonne : version 0.10.0, encodages finaux du site.** Même objet (dette 2032,
+mode cadre), moteur de la version 0.10.0 (croissance potentielle de 2025-2026 à 1,2 % comprise) et encodages finaux
+(S6 : rythme de l'âge écrit par quatre programmes, Renaissance et Institut Montaigne à la loi, durée de cotisation du
+PS à la référence). La référence : 139,78 %. Les écarts vont de −0,6 point (Nouvelle Énergie) à +1,4 (LFI) ; l'écart
+moyen, en valeur absolue, passe de 0,8 à 0,6 point (valeurs du tableau, au centième : Nouvelle Énergie −0,56, Horizons −0,43, LR −0,01, Renaissance +0,23, Écologistes +0,41, PS +0,46, Institut Montaigne +0,48, RN +1,09, LFI +1,38).
+Deux écarts changent de signe ou quittent zéro : LR passe de +0,1 à −0,0 (−0,01 : à égalité de fait avec la référence,
+limite 55), les Écologistes de +0,0 à +0,4. Mesure : journal des changements, v0.10.0, « Effets mesurés ».
 
 **Mise a jour du 31/08/2026 — sens agrege de la v0.6.4 (calage chomage,
 cinquieme colonne).** Le recalage de la base du canal taux (40 -> 36,6 Md EUR,
