@@ -6,8 +6,8 @@ l'historique antérieur est décrit dans les messages de tags et dans
 
 ## [v0.10.0] — 2026-11-26 — vague du moteur de novembre 2026 : équations et paramètres sourcés, base de dépense votée, âge de la retraite au rythme de chaque programme
 
-**Statut** : v0.10.0, numéro posé le 26/11/2026 au lot de publication ; l'étiquette et la publication suivent la
-contre-vérification indépendante (décision du mainteneur). Tous les arbitrages cités sont ceux du mainteneur, datés ;
+**Statut** : v0.10.0, numéro posé le 26/11/2026 au lot de publication ; deux contre-vérifications indépendantes de
+tout le lot avant publication (décision du mainteneur). Tous les arbitrages cités sont ceux du mainteneur, datés ;
 chaque règle retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le code. Chiffres des dix
 scénarios mesurés avec les encodages finaux du site (S6). Détail et limites : `docs/METHODOLOGIE.md` (sections
 nommées ci-dessous).

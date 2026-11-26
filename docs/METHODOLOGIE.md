@@ -395,8 +395,8 @@ non éligible, année hors du mandat, mode historique : 422 en strict, entrée i
 `report.valid = false` en tolérant ; au plus 40 entrées (une par paramètre éligible). Un calendrier
 posé sur un montant égal à sa référence est sans effet : un avis le dit.
 
-**Calendrier du point d'indice** (arbitrage du mainteneur du 18/11/2026, vague du moteur de novembre
-2026, non publiée). La hausse du point d'indice de la fonction publique (`fonction_publique.point_indice`,
+**Calendrier du point d'indice** (arbitrage du mainteneur du 18/11/2026, version
+0.10.0). La hausse du point d'indice de la fonction publique (`fonction_publique.point_indice`,
 `PROFILS_NIVEAUX_ANNUELS`) admet « plein », « rampe » et « valeurs » : un programme peut écrire une
 hausse qui monte par étapes. Chaque année, le moteur applique la hausse de cette année-là à la masse
 salariale de l'année, sans effet ponctuel à part. « Une seule année » est refusée, comme pour tout
@@ -409,8 +409,8 @@ début. Ouvrir ce calendrier demande d'abord de trancher comment se lit une mont
 référence, et en euros de quelle année) : sans cela, une montée se lirait la première année comme une
 hausse plus faible, voire une baisse.
 
-**Calendrier du taux des cotisations patronales** (décision du mainteneur du 24/11/2026, vague du
-moteur de novembre 2026, non publiée). Le taux des cotisations patronales (`cotisations_patronales.taux`,
+**Calendrier du taux des cotisations patronales** (décision du mainteneur du 24/11/2026, version
+0.10.0). Le taux des cotisations patronales (`cotisations_patronales.taux`,
 `PROFILS_TAUX_A_VALEURS`) admet aussi « valeurs » : un programme peut écrire le taux de chaque année.
 Pourquoi : une baisse dont une part s'applique en entier dès la première année et l'autre au rythme
 d'économies n'est ni « chaque année » ni une montée régulière. Cas qui l'a demandé : le livret de LR
@@ -567,7 +567,7 @@ les écrit aussi, à leur défaut, laisse les sorties identiques au bit mais fai
 
 ## Hypotheses Demographiques
 
-### Ce que la base contient : le voté, et ce qui le prolonge (vague de novembre 2026, non publiée)
+### Ce que la base contient : le voté, et ce qui le prolonge (version 0.10.0)
 
 **La base, c'est quoi.** Pour chiffrer un programme, le simulateur le compare à une trajectoire « si
 rien ne change » : la base. Un programme s'applique en différence avec elle. Ce que la base contient
@@ -1677,7 +1677,7 @@ que dans la colonne sans effort voté : l'écart n'a pas été décomposé (limi
 
 **Justification** : Mesures administratives (generiques, controles) deployables rapidement, mesures structurelles (fermetures, convergence) necessitent plusieurs annees.
 
-### Effort voté figé (arbitrage du mainteneur du 22/11/2026, vague du moteur de novembre 2026, non publiée)
+### Effort voté figé (arbitrage du mainteneur du 22/11/2026, version 0.10.0)
 
 **La règle.** Le budget 2026 voté porte déjà un effort sur les trois curseurs de santé : 15 % sur
 l'hôpital, 20 % sur l'ambulatoire, 10 % sur la prévention et l'organisation (valeurs lues dans le droit
@@ -1895,7 +1895,7 @@ delta_fp = max(0, hausse_smic - hausse_point_indice)
 ```
 Cela evite de compter deux fois la meme hausse si le point d'indice est deja revalorise au-dessus du SMIC.
 
-Le point lu est celui de l'année simulée (vague du moteur de novembre 2026, non publiée) : sous un
+Le point lu est celui de l'année simulée (version 0.10.0) : sous un
 calendrier du point d'indice (§ « Calendrier du point d'indice » du cadre temporel), la part de la
 hausse du SMIC déjà couverte suit chaque année la hausse du point de cette année-là. Sans calendrier,
 rien ne change. La règle `max(0, s − p)` elle-même est gardée (arbitrage du mainteneur du 18/11/2026).
@@ -2171,7 +2171,7 @@ sans passage retrouvé).
 Jusqu'ici +0,002 par point (« CSG légèrement régressive », OFCE 2024, passage
 non retrouvé) : le signe était inversé.
 
-### CSG, CRDS et Casa sur les prestations versées (vague du moteur de novembre 2026, non publiée)
+### CSG, CRDS et Casa sur les prestations versées (version 0.10.0)
 
 **Ce qui change** (arbitrage du mainteneur du 18/11/2026). Une pension ou une allocation est soumise à
 la CSG, à la CRDS et à la Casa. Quand un programme verse un euro de plus (ou de moins), une partie de cet
@@ -2832,7 +2832,7 @@ Aucune borne ne change un calcul : chaque Md€ du curseur reste un Md€ de dé
 jusqu'à la borne). Un euro d'aide publique au développement, agrégat de l'OCDE (dons, prêts comptés en
 équivalent-don, frais d'accueil des réfugiés), est compté comme un euro de dépense publique.
 
-**Depuis la vague du moteur de novembre 2026 (non publiée).** La convention reste la même pour tous ; deux points
+**Depuis la version 0.10.0.** La convention reste la même pour tous ; deux points
 changent. Le PIB de l'année visée est celui du budget voté, et non plus celui d'une requête vide (qui garde désormais
 l'âge de la retraite d'aujourd'hui). Pour la recherche, l'écart se compte par rapport à ce que la dépense de base
 porte déjà cette année-là, loi de programmation comprise (§ « Ce que la base contient ») : la loi n'est pas comptée
@@ -2953,7 +2953,7 @@ l'instrument (le signe dépend de l'instrument : § Méthode unique du Gini).
   introuvable, quatre à sept fois au-dessus de cette estimation, et la note « Inégalités » saturait au-delà
   d'environ 15 points.
 - **Cotisations salariales : l'impôt sur le revenu qui revient** (arbitrage du mainteneur du 18/11/2026,
-  vague du moteur de novembre 2026, non publiée). Une cotisation salariale est déduite du revenu imposable
+  version 0.10.0). Une cotisation salariale est déduite du revenu imposable
   (CGI, art. 83) : quand un programme la baisse, le salaire imposable monte d'autant et l'impôt sur le
   revenu aussi. Le moteur compte désormais ce retour, l'année même, à **17,1 %** du montant rendu (pour
   une hausse de cotisations, l'impôt baisse de 17,1 % du montant) : c'est le taux marginal moyen d'imposition des salariés du privé
@@ -3723,7 +3723,7 @@ dedie, pas d'un coefficient.
 
 ### Régimes conjoncturels à transition continue (v0.6.7, lot 3b)
 
-> **Mise à jour (vague du moteur de novembre 2026, non publiée).** Quatre des dépendances décrites
+> **Mise à jour (version 0.10.0).** Quatre des dépendances décrites
 > ci-dessous n'existent plus : le facteur de conjoncture de la dépense de base (× 0,90 / × 1,02,
 > arbitrage du mainteneur du 22/11/2026, faute de source : la dépense de base ne dépend plus de
 > l'écart de production), les régimes « déflation » et « tensions » de l'inflation, le plancher
@@ -4283,7 +4283,7 @@ reproduire ce fait ; le plafond de remise de 40 pb (source mission) prime.
 
 Le moteur modelise l'inflation par une **courbe de Phillips ANCREE**, forme `output_gap` uniquement (evite le double-comptage avec la loi d'Okun qui correle deja chomage et croissance).
 
-**Decomposition annuelle (v4.1, aout 2026 ; vague du moteur de novembre 2026, non publiée) :**
+**Decomposition annuelle (v4.1, aout 2026 ; version 0.10.0) :**
 ```
 Inflation = (1 - 0,33) × (1,6% + 0,33 × Output gap) + 0,33 × Inflation precedente + Passage de la TVA dans les prix
 ```
@@ -5175,7 +5175,7 @@ en silence et la simulation tournait en mode historique.
 
 > **Corrigé en v0.6.10 (contre-audit externe, V2-04)** : un NOM de paramètre que le levier ne lit pas (faute de frappe : `{"tva_rate": {"tauxx": 0.25}}`) était ignoré en silence — le levier appliquait son défaut et le résultat restait déclaré valide. Il est désormais rejeté en mode strict (422, avec les noms admis) ; en mode tolérant, il est ignoré, signalé dans `report.warnings` et invalide le résultat, le levier restant appliqué avec ses autres paramètres. Même traitement pour une clé admise mais masquée par un mode exclusif (`{"taxe_superprofits": {"intensite": 0.5, "taux": 0.05}}` : `taux` n'était pas appliqué, sans signal). Les noms admis et les modes exclusifs sont dérivés du code (`budget_simulator/engine/_noms_parametres.py`, généré), jamais d'une liste tenue à la main. Les 10 scénarios publiés n'utilisent aucun nom inconnu : leurs trajectoires sont identiques au bit.
 
-### Sorties publiées : montant par levier, retour direct et part de la TVA (vague du moteur de novembre 2026, non publiée)
+### Sorties publiées : montant par levier, retour direct et part de la TVA (version 0.10.0)
 
 Trois sorties s'ajoutent ; aucun calcul ne change (les deux tableaux de `simulate()` et `measure_impacts`, hors
 ces ajouts, sont identiques au bit sur les dix scénarios, dans les deux modes).
@@ -5935,7 +5935,7 @@ diffère du droit en vigueur pour plusieurs leviers. Garde exécutable :
 
 12. **Dotation aux collectivites** (lot 5c) : la part investie d'une variation (50 %) repose sur une seule etude econometrique francaise, non evaluee par des pairs, et sur un bilan descriptif ; elle ne varie pas avec l'horizon (20 % la premiere annee dans les sources, 40 a 60 % pour une baisse durable : effet de la premiere annee surestime si l'on suit le seul court terme de l'etude) ; aucune reaction des collectivites sur le solde public n'est modelisee (impot local, emprunt, fiscalite transferee) ; elle vaut aussi pour la coupe de dotation du rabot uniforme ; en mode historique, la part investie n'a pas d'effet d'offre (encadre du lot 5c).
 
-**Limites déclarées par la vague du moteur de novembre 2026 (non publiée).** Chacune est écrite là où
+**Limites déclarées par la version 0.10.0.** Chacune est écrite là où
 la règle est décrite ; la liste les rassemble.
 
 13. **La base suppose que le voté est respecté.** Une loi de programmation n'oblige pas les budgets
@@ -5990,7 +5990,7 @@ la règle est décrite ; la liste les rassemble.
 25. **Assiettes en attente** : le rabot uniforme coupe encore l'ancien découpage, la désindexation des
     aides sociales lit encore 90 Md€ sans source ; ce sont des questions ouvertes, pas des choix.
 
-**Limites déclarées par les décisions des 23 et 24/11/2026 (vague du moteur, non publiée).**
+**Limites déclarées par les décisions des 23 et 24/11/2026 (version 0.10.0).**
 
 26. **Revalorisation des pensions : pas encore selon la loi.** La loi revalorise les pensions des régimes de
     base au 1er janvier sur les prix à la consommation hors tabac de l'année passée (code de la sécurité
@@ -6238,7 +6238,7 @@ décisions de la session du 24/11/2026, mandat de nuit du mainteneur ; mesures d
     compté au prorata ; militaires, salariés agricoles et salariés des particuliers employeurs ne sont pas comptés
     (0,5 à 1,2 Md€ de plus).
 
-**Limites déclarées avec la décision du 24/11/2026 sur la pente du taux (vague du moteur, non publiée).** La pente
+**Limites déclarées avec la décision du 24/11/2026 sur la pente du taux (version 0.10.0).** La pente
 elle-même, 3 pb par point de dette à tout niveau, a sa limite au § Taux d'Intérêt (les formes non linéaires de la
 même étude donnent davantage quand la dette est déjà haute).
 
