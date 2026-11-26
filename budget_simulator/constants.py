@@ -1362,7 +1362,8 @@ PART_NETTE_DU_BRUT_SMIC = SMIC_NET_MENSUEL_REFERENCE_EUR / SMIC_BRUT_MENSUEL_REF
 #    la part des ménages n'est publiée que tous taux confondus : 1,0 est une
 #    borne haute, limite déclarée (METHODOLOGIE, tableau des canaux) ;
 #  - TVA énergie (``_apply_tva_energie``) : base = TOUTE la consommation
-#    d'électricité et de gaz (120 Md€, entreprises comprises) → part de la TVA
+#    d'électricité et de gaz (120 Md€, entreprises comprises ; assiette de
+#    convention, sans source, voir TVA_ENERGIE_CONSO_*) → part de la TVA
 #    nette qui pèse sur la consommation des ménages : 65,1 % des recettes de
 #    TVA nette 2022 proviennent des ménages, « dont 86 % provenaient de leur
 #    consommation et 14 % de leurs investissements » (DG Trésor, « Analyse de
@@ -3104,8 +3105,10 @@ TAUX_RETOUR_IR_COTISATIONS_SALARIALES = 0.171
 TVA_GINI_PAR_2PTS = 0.0
 TVA_COMPET_PAR_2PTS = -0.0005
 # _apply_tva_energie : consommations d'électricité et de gaz soumises à la TVA
-# (Md€). Gini : 0 depuis le lot 4 (même périmètre) ; jusqu'ici variation du
-# taux × 0,05, sans source.
+# (Md€). Assiette de CONVENTION, sans source (relevé du 26/11/2026 : aucune source
+# primaire trouvée ; entreprises comprises, qui déduisent la TVA) : METHODOLOGIE
+# § TVA Energie Differenciee, limite. Gini : 0 depuis le lot 4 (même périmètre) ;
+# jusqu'ici variation du taux × 0,05, sans source.
 TVA_ENERGIE_GINI_PAR_TAUX = 0.0
 TVA_ENERGIE_CONSO_ELECTRICITE_MD = 60.0
 TVA_ENERGIE_CONSO_GAZ_MD = 60.0

@@ -159,8 +159,12 @@ class FiscaliteMenagesMixin(_MixinBase):
         return 0, delta_revenue, impacts
 
     def _apply_tva_energie(self, measure: Dict, params: Dict, year: int, gdp: float, inflation: float, unemployment: float) -> Tuple[float, float, ImpactsDict]:
-        """TVA énergie (actuel 20%). NFP/RN: 5.5% → -17 Md€ recettes. Conso 120 Md€/an. Effets NIVEAU one-time.
-        Sources: NFP 2027, OFCE 2024. Voir METHODOLOGIE.md § Mesures Presidentielles 2027."""
+        """TVA énergie (actuel 20 %), électricité et gaz seulement (ni carburants ni fioul). Assiette de
+        convention, 120 Md€/an (60 + 60, entreprises comprises), SANS SOURCE : à 5,5 %, −17,4 Md€ de recettes.
+        Les chiffrages publics connus portent sur toutes les énergies, carburants compris, et divergent
+        (rapporteur général de l'Assemblée nationale, 17/10/2024 : « quelque 6 milliards » ; ministère de
+        l'économie, 14/06/2024, connu par la presse : 16,8 Md€). Effets NIVEAU one-time. Voir METHODOLOGIE.md
+        § TVA Energie Differenciee (limite)."""
         # ===== PARAMÈTRES - TAUX UNIQUE GAZ + ÉLECTRICITÉ =====
         # Slider unique : 20% (status quo) → 5.5% (NFP/RN)
         taux_energie = params.get('taux', 0.20)  # 0.055 à 0.20 (défaut 20%)

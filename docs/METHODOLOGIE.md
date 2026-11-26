@@ -2609,14 +2609,28 @@ combine les deux leviers. Verrouillé par `tests/test_ifi_double_compte.py`.
 
 ### TVA Energie Differenciee
 
-**Debat politique :**
-- NFP/RN : TVA 5,5% -> -17 Md EUR recettes
-- Centre : Maintien 20% + bouclier tarifaire
+**Le levier :** un taux de TVA unique sur l'électricité et le gaz (le curseur), de 20 % à 5,5 %. Les carburants et
+le fioul ne sont pas dans le levier. Positions des programmes : `docs/SCENARIOS_POLITIQUES.md`.
 
 **Modele economique :**
-- Consommation energie : 120 Md EUR/an
+- Assiette : 120 Md EUR/an d'électricité et de gaz (60 + 60, `TVA_ENERGIE_CONSO_ELECTRICITE_MD` et
+  `TVA_ENERGIE_CONSO_GAZ_MD`), entreprises comprises
 - Recettes actuelles 20% : 24 Md EUR
-- Si TVA 5,5% : 6,6 Md EUR -> perte 17,4 Md EUR
+- Si TVA 5,5% : 6,6 Md EUR -> perte 17,4 Md EUR (mesure du 26/11/2026, budget voté au contrat du site : −17,4 Md€
+  de recettes chaque année ; dette 2032 +0,73 point, 2035 +2,06)
+
+**Limite (assiette sans source).** L'assiette de 120 Md€ est une convention du simulateur : aucune source n'est citée
+pour elle, et elle compte la consommation des entreprises, qui déduisent la TVA. Le rendement du moteur se compare
+mal aux chiffrages publics, qui portent sur toutes les énergies, carburants compris, et ne disent pas la même chose
+entre eux : le rapporteur général de la commission des finances de l'Assemblée nationale a chiffré à « quelque
+6 milliards d'euros par an » un amendement au projet de loi de finances pour 2025 qui proposait « une TVA à 5,5 % sur
+le gaz, l'électricité, le fioul et les carburants » (amendement n° I-CF467 et compte rendu de la réunion n° 19 de la
+commission, 17/10/2024, relus le 26/11/2026) ; le ministère de l'économie a chiffré la même mesure à 16,8 Md€, dont
+4,5 pour l'électricité, 2,3 pour le gaz et 10 pour les carburants, dans un chiffrage communiqué à des journalistes le
+14/06/2024 et connu par la presse seulement (Public Sénat, 14/06/2024, relu le 26/11/2026 ; une note de Terra Nova
+écrit 2,4 pour le gaz). Pour l'électricité et le gaz seuls, le moteur compte 17,4 Md€, plus que chacun de ces deux
+chiffrages pour toutes les énergies. Aucune source primaire de l'assiette n'a été trouvée le 26/11/2026 ; l'assiette
+et le rendement ne changent pas dans cette version (décision du mainteneur).
 
 **Impacts (effet NIVEAU annee 1) :**
 - PA (v0.6.8 : canal ménages en euros, § Indice de pouvoir d'achat) : baisse répercutée à τ− = 0,5 sur la part de la TVA nette qui pèse sur la consommation des ménages (56,0 %, la base de 120 Md€ comprenant l'énergie des entreprises)
