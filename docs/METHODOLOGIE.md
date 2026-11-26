@@ -269,14 +269,44 @@ impact maximal mesuré (avant toute réduction) et son année. Ce qui se passe a
   sont réduits au prorata, avec l'avis « plafonné » dans `report.warnings`. Le résultat d'un
   programme concerné n'est alors pas la somme de ses mesures.
 
-Banc d'intégration sur le moteur de la release (corrections des revues adverses et classe de
-l'investissement des collectivités comprises) : un seul programme publié dépasse le seuil (impact
-maximal 10,93 % du PIB en 2030 en mode cadre, 11,27 % en 2028 en mode historique). Sans réduction,
-ses écarts restent faibles (déficit 0,08 point et dette 0,25 point au plus en mode cadre, 0,15 et
-0,48 en mode historique), aucune valeur n'est non finie et le filet de chômage n'est jamais touché ;
-le filet de croissance [−3,5 % ; +2,5 %], qui mord déjà une année avec la réduction, mord sur une
+Banc d'intégration de la v0.8.0 (moteur de cette release, corrections des revues adverses et classe de
+l'investissement des collectivités comprises ; historique) : un seul programme publié dépassait alors le
+seuil (impact maximal 10,93 % du PIB en 2030 en mode cadre, 11,27 % en 2028 en mode historique). Sans
+réduction, ses écarts restaient faibles (déficit 0,08 point et dette 0,25 point au plus en mode cadre, 0,15
+et 0,48 en mode historique), aucune valeur n'était non finie et le filet de chômage n'était jamais touché ;
+le filet de croissance [−3,5 % ; +2,5 %], qui mordait déjà une année avec la réduction, mordait sur une
 croissance plus forte (2,79 → 2,87 % en mode cadre, 2,84 → 3,01 % en mode historique). Le mainteneur
 a tranché en connaissance de cette condition : l'avertissement est le défaut.
+
+**Sur le moteur de la vague de novembre 2026** (mesure du 26/11/2026, dix programmes publiés, au contrat du
+site et en mode historique), aucun programme ne dépasse le seuil, aucune année : l'impact total le plus élevé
+vaut 7,58 % du PIB (2032, contrat du site ; 7,69 % en 2030 en mode historique). Le bloc `cadre.plafond_total`
+n'a donc aucune année, et `impact_max_pct_pib` comme `annee_impact_max` y valent `null` : ils ne sont remplis
+qu'au-delà du seuil.
+
+### Le plafond de 5 % du PIB par mesure
+
+**Ce que fait le code** (`engine/orchestrator.py`, `apply_measures`). Chaque année, le montant de chaque groupe
+de mesures est borné à 5 % du PIB nominal de l'année, côté dépenses et côté recettes séparément. Au-delà, il est
+**raboté** à la borne ; ce qui en dépend l'est dans le même rapport (canaux des ménages, coût des postes,
+prélèvements sur les prestations ; le détail par levier aussi, ou il est retiré si un seul des deux côtés d'un
+groupe est raboté). Un avis le dit dans `report.warnings` (« … : impact plafonné à 5 % du PIB par mesure
+(plafond du modèle, FMI 2010), dès <année> ») et le serveur l'écrit une fois par simulation. **`report.valid`
+reste vrai** : le résultat n'est alors pas la somme de ses mesures, sans être déclaré non valide.
+Contrairement au plafond de 10 % et au filet de croissance, qui ne réduisent plus rien, ce plafond rabote
+toujours.
+
+**Où il mord** (mesure du 26/11/2026, budget voté plus un seul réglage, contrat du site) :
+- taux des cotisations patronales de 15 % à 16,5 % : les deux premières positions du curseur du site (15 % et
+  16 % ; le curseur va de 15 % à 35 %). À 15 %, la perte de recettes calculée, 190,6 Md€ en 2028 et 220,6 Md€
+  en 2032, est ramenée à 165,4 et 191,5 Md€ ; à 16 %, 174,7 Md€ en 2028 deviennent 165,4 ;
+- rabot uniforme des dépenses de 9,2 % au haut de son domaine, 15 % (pas de curseur sur le site) : à 15 %, 255,7 Md€ d'économies
+  calculées en 2029, 157,1 retenues.
+
+Aucun des dix programmes publiés ne l'atteint (aucun avis, aucune année).
+
+**Limite déclarée.** La mention « FMI, 2010 » du code n'a ni titre ni page : elle n'a pas été rouverte, et le
+seuil de 5 % est un réglage du moteur sans source vérifiée. Le plafond est inchangé.
 
 **Filet de croissance : avis (v0.8.0, contre-vérification m6 ; historique : l'écrêtage décrit ici est retiré
 depuis, paragraphe suivant).** Le filet [−3,5 % ; +2,5 %] de la
@@ -5105,7 +5135,7 @@ déplace la recette de l'autre, séparer demanderait une règle d'ordre inventé
 cotisations salariales (une mesure en deux unités exclusives), et tout groupe à un seul réglage (taux normal de
 TVA, défense, recherche publique, SMIC…). Sans clé propre, parce que leur effet est dans le montant du levier
 qu'ils modulent : la dégressivité du chômage, la progressivité de la CSG, l'évitement de l'impôt plancher, les
-élasticités et l'érosion des impôts à taux. **Plafonds** : sous le plafond de 5 % du PIB par mesure, un groupe à
+élasticités et l'érosion des impôts à taux. **Plafonds** : sous le plafond de 5 % du PIB par mesure (§ « Le plafond de 5 % du PIB par mesure »), un groupe à
 un seul côté (dépense ou recette) voit son détail raboté du même rapport que son total ; un groupe aux deux côtés
 dont un seul est raboté perd son détail (avis tracé une fois) ; aucun plafond ne mord sur les dix scénarios.
 **Limite** : sous un plafond qui mord, le détail de la santé suit le total, plus ses composantes. Gardes :
@@ -6130,6 +6160,10 @@ et mesures : § Multiplicateurs, « Pourquoi les dettes des programmes sont proc
     potentiel n'y sont pas testés : dans les étendues que le simulateur cite (§ Inflation et Courbe de Phillips ;
     limite 50), l'ordre de 2035 peut changer lui aussi (constat d'une contre-vérification interne du 26/11/2026, à
     mesurer au lot de mesure final).
+53. **Plafond de 5 % du PIB par mesure** (§ « Le plafond de 5 % du PIB par mesure ») : il rabote le montant d'un
+    groupe sans invalider le résultat (un avis seulement), et sa référence, « FMI, 2010 » dans le code, n'a ni
+    titre ni page (non rouverte : réglage sans source vérifiée). Il mord sur deux positions d'un curseur du site
+    (cotisations patronales à 15 % et 16 %) ; sur aucun des dix programmes publiés.
 
 ---
 
