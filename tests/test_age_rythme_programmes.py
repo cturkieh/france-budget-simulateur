@@ -1228,3 +1228,33 @@ def test_balayage_des_discontinuites_sur_le_domaine_admis():
     assert d(porte['retraites'], 'age_depart') == dom['age_depart']
     assert scan._avec(porte, 'retraites', 'age_immediat', 61.0)['retraites'] == {**porte['retraites'],
                                                                                   'age_immediat': 61.0}
+
+
+def test_balayage_d_une_cle_du_rythme_apres_l_annee_limite():
+    """Pour un début après l'année limite du rythme de l'âge (`_seniors.annee_debut_max_du_rythme_de_l_age`, 2028,
+    dérivée du droit), la porte ignore les deux clés du rythme de l'âge : le balayage des discontinuités ne les balaye
+    pas (`None`), quel que soit l'âge posé. À l'année limite, il balaye le domaine que la porte admet. La durée de la
+    montée de la durée de cotisation n'a pas d'année limite. Lot de publication (26/11/2026) : la mutation R2e de la
+    reprise (cette branche de `domaine_du_balayage` retirée) n'était détectée par aucun test, le balayage des
+    retraites se faisant en mode historique."""
+    import importlib.util as iu
+    from budget_simulator.engine.cadre import ANNEE_DEBUT_MAX
+    spec = iu.spec_from_file_location('scan_rythme_limite', RACINE / 'scripts' / 'scan_discontinuites.py')
+    scan = iu.module_from_spec(spec)
+    spec.loader.exec_module(scan)
+    dom = PARAM_DOMAINS['retraites']
+    d = lambda m, p, debut: scan.domaine_du_balayage({'retraites': m}, 'retraites', p, *dom[p], debut)  # noqa: E731
+    limite = _seniors.annee_debut_max_du_rythme_de_l_age()
+    assert limite == DEBUT, limite
+    assert ANNEE_DEBUT_MAX > limite, ANNEE_DEBUT_MAX     # non-vacuité : des débuts après la limite existent
+    for debut in range(limite + 1, ANNEE_DEBUT_MAX + 1):
+        for age in (60.0, 62.0, 65.0):
+            assert d({'age_depart': age}, 'age_immediat', debut) is None, (debut, age)
+            assert d({'age_depart': age}, 'age_annees_montee', debut) is None, (debut, age)
+            # La porte refuse ce que le balayage écarte : un rythme écrit pour ce début.
+            assert _seniors.regles_du_rythme_age(age, None, 4, debut)[1], (debut, age)
+        assert d({'duree_cotisation': 44.0}, 'duree_annees_montee', debut) == dom['duree_annees_montee']
+    # À l'année limite : la part tout de suite entre l'âge posé et la loi de 2028, la durée de la montée sur son domaine.
+    assert d({'age_depart': 60.0}, 'age_immediat', limite) == (60.0, 63.0)
+    assert d({'age_depart': 65.0}, 'age_annees_montee', limite) == dom['age_annees_montee']
+    assert not _seniors.regles_du_rythme_age(65.0, None, 4, limite)[1]
