@@ -52,14 +52,20 @@ TRACEABILITY_KEYS = frozenset({
     'recettes_tva',     # Md€ — part TVA de fiscalite_indirecte, lue par le passage dans les prix
     'depenses_investissement',  # Md€ — part investie de `depenses`, lue par flux_par_levier (lot 5c :
                                 # émise aussi par la dotation aux collectivités, droit en vigueur compris)
-    'par_levier',      # dict — montant de chaque levier sur le solde (engine/par_levier.py), lu par aucun calcul
+    'par_levier',      # dict — montant de chaque levier avant le retour direct (engine/par_levier.py), lu par aucun calcul
 })
 
 # Clés d'infrastructure (échec handler / message d'erreur) posées par
 # l'orchestrateur, pas par les handlers eux-mêmes.
 INFRA_KEYS = frozenset({HANDLER_FAILED_KEY, 'erreur'})
 
-ALLOWED_KEYS = CANONICAL_KEYS | TRACEABILITY_KEYS | INFRA_KEYS
+# Clés du RAPPORT posées par l'orchestrateur sur la copie publiée de chaque groupe, jamais par un handler
+# (ajout du 26/11/2026, lot de corrections, partie 3) : `retour_direct`, Md€ que la paie publique et les prestations
+# du groupe rendent aux recettes l'année même (engine/orchestrator.py, CLE_RETOUR_DIRECT), lu par aucun calcul.
+# Qu'aucun handler ne l'émette est vérifié par tests/test_retour_direct_publie.py.
+REPORT_KEYS = frozenset({'retour_direct'})
+
+ALLOWED_KEYS = CANONICAL_KEYS | TRACEABILITY_KEYS | INFRA_KEYS | REPORT_KEYS
 
 
 def _toggle_param_ids() -> dict[str, list[str]]:

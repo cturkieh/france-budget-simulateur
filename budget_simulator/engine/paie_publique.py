@@ -7,7 +7,8 @@ postes créés ou supprimés), et suivie d'une seule façon :
 1. **Retour direct** (``retour_direct``) : une part du coût revient aux administrations l'année même — les
    cotisations des employeurs publics à des caisses publiques, sans effet sur le déficit public (SEC 2010
    § 4.100 et § 4.78 ; FIPECO, note de mars 2026, p. 5), et les retenues des agents. Elle s'ajoute aux recettes des
-   mesures de l'année, donc à l'effort que lit la prime de taux. Un seul taux par levier
+   mesures de l'année, donc à l'effort que lit la prime de taux, hors des montants du groupe ; le rapport le publie à
+   part, clé ``retour_direct`` du groupe (``engine/orchestrator.py``). Un seul taux par levier
    (``taux_de_retour``) : celui de toute la paie publique, ``TAUX_RETOUR_PAIE_PUBLIQUE``, sauf l'éducation
    (le sien, le même pour ses hausses et ses postes) et le SMIC (point 5).
 2. **Demande des ménages sur le salaire net** : le flux ``remunerations`` (traitement des transferts,

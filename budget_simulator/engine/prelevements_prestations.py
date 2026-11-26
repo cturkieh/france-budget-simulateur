@@ -37,7 +37,8 @@ Ce que la règle ne fait pas (limites déclarées dans la METHODOLOGIE) : un seu
 d'aujourd'hui valant pour un euro marginal (ni seuils de revenu fiscal ni foyers) ; taux figés sur tout
 l'horizon ; le Gini n'est pas touché (ses coefficients par Md€ restent sur les montants bruts) ; l'impôt sur le
 revenu des pensions et des allocations n'est pas compté ; le retour n'entre pas dans la recette publiée du levier
-(il est compté avec les mesures de l'année, comme le retour de la paie publique).
+(il est compté avec les mesures de l'année, comme le retour de la paie publique, et publié à part dans la clé
+``retour_direct`` du groupe, ``engine/orchestrator.py``).
 
 Toutes les fonctions lisent les constantes au moment de l'appel (``constants`` comme module) : une seule source
 pour chaque taux, que les handlers et le moteur partagent.

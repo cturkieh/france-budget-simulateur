@@ -209,6 +209,25 @@ _BUDGET_KEYS = frozenset({'depenses', 'recettes', 'recettes_tva', 'depenses_inve
                           'emplois_publics', prelevements_prestations.CLE_MONTANT})
 _ABSENT = object()
 
+# Clé publiée dans chaque groupe de ``measure_impacts`` (contre-vérification D du
+# 26/11/2026, constat M1) : le retour direct de l'année aux recettes, en Md€
+# signés. La trajectoire l'ajoute aux recettes HORS des groupes (``simulate``,
+# après la demande de l'année) : ``recettes``, ``depenses`` et ``par_levier`` d'un
+# groupe sont les montants avant ce retour, et l'effet du groupe sur le solde,
+# avant toute réaction de l'économie, vaut recettes − depenses + retour_direct.
+# Rapport seulement : le calcul ne lit pas cette clé.
+CLE_RETOUR_DIRECT = 'retour_direct'
+
+
+def retour_direct_du_levier(levier: str, impact) -> float:
+    """Retour direct de l'année d'un levier (Md€, signé) : prélèvements sociaux sur
+    ses prestations en espèces, plus le retour de sa paie publique. Mêmes fonctions
+    que la trajectoire (``prelevements_prestations.retour_direct`` et
+    ``paie_publique.retour_direct`` sommés sur les leviers) ; 0,0 pour un levier
+    sans l'un ni l'autre."""
+    return (prelevements_prestations.retour_du_levier(levier, impact)
+            + paie_publique.retour_direct({levier: impact})[0])
+
 
 def _avis_plafond_total(annees) -> str:
     """Avis du plafond de l'impact total en mode 'avertissement' (release E,
@@ -447,9 +466,7 @@ class OrchestratorMixin:
                                                                inflation, unemployment)
         else:
             dep, rec, impact = self._evaluer_formule(measure, params, year, gdp, inflation, unemployment)
-        retours = (prelevements_prestations.retour_du_levier(measure_id, impact)
-                   + paie_publique.retour_direct({measure_id: impact})[0])
-        return rec - dep + retours
+        return rec - dep + retour_direct_du_levier(measure_id, impact)
 
     def _effet_reajustements(self, year, gdp, inflation, unemployment):
         """Effet des réajustements du droit en vigueur sur le solde de ``year``
@@ -1431,6 +1448,9 @@ class OrchestratorMixin:
                 for measure_id, measure_data in impacts.items():
                     if isinstance(measure_data, dict) and measure_id in self._impacts_publies:
                         year_impacts[measure_id] = measure_data.copy()
+                        # Retour direct du groupe (CLE_RETOUR_DIRECT), sur la copie publiée seulement.
+                        year_impacts[measure_id][CLE_RETOUR_DIRECT] = float(
+                            retour_direct_du_levier(measure_id, measure_data))
                 measure_impacts_by_year.append(year_impacts)
 
                 # Effort budgétaire

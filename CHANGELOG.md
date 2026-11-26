@@ -169,8 +169,11 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 **Contrat lu par le site** : défense (formule, défaut 58) ; clé d'impact des prélèvements sur prestations renommée
 et passée en montant ; `profils` accepte le point d'indice, et la forme `valeurs` sur `cotisations_patronales.taux`
 (chemin dans un seul sens ; le site valide aussi les formes de son côté) ; aucun levier ajouté ni retiré. Ajouts du 23/11/2026,
-aucune clé retirée : `par_levier` dans chaque groupe de `measure_impacts` (montant de chaque levier sur le solde,
-somme = effet du groupe ; demande du mainteneur ; § « Sorties publiées ») ; colonne `Part_TVA_Prix_PIB` du détail
+aucune clé retirée : `par_levier` dans chaque groupe de `measure_impacts` (montant de chaque levier avant le
+retour direct, somme = `recettes − depenses` du groupe ; demande du mainteneur ; § « Sorties publiées ») ; ajout du
+26/11/2026 : `retour_direct` dans chaque groupe (Md€ que sa paie publique et ses prestations en espèces rendent aux
+recettes l'année même, comptés jusque-là hors des groupes ; effet du groupe sur le solde = `recettes − depenses +
+retour_direct` ; garde `tests/test_retour_direct_publie.py`) ; colonne `Part_TVA_Prix_PIB` du détail
 (part de la TVA dans le prix du PIB, pour rejouer le prix de la consommation depuis les sorties publiques) ;
 `recherche_publique.budget` garde sa formule (`budget − 10`) mais se lit en écart au voté, loi de programmation
 comprise ; une erreur du canal de la recherche répond HTTP 500 au lieu d'un résultat « valide ». **Âge de la

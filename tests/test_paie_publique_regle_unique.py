@@ -674,21 +674,31 @@ def test_l_evaluation_hors_effet_propre_ne_laisse_aucune_trace_de_la_paie(annee_
 def test_sans_paie_publique_la_regle_n_intervient_pas(monkeypatch):
     """Programme sans aucun levier de paie (transferts, impôts, investissement, défense ; mode historique, le
     droit en vigueur du mode cadre portant des postes) : chaque année,
-    retour direct et coût des postes en volume nuls, aucun flux de paie, aucune clé ``emplois_publics``."""
+    retour direct et coût des postes en volume nuls, aucun flux de paie, aucune clé ``emplois_publics``.
+
+    Deux sortes d'appels (re-déclaré le 26/11/2026, lot de corrections, partie 3) : la trajectoire appelle la règle
+    une fois par année sur tout le budget ; le rapport l'appelle une fois par groupe publié et par année, sur ce seul
+    groupe, pour la clé ``retour_direct`` de ``measure_impacts`` (``engine/orchestrator.py``,
+    ``retour_direct_du_levier``). Les deux décomptes sont exacts, et chaque appel rend (0, 0)."""
     regle = _regle()
     rendus = []
     origine = regle.retour_direct
 
     def espion(impacts):
         r = origine(impacts)
-        rendus.append(r)
+        rendus.append((len(impacts), r))
         return r
     monkeypatch.setattr(regle, 'retour_direct', espion)
     mesures = {'retraites': {'indexation': 1.1}, 'tva_rate': {'taux': 0.21}, 'education': {'budget': 80},
                'defense': {'budget': 60}}
     sim = _Capture(periods=10, mesures=mesures)   # mode historique : aucun droit en vigueur ajouté
-    sim.simulate()
-    assert len(rendus) == 10 and all(r == (0.0, 0.0) for r in rendus), rendus
+    _, _, rapport = sim.simulate()
+    trajectoire = [r for n, r in rendus if n > 1]
+    groupes = [r for n, r in rendus if n == 1]
+    publies = sum(1 for e in rapport['measure_impacts_by_year'] for v in e.values() if isinstance(v, dict))
+    assert len(trajectoire) == 10 and all(r == (0.0, 0.0) for r in trajectoire), rendus
+    assert publies > 0 and len(groupes) == publies and all(r == (0.0, 0.0) for r in groupes), (publies, rendus)
+    assert len(rendus) == 10 + publies, rendus
     assert not any(flux in FLUX_DE_PAIE for (_a, _m, flux, _s) in sim._fiscal_impulses)
     assert not any(_emplois(imp) for _a, impacts in sim._impacts_vus for imp in impacts.values())
 

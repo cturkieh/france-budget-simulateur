@@ -1780,7 +1780,11 @@ employeur dans la dépense, et suivie d'une seule façon :
    d'environ 25 % du brut, que le code déclare non sourcée) ; enseignants : 53,25 % (titre 2 du projet de loi de
    finances pour 2026, cotisations au compte « Pensions » comprises ; déduction du code) ; paie publique d'une
    hausse du SMIC : 0, le tableau du Trésor étant déjà consolidé. Ce retour s'ajoute aux recettes des mesures de
-   l'année, donc à l'effort que lit la prime de taux.
+   l'année, donc à l'effort que lit la prime de taux. Il n'entre ni dans la dépense ni dans la recette publiées du
+   groupe, ni dans `par_levier` : il est publié à part, en Md€, dans la clé `retour_direct` du groupe qui le
+   produit (§ « Sorties publiées »). Exemple (mesure du 26/11/2026, budget voté plus 3 % de point d'indice, contrat
+   du site, 2032, écart au budget voté) : dépense du groupe +10,95 Md€, retour +5,09 Md€, effet sur le solde avant
+   toute réaction de l'économie −5,86 Md€.
 2. **La demande ne porte que sur le net** : le reste, 53,54 % du coût, devient un revenu des agents ; c'est la part
    que lit aussi l'indice de pouvoir d'achat.
 3. **Un poste se range selon le service qu'il rend.** Un poste d'un service individuel (éducation, santé : méthode
@@ -2136,8 +2140,9 @@ CSG seule (sans CRDS ni Casa) à un revenu déclaré d'un autre périmètre : or
 inconnu. Le taux des aides sociales dépend de l'ancienne ligne de 90 Md€ et de sa composition, toutes deux sans
 source ; la nouvelle ligne des aides sociales vaut 109,3 Md€, mais ce taux et l'assiette de la
 désindexation restent sur les 90 Md€ en attendant une décision. L'impôt sur le revenu des pensions et des
-allocations n'est pas compté. Le retour n'entre pas dans la recette publiée du levier : il est compté avec
-les mesures de l'année. L'effet sur les inégalités garde les montants bruts. La baisse des prestations
+allocations n'est pas compté. Le retour n'entre pas dans la recette publiée du levier (ni dans `par_levier`) : il
+est compté avec les mesures de l'année, et publié à part, en Md€, dans la clé `retour_direct` du groupe, comme
+celui de la paie publique (§ « Sorties publiées »). L'effet sur les inégalités garde les montants bruts. La baisse des prestations
 que provoque une hausse du SMIC (prime d'activité, aides au logement, prestations familiales, d'après le
 Trésor) rend désormais le taux des aides sociales : environ 0,4 M€ par point de SMIC, en plus du tableau
 du Trésor.
@@ -5072,16 +5077,18 @@ en silence et la simulation tournait en mode historique.
 
 > **Corrigé en v0.6.10 (contre-audit externe, V2-04)** : un NOM de paramètre que le levier ne lit pas (faute de frappe : `{"tva_rate": {"tauxx": 0.25}}`) était ignoré en silence — le levier appliquait son défaut et le résultat restait déclaré valide. Il est désormais rejeté en mode strict (422, avec les noms admis) ; en mode tolérant, il est ignoré, signalé dans `report.warnings` et invalide le résultat, le levier restant appliqué avec ses autres paramètres. Même traitement pour une clé admise mais masquée par un mode exclusif (`{"taxe_superprofits": {"intensite": 0.5, "taux": 0.05}}` : `taux` n'était pas appliqué, sans signal). Les noms admis et les modes exclusifs sont dérivés du code (`budget_simulator/engine/_noms_parametres.py`, généré), jamais d'une liste tenue à la main. Les 10 scénarios publiés n'utilisent aucun nom inconnu : leurs trajectoires sont identiques au bit.
 
-### Sorties publiées : montant par levier et part de la TVA (vague du moteur de novembre 2026, non publiée)
+### Sorties publiées : montant par levier, retour direct et part de la TVA (vague du moteur de novembre 2026, non publiée)
 
-Deux sorties s'ajoutent ; aucun calcul ne change (les deux tableaux de `simulate()` et `measure_impacts`, hors
+Trois sorties s'ajoutent ; aucun calcul ne change (les deux tableaux de `simulate()` et `measure_impacts`, hors
 ces ajouts, sont identiques au bit sur les dix scénarios, dans les deux modes).
 
 **`par_levier` : le montant de chaque levier d'un groupe** (demande du mainteneur du 23/11/2026). Dans le
 dictionnaire d'un groupe de `measure_impacts` (une entrée par année), la clé `par_levier` donne, pour chaque
-paramètre du moteur réglé dans ce groupe, son effet net sur le solde, en Md€ de l'année : positif, le déficit
-baisse ; négatif, il monte. La somme des montants vaut l'effet du groupe, `recettes − depenses`, la même année (à
-1e-9 Md€ près, soit un euro ; écart mesuré sur les dix scénarios : 7e-15 Md€). Chaque montant est le terme que le
+paramètre du moteur réglé dans ce groupe, son montant avant le retour direct, en Md€ de l'année : positif, une
+économie ou une recette en plus ; négatif, un coût. La somme des montants vaut `recettes − depenses` du groupe, la
+même année (à 1e-9 Md€ près, soit un euro ; écart mesuré sur les dix scénarios : 7e-15 Md€). L'effet du groupe sur
+le solde, avant toute réaction de l'économie, est `recettes − depenses + retour_direct` (paragraphe suivant) : pour
+la paie publique et les prestations en espèces, le montant d'un levier n'est donc pas son effet sur le solde. Chaque montant est le terme que le
 calcul additionne déjà, écrit là où il est calculé ; pour une formule à plusieurs paramètres, la formule évaluée
 avec ce seul paramètre, la somme étant vérifiée à chaque appel (sinon le détail n'est pas publié et une erreur est
 tracée une fois). Les montants se comptent, comme le reste de `measure_impacts`, depuis les valeurs neutres du
@@ -5103,6 +5110,25 @@ un seul côté (dépense ou recette) voit son détail raboté du même rapport q
 dont un seul est raboté perd son détail (avis tracé une fois) ; aucun plafond ne mord sur les dix scénarios.
 **Limite** : sous un plafond qui mord, le détail de la santé suit le total, plus ses composantes. Gardes :
 `tests/test_par_levier.py`.
+
+**`retour_direct` : ce que la paie publique et les prestations rendent aux recettes l'année même**
+(contre-vérification du 26/11/2026). La part de la paie publique qui revient aux administrations (cotisations des
+employeurs publics, retenues des agents : § « Paie publique : la règle unique ») et les prélèvements sociaux sur les
+prestations en espèces (§ « CSG, CRDS et Casa sur les prestations versées ») s'ajoutent aux recettes de l'année hors des
+groupes : `recettes`, `depenses` et `par_levier` d'un groupe sont les montants **avant** ce retour. Chaque groupe de
+`measure_impacts` porte donc la clé `retour_direct`, en Md€ de l'année : positif, une recette en plus ; négatif, une
+recette en moins ; 0 pour un groupe sans paie publique ni prestation en espèces. L'effet du groupe sur le solde,
+avant toute réaction de l'économie, vaut `recettes − depenses + retour_direct`. Exemple (mesure du 26/11/2026,
+budget voté plus 3 % de point d'indice, contrat du site, 2032) : groupe `fonction_publique`, écart au budget voté
+de `depenses` +10,95 Md€, de `retour_direct` +5,09 Md€, effet sur le solde −5,86 Md€ et non −10,95. Sur les dix
+scénarios, en 2032, la somme des retours d'un programme va de −11,8 à +23,7 Md€ (comptée, comme le reste de
+`measure_impacts`, depuis les valeurs neutres du moteur). La somme, sur les groupes publiés, de
+`recettes − depenses + retour_direct` vaut l'effort que le calcul applique (colonne `Effort_Budgétaire %`, en part
+du PIB nominal du moteur), aux leviers près que le rapport ne publie pas encore : un levier n'entre dans
+`measure_impacts` qu'à partir de la première année où l'un de ses montants dépasse 0,1 Md€ (ou qu'il touche les
+ménages, les inégalités ou la compétitivité) ; il manque ainsi au budget voté 0,035 Md€ en 2028 et 0,053 en 2029
+(au plus 0,053 Md€ sur les dix scénarios, mesure du 26/11/2026 ; rien à partir de 2030). Garde :
+`tests/test_retour_direct_publie.py`.
 
 **`Part_TVA_Prix_PIB` : la part de la TVA dans le prix du PIB.** Colonne du détail (second tableau de
 `simulate()`, `details` de l'API), juste après `Prix_Consommation`, arrondie à 6 décimales : F(t), 1 exactement
