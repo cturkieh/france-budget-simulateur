@@ -224,7 +224,7 @@ pas.
 | collectivites | investissement | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | cotisations_patronales | taux | 0.27 | 0.27 | 0.27 | 0.27 | 0.27 | 0.2538 | 0.27 | 0.28 | 0.27 | 0.27 |
 | cotisations_salariales | baisse_points | 0 | 0 | 0 | — | 0 | — | 0 | 0 | 0 | — |
-| cotisations_salariales | montant_md | — | — | — | 5 | — | 15 | — | — | — | 27.05 |
+| cotisations_salariales | montant_md | — | — | — | 5 | — | 15 | — | — | — | 27.03 |
 | csg | progressive | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | csg | taux | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.085523 | 0.108039 | 0.098039 | 0.098039 |
 | defense | budget | 58 | 58 | 58 | 58 | 58 | 58.1 | 58 | 58 | 58 | 58 |
@@ -255,7 +255,7 @@ pas.
 | impot_revenu_cible | montant | — | — | — | — | -3 | — | — | — | — | — |
 | impot_societes | niches | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | impot_societes | taux | 0.25 | 0.25 | 0.2639 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 |
-| impots_production | montant | 97 | 77 | 100 | 92.89 | 47 | 82 | 97 | 97 | 97 | 87.98 |
+| impots_production | montant | 97 | 77 | 100 | 92.89 | 47 | 82 | 97 | 97 | 97 | 87.99 |
 | is_exceptionnel_tge | montant | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | isf_climatique | intensite | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | multinationales | benefices_recuperes | — | — | 5 | — | — | — | — | — | — | — |
@@ -338,9 +338,9 @@ pas.
 - Calendrier, Programme Les Écologistes Tondelier 2027, `prestations_menages.solidarite` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme Les Écologistes Tondelier 2027, `transferts_etranger.montant` : montant fixé pour chaque année, 2028 : 2.03, 2029 : 4.05, 2030 : 6.08, 2031 : 8.11, 2032 : 10.14 (valeurs)
 - Calendrier, Programme Les Écologistes Tondelier 2027, `transition_ecologique.investissement` : montée progressive jusqu'à la fin du mandat (rampe)
-- Calendrier, Programme Nouvelle Énergie Lisnard 2027, `cotisations_salariales.montant_md` : montant fixé pour chaque année, 2028 : 5.76, 2029 : 11.26, 2030 : 16.45, 2031 : 21.46, 2032 : 27.05 (valeurs)
+- Calendrier, Programme Nouvelle Énergie Lisnard 2027, `cotisations_salariales.montant_md` : montant fixé pour chaque année, 2028 : 5.76, 2029 : 11.26, 2030 : 16.44, 2031 : 21.45, 2032 : 27.03 (valeurs)
 - Calendrier, Programme Nouvelle Énergie Lisnard 2027, `education.salaires` : montée progressive jusqu'à la fin du mandat (rampe)
-- Calendrier, Programme Nouvelle Énergie Lisnard 2027, `impots_production.montant` : montant fixé pour chaque année, 2028 : 95.08, 2029 : 93.25, 2030 : 91.52, 2031 : 89.85, 2032 : 87.98 (valeurs)
+- Calendrier, Programme Nouvelle Énergie Lisnard 2027, `impots_production.montant` : montant fixé pour chaque année, 2028 : 95.08, 2029 : 93.25, 2030 : 91.52, 2031 : 89.85, 2032 : 87.99 (valeurs)
 - Calendrier, Programme Nouvelle Énergie Lisnard 2027, `prestations_menages.solidarite` : montée progressive jusqu'à la fin du mandat (rampe)
 <!-- SCENARIO_PARAMS:END -->
 
