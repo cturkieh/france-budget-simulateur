@@ -5975,14 +5975,30 @@ la règle est décrite ; la liste les rassemble.
     de l'année, dont le moteur compte 20 % la première année (tableau de l'âge compté, § Retraites) : l'effet de la
     première année n'est donc pas continu autour de 64 ans (64,25 ans ouvre en 2028 un écart de 1,25 an à la loi de
     63 ans, dont 0,25 an est compté ; la loi n'en ouvre aucun) ; (b) **montée en charge de cinq ans**. Ce que disent
-    les sources : pour un âge changé d'un coup, l'effet est presque complet en un à deux ans. Cour des comptes,
-    *Situation financière et perspectives du système de retraites*, février 2025, annexe n° 3, p. 95 (un trimestre
-    d'âge ajouté ou retiré d'un coup aux générations 1964 et suivantes) : « Les scénarios d'AOD dépassent le milliard
-    d'euros d'impact sur le solde dès 2027 » ; COR, séance du 26/03/2026, document n° 3 (DG Trésor), tableau 4,
-    « décalage de l'AOD de 64 ans à 65 ans, avec montée en charge immédiate » : solde du système de retraites +0,1
-    point de PIB à un an, +0,2 à deux ans ; le dossier en bref de la même séance : « Il n'intègre aucun délai de
-    progressivité ». La montée sur cinq ans est, elle, la forme d'un âge qui change génération par génération (même
-    rapport de la Cour, graphique n° 32, p. 71, générations 1964 à 1968). Ce que fait le moteur : il étale tout
+    les sources pour un âge changé d'un coup, sans délai de progressivité, et elles ne disent pas toutes la même chose.
+    Cour des comptes, *Situation financière et perspectives du système de retraites*, février 2025, annexe n° 3, p. 95
+    (un trimestre d'âge ajouté ou retiré d'un coup aux générations 1964 et suivantes) : « Les scénarios d'AOD
+    dépassent le milliard d'euros d'impact sur le solde dès 2027 ». COR, séance du 26/03/2026, document n° 2,
+    tableau 4, relèvement d'un an de l'âge d'ouverture des droits (le dossier en bref de la même séance : « Il
+    n'intègre aucun délai de progressivité »), ligne « Solde financier du système de retraite (en points de PIB) », à
+    1, 2, 5, 10 et 20 ans, puis à long terme : DG Trésor 0,1 / 0,2 / 0,2 / 0,3 / 0,2, sans colonne de long terme (mêmes
+    valeurs dans son document n° 3, tableau 4, « avec montée en charge immédiate ») ; I-MIP 0,06 / 0,18 / 0,27 /
+    0,39 / 0,40 / 0,42 ; OFCE 0,12 / 0,12 / 0,13 / 0,16 / 0,20 / 0,22. Rapporté à l'effet à cinq ans de chaque équipe
+    (l'horizon d'un mandat), l'effet vaut, à un an puis à deux ans : DG Trésor 50 % puis 100 % (valeurs arrondies au
+    dixième de point) ; I-MIP 22 % puis 67 % ; OFCE 92 % puis 92 %. Rapporté à l'effet de long terme : I-MIP 14 %
+    puis 43 % ; OFCE 55 % puis 55 % ; DG Trésor, faute de long terme, 50 % puis 100 % de son effet à vingt ans (33 %
+    puis 67 % de son effet à dix ans, le plus haut). Le moteur compte, à écart d'âge égal, 20 % de l'effet plein la
+    première année, puis 40 % la deuxième, et 100 % la cinquième. Cinq ans de montée puis un palier, c'est la forme de
+    la courbe « AOD − 1 an » du graphique n° 32 de la Cour (même rapport, p. 71 : âge maintenu à 63 ans à partir de
+    la génération 1964, quand la loi de 2023 montait d'un trimestre par génération) ; la courbe « AOD + 1 an
+    symétrique (générations 1964 à 1968) » du même graphique atteint son palier en 2033, après six ans. Lecture de
+    cette courbe, à l'œil, à 0,2 Md€ près, en euros constants de 2024, sur la loi de 2023 sans la suspension (les
+    étiquettes 2030 et 2031 de l'axe sont interverties dans la source ; lecture par position) : pour une hausse à
+    65 ans, environ 0,7 / 1,0 / 2,3 / 3,5 / 3,9 Md€ de moindres dépenses de 2028 à 2032, puis 6,2 en 2033 ; le
+    moteur compte, pour 65 ans posé sur le budget voté (loi avec la suspension ; mesure du 26/11/2026, contrat du
+    site), 2,4 / 4,2 / 5,4 / 6,0 / 7,5 puis 6,0 Md€ bruts de pensions en moins (barème de 6,0 Md€ par année d'âge).
+    Le moteur compte donc l'économie d'une hausse plus tôt que cette variante par générations, comme il compte plus
+    tard le coût d'un retour d'un coup à un âge plus bas (les deux lois de référence ne sont pas les mêmes). Ce que fait le moteur : il étale tout
     changement d'âge sur cinq ans, de la même façon pour tous les programmes, y compris un âge qu'un programme écrit
     « dès 2028 » ; les rythmes que certains programmes écrivent (montée progressive, plein effet à une date donnée) ne
     sont pas encodés. Un retour d'un coup à 62 ans compterait 15,0 Md€ de pensions de plus de 2028 à 2031 (4,8 + 4,5

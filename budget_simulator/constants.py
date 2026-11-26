@@ -1721,12 +1721,16 @@ RETRAITES_GINI_RESIDU_FLUX = 0.10
 # === PROFILS DE PHASING (montée en charge progressive) ===
 # Format : tableau indexé par year_idx (0=Y1=2026, 1=Y2=2027, ...), borné à la dernière valeur.
 # Retraites : montée en charge sur cinq ans (linéaire 0,2 → 1,0), hypothèse commune de mise en œuvre, la même pour
-# tous les programmes, et non un délai mesuré. Sa forme est celle d'un âge qui change génération par génération : Cour
-# des comptes, « Situation financière et perspectives du système de retraites », février 2025, graphique n° 32, p. 71
-# (âge changé pour les générations 1964 à 1968 : effet croissant sur cinq ans, puis palier). Pour un âge changé d'un
-# coup, les sources donnent un effet presque complet en un à deux ans (même rapport, annexe n° 3, p. 95 ; COR, séance
-# du 26/03/2026, document n° 3, tableau 4) : limite 36 b de la METHODOLOGIE. La mention « COR 2024 » qui figurait ici
-# est retirée (26/11/2026) : aucune source de ce nom n'est citée pour cette montée.
+# tous les programmes, et non un délai mesuré. Cinq ans de montée puis un palier, c'est la forme de la courbe « AOD − 1
+# an » de la Cour des comptes (« Situation financière et perspectives du système de retraites », février 2025,
+# graphique n° 32, p. 71 : âge maintenu à 63 ans à partir de la génération 1964, quand la loi de 2023 montait d'un
+# trimestre par génération) ; la courbe « AOD + 1 an symétrique (générations 1964 à 1968) » du même graphique atteint
+# son palier en 2033, après six ans. Pour un âge changé d'un coup, les sources ne disent pas toutes la même chose :
+# effet dépassant le milliard d'euros dès la première année pour un trimestre (Cour, même rapport, annexe n° 3, p. 95) ;
+# solde des retraites à un, deux, cinq ans et à long terme selon la DG Trésor, l'I-MIP et l'OFCE (COR, séance du
+# 26/03/2026, document n° 2, tableau 4), dont les montées diffèrent : limite 36 b de la METHODOLOGIE, qui écrit les
+# trois lignes. La mention « COR 2024 » qui figurait ici est retirée (26/11/2026) : aucune source de ce nom n'est citée
+# pour cette montée.
 PHASING_RETRAITES_5ANS = (0.20, 0.40, 0.60, 0.80, 1.00, 1.00)
 # Niches fiscales TGE — Cour des comptes 2024 : débouclage 30-50% Y1, 70% Y2, 100% Y3+.
 PHASING_NICHES_FISCALES_TGE = (0.40, 0.70, 1.00, 1.00, 1.00, 1.00)

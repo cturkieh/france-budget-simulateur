@@ -246,8 +246,10 @@ en 2033 : un programme qui applique la loi le dit, et son âge suit alors ce cal
 année de naissance, le simulateur retient l'âge de la dernière génération qui atteint son âge légal dans l'année).
 Un autre âge (60, 62, 65 ans…) ouvre son écart à la loi la première année du programme, et le simulateur n'en compte
 que 20 % en 2028, puis 40 %, 60 %, 80 %, et 100 % en 2032 : rien ne s'applique en entier la première année. Cette
-montée sur cinq ans est une hypothèse commune à tous les programmes ; pour un âge changé d'un coup, les sources
-(Cour des comptes, COR) donnent un effet presque complet en un à deux ans (METHODOLOGIE, limite 36 b). La dépense « si rien ne change » porte la loi : rester à
+montée sur cinq ans est une hypothèse commune à tous les programmes ; pour un âge changé d'un coup, les sources ne
+disent pas toutes la même chose : un effet presque complet en un à deux ans pour la Cour des comptes (un trimestre)
+et la DG Trésor, une montée plus lente vers le long terme pour l'I-MIP et l'OFCE (COR, séance du 26/03/2026 ;
+chiffres des trois équipes : METHODOLOGIE, limite 36 b). La dépense « si rien ne change » porte la loi : rester à
 62 ans et 9 mois est donc compté comme un coût, appliquer la loi comme un gain par rapport au point zéro. Exception
 assumée : 64 ans « selon la loi » monte d'un trimestre par génération, sans écart à la loi, alors que 64 ans et
 3 mois ouvre dès la première année un écart à la loi de l'année (compté à 20 % la première année) ; le passage de
