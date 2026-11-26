@@ -5841,10 +5841,11 @@ vigueur » désigne toujours cette référence.
      (`docs/SCENARIOS_POLITIQUES.md`, § « Montants rangés par nous faute de partage
      écrit » ; en résumé, limite 54 de « Limites et Precautions »).
    - **Rythme écrit.** Le rythme qu'un programme écrit pour une mesure est encodé
-     (pour l'âge de la retraite : § Retraites, « Le rythme qu'écrit un programme ») ;
-     quand la source donne une date ou une durée sans en dire la forme, la lecture
-     retenue est écrite sur la fiche. Sans rythme écrit, la règle commune du
-     simulateur s'applique.
+     quand le simulateur sait le représenter (pour l'âge de la retraite : § Retraites,
+     « Le rythme qu'écrit un programme » ; ailleurs, les calendriers des seuls
+     paramètres qui en admettent un) ; sinon, c'est dit sur la fiche. Quand la source
+     donne une date ou une durée sans en dire la forme, la lecture retenue est écrite
+     sur la fiche. Sans rythme écrit, la règle commune du simulateur s'applique.
 6. **Un levier absent de la source vivante est retiré.** Quand un document plus
    récent (contre-budget, projet chiffré) remplace la source d'un programme, une
    mesure de l'ancien document qui n'y figure plus revient au droit en vigueur.
