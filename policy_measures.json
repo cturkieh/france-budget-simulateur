@@ -832,7 +832,7 @@
           "step": 0.01,
           "label": "Taux de réduction (%)",
           "type": "number",
-          "tooltip": "Réduction uniforme appliquée à toutes les catégories de dépenses. 8 % = scénario illustratif n° 1 de la note « Budget base zéro » (novembre 2025), qui vise 138 à 140 Md€ en 2029. Inégalités : chaque catégorie de prestations coupée pèse selon qui la reçoit, effet compté une fois ; la santé et l'autonomie, versées en nature, ne comptent pas. PA -0.15×taux, multiplicateur fiscal -0.6. Sources: note « Budget base zéro : décider sous la contrainte », novembre 2025."
+          "tooltip": "Réduction uniforme appliquée à toutes les catégories de dépenses. 8 % = scénario illustratif n° 1 de la note « Budget base zéro » (novembre 2025), qui vise 138 à 140 Md€ en 2029. Inégalités : chaque catégorie de prestations coupée pèse selon qui la reçoit, effet compté une fois ; la santé et l'autonomie, versées en nature, ne comptent pas. Sources: note « Budget base zéro : décider sous la contrainte », novembre 2025."
         },
         "exclure_dette": {
           "valeur_defaut": 1,

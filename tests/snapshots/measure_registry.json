@@ -130,8 +130,7 @@
           "default": 0.0
         },
         "montant_md": {
-          "presence_checked": true,
-          "required": true
+          "presence_checked": true
         }
       },
       "sliders": [
@@ -302,8 +301,7 @@
           "default_expr": "NEUTRES_RELEASE_E['fiscalite_capital']['prelevements_sociaux_capital']"
         },
         "rendement_md": {
-          "presence_checked": true,
-          "required": true
+          "presence_checked": true
         },
         "taux_ir_forfaitaire": {
           "default": null,
@@ -690,8 +688,7 @@
           "default_expr": "NEUTRES_RELEASE_E['multinationales']['erosion_tsn']"
         },
         "rendement_tsn_md": {
-          "presence_checked": true,
-          "required": true
+          "presence_checked": true
         },
         "taux_tsn": {
           "default": null,
@@ -788,8 +785,7 @@
           "default_expr": "NEUTRES_RELEASE_E['operations_financieres']['rachats_actions']"
         },
         "rendement_ttf_md": {
-          "presence_checked": true,
-          "required": true
+          "presence_checked": true
         },
         "taux_ttf": {
           "default": null,

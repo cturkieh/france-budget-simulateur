@@ -274,6 +274,11 @@ def extract_params_from_source(src: str, func_name: str | None = None,
             # homonyme hors lambda. Receveur Name nu uniquement → jamais de
             # confusion avec `self.base_params[...]` (receveur Attribute).
             self._param_scopes: list[set[str]] = [{"params"}]
+            # Clés dont la présence est testée par un `if "clé" in X:` englobant : dans
+            # le corps de ce `if`, `X["clé"]` ne peut pas lever KeyError, le paramètre
+            # est donc FACULTATIF (correction du 26/11/2026 : cotisations_salariales.
+            # montant_md et trois rendements étaient publiés « requis » à tort).
+            self._cles_testees: list[str] = []
 
         def _is_param_name(self, node: ast.AST) -> bool:
             return isinstance(node, ast.Name) and any(
@@ -366,10 +371,32 @@ def extract_params_from_source(src: str, func_name: str | None = None,
                 key = _const(node.slice)
                 if key is _NON_LITERAL:
                     _add_dynamic(_UNMODELED, node)
+                elif key in self._cles_testees:
+                    # Lecture gardée par `if "clé" in X:` : jamais de KeyError.
+                    _slot(key).setdefault("presence_checked", True)
                 else:
                     # X["clé"] lève KeyError si absent → paramètre requis.
                     _slot(key)["required"] = True
             self.generic_visit(node)
+
+        def visit_If(self, node):
+            t = node.test
+            cle = None
+            if (self.scope_ok and isinstance(t, ast.Compare) and len(t.ops) == 1
+                    and isinstance(t.ops[0], ast.In)
+                    and self._is_param_name(t.comparators[0])):
+                k = _const(t.left)
+                if k is not _NON_LITERAL:
+                    cle = k
+            self.visit(t)
+            if cle is not None:
+                self._cles_testees.append(cle)
+            for n in node.body:
+                self.visit(n)
+            if cle is not None:
+                self._cles_testees.pop()
+            for n in node.orelse:
+                self.visit(n)
 
         def visit_Compare(self, node):
             # "clé" in params / not in params : présence testée (optionnel).

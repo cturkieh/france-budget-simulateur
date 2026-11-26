@@ -477,6 +477,16 @@ toujours émis (`{}` sans calendrier) : par paramètre, `forme`, `annee`, `origi
 requête `rampe: {annees, leviers}` (v0.7.0) est un alias d'un profil « rampe » de durée `annees` :
 une seule implémentation, sorties identiques au bit.
 
+**Une montée interne qui se multiplie avec le calendrier : les réductions d'impôt des grandes entreprises.**
+Le levier `niches_fiscales_tge` compte 40 % d'un changement la première année où il s'écarte du droit en vigueur,
+70 % la deuxième, 100 % ensuite (`PHASING_NICHES_FISCALES_TGE`, commenté « Cour des comptes 2024 » dans le code,
+source non relue le 26/11/2026). Cette montée part de l'origine du levier et se multiplie avec le calendrier choisi.
+Exemple mesuré (26/11/2026, budget voté au contrat du site, réductions ramenées de 57 à 52 Md€, soit 5 Md€ de
+recettes en plus à terme) : « chaque année », +2,0 Md€ en 2028, +3,5 en 2029, +5,0 dès 2030 ; « montée
+progressive » (un cinquième par an de 2028 à 2032), +0,4 / +1,4 / +3,0 / +4,0 / +5,0 ; « une seule année » (2030),
++2,0 Md€ en 2030 seulement. Le calendrier écrit par un programme ne remplace pas cette montée interne : décision
+laissée au mainteneur.
+
 ### Valeurs datées du droit en vigueur (v0.8.0)
 
 Champ facultatif `valeurs_datees` de `budget_simulator/data/droit_en_vigueur.json` : le droit de
@@ -1919,13 +1929,22 @@ correspondance entre un niveau de plafond et un montant.
 
 | Composante | Valeur | Statut |
 |---|---|---|
-| Effort perenne (curseur) | 0 a **+2,0 Md EUR par an** | scenarios DREES/Igas juin 2024 |
+| Effort perenne (curseur) | 0 a **+2,0 Md EUR par an** selon le plafond | scenarios DREES/Igas juin 2024 |
 | Economie de gestion | **-0,3 Md EUR par an** | DERIVATION (voir ci-dessous) |
-| Cout de transition | +1,1 Md EUR par an sur 4 ans | fourchette officielle 2 a 13,4 Md EUR cumules, **plancher retenu**, + 2,4 Md EUR de hausse du recours |
+| Cout de transition | +0,5 Md EUR par an sur 4 ans (2,0 cumules) | fourchette officielle 2 a 13,4 Md EUR cumules, **plancher retenu** ; la hausse du recours, 2,4 Md EUR par an, est sortie de cette enveloppe en v0.6.3 et comptee pour toujours (ci-dessous) ; cette ligne ecrivait « +1,1 Md EUR par an », chiffre qui ne se retrouve pas dans le code |
 | Effet emploi | **0** | aucun effet observable (Cour des comptes / IPP) |
 | Competitivite | **0** | aucune source |
 | Pouvoir d'achat | effort + recours, en euros de l'année (canal `prestations`, v0.6.8) | nul a cout constant |
 | Gini | coefficient des prestations ciblées de l'INSEE × transfert net (lot 4) | nul a cout constant |
+
+**Ce que coute le curseur, en tout** (mesure du 26/11/2026, budget voté au contrat du site, allocation activée ;
+cette page n'ecrivait jusque-la que l'effort perenne, « 0 a +2 Md EUR par an ») : la hausse du recours, 2,4 Md EUR
+par an, est desormais perenne (`constants.py`) et s'ajoute a l'effort, si bien que le cout perenne va de
+**+2,4 Md EUR par an** (plafond de 50 %, « a cout constant ») a +3,6 (65 %) et **+4,1** (70 %), pour toujours,
+atteint en quatre ans (un quart par an) ; la transition y ajoute 0,5 Md EUR par an les quatre premieres annees
+(2,0 Md EUR en tout, le plancher de la fourchette officielle). Annees 2028 a 2031, puis chaque annee : 1,10 /
+1,70 / 2,30 / 2,90, puis 2,40 (50 %) ; 1,40 / 2,30 / 3,20 / 4,10, puis 3,60 (65 %) ; 1,53 / 2,55 / 3,58 / 4,60,
+puis 4,10 Md EUR (70 %).
 
 **Pourquoi l'economie de gestion ne peut pas depasser un ordre de grandeur.**
 La gestion de **toute** la branche famille vaut environ **3 Md EUR** par an
@@ -5004,7 +5023,12 @@ coincident pour tout age different de 62,75, donc pour tous les scenarios publie
 
 Le modele applique des plafonds pour eviter resultats irrealistes :
 - Fraude fiscale : Max 30 Md EUR esperes (~20,4 recouvres, ~15,9 nets)
-- Fraude sociale : Max 13 Md EUR
+- Fraude sociale : le gisement est plafonne a 8 Md EUR par an (`FRAUDE_SOCIALE_GISEMENT_MD_EUR`, borne haute de la
+  fourchette de 6 a 8 Md EUR que le code attribue a l'IGAS, source non relue le 26/11/2026) ; le « Max 13 Md EUR »
+  ecrit ici n'est plus dans le calcul. Mesure du 26/11/2026 (budget vote, contrat du site, moindres depenses du levier
+  a plein regime, des 2031) : effort 0,1 (budget voté) 1,54 Md EUR ; 0,3 : 4,61 ; 0,4 : 6,15 ; 0,5, 0,6 et 1,0 :
+  6,69 Md EUR. Au-dela d'un effort d'environ 0,5, le curseur ne rapporte plus rien (seuil de saturation,
+  `fraude_budget_saturant_md_eur`).
 - ISF climatique : Max 18 Md EUR (euros de 2025, avant l'indice d'assiette ; ne mord jamais)
 - Taxe superprofits : Max 20 Md EUR
 
@@ -5686,8 +5710,13 @@ vigueur » désigne toujours cette référence.
      salariés (15 Md€), cotisations des employeurs (15 Md€) et impôts de production
      (15 Md€) ; ce que le livret présente comme financé autrement (seuil zéro
      cotisation, 10 Md€) s'applique en entier dès 2028.
-   Renaissance, Horizons et le PS écrivent aussi un lien de ce type ; leur encodage le
-   respecte déjà, la baisse et l'économie ayant le même montant et le même rythme.
+   Renaissance, Horizons et le PS écrivent aussi un lien de ce type ; leur encodage donne
+   à la baisse et à l'économie le même montant à terme. Le rythme n'est pas le même pour
+   Horizons les deux premières années (mesure du 26/11/2026, contrat du site) : la baisse des
+   impôts de production vaut 10 puis 20 Md€ en 2028 et 2029, l'économie qui la finance
+   (réductions d'impôt et subventions des grandes entreprises) 6,2 puis 16,2, parce que la
+   montée interne des réductions d'impôt (40 %, 70 %, 100 %) se multiplie avec la rampe
+   (§ Calendrier d'un montant) ; égalité ensuite (30, 40 et 50 Md€ de 2030 à 2032).
    Calcul et garde : `scripts/baisses_liees_aux_economies.py` du dépôt parent (`--check`).
 9. **Un barème publié sans coût est chiffré par le simulateur.** Quand un programme
    publie un barème ou un taux sans en donner le coût, le simulateur calcule ce coût à

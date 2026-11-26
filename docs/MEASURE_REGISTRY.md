@@ -44,7 +44,7 @@ Vérité = corps des méthodes `measure_handlers` + `constants.INTENSITE_DOMAINS
 - type : `fonction` · catégorie : `fiscalite`
 - paramètres lus par le handler :
   - `baisse_points` (défaut : `0.0`)
-  - `montant_md` (**requis** (KeyError si absent))
+  - `montant_md`
 - sliders UI (front → moteur, dérivé de `convertToAPIFormat` (apiFormat.js) / `LEVER_META` (leverMeta.js)) :
   - `cotisations_salariales_baisse` → param `baisse_points` [0–11.94, pas 0.01]
 
@@ -97,7 +97,7 @@ Vérité = corps des méthodes `measure_handlers` + `constants.INTENSITE_DOMAINS
 - paramètres lus par le handler :
   - `elasticite` (défaut : `NEUTRES_RELEASE_E['fiscalite_capital']['elasticite']` (non littéral))
   - `prelevements_sociaux_capital` (défaut : `NEUTRES_RELEASE_E['fiscalite_capital']['prelevements_sociaux_capital']` (non littéral))
-  - `rendement_md` (**requis** (KeyError si absent))
+  - `rendement_md`
   - `taux_ir_forfaitaire` (défaut : `NEUTRES_RELEASE_E['fiscalite_capital']['taux_ir_forfaitaire']` (non littéral))
 - sliders UI (front → moteur, dérivé de `convertToAPIFormat` (apiFormat.js) / `LEVER_META` (leverMeta.js)) :
   - `capital_elasticite` → param `elasticite` [0–2, pas 0.05]
@@ -216,7 +216,7 @@ Vérité = corps des méthodes `measure_handlers` + `constants.INTENSITE_DOMAINS
 - paramètres lus par le handler :
   - `benefices_recuperes` (défaut : `NEUTRES_RELEASE_E['multinationales']['benefices_recuperes']` (non littéral))
   - `erosion_tsn` (défaut : `NEUTRES_RELEASE_E['multinationales']['erosion_tsn']` (non littéral))
-  - `rendement_tsn_md` (**requis** (KeyError si absent))
+  - `rendement_tsn_md`
   - `taux_tsn` (défaut : `NEUTRES_RELEASE_E['multinationales']['taux_tsn']` (non littéral))
 - sliders UI (front → moteur, dérivé de `convertToAPIFormat` (apiFormat.js) / `LEVER_META` (leverMeta.js)) :
   - `multinationales_benefices` → param `benefices_recuperes` [0–12.6, pas 0.1]
@@ -244,7 +244,7 @@ Vérité = corps des méthodes `measure_handlers` + `constants.INTENSITE_DOMAINS
   - `crypto_actifs` (défaut : `NEUTRES_RELEASE_E['operations_financieres']['crypto_actifs']` (non littéral))
   - `elasticite_volume` (défaut : `NEUTRES_RELEASE_E['operations_financieres']['elasticite_volume']` (non littéral))
   - `rachats_actions` (défaut : `NEUTRES_RELEASE_E['operations_financieres']['rachats_actions']` (non littéral))
-  - `rendement_ttf_md` (**requis** (KeyError si absent))
+  - `rendement_ttf_md`
   - `taux_ttf` (défaut : `NEUTRES_RELEASE_E['operations_financieres']['taux_ttf']` (non littéral))
 - sliders UI (front → moteur, dérivé de `convertToAPIFormat` (apiFormat.js) / `LEVER_META` (leverMeta.js)) :
   - `crypto_actifs` → param `crypto_actifs` [0–5, pas 0.1]
