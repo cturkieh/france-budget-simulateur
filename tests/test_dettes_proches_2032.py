@@ -378,3 +378,68 @@ def test_limites_publiees(choc_sur_le_budget_vote):
     texte = ' '.join(METHODO.read_text(encoding='utf-8').split())
     absents = [a for a in attendus if a not in texte]
     assert not absents, 'Limites 49 à 51 à réaligner :\n' + '\n'.join(absents)
+
+
+# --- Pente de la courbe des prix et rappel vers le potentiel (lot de publication du 26/11/2026) ------------------
+# Les réglages A à D ne touchent que les multiplicateurs. Une contre-vérification interne du 26/11/2026 (constat M1,
+# prix, croissance et taux) a montré que l'ordre de 2035 dépend aussi de la pente de la courbe des prix et du rappel
+# vers le potentiel ; mesure publiée dans le même passage. Chaque réglage est posé en mémoire sur le SEUL lecteur de
+# la constante (`engine.inflation.PHILLIPS_PENTE_MT`, `engine.growth.OUTPUT_GAP_RAPPEL`), le reste inchangé. Étendues :
+# celles que METHODOLOGIE cite (pente ~0,065 à ~0,65, § Inflation et Courbe de Phillips ; 0 = mêmes prix pour tous ;
+# 0,20 = valeur de la version 0.9.1) ; rappel 0,1 et 0,3 autour de 0,2 (limite 50).
+PRIX_RAPPEL = {
+    'Simulateur : pente 0,33, rappel 0,2': {},
+    'Pente 0 (mêmes prix pour tous les programmes)': {'PHILLIPS_PENTE_MT': 0.0},
+    "Pente 0,065 (bas de l'étendue citée)": {'PHILLIPS_PENTE_MT': 0.065},
+    'Pente 0,20 (valeur de la version 0.9.1)': {'PHILLIPS_PENTE_MT': 0.20},
+    "Pente 0,65 (haut de l'étendue citée)": {'PHILLIPS_PENTE_MT': 0.65},
+    'Rappel 0,1': {'OUTPUT_GAP_RAPPEL': 0.1},
+    'Rappel 0,3': {'OUTPUT_GAP_RAPPEL': 0.3},
+}
+# Les deux réglages qui ralentissent le retour des prix et de l'activité : pente au haut de l'étendue, rappel lent.
+PRIX_RAPPEL_LENTS = ("Pente 0,65 (haut de l'étendue citée)", 'Rappel 0,1')
+
+
+@pytest.fixture(scope='module')
+def prix_rappel(scenarios, precision):
+    import budget_simulator.engine.growth as croissance
+    import budget_simulator.engine.inflation as inflation
+    assert inflation.PHILLIPS_PENTE_MT == constants.PHILLIPS_PENTE_MT == 0.33
+    assert croissance.OUTPUT_GAP_RAPPEL == constants.OUTPUT_GAP_RAPPEL == 0.2
+    out = {}
+    for nom, reglage in PRIX_RAPPEL.items():
+        with pytest.MonkeyPatch.context() as mp:
+            for cle, valeur in reglage.items():
+                mp.setattr(inflation if cle == 'PHILLIPS_PENTE_MT' else croissance, cle, valeur)
+            out[nom] = {sid: _simuler(sc) for sid, sc in scenarios.items()}
+    return out
+
+
+def test_pente_des_prix_et_rappel_publies(passage, prix_rappel, dix):
+    """Écart entre la plus haute et la plus basse des dix dettes (2032, 2035) et nombre de rangs changés sur dix par
+    rapport au simulateur, pour chaque réglage de la pente des prix et du rappel vers le potentiel ; lecture publiée
+    (rangs de 2035 presque fixes sauf sous les deux réglages lents, où les dix changent)."""
+    dettes = {n: {sid: {a: _ratio(s, a) for a in (2032, 2035)} for sid, s in r.items()} for n, r in prix_rappel.items()}
+    ref = next(iter(PRIX_RAPPEL))
+    # Le réglage du simulateur est celui du tableau A, au bit.
+    assert dettes[ref] == {sid: {a: _ratio(s, a) for a in (2032, 2035)} for sid, s in dix['A'].items()}
+
+    def rangs(n, a):
+        return {sid: r for r, sid in enumerate(sorted(dettes[n], key=lambda x: dettes[n][x][a]), 1)}
+
+    def ecart(n, a):
+        return max(d[a] for d in dettes[n].values()) - min(d[a] for d in dettes[n].values())
+
+    changes = {n: {a: sum(rangs(n, a)[s] != rangs(ref, a)[s] for s in dettes[n]) for a in (2032, 2035)}
+               for n in PRIX_RAPPEL}
+    attendus = []
+    for n in PRIX_RAPPEL:
+        cellule = '—' if n == ref else f'{changes[n][2032]} / {changes[n][2035]}'
+        attendus.append(f'| {n} | {_fr(ecart(n, 2032), 1)} / {_fr(ecart(n, 2035), 1)} | {cellule} |')
+    autres = [n for n in PRIX_RAPPEL if n != ref and n not in PRIX_RAPPEL_LENTS]
+    au_plus = max(changes[n][2035] for n in autres)
+    assert all(changes[n][2035] == 10 for n in PRIX_RAPPEL_LENTS), changes
+    attendus += [f'au plus {au_plus} des dix rangs de 2035 changent',
+                 'les dix rangs de 2035 changent']
+    absents = _absents(passage, attendus)
+    assert not absents, 'METHODOLOGIE ne publie plus la mesure (moteur ou doc à réaligner) :\n' + '\n'.join(absents)
