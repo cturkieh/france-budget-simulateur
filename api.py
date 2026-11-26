@@ -467,12 +467,24 @@ async def simulate(request: SimulationRequest):
       paramètres internes exposés (`intensite`, `degressivite`…) :
       `budget_simulator/engine/_noms_parametres.py` (généré ;
       `docs/MEASURE_REGISTRY.md` pour les leviers à handler). Modes
-      exclusifs (même module, `MODES_EXCLUSIFS`) : avec `intensite`, les
-      clés héritées de `taxe_superprofits` (`taux`, `seuil_hausse`,
-      `tous_secteurs`) et d'`exonerations_salaires` (`taux_exoneration`,
-      `seuil_hausse`) ne sont pas lues ; avec `taux_remplacement`,
-      `chomage_alloc.montant` non plus — les fournir ensemble est traité
-      comme un nom non lu.
+      exclusifs (même module, `MODES_EXCLUSIFS`, huit leviers) : avec
+      `intensite`, les clés héritées de `taxe_superprofits` (`taux`,
+      `seuil_hausse`, `tous_secteurs`) et d'`exonerations_salaires`
+      (`taux_exoneration`, `seuil_hausse`) ne sont pas lues ; avec
+      `taux_remplacement`, `chomage_alloc.montant` non plus ; avec un
+      rendement en Md€ (`fiscalite_capital.rendement_md`,
+      `multinationales.rendement_tsn_md`,
+      `operations_financieres.rendement_ttf_md`), les taux et paramètres de
+      réaction du levier non plus ; avec `cotisations_salariales.montant_md`,
+      `baisse_points` non plus ; avec `retraites.age_suit_la_loi`,
+      `age_depart` non plus — les fournir ensemble est traité comme un nom
+      non lu.
+    - **Âge de la retraite** : `retraites.age_suit_la_loi` (1 = l'âge suit le
+      calendrier de la loi ; 0 ou absente = pas de clé ; toute autre valeur
+      refusée en strict, retirée et signalée en tolérant). Sans
+      `age_depart` ni `age_suit_la_loi`, un bloc `retraites` appliqué compte
+      62 ans et 9 mois chaque année (`RETRAITES_AGE_STATU_QUO_ANS`), et non
+      la loi.
     - Mode cadre (`annee_debut` > 2026), règle « présent = imposé, absent =
       hérité » (v0.7.2) : un paramètre présent est appliqué tel quel, même égal
       au budget voté ; un levier absent, ou un paramètre absent ou `null` d'un
@@ -493,7 +505,10 @@ async def simulate(request: SimulationRequest):
     - `report.warnings` porte aussi des avis qui n'invalident pas le résultat
       (préfixe « Avis ») : bloc vide `{}` (le levier est appliqué avec TOUS ses
       défauts, ce qui n'est pas neutre pour `taxe_superprofits`), impact d'une
-      mesure plafonné à 5 % du PIB (plafond du modèle).
+      mesure plafonné à 5 % du PIB (plafond du modèle : le montant du groupe,
+      dépenses ou recettes, est raboté à 5 % du PIB de l'année, et
+      `report.valid` reste vrai ; METHODOLOGIE, « Le plafond de 5 % du PIB
+      par mesure »).
     - `null` = « pas de valeur », dans les deux modes (tolérant et strict) :
       - `null` sur un PARAMÈTRE (`{"csg": {"taux": null}}`) = défaut du
         levier pour ce paramètre, y compris pour un booléen
@@ -518,7 +533,11 @@ async def simulate(request: SimulationRequest):
       VIGUEUR (budget 2026 voté, reconduit à droit constant en 2027 ;
       `budget_simulator/data/droit_en_vigueur.json`), le programme ensuite,
       levier par levier, selon la règle « présent = imposé, absent = hérité »
-      ci-dessus : `{}` est donc le statu quo du mode cadre. Non entier
+      ci-dessus : `{}` est donc le statu quo du mode cadre, à une différence
+      près avec le budget voté : le bloc `retraites` du droit en vigueur ne
+      porte pas d'âge, et `{}` fige donc l'âge à 62 ans et 9 mois chaque
+      année ; le budget voté s'écrit `{"retraites": {"age_suit_la_loi": 1}}`.
+      En mode historique, un levier absent n'est pas appliqué. Non entier
       (texte, booléen, flottant) : 422 dans les
       deux modes ; hors [2026 ; 2032] : 422 en strict, ramené à la borne en
       tolérant (`report.valid` à `false`). `rampe` (facultative, mode cadre) :
@@ -589,8 +608,21 @@ async def simulate(request: SimulationRequest):
       `reduction` : réduction proportionnelle au-delà de 10 % du PIB,
       comportement de v0.7.2),
       `impact_max_pct_pib` (impact total maximal mesuré, avant toute
-      réduction) et `annee_impact_max` (`null` si le seuil n'est jamais
-      dépassé).
+      réduction) et `annee_impact_max` : tous deux `null` tant que le seuil
+      n'est dépassé aucune année (le maximum n'est publié qu'au-delà du
+      seuil).
+    - **Sorties par groupe de mesures** : `measure_impacts` (une entrée par
+      année) donne pour chaque groupe `recettes` et `depenses` (Md€ de
+      l'année, comptés depuis les valeurs neutres du moteur), `par_levier`
+      (montant de chaque paramètre réglé, somme = `recettes − depenses`) et
+      `retour_direct` (Md€ que la paie publique et les prestations en espèces
+      du groupe rendent aux recettes l'année même, ajoutés au solde hors du
+      groupe) : l'effet du groupe sur le solde, avant toute réaction de
+      l'économie, vaut `recettes − depenses + retour_direct`. Un groupe n'y
+      figure qu'à partir de la première année où l'un de ses montants dépasse
+      0,1 Md€ (ou qu'il touche les ménages, les inégalités ou la
+      compétitivité). Le second tableau (`details`) porte `Part_TVA_Prix_PIB` (part
+      de la TVA dans le prix du PIB, 1 sans changement de TVA).
     - **Filet de croissance (release E)** : bloc `cadre.filet_croissance`
       TOUJOURS émis : `borne_min_pct` et `borne_max_pct` (domaine de
       validité de la croissance réelle annuelle, en %), `annees` (années où
@@ -715,7 +747,14 @@ async def simulate(request: SimulationRequest):
 @router.get("/scenarios")
 async def get_scenarios():
     """Retourne des scénarios d'exemple (toutes valeurs dans les domaines du
-    moteur : chacun passe en mode strict sans correction)."""
+    moteur : chacun passe en mode strict sans correction). Ce ne sont pas les
+    programmes publiés par le site. `status_quo` = valeurs par défaut du moteur
+    (`config.load_default_values`), pas le budget voté : il pose des valeurs
+    neutres (efforts de santé à 0, effectifs à 0…) qui, en mode cadre,
+    remplacent le droit en vigueur (« présent = imposé »), et son bloc
+    `retraites` ne porte pas d'âge, donc 62 ans et 9 mois chaque année, y
+    compris en mode historique. Le budget voté s'écrit
+    `{"retraites": {"age_suit_la_loi": 1}}` en mode cadre."""
     try:
         status_quo = load_default_values()
     except Exception as e:
