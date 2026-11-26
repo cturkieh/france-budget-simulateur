@@ -576,7 +576,7 @@
           "step": 0.5,
           "label": "Baisse des cotisations salariales (points)",
           "type": "number",
-          "tooltip": "Cotisations sociales prélevées sur le salaire brut, hors CSG et CRDS (curseur CSG). 1 point = 1 % de la masse salariale brute 2025 (11,6 Md€), puis de la masse de l'année (elle suit le PIB) ; au maximum, suppression des 138 Md€ de cotisations salariales (2025, Insee), soit 11,9 points, le taux moyen réel."
+          "tooltip": "Cotisations sociales prélevées sur le salaire brut, hors CSG et CRDS (curseur CSG). 1 point = 1 % de la masse salariale brute 2025 (11,6 Md€), puis de la masse de l'année (elle suit le PIB) ; au maximum, suppression des 138 Md€ de cotisations salariales (2025, Insee), soit 11,9 points, le taux moyen réel. Le salaire rendu devient imposable : les salariés en reversent 17,1 % en impôt sur le revenu l'année même. Le coût pour les finances publiques est donc plus faible que la baisse : environ 10,3 Md€ par point en 2028, 11,5 Md€ en 2032."
         },
         "montant_md": {
           "min": 0,
@@ -584,7 +584,7 @@
           "step": 0.5,
           "label": "Baisse des cotisations salariales (Md€ par an)",
           "type": "number",
-          "tooltip": "Pour un programme qui écrit sa baisse en milliards d'euros : le montant rendu aux salariés chaque année, constant en euros courants (non revalorisé). Remplace la baisse en points (les deux ne se combinent pas). Au maximum, les 138 Md€ de cotisations salariales de 2025 (Insee)."
+          "tooltip": "Pour un programme qui écrit sa baisse en milliards d'euros : le montant rendu aux salariés chaque année, constant en euros courants (non revalorisé). Remplace la baisse en points (les deux ne se combinent pas). Au maximum, les 138 Md€ de cotisations salariales de 2025 (Insee). Les salariés en reversent 17,1 % en impôt sur le revenu l'année même : 10 Md€ rendus coûtent 8,3 Md€ aux finances publiques."
         }
       }
     },
@@ -983,7 +983,7 @@
           "step": 0.001,
           "label": "Impôt plancher sur les patrimoines de plus de 100 M€ (taux)",
           "type": "number",
-          "tooltip": "Impôt minimum sur la fortune des foyers les plus riches, dont on déduit les impôts déjà payés. Rendement calculé par le moteur : environ 20 Md€ pour 2 % sans aucune réaction des contribuables (Sénat, rapport n° 689, 2025), diminué de la part perdue par évitement (réglage suivant)."
+          "tooltip": "Impôt minimum sur la fortune des foyers les plus riches, dont on déduit les impôts déjà payés. Rendement calculé par le moteur : environ 20 Md€ pour 2 % sans aucune réaction des contribuables (Sénat, rapport n° 689, 2025), diminué de la part perdue par évitement (réglage suivant). La première année, le moteur n'en compte que la moitié : à 3 %, avec l'évitement par défaut, 10,5 Md€ en 2028 puis 21,4 Md€ en 2029."
         },
         "evitement": {
           "valeur_defaut": 0.35,

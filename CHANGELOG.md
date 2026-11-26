@@ -213,7 +213,16 @@ de la Commission ; seuil de première année d'Eyraud et Weber ; année où le r
 sensibilité des dix scénarios à quatre réglages calés sur ces sources, écart et rangs en 2032 et 2035), limites 49 à
 52 (forme des profils des impôts et des transferts, rappel vers le potentiel, canal des prix, ordre de 2032), registre
 M39 ; EXPLICATION : renvoi. Garde : `tests/test_dettes_proches_2032.py` (chaque chiffre recalculé, chaque réglage
-reproduit sa source à sa précision publiée). Aucune ligne de moteur modifiée.
+reproduit sa source à sa précision publiée). Aucune ligne de moteur modifiée. Lot de corrections sourcées
+(26/11/2026, textes seulement, aucune sortie changée) : section « Le plafond de 5 % du PIB par mesure » (il rabote le
+montant d'un groupe sans invalider le résultat ; il mord sur les cotisations patronales à 15 % et 16 % et sur le rabot
+uniforme dès 9,2 %, sur aucun programme publié ; « FMI, 2010 » sans titre ni page, limite 53) ; phrase du plafond de
+10 % remesurée (aucun programme publié au-delà) ; huit leviers à modes exclusifs et clé `profils` de la requête ;
+drapeau « effort bimodal » retiré du registre généré pour les deux leviers de fraude ; descriptions de `/simulate`
+(clé d'âge, `par_levier`, `retour_direct`, `Part_TVA_Prix_PIB`, requête vide = âge figé à 62 ans et 9 mois en mode
+cadre) et de `/scenarios` ; infobulles du registre : cotisations salariales (coût net de l'impôt sur le revenu payé en
+plus, 17,1 %) et impôt plancher (moitié du rendement la première année). Garde :
+`tests/test_doc_contrat_entree_sortie.py`.
 
 **Encodages de la veille des programmes** (24/11/2026, après-midi, décisions du mainteneur) : cinq programmes ré-encodés sur leurs sources relues ce jour-là (RN : TVA de l'énergie à 5,5 %, économies « immigration et priorité nationale », impôts de production −20 Md€ ; Nouvelle Énergie : 65 ans et 43,5 ans de cotisation, baisses selon la règle de partage écrite par le parti ; PS : SMIC du calculateur du candidat et baisse de CSG chiffrée par le simulateur ; LR : livret Immigration, baisses financées par des économies au rythme de ces économies, cotisations des employeurs comprises
 (calendrier « valeurs » du taux, ci-dessus) ; LFI : plan textile) ; METHODOLOGIE : règles d'encodage 8 (baisses liées aux économies) et 9 (barème publié sans coût), limites 45 et 46, quatorzième colonne du tableau agrégé, chiffres re-mesurés (SMIC, recherche, dotation, effet prix) ; bloc généré de SCENARIOS_POLITIQUES, photos et pouvoir d'achat 2029 figé re-mesurés. Aucune ligne de moteur modifiée. Les tableaux « Effets mesurés » ci-dessous restent ceux des encodages d'avant la veille ; dette 2032 avec ces encodages, avant la pente du taux décidée le soir même : RN 141,42, LFI 141,32, PS 140,78, LR 140,46, Nouvelle Énergie 139,76, les cinq autres inchangés.
