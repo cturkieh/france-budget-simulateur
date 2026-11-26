@@ -317,8 +317,8 @@ La dette 2032 monte pour neuf scénarios, de +0,64 à +4,50 point, et baisse pou
 43,5 ans de cotisation, baisses de prélèvements liées aux économies, encodés le 24/11/2026). L'ordre change beaucoup :
 l'Institut Montaigne passe de la dette 2032 la plus basse au 8ᵉ rang, mais garde la plus basse en 2035 ; Nouvelle
 Énergie passe du 10ᵉ au 1ᵉʳ rang en 2032. LR (139,77) et le budget voté (139,78) sont à égalité de fait en 2032
-(0,010 point en pleine précision, limite 55 de METHODOLOGIE) ; avant, Horizons et le RN l'étaient en 2035 (149,01 ;
-149,0113 et 149,0119 en pleine précision). L'ordre de 2032 dépend du réglage des multiplicateurs, et
+(un centième de point, limite 55 de METHODOLOGIE) ; avant, Horizons et le RN l'étaient en 2035 (149,01 ; 149,0092
+et 149,0120 dans les valeurs du moteur avant son arrondi d'affichage). L'ordre de 2032 dépend du réglage des multiplicateurs, et
 celui de 2035 de la pente des prix et du rappel vers le potentiel (limite 52).
 
 **D'où vient l'écart.** Deux parts, mesurées l'une après l'autre : les encodages (la v0.9.1 rejouée avec les

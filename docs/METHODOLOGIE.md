@@ -4127,7 +4127,8 @@ Deux autres réglages du simulateur décident de ce que devient l'effet d'une é
 la courbe des prix (0,33, § Inflation et Courbe de Phillips), par laquelle une économie fait baisser les prix, donc
 le PIB en euros qui sert de dénominateur au ratio, et le rappel vers le potentiel (0,2 par an, limite 50), qui règle
 la vitesse à laquelle l'activité perdue revient. Chacun est changé seul, dans l'étendue que la Documentation cite, le
-reste inchangé (dix scénarios publiés, mode cadre 2028, pleine précision) :
+reste inchangé (dix scénarios publiés, mode cadre 2028, dette publiée ; deux dettes publiées égales sont départagées
+par le rapport des colonnes Dette et PIB) :
 
 | Réglage | Écart entre la plus haute et la plus basse des dix dettes, 2032 / 2035 (points de PIB) | Rangs changés sur dix par rapport au simulateur, 2032 / 2035 |
 |---|---|---|
@@ -6326,8 +6327,9 @@ et mesures : § Multiplicateurs, « Pourquoi les dettes des programmes sont proc
 55. **Égalité au centième** : la dette est publiée au centième de point de PIB. Deux scénarios dont les dettes
     publiées sont égales, ou séparées d'un centième de point, sont à égalité : leur ordre dépend d'arrondis et de
     réglages bien plus fins que la précision du simulateur, et ne se lit pas. C'est le cas aujourd'hui de deux
-    scénarios en 2032 (0,010 point en pleine précision, mesure du 26/11/2026 ; les chiffres par scénario :
-    `docs/SCENARIOS_POLITIQUES.md` et le journal des changements).
+    scénarios en 2032, séparés d'un centième de point (0,011 point dans les valeurs du moteur avant son arrondi
+    d'affichage, mesure du 26/11/2026 ; les chiffres par scénario : `docs/SCENARIOS_POLITIQUES.md` et le journal des
+    changements).
 
 ---
 
