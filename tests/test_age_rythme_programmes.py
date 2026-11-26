@@ -729,6 +729,27 @@ def test_la_cle_la_loi_ne_masque_pas_la_duree():
     assert _tableaux(sortie) != _tableaux(ref)
 
 
+@pytest.mark.parametrize('duree,arrondi', [(7.5, 8), (3.2, 3)], ids=['7_5', '3_2'])
+def test_la_cle_la_loi_ne_masque_pas_la_porte_de_la_duree(duree, arrondi):
+    """Avec la clé « la loi », une durée de montée de la durée de cotisation non entière passe par la même porte que
+    sans elle : strict, refus (ValeurInvalide qui nomme la clé et l'entier) ; tolérant, l'entier le plus proche au bit,
+    signalé une fois, `valid` faux. Contre-vérification finale (constat M3, mutation K03 : porte muette dès que la clé
+    « la loi » est posée, que les tests sans cette clé ne voyaient pas)."""
+    bloc = {**LOI, 'duree_cotisation': 45.0, 'indexation': 0.9}
+    with pytest.raises(ExceptionGroup) as excinfo:
+        simuler({'retraites': {**bloc, 'duree_annees_montee': duree}}, periods=3, strict=True, annee_debut=DEBUT)
+    erreurs = excinfo.value.exceptions
+    assert all(isinstance(e, ValeurInvalide) for e in erreurs), erreurs
+    assert any('duree_annees_montee' in str(e) and 'entier' in str(e) for e in erreurs), erreurs
+    sortie = simuler({'retraites': {**bloc, 'duree_annees_montee': duree}}, annee_debut=DEBUT)
+    ref = simuler({'retraites': {**bloc, 'duree_annees_montee': arrondi}}, annee_debut=DEBUT)
+    assert sortie[2]['valid'] is False and ref[2]['valid'] is True, (sortie[2]['warnings'], ref[2]['warnings'])
+    egalite_bit_a_bit(sortie, ref, libelle=f'la loi, durée {duree}')
+    signalements = [w for w in sortie[2]['warnings'] if w.startswith(CORRIGEE)]
+    assert len(signalements) == 1, signalements
+    assert 'duree_annees_montee' in signalements[0] and f'ramenée à {arrondi}' in signalements[0], signalements
+
+
 @pytest.mark.parametrize('cle', NOUVELLES)
 @pytest.mark.parametrize('valeur', [float('nan'), float('inf'), GEANT, True, 'x', [62]],
                          ids=['nan', 'inf', 'geant', 'booleen', 'texte', 'liste'])
@@ -1258,3 +1279,30 @@ def test_balayage_d_une_cle_du_rythme_apres_l_annee_limite():
     assert d({'age_depart': 60.0}, 'age_immediat', limite) == (60.0, 63.0)
     assert d({'age_depart': 65.0}, 'age_annees_montee', limite) == dom['age_annees_montee']
     assert not _seniors.regles_du_rythme_age(65.0, None, 4, limite)[1]
+
+
+def test_balayage_d_un_nombre_d_annees_couvre_chaque_entier_du_domaine(monkeypatch):
+    """La garde des discontinuités balaye un nombre d'années de montée (`parametre_entier`) sur CHAQUE entier de son
+    domaine, bornes comprises, et sur rien d'autre (aucune valeur admise entre deux entiers). La dette est remplacée par
+    une droite (aucun saut, donc aucune bissection) : seuls les points balayés sont lus. Contre-vérification finale
+    (constat M3, mutation K09 : le dernier entier du domaine n'était plus balayé, sans qu'aucun test le voie)."""
+    import importlib.util as iu
+    spec = iu.spec_from_file_location('scan_grille_entiere', RACINE / 'scripts' / 'scan_discontinuites.py')
+    scan = iu.module_from_spec(spec)
+    spec.loader.exec_module(scan)
+    vus = []
+
+    def droite(mesures, colonne='Dette/PIB %', annee_debut=None):
+        vus.append(mesures['retraites'][cle])
+        return 140.0 + 0.1 * mesures['retraites'][cle]
+
+    monkeypatch.setattr(scan, '_dette', droite)
+    for cle in _seniors.CLES_ANNEES_DE_MONTEE:
+        assert scan.parametre_entier('retraites', cle), cle
+        lo, hi = PARAM_DOMAINS['retraites'][cle]
+        vus.clear()
+        sauts = scan.balayer({'retraites': {'age_depart': 65.0, 'duree_cotisation': 44.0}}, 'test', 'retraites', cle,
+                             lo, hi, 41)
+        assert sauts == [], sauts
+        assert vus == [float(v) for v in range(math.ceil(lo), math.floor(hi) + 1)], (cle, vus)
+        assert (vus[0], vus[-1]) == (lo, hi), (cle, vus)
