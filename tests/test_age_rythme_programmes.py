@@ -859,3 +859,10 @@ def test_balayage_des_discontinuites_sur_le_domaine_admis():
         bas, haut = d({'age_depart': age}, 'age_immediat')
         for x in (bas, (bas + haut) / 2, haut):
             assert not _seniors.regles_du_rythme_age(age, x, None, POLICY_START_YEAR)[1], (age, x)
+    # Balayer l'âge, c'est envoyer ce que le site envoie quand le visiteur le bouge : l'âge seul, sans les clés du
+    # rythme qui le qualifient (comme balayer une clé dominante retire les clés qu'elle masque) ; tout son domaine.
+    porte = {'retraites': {'age_depart': 60.0, 'age_immediat': 62.0, 'age_annees_montee': 4, 'indexation': 0.9}}
+    assert scan._avec(porte, 'retraites', 'age_depart', 65.0) == {'retraites': {'age_depart': 65.0, 'indexation': 0.9}}
+    assert d(porte['retraites'], 'age_depart') == dom['age_depart']
+    assert scan._avec(porte, 'retraites', 'age_immediat', 61.0)['retraites'] == {**porte['retraites'],
+                                                                                  'age_immediat': 61.0}

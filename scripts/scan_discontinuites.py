@@ -22,7 +22,8 @@ Un paramètre LIÉ (rythme de l'âge, 26/11/2026 : la part tout de suite et la
 durée de la montée de l'âge qualifient un âge posé, et la part tout de suite
 est comprise entre l'âge posé et la loi de l'année de début) n'est balayé que
 là où la porte l'admet dans le scénario (``domaine_du_balayage``) : hors de là,
-la valeur est corrigée (tolérant, correction continue) ou refusée (strict).
+la valeur est corrigée (tolérant, correction continue) ou refusée (strict). Et
+l'âge posé qu'il qualifie est balayé sans lui (``_avec``), comme le site l'envoie.
 
 Usage :
   python3 scripts/scan_discontinuites.py [--points N] [--scenarios a,b] [--json sortie.json]
@@ -114,15 +115,33 @@ def domaine_du_balayage(mesures, levier, param, lo, hi, annee_debut=None):
     return (bas, haut) if bas < haut else None
 
 
+def cles_liees_a(levier, param):
+    """Clés qui QUALIFIENT ``levier.param`` (règles croisées de la porte) : la part
+    tout de suite et la durée de la montée de l'âge qualifient l'âge posé
+    (``_seniors.CLES_DU_RYTHME_DE_L_AGE``). Vide pour tout autre paramètre."""
+    from budget_simulator._seniors import CLES_DU_RYTHME_DE_L_AGE
+    return CLES_DU_RYTHME_DE_L_AGE if (levier, param) == ('retraites', 'age_depart') else ()
+
+
 def _avec(mesures, levier, param, x):
     """``mesures`` où ``levier.param`` vaut ``x``. Balayer la clé dominante d'un
     mode exclusif (``rendement_*``) retire les paramètres qu'elle masque, comme
     le fait l'appelant (un seul des deux modes est envoyé) : depuis la release
     de paramètres P, la référence inscrit les taux de ces leviers, et les garder
-    à côté du rendement ferait refuser la requête en strict."""
+    à côté du rendement ferait refuser la requête en strict.
+
+    Même règle pour une clé QUALIFIÉE (26/11/2026, reprise après la
+    contre-vérification, constat A1) : balayer l'âge posé retire la part tout de
+    suite et la durée de la montée de l'âge (``cles_liees_a``), comme le site les
+    retire dès que le visiteur bouge l'âge. Gardée, la part tout de suite ferait
+    refuser en strict tout âge balayé au-dessus d'elle (elle est au moins l'âge
+    posé) ; bornée au domaine admis, le balayage de l'âge perdrait, dans ce
+    scénario, le haut de son domaine. Ainsi l'âge reste balayé sur tout son
+    domaine ; la continuité de la réponse avec un rythme écrit est balayée par
+    les clés du rythme elles-mêmes (``domaine_du_balayage``)."""
     from budget_simulator.engine._noms_parametres import MODES_EXCLUSIFS
     bloc = dict(mesures.get(levier) or {})
-    for masque in MODES_EXCLUSIFS.get(levier, {}).get(param, ()):
+    for masque in (*MODES_EXCLUSIFS.get(levier, {}).get(param, ()), *cles_liees_a(levier, param)):
         bloc.pop(masque, None)
     bloc[param] = x
     return {**mesures, levier: bloc}

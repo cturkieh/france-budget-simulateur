@@ -75,9 +75,41 @@ def _scenarios():
 @pytest.mark.slow
 @pytest.mark.parametrize('sid', SCENARIOS_GARDES)
 def test_aucun_saut_hors_interrupteurs(sid, pleine_precision):
-    mesures = _scenarios()[sid]
+    sauts = _sauts_du_scenario(_scenarios()[sid], sid)
+    assert not sauts, '\n'.join(
+        f"{s['parametre']} @ {s['x']:.6g} : {s['saut_dette_2035']:+.4f} pt (divergence {s['divergence']})"
+        for s in sauts)
+
+
+# Scénario SYNTHÉTIQUE qui porte les trois clés du rythme écrit par un programme (26/11/2026, reprise après la
+# contre-vérification, constat A1) : 60 ans dont 62 tout de suite, le reste en quatre ans, et une durée de cotisation
+# de 44 ans en dix ans. La garde des scénarios publiés ne voit les clés que si le fichier de scénarios du site les
+# porte ; celle-ci ne dépend d'aucune copie du site et tourne dans les deux modes (en strict, une valeur balayée que
+# la porte refuse fait lever la simulation : c'est ainsi que le défaut A1 s'est vu).
+SCENARIO_RYTHMES = {'retraites': {'age_depart': 60.0, 'age_immediat': 62.0, 'age_annees_montee': 4,
+                                  'duree_cotisation': 44.0, 'duree_annees_montee': 10, 'indexation': 0.95}}
+
+
+@pytest.mark.parametrize('strict', [False, True], ids=['tolerant', 'strict'])
+def test_aucun_saut_sur_un_scenario_qui_porte_les_cles_du_rythme(strict, pleine_precision, monkeypatch):
+    """Tous les paramètres du levier des retraites balayés sur ce scénario, comme la garde le fait sur un scénario
+    publié : aucun refus en strict, aucun saut ; et le balayage de l'âge n'est pas vacant (tout son domaine)."""
+    monkeypatch.setenv('BUDGETLAB_STRICT', '1' if strict else '')
+    lo, hi = PARAM_DOMAINS['retraites']['age_depart']
+    assert scan.domaine_du_balayage(SCENARIO_RYTHMES, 'retraites', 'age_depart', float(lo), float(hi)) == (lo, hi)
+    sauts = _sauts_du_scenario(SCENARIO_RYTHMES, 'rythmes', leviers=('retraites',))
+    assert not sauts, '\n'.join(
+        f"{s['parametre']} @ {s['x']:.6g} : {s['saut_dette_2035']:+.4f} pt (divergence {s['divergence']})"
+        for s in sauts)
+
+
+def _sauts_du_scenario(mesures, sid, leviers=None):
+    """Sauts de dette 2035 au-delà de ε, chaque paramètre continu balayé à ``POINTS`` points (``leviers`` : tous
+    ceux du registre par défaut)."""
     sauts = []
     for levier, domaine in PARAM_DOMAINS.items():
+        if leviers is not None and levier not in leviers:
+            continue
         # Release E : un levier non livré (squelette) refuse toute valeur non
         # neutre ; il est balayé quand son chantier le retire de la liste.
         if levier in LEVIERS_NON_LIVRES:
@@ -96,9 +128,7 @@ def test_aucun_saut_hors_interrupteurs(sid, pleine_precision):
                 continue
             sauts += [s for s in scan.balayer(mesures, sid, levier, param, *bornes, POINTS)
                       if abs(s['saut_dette_2035']) > EPSILON_PT]
-    assert not sauts, '\n'.join(
-        f"{s['parametre']} @ {s['x']:.6g} : {s['saut_dette_2035']:+.4f} pt (divergence {s['divergence']})"
-        for s in sauts)
+    return sauts
 
 
 # Scénario SYNTHÉTIQUE de la contre-épreuve (lot 1) : une consolidation qui monte en

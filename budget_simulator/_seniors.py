@@ -125,9 +125,11 @@ CANAL_OFFRE = 'offre'
 CANAL_CHOMAGE = 'chomage'
 CANAUX_AGE = (CANAL_PENSIONS, CANAL_OFFRE, CANAL_CHOMAGE)
 
-# Les clés de l'âge que lisent les canaux macro (``_lecture_moteur``), en plus de
-# la clé « la loi » : l'âge posé et le rythme qu'un programme écrit.
-_CLES_DU_RYTHME = ('age_immediat', 'age_annees_montee')
+# Les clés du rythme qui QUALIFIENT l'âge posé (``age_depart``) : sans lui, elles ne
+# s'appliquent à rien (``regles_du_rythme_age``) ; lues aussi par les canaux macro
+# (``_lecture_moteur``) et par le balayage des discontinuités, qui les retire quand il
+# balaye l'âge, comme le site les retire dès que le visiteur bouge l'âge.
+CLES_DU_RYTHME_DE_L_AGE = ('age_immediat', 'age_annees_montee')
 
 
 class RythmeAge(NamedTuple):
@@ -300,7 +302,7 @@ def _lecture_moteur(mesures: Dict):
     # le levier échoue, le canal est neutre ; sinon la valeur telle que la porte
     # la rend au handler.
     rythme = []
-    for cle in _CLES_DU_RYTHME:
+    for cle in CLES_DU_RYTHME_DE_L_AGE:
         valeur = bloc.get(cle)
         if valeur is not None and (isinstance(valeur, bool) or not isinstance(valeur, (int, float))):
             return None
