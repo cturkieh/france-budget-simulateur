@@ -242,9 +242,12 @@ ligne par ligne.
 | rabot_uniforme | taux_reduction | — | — | — | — | — | — | — | — | 0.08 | — |
 | recette_exceptionnelle | montant | — | — | 5 | — | — | — | 50 | — | — | — |
 | recherche_publique | budget | 10 | 20.15 | 36.16 | 10 | 10 | 10 | 18.37 | 10 | 10 | 10 |
+| retraites | age_annees_montee | — | — | — | — | 10 | 4 | — | — | — | — |
 | retraites | age_depart | — | 62 | 60 | — | 65 | 65 | 62 | 62 | — | 65 |
-| retraites | age_suit_la_loi | 1 | — | — | — | — | — | — | — | — | — |
-| retraites | duree_cotisation | 42.5 | 42 | 40 | 42.5 | 45 | 42.5 | 43 | 42.5 | 42.5 | 43.5 |
+| retraites | age_immediat | — | — | 62 | — | — | — | — | 62 | — | — |
+| retraites | age_suit_la_loi | 1 | — | — | 1 | — | — | — | — | 1 | — |
+| retraites | duree_annees_montee | — | — | — | — | 10 | — | — | — | — | — |
+| retraites | duree_cotisation | 42.5 | 42 | 40 | 42.5 | 45 | 42.5 | 42.5 | 42.5 | 42.5 | 43.5 |
 | retraites | indexation | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 1 | 1 | 1 |
 | sante | effort_ambu | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
 | sante | effort_hopital | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
