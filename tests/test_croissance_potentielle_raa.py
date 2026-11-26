@@ -1,5 +1,5 @@
 """Croissance potentielle : le tendanciel suit la prévision année par année (arbitrage du mainteneur du 23/11/2026, au
-soir, sujet 9), 2025 et 2026 compris (lot de corrections sourcées du 26-27/11/2026).
+soir, sujet 9), 2025 et 2026 compris (lot de corrections sourcées de la nuit du 25 au 26/11/2026).
 
 Source : la prévision du Gouvernement, telle que la reproduisent deux avis du Haut Conseil des finances publiques
 (copies locales du dépôt parent, docs/plans/veille-2026-11-24/projections/) :

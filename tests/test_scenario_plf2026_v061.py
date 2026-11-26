@@ -596,7 +596,7 @@ def test_non_regression_deficit_2026():
     re-mesurer après chaque changement du budget voté ; re-mesuré à la tête c6d6163 (lot « âge de la
     retraite », budget voté avec la clé « la loi ») : −5,43, sans le temps 2 −5,54 (−3,50 Md€), inchangés.
 
-    Re-déclaré le 26/11/2026 (lot de corrections sourcées, nuit du 26 au 27) : croissance potentielle de 2025 et 2026
+    Re-déclaré le 26/11/2026 (lot de corrections sourcées, nuit du 25 au 26) : croissance potentielle de 2025 et 2026
     à 1,2 % au lieu de 1,1 % (prévision du Gouvernement, avis du HCFP n° 2026-3, tableau 11, et n° 2026-5,
     tableau 17) ; en mode historique, la croissance de 2026 monte d'autant : déficit 2026 −5,43 → −5,37 %, toujours
     dans ±0,3 de l'atterrissage observé ; écart au voté publié −0,43 → −0,37 point (limite 40 de la Documentation),

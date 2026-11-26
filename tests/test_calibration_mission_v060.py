@@ -268,7 +268,7 @@ def test_corridor_dette(trajectoire):
 # 90 %, à tout niveau, au lieu de 5,5 puis 8 au-delà de 120 et 150 %). Mesuré : charge 2030 127,6 Md€ contre 124 (Δ +3,6), toujours hors de ±3,5 : l'écart
 # publié et la limite 37 de la Documentation passent de +5,8 à +3,6 ; cible et tolérance de la mission inchangées.
 # Dette 2030 131,58 % contre 130,5 ; taux apparent 3,01 % contre 3,1 ; 2026-2029 : −0,2 / +0,6 / +0,7 / +2,3.
-# RE-DÉCLARÉ le 26/11/2026 (lot de corrections sourcées, nuit du 26 au 27) : croissance potentielle de 2025 et 2026 à
+# RE-DÉCLARÉ le 26/11/2026 (lot de corrections sourcées, nuit du 25 au 26) : croissance potentielle de 2025 et 2026 à
 # 1,2 % au lieu de 1,1 % (prévision du Gouvernement, avis du HCFP n° 2026-3, tableau 11, et n° 2026-5, tableau 17).
 # Mesuré (mode sans année de début, celui de cette garde, scénarios S4) : charge 2030 127,2 Md€ contre 124 (Δ +3,2),
 # revenue dans ±3,5 ; la garde demande alors de retirer la limite publiée : plus aucun écart publié dans CE mode

@@ -481,7 +481,11 @@ async def simulate(request: SimulationRequest):
       non lu.
     - **Âge de la retraite** : `retraites.age_suit_la_loi` (1 = l'âge suit le
       calendrier de la loi ; 0 ou absente = pas de clé ; toute autre valeur
-      refusée en strict, retirée et signalée en tolérant). Sans
+      est refusée en strict, ramenée au domaine sinon, et seul 1 applique la
+      loi : en tolérant, au-dessus de 1 la clé vaut 1 (la loi), sous 0 elle
+      vaut 0, entre 0 et 1 elle est retirée, et un texte ou un booléen fait
+      échouer le levier des retraites, dont la dépense est alors comptée nulle
+      (la loi, que porte la base) ; chaque correction invalide le résultat). Sans
       `age_depart` ni `age_suit_la_loi`, un bloc `retraites` appliqué compte
       62 ans et 9 mois chaque année (`RETRAITES_AGE_STATU_QUO_ANS`), et non
       la loi.
@@ -617,8 +621,10 @@ async def simulate(request: SimulationRequest):
       (montant de chaque paramètre réglé, somme = `recettes − depenses`) et
       `retour_direct` (Md€ que la paie publique et les prestations en espèces
       du groupe rendent aux recettes l'année même, ajoutés au solde hors du
-      groupe) : l'effet du groupe sur le solde, avant toute réaction de
-      l'économie, vaut `recettes − depenses + retour_direct`. Un groupe n'y
+      groupe ; pour `prestations_menages` et `rabot_uniforme`, il contient déjà
+      leur clé `prelevements_sur_prestations`, à ne pas additionner) : l'effet
+      du groupe sur le solde, avant toute réaction de l'économie, vaut
+      `recettes − depenses + retour_direct`. Un groupe n'y
       figure qu'à partir de la première année où l'un de ses montants dépasse
       0,1 Md€ (ou qu'il touche les ménages, les inégalités ou la
       compétitivité). Le second tableau (`details`) porte `Part_TVA_Prix_PIB` (part

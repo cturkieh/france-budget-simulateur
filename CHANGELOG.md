@@ -124,8 +124,8 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 - Taux des émissions nouvelles : ancre 0,0282, point observé 3,64 % au 31/10/2026 (AFT), au lieu de 3,47 % (17/11/2026).
 - Pente de la courbe de Phillips 0,33 (DG Trésor, *Trésor-Éco* n° 233), au lieu de 0,20 (18/11/2026).
 - Écart de production de départ +0,2 % (Gouvernement, avis HCFP-2026-5, tableau 17), au lieu de −0,7 % (18/11/2026).
-- **Croissance potentielle de 2025 et 2026 : 1,2 %** au lieu de 1,1 % (lot de corrections sourcées, nuit du 26 au
-  27/11/2026) : la prévision du Gouvernement donne 1,2 % pour ces deux années (avis du HCFP n° 2026-3, tableau 11,
+- **Croissance potentielle de 2025 et 2026 : 1,2 %** au lieu de 1,1 % (lot de corrections sourcées, nuit du 25 au
+  26/11/2026) : la prévision du Gouvernement donne 1,2 % pour ces deux années (avis du HCFP n° 2026-3, tableau 11,
   ligne « Gouvernement (RAA 26) » ; n° 2026-5, tableau 17, ligne « Gouvernement, 18 sept ») ; le moteur écrivait la
   source muette sur 2026. 2027 et après inchangés ; seuils d'hystérèse inchangés (moyenne 2027-2030, 1,1 %). Effet,
   dix scénarios au contrat du site : dette 2032 −0,08 à −0,10 point, 2035 −0,21 à −0,23, déficit 2032 +0,04 ;
@@ -222,7 +222,12 @@ drapeau « effort bimodal » retiré du registre généré pour les deux leviers
 (clé d'âge, `par_levier`, `retour_direct`, `Part_TVA_Prix_PIB`, requête vide = âge figé à 62 ans et 9 mois en mode
 cadre) et de `/scenarios` ; infobulles du registre : cotisations salariales (coût net de l'impôt sur le revenu payé en
 plus, 17,1 %) et impôt plancher (moitié du rendement la première année). Garde :
-`tests/test_doc_contrat_entree_sortie.py`.
+`tests/test_doc_contrat_entree_sortie.py`. Retouches après contre-vérification (26/11/2026, textes seulement) :
+limite 36 b (pour un âge changé d'un coup, les trois équipes de la séance du COR du 26/03/2026, à un, deux, cinq ans
+et à long terme, à côté de la Cour ; courbes du graphique n° 32 de la Cour décrites et lues) ; infobulle de l'âge du
+registre (écart à la loi compté par cinquièmes ; sans âge, 62 ans et 9 mois demandés chaque année, atteints en
+2032) ; noms de partis retirés d'une limite générale ; clé d'âge hors domaine, `retour_direct` et
+`prelevements_sur_prestations`, niveau du PIB nominal face à la mission précisés.
 
 **Encodages de la veille des programmes** (24/11/2026, après-midi, décisions du mainteneur) : cinq programmes ré-encodés sur leurs sources relues ce jour-là (RN : TVA de l'énergie à 5,5 %, économies « immigration et priorité nationale », impôts de production −20 Md€ ; Nouvelle Énergie : 65 ans et 43,5 ans de cotisation, baisses selon la règle de partage écrite par le parti ; PS : SMIC du calculateur du candidat et baisse de CSG chiffrée par le simulateur ; LR : livret Immigration, baisses financées par des économies au rythme de ces économies, cotisations des employeurs comprises
 (calendrier « valeurs » du taux, ci-dessus) ; LFI : plan textile) ; METHODOLOGIE : règles d'encodage 8 (baisses liées aux économies) et 9 (barème publié sans coût), limites 45 et 46, quatorzième colonne du tableau agrégé, chiffres re-mesurés (SMIC, recherche, dotation, effet prix) ; bloc généré de SCENARIOS_POLITIQUES, photos et pouvoir d'achat 2029 figé re-mesurés. Aucune ligne de moteur modifiée. Les tableaux « Effets mesurés » ci-dessous restent ceux des encodages d'avant la veille ; dette 2032 avec ces encodages, avant la pente du taux décidée le soir même : RN 141,42, LFI 141,32, PS 140,78, LR 140,46, Nouvelle Énergie 139,76, les cinq autres inchangés.

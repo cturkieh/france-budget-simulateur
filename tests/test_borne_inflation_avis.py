@@ -1,4 +1,4 @@
-"""Borne d'inflation [−0,3 % ; 3 %] : un avis quand elle mord (lot de corrections sourcées du 26-27/11/2026 ; constat M3
+"""Borne d'inflation [−0,3 % ; 3 %] : un avis quand elle mord (lot de corrections sourcées de la nuit du 25 au 26/11/2026 ; constat M3
 de la contre-vérification B du 26/11/2026).
 
 La borne reste un réglage technique (aucune source ne la fonde ni ne la retire) ; elle écrêtait l'inflation de l'année en

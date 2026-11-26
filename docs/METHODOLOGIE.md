@@ -280,7 +280,9 @@ a tranché en connaissance de cette condition : l'avertissement est le défaut.
 
 **Sur le moteur de la vague de novembre 2026** (mesure du 26/11/2026, dix programmes publiés, au contrat du
 site et en mode historique), aucun programme ne dépasse le seuil, aucune année : l'impact total le plus élevé
-vaut 7,58 % du PIB (2032, contrat du site ; 7,69 % en 2030 en mode historique). Le bloc `cadre.plafond_total`
+vaut 7,58 % du PIB (2032, contrat du site ; en mode historique, 6,31 % en 2029 parmi les résultats valides, et 7,69 %
+en 2030 pour un programme dont le résultat n'y est pas valide, une recette d'une seule année étant ignorée dans ce
+mode). Le bloc `cadre.plafond_total`
 n'a donc aucune année, et `impact_max_pct_pib` comme `annee_impact_max` y valent `null` : ils ne sont remplis
 qu'au-delà du seuil.
 
@@ -838,7 +840,7 @@ base qui ne prolonge que le voté. **Limite** : 2026 dépasse le haut de la four
 de finances de fin de gestion) ; la garde a été re-déclarée le 24/11/2026 pour 2026 seulement (décision de la
 session, mandat de nuit du mainteneur) : elle lit 2026 sous 1,45 %, la fourchette venant de prévisions données à
 une décimale ; 2027 à 2030 gardent [0,8 % ; 1,4 %] strict. Jusqu'au 26/11/2026, cette page écrivait que la garde
-n'était pas élargie : elle l'est, pour 2026, d'un demi-centième de point.
+n'était pas élargie : elle l'est, pour 2026, de cinq centièmes de point (de 1,40 % à 1,45 %).
 
 
 ### Calibrage sur Projections Officielles (historique, v3.0)
@@ -1283,7 +1285,7 @@ des APU +17,7). Le simulateur ne cale rien sur ce total : il le retrouve.
    programme qui garde 62 ans et 9 mois s'ouvre deja d'un trimestre par
    generation (0,25 / 0,50 / 0,75 / 1,00 / 1,00 an de 2028 a 2032), et le
    moteur le multiplie encore par la rampe de cinq ans : il compte 0,30 /
-   1,19 / 2,70 / 4,80 / 6,00 Md EUR bruts de pensions en plus de 2028 a 2032
+   1,20 / 2,70 / 4,80 / 6,00 Md EUR bruts de pensions en plus de 2028 a 2032
    (5 / 20 / 45 / 80 / 100 % du plein effet d'une annee d'age ; mesure du
    26/11/2026, budget voté, contrat du site), soit l'age compte du tableau du
    § « le point zero et la loi » (63,05 ans en 2029 et 2030). Pour un ecart
@@ -5148,7 +5150,12 @@ employeurs publics, retenues des agents : § « Paie publique : la règle unique
 prestations en espèces (§ « CSG, CRDS et Casa sur les prestations versées ») s'ajoutent aux recettes de l'année hors des
 groupes : `recettes`, `depenses` et `par_levier` d'un groupe sont les montants **avant** ce retour. Chaque groupe de
 `measure_impacts` porte donc la clé `retour_direct`, en Md€ de l'année : positif, une recette en plus ; négatif, une
-recette en moins ; 0 pour un groupe sans paie publique ni prestation en espèces. L'effet du groupe sur le solde,
+recette en moins ; 0 pour un groupe sans paie publique ni prestation en espèces soumise à prélèvements (les
+allocations de chômage et les prestations exonérées, RSA et AAH, ont un taux nul : tableau du § « CSG, CRDS et Casa
+sur les prestations versées »). Pour les deux leviers qui composent plusieurs natures de prestations
+(`prestations_menages`, `rabot_uniforme`), `retour_direct` CONTIENT déjà le montant de leur clé
+`prelevements_sur_prestations` (même valeur, ces groupes n'ayant pas de paie publique) : additionner les deux clés
+compterait ce retour deux fois. L'effet du groupe sur le solde,
 avant toute réaction de l'économie, vaut `recettes − depenses + retour_direct`. Exemple (mesure du 26/11/2026,
 budget voté plus 3 % de point d'indice, contrat du site, 2032) : groupe `fonction_publique`, écart au budget voté
 de `depenses` +10,95 Md€, de `retour_direct` +5,09 Md€, effet sur le solde −5,86 Md€ et non −10,95. Sur les dix
@@ -5573,10 +5580,16 @@ Contrat du site (début 2028) :
 | Année | Dette moteur | Dette mission | Écart | Déficit moteur | Déficit mission | Niveau PIB nominal vs mission | Charge d'intérêts moteur / mission (Md€) |
 |---|---|---|---|---|---|---|---|
 | 2026 | 119,40 | 118,4 | 1,00 | −5,50 | −5,00 | −0,29 % | 77,5 / 78 |
-| 2027 | 122,23 | 121,4 | 0,83 | −6,04 | −5,88 | −0,24 % | 89,7 / 89 |
-| 2028 | 125,29 | 124,2 | 1,09 | −6,29 | −6,21 | −0,34 % | 102,1 / 101 |
-| 2029 | 128,77 | 127,3 | 1,47 | −6,56 | −6,57 | −0,44 % | 114,8 / 112 |
-| 2030 | 132,44 | 130,5 | 1,94 | −6,84 | −6,76 | −0,53 % | 128,2 / 124 |
+| 2027 | 122,23 | 121,4 | 0,83 | −6,04 | −5,88 | −0,23 % | 89,7 / 89 |
+| 2028 | 125,29 | 124,2 | 1,09 | −6,29 | −6,21 | −0,31 % | 102,1 / 101 |
+| 2029 | 128,77 | 127,3 | 1,47 | −6,56 | −6,57 | −0,40 % | 114,8 / 112 |
+| 2030 | 132,44 | 130,5 | 1,94 | −6,84 | −6,76 | −0,47 % | 128,2 / 124 |
+
+Niveau du PIB nominal : au contrat du site, le PIB nominal publié rapporté à celui de 2025, face à la croissance
+nominale de la mission chaînée depuis 2025 (tableau 6 : 2,2 / 2,7 / 2,8 / 2,6 / 2,6 %). Le tableau du mode sans année
+de début suit, lui, la convention de la garde, qui additionne chaque année croissance réelle et prix publiés au lieu
+de les composer (`tests/test_calibration_mission_v060.py`) : +0,15 % en 2030, +0,25 % sur le PIB nominal publié ; au
+contrat du site, cette convention donnerait −0,24 / −0,34 / −0,44 / −0,53 % de 2027 à 2030 (mesures du 26/11/2026).
 
 Au contrat du site, l'écart de dette de 2030 (+1,94 point) est au bord de la tolérance de la garde (2,0), que
 celle-ci ne mesure pas dans ce mode, et l'écart de charge d'intérêts (+4,2 Md€) la dépasse (3,5) : limite 37. La

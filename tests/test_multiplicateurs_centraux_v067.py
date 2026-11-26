@@ -361,7 +361,7 @@ def test_chemin_de_l_investissement_sur_le_tableau_du_fmi():
     paramètres à part, noté (proposition du lot L11 : ne pas élargir, recaler). Une année revenue dans
     la précision du tableau fait rougir le test : retirer alors sa limite publiée.
 
-    Re-déclaré le 26/11/2026 (lot de corrections sourcées, nuit du 26 au 27) : croissance potentielle de 2025 et 2026
+    Re-déclaré le 26/11/2026 (lot de corrections sourcées, nuit du 25 au 26) : croissance potentielle de 2025 et 2026
     à 1,2 % au lieu de 1,1 % (prévision du Gouvernement, avis du HCFP n° 2026-3, tableau 11, et n° 2026-5,
     tableau 17). Écarts mesurés sur le moteur corrigé, H0 à H4 : +0,0004 / +0,00093 / +0,00234 / +0,00439 /
     +0,00438. H0 revient dans la précision du tableau (0,0005) : sa limite est retirée (None, la garde exige

@@ -49,7 +49,7 @@ def test_le_tendanciel_de_depart_est_le_potentiel_de_la_mission():
     """Sans traînée, la formule de ré-ancrage rend le potentiel tel quel, sans terme de dette : le tendanciel de départ
     est la valeur de la prévision, et non elle + 0,005 × (1,157 − 0,9) (1,2285 % quand elle valait 1,1 %).
 
-    Re-déclaré le 26/11/2026 (lot de corrections sourcées, nuit du 26 au 27) : le tendanciel de départ, celui de 2025
+    Re-déclaré le 26/11/2026 (lot de corrections sourcées, nuit du 25 au 26) : le tendanciel de départ, celui de 2025
     et 2026, vaut 1,2 %, la valeur de la prévision du Gouvernement pour ces deux années (avis du HCFP n° 2026-3,
     tableau 11, et n° 2026-5, tableau 17 ; tests/test_croissance_potentielle_raa.py). Ancienne valeur gardée ici :
     1,1 %, égale à CROISSANCE_POTENTIELLE_MISSION (moyenne 2027-2030 de la prévision), qui reste 1,1 % et ne sert plus

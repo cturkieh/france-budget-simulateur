@@ -10,7 +10,7 @@ Contrat : chaque groupe publié porte ``retour_direct``, le retour de l'année e
 négatif = recette en moins ; 0,0 pour un groupe sans paie publique ni prestation en espèces). L'effet du groupe sur le
 solde, avant toute réaction de l'économie, vaut ``recettes − depenses + retour_direct``. La publication ne change
 aucun résultat : ``recettes``, ``depenses``, ``par_levier`` et toutes les sorties restent identiques au bit (preuve sur
-les dix scénarios et le budget voté dans le dossier du lot de nuit du 26-27/11/2026).
+les dix scénarios et le budget voté dans le dossier du lot de la nuit du 25 au 26/11/2026).
 
 Oracle indépendant de la clé : l'effort que le calcul applique, lu là où il sert. ``calculate_interest_rate`` reçoit
 l'effort de l'année (recettes − dépenses des mesures, retours compris, sur le PIB nominal du moteur) ; ce PIB est le
