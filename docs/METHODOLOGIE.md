@@ -3458,10 +3458,10 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > enseignants, quatre sans levier de paie relevé, la référence comprise. Depuis la règle unique de la paie publique,
 > le droit en vigueur verse lui-même des rémunérations : la référence porte un effet prix (+0,003 point de dette
 > 2032), et un scénario sans levier de paie relevé a l'effet prix de la référence, à 0,001 point près. **Seuls les rapports au PIB bougent** : la dette et le déficit en euros ne changent pas, ni les recettes ni
-> les dépenses ; c'est le PIB en valeur publié, au dénominateur, qui est relevé. Dette rapportée au PIB en 2032 : −1,633 et −1,606 point pour les deux qui relèvent le point d'indice (PIB publié 2032 plus haut de 1,16 et 1,15 %), −0,610 point pour un programme qui revalorise les enseignants et relève le SMIC, de −0,090 à −0,322 point pour les quatre autres ; déficit 2032 rapporté au PIB plus faible de 0,005 à 0,103 point ; recettes et dépenses rapportées
+> les dépenses ; c'est le PIB en valeur publié, au dénominateur, qui est relevé. Dette rapportée au PIB en 2032 : −1,638 et −1,611 point pour les deux qui relèvent le point d'indice (PIB publié 2032 plus haut de 1,16 et 1,15 %), −0,609 point pour un programme qui revalorise les enseignants et relève le SMIC, de −0,089 à −0,324 point pour les quatre autres ; déficit 2032 rapporté au PIB plus faible de 0,005 à 0,103 point ; recettes et dépenses rapportées
 > au PIB plus faibles dans la même proportion ; inflation du déflateur publiée plus haute de 0,013 à 0,236 point par
 > an en moyenne sur 2028-2032 (jusqu'à 1,14 point l'année d'une forte hausse) ; indice des prix à la consommation,
-> croissance, chômage, Gini et pouvoir d'achat identiques au bit. **Décomposition** (chaque levier compté seul) : le point d'indice seul abaisse la dette rapportée au PIB de 2032 de 1,567 et 1,464 point ; la revalorisation des enseignants seule de 0,025 à 0,568 point ; la part « agents publics » du SMIC seule de 0,000 à 0,148 point.
+> croissance, chômage, Gini et pouvoir d'achat identiques au bit. **Décomposition** (chaque levier compté seul) : le point d'indice seul abaisse la dette rapportée au PIB de 2032 de 1,571 et 1,468 point ; la revalorisation des enseignants seule de 0,026 à 0,571 point ; la part « agents publics » du SMIC seule de 0,000 à 0,148 point.
 > Méthode : chaque levier est mesuré seul, le coût des autres retiré ; mesurée en retirant la seule part du SMIC de
 > l'ensemble, elle vaut 0,000 à 0,147 point, l'écart venant de ce que les leviers interagissent par le PIB publié.
 > **Rangs.** En pleine précision (comme aux sorties du moteur, à deux décimales) : en dette 2032 rapportée au PIB,
@@ -3590,14 +3590,14 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > les deux autres » et « offre du rabot doublée » : toutes rouges). **Ce qui bouge** (mode cadre 2028, dix scénarios
 > publiés, par rapport au lot 5e ; écarts calculés en pleine précision, sans les arrondis de sortie du moteur) :
 > tous, et la référence sans programme, puisque le droit en vigueur porte une dotation sous le défaut ; dette 2032
-> de +0,148 à +0,150 point pour les six qui gardent la dotation du droit (référence : +0,150), de +0,197 à +0,328
-> point pour les trois programmes qui la baissent de 7 à 12 Md€, +0,374 point pour celui qui utilise le rabot
-> uniforme (dont +0,213 pour sa coupe de dotation) ; déficit 2032 de −0,021 à −0,098 point ; croissance moyenne
+> de +0,149 à +0,150 point pour les six qui gardent la dotation du droit (référence : +0,150), de +0,197 à +0,327
+> point pour les trois programmes qui la baissent de 7 à 12 Md€, +0,373 point pour celui qui utilise le rabot
+> uniforme (dont +0,212 pour sa coupe de dotation) ; déficit 2032 de −0,021 à −0,097 point ; croissance moyenne
 > 2028-2032 de −0,004 à −0,029 point ; Gini inchangé (écart inférieur à 0,0001). **Décomposition** (même mesure, les
 > trois programmes qui baissent la dotation, en écart à la référence) : le coefficient seul, profil d'origine
 > (mesuré sur le lot 5e seul, avant les lots 2 et 6), +0,126 à +0,246 point ; avec le profil de l'investissement,
-> +0,002 à +0,102 point (ce profil culmine la deuxième année puis s'éteint) ; avec aussi l'effet d'offre (ce
-> commit), +0,047 à +0,178 point. **Rangs**, comparés en pleine précision pour tous les indicateurs : le scénario du
+> +0,002 à +0,101 point (ce profil culmine la deuxième année puis s'éteint) ; avec aussi l'effet d'offre (ce
+> commit), +0,047 à +0,177 point. **Rangs**, comparés en pleine précision pour tous les indicateurs : le scénario du
 > budget 2026 voté et un programme échangent les 4ᵉ et 5ᵉ rangs de dette et de déficit 2032 et les 7ᵉ et 8ᵉ rangs de
 > chômage 2032 ; deux programmes échangent les 7ᵉ et 8ᵉ rangs de déficit 2032 ; croissance, pouvoir d'achat,
 > compétitivité et Gini : aucun rang ne change. Aux sorties du moteur, à deux décimales (une pour le pouvoir
@@ -3991,8 +3991,8 @@ Lot 6 (release de paramètres, arbitrage du mainteneur) : les cinq premiers term
 
 ### Pourquoi les dettes des programmes sont proches en 2032 (décision du mainteneur du 24/11/2026)
 
-**La question.** En 2032, les dettes des dix scénarios publiés tiennent dans une bande étroite : de 138,7 à
-141,3 % du PIB en 2032 (mode cadre 2028, mesure de cette version, taux à 3 pb par point de dette au-delà de 90 %).
+**La question.** En 2032, les dettes des dix scénarios publiés tiennent dans une bande étroite : de 139,2 à
+141,2 % du PIB en 2032 (mode cadre 2028, mesure de cette version, taux à 3 pb par point de dette au-delà de 90 %).
 Est-ce un artefact du réglage des multiplicateurs ? **Décision du mainteneur du 24/11/2026** : aucun multiplicateur
 n'est changé ; ce passage explique le résultat et dit à quel point il dépend du réglage.
 
@@ -4003,7 +4003,7 @@ référence pour la France : Mésange, le modèle de l'Institut national de la s
 (Insee) et de la direction générale du Trésor, et e-mod.fr, celui de l'Observatoire français des conjonctures
 économiques (OFCE). Dans les deux, l'effet sur l'activité est encore là au bout de cinq ans. Après 2032, cet effet
 s'estompe pendant que les économies continuent de réduire la dette en euros et ses intérêts : les trajectoires
-s'écartent, de 148,0 à 157,1 % du PIB en 2035. Sous les réglages des multiplicateurs testés plus bas, c'est 2035 qui
+s'écartent, de 146,0 à 157,5 % du PIB en 2035. Sous les réglages des multiplicateurs testés plus bas, c'est 2035 qui
 départage les programmes ; l'ordre de 2032, lui, dépend du réglage (sensibilité plus bas). Ces réglages ne touchent
 ni la pente de la courbe des prix ni le rappel vers le potentiel : dans les étendues que le simulateur cite pour l'une
 et pour l'autre (§ Inflation et Courbe de Phillips ; limite 50), l'ordre de 2035 peut changer lui aussi (constat
@@ -4087,39 +4087,41 @@ Chaque réglage reproduit le chemin de sa source à la précision publiée (une 
 
 | Année | A simulateur | B bas (e-mod.fr) | C haut (Mésange) | D s'efface (Commission) |
 |---|---|---|---|---|
-| 2032 | 2,6 | 6,3 | 5,0 | 19,9 |
-| 2035 | 9,1 | 19,2 | 12,1 | 43,4 |
+| 2032 | 1,9 | 7,8 | 5,2 | 21,8 |
+| 2035 | 11,5 | 22,5 | 12,9 | 47,1 |
 
 Dette en % du PIB sous le réglage A et rang sous A / B / C / D (1 = la dette la plus basse ; rangs calculés à pleine
 précision ; scénarios dans l'ordre alphabétique de leur identifiant) :
 
 | Scénario | Dette 2032 (A) | Rang 2032 (A / B / C / D) | Dette 2035 (A) | Rang 2035 (A / B / C / D) |
 |---|---|---|---|---|
-| `ecologistes_2027` | 139,9 | 4 / 6 / 8 / 5 | 152,9 | 6 / 6 / 8 / 6 |
-| `horizons_2027` | 138,7 | 1 / 3 / 1 / 3 | 148,4 | 2 / 3 / 2 / 3 |
-| `im_rabot_2029` | 141,3 | 10 / 1 / 9 / 1 | 148,6 | 3 / 1 / 4 / 1 |
-| `lfi_2027` | 140,9 | 7 / 10 / 10 / 10 | 157,1 | 10 / 10 / 10 / 10 |
-| `lr_2027` | 140,0 | 5 / 2 / 3 / 2 | 148,0 | 1 / 2 / 1 / 2 |
-| `nouvelle_energie_2027` | 139,3 | 2 / 4 / 2 / 4 | 150,1 | 4 / 4 / 3 / 4 |
-| `plf_2026` | 139,9 | 3 / 5 / 5 / 6 | 151,4 | 5 / 5 / 5 / 5 |
-| `ps_2027` | 140,3 | 6 / 9 / 7 / 9 | 154,5 | 8 / 9 / 9 / 9 |
-| `renaissance_2027` | 141,1 | 9 / 7 / 6 / 7 | 154,3 | 7 / 7 / 7 / 7 |
-| `rn_2027` | 141,0 | 8 / 8 / 4 / 8 | 154,6 | 9 / 8 / 6 / 8 |
+| `ecologistes_2027` | 140,2 | 6 / 7 / 9 / 7 | 153,4 | 7 / 7 / 8 / 7 |
+| `horizons_2027` | 139,3 | 2 / 4 / 3 / 3 | 149,4 | 3 / 3 / 3 / 3 |
+| `im_rabot_2029` | 140,3 | 8 / 1 / 7 / 1 | 146,0 | 1 / 1 / 2 / 1 |
+| `lfi_2027` | 141,2 | 10 / 10 / 10 / 10 | 157,5 | 10 / 10 / 10 / 10 |
+| `lr_2027` | 139,8 | 3 / 2 / 2 / 2 | 147,6 | 2 / 2 / 1 / 2 |
+| `nouvelle_energie_2027` | 139,2 | 1 / 3 / 1 / 4 | 149,9 | 4 / 4 / 4 / 4 |
+| `plf_2026` | 139,8 | 4 / 6 / 6 / 5 | 151,1 | 5 / 5 / 5 / 5 |
+| `ps_2027` | 140,2 | 7 / 9 / 8 / 9 | 154,4 | 8 / 9 / 9 / 9 |
+| `renaissance_2027` | 140,0 | 5 / 5 / 5 / 6 | 151,6 | 6 / 6 / 6 / 6 |
+| `rn_2027` | 140,9 | 9 / 8 / 4 / 8 | 154,4 | 9 / 8 / 7 / 8 |
 
 Ce que le tableau montre :
 - **En 2035, sous ces quatre réglages des multiplicateurs, l'ordre change peu** (la pente des prix et le rappel vers
-  le potentiel ne sont pas testés ici, voir plus haut) : aucun scénario ne bouge de plus de 3 rangs d'un réglage à l'autre, et trois
-  gardent le même rang sous les quatre réglages (`lfi_2027`, `plf_2026`, `renaissance_2027`).
+  le potentiel ne sont pas testés ici, voir plus haut) : aucun scénario ne bouge de plus de 2 rangs d'un réglage à l'autre, et cinq
+  gardent le même rang sous les quatre réglages (`horizons_2027`, `lfi_2027`, `nouvelle_energie_2027`, `plf_2026`,
+  `renaissance_2027`).
 - **En 2032, l'ordre dépend du réglage** : entre les seuls réglages calés sur les modèles français (A, B, C), des
-  scénarios changent de quatre rangs ou plus : `ecologistes_2027` (rangs 4 à 8), `im_rabot_2029` (rangs 1 à 10),
-  `rn_2027` (rangs 4 à 8). Un classement fin de 2032, ou un écart de quelques dixièmes de point, ne se lit donc pas.
+  scénarios changent de quatre rangs ou plus : `im_rabot_2029` (rangs 1 à 8), `rn_2027` (rangs 4 à 9). Un classement
+  fin de 2032, ou un écart de quelques dixièmes de point, ne se lit donc pas.
 - Sous les quatre réglages, l'écart de 2035 est plus grand que celui de 2032.
-- Le bas de la fourchette (B) laisse en 2032 un écart de 6,3 points : la proximité des dettes de 2032 tient à la durée
+- Le bas de la fourchette (B) laisse en 2032 un écart de 7,8 points : la proximité des dettes de 2032 tient à la durée
   de l'effet dans les modèles français, pas à un réglage du haut de la fourchette. Seule la convention de la
   Commission, où l'effet disparaît en trois ans, écarte fortement les dettes dès 2032 ; ni Mésange (0,86 à cinq ans)
   ni e-mod.fr (0,6) ne la reproduisent.
 
-Mesure : France Budget, 24/11/2026, sur cette version du simulateur ; garde : `tests/test_dettes_proches_2032.py`,
+Mesure : France Budget, réglages calés le 24/11/2026, chiffres re-mesurés le 26/11/2026 sur cette version du
+simulateur et les encodages publiés ; garde : `tests/test_dettes_proches_2032.py`,
 qui recalcule chaque chiffre de ce passage et vérifie que chaque réglage reproduit sa source. Limites : 49 à 52 de
 « Limites et Precautions » ; registre : M39.
 
@@ -6252,8 +6254,8 @@ et mesures : § Multiplicateurs, « Pourquoi les dettes des programmes sont proc
     ici). Causes : pente de la courbe des prix 0,33 (M1) ; taux d'emprunt qui ne lit pas les prix français
     (limite 19), quand Mésange fait ses variantes à taux d'intérêt réels constants.
 52. **Ordre de 2032 sensible au réglage des multiplicateurs** : entre le réglage du simulateur et ceux calés sur
-    e-mod.fr et sur Mésange, l'écart entre la plus haute et la plus basse des dix dettes de 2032 va de 2,6 à
-    6,3 points et un scénario change de 9 rangs ; en 2035, aucun ne bouge de plus de 3 rangs sous les quatre réglages
+    e-mod.fr et sur Mésange, l'écart entre la plus haute et la plus basse des dix dettes de 2032 va de 1,9 à
+    7,8 points et un scénario change de 7 rangs ; en 2035, aucun ne bouge de plus de 2 rangs sous les quatre réglages
     (convention de la Commission comprise). Le simulateur publie un seul réglage ; sous ces réglages des
     multiplicateurs, c'est 2035 qui départage les programmes. La pente de la courbe des prix et le rappel vers le
     potentiel n'y sont pas testés : dans les étendues que le simulateur cite (§ Inflation et Courbe de Phillips ;
