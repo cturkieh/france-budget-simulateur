@@ -9,7 +9,7 @@ l'historique antérieur est décrit dans les messages de tags et dans
 **Statut** : v0.10.0, numéro posé le 26/11/2026 au lot de publication ; deux contre-vérifications indépendantes de
 tout le lot avant publication (décision du mainteneur). Tous les arbitrages cités sont ceux du mainteneur, datés ;
 chaque règle retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le code. Chiffres des dix
-scénarios mesurés avec les encodages finaux du site (S6). Détail et limites : `docs/METHODOLOGIE.md` (sections
+scénarios mesurés avec les encodages finaux du site (S7). Détail et limites : `docs/METHODOLOGIE.md` (sections
 nommées ci-dessous).
 
 **Ce qui change pour qui lit le site** : les chiffres des dix programmes sont recalculés (« Effets mesurés », plus
@@ -131,7 +131,7 @@ année. Aucune donnée que le site lisait n'est retirée (détail : « Contrat l
   du droit en vigueur s'y ajoute : « 62 ans tout de suite » compté de 61,2 à 61,9 ans les quatre premières années,
   contre-vérification du 26/11/2026) : il est refusé en mode strict, ignoré et signalé sinon (règle commune, résultat
   non valide) ; le site envoie toujours 2028. Une seule fonction rend les termes de l'écart pour les quatre canaux
-  (`_seniors.termes_ecart_age`). Clés absentes : sorties identiques au bit. Encodage final du site (S6, 26/11/2026) :
+  (`_seniors.termes_ecart_age`). Clés absentes : sorties identiques au bit. Encodage final du site (S7, 26/11/2026) :
   Écologistes et LFI, 62 ans tout de suite ; LR, montée de l'âge en quatre ans ; Horizons, âge et durée en dix ans ;
   les autres programmes, la règle commune ou la loi. § Retraites, « Le rythme qu'écrit un programme » ; limite
   36 b ; garde `tests/test_age_rythme_programmes.py`.
@@ -292,7 +292,11 @@ l'âge (S5) ; chaque programme reçoit le rythme d'âge qu'il écrit (Écologist
 « plein régime en 2031 », quatre ans ; Horizons : « en moins de dix ans », dix ans pour l'âge et la durée) ; la durée
 de cotisation du PS (43 ans, la loi pour les personnes nées à partir de 1966) est encodée à la référence, comme celle
 de LR ; les économies « immigration et priorité nationale » du RN restent comptées, rangées faute de détail en baisse
-des prestations de solidarité (S6). Les chiffres de cette version, plus bas, sont mesurés avec ces encodages.
+des prestations de solidarité (S6) ; le calendrier de point fixe de Nouvelle Énergie (baisses liées aux économies)
+est recalculé sur cette version par le générateur du site (S7 : baisse de cotisations salariales 16,44 / 21,45 /
+27,03 Md€ de 2030 à 2032 au lieu de 16,45 / 21,46 / 27,05, impôts de production 87,99 au lieu de 87,98 en 2032 ;
+mesuré : aucune dette, aucun déficit en % du PIB de 2032, aucune dette de 2035 ni aucun des sept indicateurs notés ne
+bouge, pour aucun scénario). Les chiffres de cette version, plus bas, sont mesurés avec ces encodages.
 
 **Garde de la dépense de base** : fourchette de la mission jusqu'en 2030, photo des valeurs ensuite ; la borne de
 2026 lue à la précision de la source, sous 1,45 % (lot de corrections sourcées du 26/11/2026). **Reporté** (choix du mainteneur du
@@ -306,7 +310,7 @@ désindexation des aides sociales, part de la recette de la TVA sur l'énergie q
 `Dette/PIB %` du moteur, celle que le site affiche ; rang 1 = la dette la plus basse, le déficit le plus faible ;
 dix résultats valides, sans correction ni journal, mode strict identique au mode normal). Avant : la v0.9.1 avec les
 encodages que le site en ligne envoie aujourd'hui (`frontend-react/src/data/scenarios.json` de la branche principale
-du site). Après : cette version avec les encodages finaux (S6).
+du site). Après : cette version avec les encodages finaux (S7).
 
 | Scénario | Dette 2032, v0.9.1 → v0.10.0 (rang) | Dette 2035 (rang) | Déficit 2032 (rang) |
 |---|---|---|---|

@@ -6506,8 +6506,8 @@ inchangés ; en 2032, le budget voté et les Écologistes sont à égalité au c
 
 **Mise à jour du 26/11/2026 — seizième colonne : version 0.10.0, encodages finaux du site.** Même objet (dette 2032,
 mode cadre), moteur de la version 0.10.0 (croissance potentielle de 2025-2026 à 1,2 % comprise) et encodages finaux
-(S6 : rythme de l'âge écrit par quatre programmes, Renaissance et Institut Montaigne à la loi, durée de cotisation du
-PS à la référence). La référence : 139,78 %. Les écarts vont de −0,6 point (Nouvelle Énergie) à +1,4 (LFI) ; l'écart
+(S7 : rythme de l'âge écrit par quatre programmes, Renaissance et Institut Montaigne à la loi, durée de cotisation du
+PS à la référence, calendrier de point fixe de Nouvelle Énergie recalculé sur cette version). La référence : 139,78 %. Les écarts vont de −0,6 point (Nouvelle Énergie) à +1,4 (LFI) ; l'écart
 moyen, en valeur absolue, passe de 0,8 à 0,6 point (valeurs du tableau, au centième : Nouvelle Énergie −0,56, Horizons −0,43, LR −0,01, Renaissance +0,23, Écologistes +0,41, PS +0,46, Institut Montaigne +0,48, RN +1,09, LFI +1,38).
 Deux écarts changent de signe ou quittent zéro : LR passe de +0,1 à −0,0 (−0,01 : à égalité de fait avec la référence,
 limite 55), les Écologistes de +0,0 à +0,4. Mesure : journal des changements, v0.10.0, « Effets mesurés ».
