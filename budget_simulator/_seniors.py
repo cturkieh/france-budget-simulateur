@@ -83,6 +83,7 @@ au-delà de dix ans est donc conservateur CONTRE les programmes de report
 d'âge, et il faut le dire plutôt que d'extrapoler des points que le COR ne
 publie pas.
 """
+import math
 from typing import Callable, Dict, Iterable, NamedTuple, Optional, Tuple
 
 from .constants import (
@@ -111,6 +112,7 @@ __all__ = [
     'retraites_rythme_age_handler',
     'retraites_rythme_age_moteur',
     'regles_du_rythme_age',
+    'annees_de_montee',
     'part_des_generations',
     'termes_ecart_age',
     'somme_des_termes',
@@ -130,6 +132,10 @@ CANAUX_AGE = (CANAL_PENSIONS, CANAL_OFFRE, CANAL_CHOMAGE)
 # (``_lecture_moteur``) et par le balayage des discontinuités, qui les retire quand il
 # balaye l'âge, comme le site les retire dès que le visiteur bouge l'âge.
 CLES_DU_RYTHME_DE_L_AGE = ('age_immediat', 'age_annees_montee')
+
+# Les nombres d'années de montée écrits par un programme (âge, durée de cotisation) :
+# des ENTIERS (``annees_de_montee``).
+CLES_ANNEES_DE_MONTEE = ('age_annees_montee', 'duree_annees_montee')
 
 
 class RythmeAge(NamedTuple):
@@ -411,6 +417,25 @@ def _ans(age: float) -> str:
     return f"{age:g}".replace('.', ',')
 
 
+def annees_de_montee(valeur: Optional[float]) -> Tuple[Optional[int], Optional[str]]:
+    """Nombre d'années de montée retenu (``age_annees_montee``,
+    ``duree_annees_montee``) et, s'il n'est pas celui reçu, le motif. Un ENTIER
+    (contre-vérification du 26/11/2026, constat M3) : les programmes écrivent des
+    années entières et le registre déclare un pas de 1 ; lu tel quel, un N non
+    entier faisait de N = 5 (la table de la règle commune, arrondie au millième)
+    un point isolé, à 0,001 point de dette 2035 de ses voisins. Une valeur non
+    entière est ramenée à l'entier le plus proche (un demi vers le haut) : lu
+    ainsi par le handler et les canaux macro, signalé par la porte (refus en
+    strict). ``None`` (clé absente) : ``(None, None)``. La valeur est déjà un
+    nombre fini, borné au domaine (porte des valeurs)."""
+    if valeur is None:
+        return None, None
+    entier = math.floor(valeur + 0.5)
+    if entier == valeur:
+        return entier, None
+    return entier, f"un nombre d'années de montée est entier : arrondi à l'entier le plus proche ({entier})"
+
+
 def annee_debut_max_du_rythme_de_l_age() -> Optional[int]:
     """Dernière année de début (horloge du levier) où un rythme de l'âge écrit par un
     programme est compté tel qu'écrit ; ``None`` : aucune limite. DÉRIVÉE du droit en
@@ -478,7 +503,10 @@ def regles_du_rythme_age(age_pose: Optional[float], age_immediat: Optional[float
       ``annee_debut_max_du_rythme_de_l_age()`` (2028) : au-delà, il ne serait pas
       compté tel qu'écrit ; il est ignoré, l'écart suit la règle commune. Cinq ans
       écrits sont la règle commune, admis à toute année de début (au bit la clé
-      absente)."""
+      absente).
+    - La durée de la montée est un entier : une autre valeur est ramenée à
+      l'entier le plus proche (``annees_de_montee``, la même règle que pour la
+      durée de la montée de la durée de cotisation)."""
     refus: Dict[str, str] = {}
     if age_pose is None:
         for cle, valeur in (('age_immediat', age_immediat), ('age_annees_montee', annees_montee)):
@@ -486,6 +514,9 @@ def regles_du_rythme_age(age_pose: Optional[float], age_immediat: Optional[float
                 refus[cle] = ("sans âge posé (age_depart), un rythme de l'âge ne s'applique à rien : le "
                               "programme garde 62 ans et 9 mois, comptés par cinquièmes")
         return RythmeAge(None, None, None), refus
+    annees_montee, motif = annees_de_montee(annees_montee)
+    if motif:
+        refus['age_annees_montee'] = motif
     ecrits = [cle for cle, ecrit in (('age_immediat', age_immediat is not None),
                                      ('age_annees_montee', annees_montee is not None
                                       and annees_montee != RETRAITES_ANNEES_MONTEE_REGLE_COMMUNE)) if ecrit]
@@ -493,10 +524,11 @@ def regles_du_rythme_age(age_pose: Optional[float], age_immediat: Optional[float
         limite = annee_debut_max_du_rythme_de_l_age()
         if limite is not None and origine > limite:
             for cle in ecrits:
-                refus[cle] = (f"le programme commence en {origine} : un rythme de l'âge n'est compté tel qu'écrit "
-                              f"que pour un début jusqu'en {limite} (au-delà, une part du droit en vigueur s'y "
-                              f"ajouterait ; documentation, limite 36 e) ; la règle commune s'applique, un "
-                              f"cinquième de l'écart par an")
+                motif = (f"le programme commence en {origine} : un rythme de l'âge n'est compté tel qu'écrit "
+                         f"que pour un début jusqu'en {limite} (au-delà, une part du droit en vigueur s'y "
+                         f"ajouterait ; documentation, limite 36 e) ; la règle commune s'applique, un "
+                         f"cinquième de l'écart par an")
+                refus[cle] = f"{refus[cle]} ; {motif}" if cle in refus else motif
             return RythmeAge(age_pose, None, None), refus
     if age_immediat is not None:
         loi = retraites_ref_age_ans(origine)
@@ -540,8 +572,8 @@ def part_des_generations(k: int, annees: Optional[float]) -> float:
     (k = 0 : l'année même) : la table de la règle commune
     (``PHASING_RETRAITES_5ANS``) quand ``annees`` est absent ou vaut le nombre
     d'années de la règle commune (au bit) ; sinon un ``annees``-ième par an,
-    plein la ``annees``-ième année : min(1, (k + 1) / annees). Un nombre non
-    entier est lu tel quel. Avant l'ouverture (k < 0) : 0."""
+    plein la ``annees``-ième année : min(1, (k + 1) / annees). ``annees`` est un
+    entier (``annees_de_montee``). Avant l'ouverture (k < 0) : 0."""
     if annees is None or annees == RETRAITES_ANNEES_MONTEE_REGLE_COMMUNE:
         return _year_phasing(k, PHASING_RETRAITES_5ANS)
     if k < 0:

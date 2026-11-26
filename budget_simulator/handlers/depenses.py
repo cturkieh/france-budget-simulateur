@@ -176,6 +176,7 @@ from .._logging import _log_debug
 from ..depense.lignes import ASSIETTE_DESINDEXATION_MINIMA_2025_EN_ATTENTE, PENSIONS_GELABLES_2025
 from .._seniors import (
     CANAL_PENSIONS,
+    annees_de_montee,
     part_des_generations,
     retraites_annee_debut_ecart_age_handler,
     retraites_ecart_age_ans,
@@ -474,8 +475,9 @@ class DepensesMixin(_MixinBase):
         # Horloge du RUN — pour la durée de cotisation, dont la référence est
         # FIXE : son écart s'ouvre dès l'année de début. `duree_annees_montee` :
         # plein effet en ce nombre d'années au lieu de cinq (même part des
-        # générations que l'âge, `_seniors.part_des_generations`).
-        phasing_duree = part_des_generations(year_idx, params.get('duree_annees_montee'))
+        # générations que l'âge, `_seniors.part_des_generations`), un entier
+        # (`_seniors.annees_de_montee`, la règle que la porte signale).
+        phasing_duree = part_des_generations(year_idx, annees_de_montee(params.get('duree_annees_montee'))[0])
         # Horloge du CHOC — pour le levier d'âge, dont la référence est un
         # CALENDRIER (I3) : la même que les canaux macro (offre de travail,
         # chômage), qui partent des MÊMES termes (`termes_ecart_age`, source

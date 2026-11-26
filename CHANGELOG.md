@@ -199,10 +199,11 @@ plus la loi : le site doit envoyer la clé pour le budget voté (sinon dette 203
 simulation enregistrée sans âge change de sens. **Rythme de l'âge écrit par un programme** (26/11/2026) : trois clés
 nouvelles du groupe retraites, aucune retirée, qu'aucun curseur n'envoie : `age_immediat` (domaine 60 à 63 ans ;
 exige `age_depart` ; au moins l'âge posé et au plus la loi de l'année de début, sinon ramenée dans cet intervalle,
-résultat non valide, refus en mode strict ; sans âge posé, ignorée), `age_annees_montee` (2 à 10 ; exige `age_depart`)
-et `duree_annees_montee` (2 à 10) ; les deux clés de l'âge pour un début jusqu'en 2028 seulement (au-delà, refus en
-mode strict, ignorées sinon, sauf cinq ans écrits, la règle commune) ; la clé « appliquer la loi » masque les deux
-clés de l'âge (modes exclusifs) ; le droit en vigueur n'en porte aucune. Pour que fiche et simulateur chiffrent la même chose, le site envoie les clés d'un
+résultat non valide, refus en mode strict ; sans âge posé, ignorée), `age_annees_montee` (entier, 2 à 10 ; exige
+`age_depart`) et `duree_annees_montee` (entier, 2 à 10 ; un nombre non entier est ramené à l'entier le plus proche,
+refusé en mode strict) ; les deux clés de l'âge pour un début jusqu'en 2028 seulement (au-delà, refus en mode strict,
+ignorées sinon, sauf cinq ans écrits, la règle commune) ; la clé « appliquer la loi » masque les deux clés de l'âge
+(modes exclusifs) ; le droit en vigueur n'en porte aucune. Pour que fiche et simulateur chiffrent la même chose, le site envoie les clés d'un
 programme qui les porte, et les retire dès que le visiteur bouge l'âge. **Domaines nouveaux** (26/11/2026, lot de corrections sourcées) :
 les trois efforts de santé (`sante.effort_hopital`, `effort_ambu`, `effort_prev_org`) ont le domaine de leurs
 curseurs, 0 à 100, et le taux d'exonération hérité (`exonerations_salaires.taux_exoneration`) celui d'une part, 0 à

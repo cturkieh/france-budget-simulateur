@@ -311,23 +311,32 @@ def valider_rythme_de_l_age(measure_id: str, params, *, origine: int, strict: bo
 
     Strict → ``ValeurInvalide`` (422), message qui nomme la clé et le motif ;
     tolérant → WARNING ``PARAM_RYTHME_AGE`` et correction (``report.valid =
-    false``) qui dit ce qui est appliqué : la clé ignorée (sans âge posé), ou la
-    part tout de suite ramenée dans [âge posé ; loi de l'année de début]. Avec la
-    clé « la loi », rien de plus : ``valider_modes_exclusifs`` signale déjà ces
-    clés comme masquées."""
-    if measure_id != 'retraites' or not isinstance(params, dict) or 'age_suit_la_loi' in params:
-        return
-    if params.get('age_immediat') is None and params.get('age_annees_montee') is None:
+    false``) qui dit ce qui est appliqué : la clé ignorée (sans âge posé, ou
+    pour un début après l'année limite), la part tout de suite ramenée dans
+    [âge posé ; loi de l'année de début], ou un nombre d'années de montée non
+    entier ramené à l'entier le plus proche (``_seniors.annees_de_montee``, la
+    même règle pour la durée de la montée de la durée de cotisation, que la clé
+    « la loi » ne masque pas). Avec la clé « la loi », rien de plus pour les clés
+    de l'âge : ``valider_modes_exclusifs`` les signale déjà comme masquées."""
+    if measure_id != 'retraites' or not isinstance(params, dict):
         return
     # Import tardif : `_seniors` importe ce module (`_est_fini`) à son chargement.
-    from .._seniors import regles_du_rythme_age
-    retenu, refus = regles_du_rythme_age(params.get('age_depart'), params.get('age_immediat'),
-                                         params.get('age_annees_montee'), origine)
+    from .._seniors import annees_de_montee, regles_du_rythme_age
+    refus, appliques = {}, {}
+    duree, motif = annees_de_montee(params.get('duree_annees_montee'))
+    if motif:
+        refus['duree_annees_montee'], appliques['duree_annees_montee'] = motif, duree
+    if 'age_suit_la_loi' not in params and (params.get('age_immediat') is not None
+                                            or params.get('age_annees_montee') is not None):
+        retenu, refus_age = regles_du_rythme_age(params.get('age_depart'), params.get('age_immediat'),
+                                                 params.get('age_annees_montee'), origine)
+        refus.update(refus_age)
+        appliques.update(age_immediat=retenu.age_immediat, age_annees_montee=retenu.annees_montee)
     for cle, motif in refus.items():
         texte = f"{measure_id}.{cle}={_apercu(params[cle])} : {motif}"
         if strict:
             raise ValeurInvalide(f"{texte} (mode BUDGETLAB_STRICT)")
-        applique = retenu.age_immediat if cle == 'age_immediat' else retenu.annees_montee
+        applique = appliques[cle]
         suite = ("clé ignorée" if applique is None
                  else f"ramenée à {applique:g}".replace('.', ','))
         _avertir_une_fois(warned, (measure_id, 'PARAM_RYTHME_AGE', cle),

@@ -13,6 +13,8 @@ Heuristique de repérage, pas une preuve : un saut noyé dans une variation
 régulière plus forte que lui sur le même intervalle peut échapper au repérage.
 Les sauts réels trouvés sont figés en tests (tests/test_continuite_regimes_v067.py).
 Les interrupteurs 0/1 (``DRAPEAUX``) sont exclus : leur saut est le levier lui-même.
+Un paramètre ENTIER (nombre d'années de montée) est balayé sur ses entiers, sans
+bissection (``parametre_entier``).
 Un paramètre MASQUÉ dans le scénario par un mode exclusif (v0.6.10 :
 ``chomage_alloc.montant`` quand ``taux_remplacement`` est fourni) n'est pas
 balayé : le handler ne le lit pas, le balayer ne testait rien (courbe plate) et
@@ -39,6 +41,7 @@ dépasse ``--seuil`` (0,001 pt par défaut).
 import argparse
 import json
 import logging
+import math
 import os
 import sys
 from multiprocessing import Pool
@@ -171,17 +174,32 @@ def _balayer(args):
     return balayer(*args)
 
 
+def parametre_entier(levier, param):
+    """Vrai pour un paramètre qui ne prend que des valeurs ENTIÈRES (nombre
+    d'années de montée écrit par un programme, ``_seniors.CLES_ANNEES_DE_MONTEE`` :
+    la porte refuse en strict, arrondit sinon, toute autre valeur)."""
+    from budget_simulator._seniors import CLES_ANNEES_DE_MONTEE
+    return levier == 'retraites' and param in CLES_ANNEES_DE_MONTEE
+
+
 def balayer(mesures, sid, levier, param, lo, hi, n, colonne='Dette/PIB %'):
     """Balaye un paramètre sur [lo ; hi] en n points ; renvoie les sauts survivant à
     la bissection (tous, sans seuil). Suppose les sorties en pleine précision.
-    Mode de simulation : ``annee_debut_du_balayage(levier)``."""
+    Mode de simulation : ``annee_debut_du_balayage(levier)``. Un paramètre entier
+    (``parametre_entier``) est balayé sur chaque entier de son domaine, sans
+    bissection (aucune valeur admise entre deux entiers) : un pas qui détonne par
+    rapport à ses voisins est rapporté tel quel."""
     annee_debut = annee_debut_du_balayage(levier)
+    entier = parametre_entier(levier, param)
     # Grille bornée au domaine : ``lo + (hi − lo) × i / (n − 1)`` peut dépasser
     # une borne d'un ulp (domaine [−21,2 ; 20] de ``droits_succession``, release
     # E : dernier point 20,000000000000004), valeur que la porte stricte refuse
     # à juste titre (ValeurInvalide). Le bornage ne change aucun point déjà
     # dans le domaine.
-    xs = [min(hi, max(lo, lo + (hi - lo) * i / (n - 1))) for i in range(n)]
+    if entier:
+        xs = [float(v) for v in range(math.ceil(lo), math.floor(hi) + 1)]
+    else:
+        xs = [min(hi, max(lo, lo + (hi - lo) * i / (n - 1))) for i in range(n)]
     ds = [_dette(_avec(mesures, levier, param, x), colonne, annee_debut) for x in xs]
     deltas = [b - a for a, b in zip(ds, ds[1:])]
     mediane = sorted(abs(d) for d in deltas)[len(deltas) // 2]
@@ -191,7 +209,7 @@ def balayer(mesures, sid, levier, param, lo, hi, n, colonne='Dette/PIB %'):
         if not (abs(d) > 4 * mediane + 0.005 and abs(d) > 2.5 * max(voisins + [0.0])):
             continue
         a, b, da, db = xs[i], xs[i + 1], ds[i], ds[i + 1]
-        while b - a > 1e-9 * max(1.0, hi - lo):
+        while not entier and b - a > 1e-9 * max(1.0, hi - lo):
             c = (a + b) / 2
             dc = _dette(_avec(mesures, levier, param, c), colonne, annee_debut)
             if abs(dc - da) >= abs(db - dc):

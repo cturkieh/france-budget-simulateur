@@ -121,7 +121,7 @@
           "step": 1,
           "label": "Âge : années de montée",
           "type": "number",
-          "tooltip": "Nombre d'années jusqu'au plein effet de la montée de l'écart d'âge, pour un programme qui l'écrit : un N-ième de l'écart par an à partir de l'année de début, en entier la N-ième année (à la place des cinquièmes ; 5 = la règle commune). Exige age_depart, masqué par age_suit_la_loi ; pour un début après 2028, une autre durée que 5 est ignorée et signalée, refusée en mode strict (la règle commune s'applique) ; sans effet sur la durée de cotisation et sur l'indexation. Un nombre non entier est lu tel quel."
+          "tooltip": "Nombre d'années jusqu'au plein effet de la montée de l'écart d'âge, pour un programme qui l'écrit : un N-ième de l'écart par an à partir de l'année de début, en entier la N-ième année (à la place des cinquièmes ; 5 = la règle commune). Exige age_depart, masqué par age_suit_la_loi ; pour un début après 2028, une autre durée que 5 est ignorée et signalée, refusée en mode strict (la règle commune s'applique) ; sans effet sur la durée de cotisation et sur l'indexation. Un nombre entier : une autre valeur est ramenée à l'entier le plus proche et signalée, refusée en mode strict."
         },
         "duree_annees_montee": {
           "min": 2,
@@ -129,7 +129,7 @@
           "step": 1,
           "label": "Durée de cotisation : années de montée",
           "type": "number",
-          "tooltip": "Nombre d'années jusqu'au plein effet d'un changement de la durée de cotisation, pour un programme qui l'écrit : un N-ième par an à partir de l'année de début, en entier la N-ième année (à la place des cinquièmes ; 5 = la règle commune). Sans effet sur l'âge et sur l'indexation des pensions. Un nombre non entier est lu tel quel."
+          "tooltip": "Nombre d'années jusqu'au plein effet d'un changement de la durée de cotisation, pour un programme qui l'écrit : un N-ième par an à partir de l'année de début, en entier la N-ième année (à la place des cinquièmes ; 5 = la règle commune). Sans effet sur l'âge et sur l'indexation des pensions. Un nombre entier : une autre valeur est ramenée à l'entier le plus proche et signalée, refusée en mode strict."
         }
       }
     },

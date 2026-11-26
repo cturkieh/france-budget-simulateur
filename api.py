@@ -496,7 +496,7 @@ async def simulate(request: SimulationRequest):
       l'année de début ; une baisse seulement, au moins `age_depart` et au
       plus la loi de l'année de début),
       `retraites.age_annees_montee` (pour un début jusqu'en 2028, plein effet
-      de la montée de l'âge en 2 à 10 années au lieu de cinq) et
+      de la montée de l'âge en 2 à 10 années au lieu de cinq ; un entier) et
       `retraites.duree_annees_montee` (même chose pour la durée de
       cotisation, à tout début). Les deux clés de l'âge exigent `age_depart`
       et un début jusqu'en 2028 (au-delà, le rythme écrit ne serait pas

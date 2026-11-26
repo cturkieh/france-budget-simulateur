@@ -1014,8 +1014,8 @@ par deux capacités du moteur que seul son encodage pose (aucun bouton du simula
   chômage, les profils du COR sans délai de progressivité) ; le reste de l'âge posé suit la montée. Seulement une
   baisse : cette part est au moins l'âge posé et au plus l'âge de la loi de l'année de début. Elle exige un âge posé ;
 - **une montée en N années** (`retraites.age_annees_montee` pour l'âge, `retraites.duree_annees_montee` pour la durée
-  de cotisation, de 2 à 10) : l'écart atteint son plein effet en N années, un N-ième par an, au lieu de cinq. Elle
-  remplace les cinquièmes et ne s'y ajoute jamais ; cinq ans est la règle commune, au bit.
+  de cotisation, un entier de 2 à 10) : l'écart atteint son plein effet en N années, un N-ième par an, au lieu de
+  cinq. Elle remplace les cinquièmes et ne s'y ajoute jamais ; cinq ans est la règle commune, au bit.
 
 La clé « appliquer la loi » masque les deux clés de l'âge, comme elle masque l'âge ; le droit en vigueur n'en porte
 aucune. Une seule fonction du moteur rend, chaque année, les termes de l'écart pour les pensions (et la fuite vers les
@@ -6061,7 +6061,8 @@ la règle est décrite ; la liste les rassemble.
     n° 3, tableau 4) ; aucun programme ne l'écrit. **Convention de symétrie** : les profils d'activité du COR décrivent
     une hausse d'un an ; pour une baisse tout de suite, ils s'appliquent en miroir, comme le barème de 6,0 Md€ (M8).
     (ii) **montée en N années** (`retraites.age_annees_montee` pour l'âge, `retraites.duree_annees_montee` pour la
-    durée de cotisation, de 2 à 10) : un N-ième de l'écart par an à partir de l'année de début, en entier la N-ième
+    durée de cotisation, un entier de 2 à 10 ; une autre valeur est ramenée à l'entier le plus proche, signalée,
+    refusée en mode strict) : un N-ième de l'écart par an à partir de l'année de début, en entier la N-ième
     année (pour l'âge, début jusqu'en 2028 ; pour la durée de cotisation, tout début), à la place des cinquièmes et
     jamais en plus d'eux ; pour l'offre de travail et le chômage, le profil du COR
     multiplié par la même montée (convention M11) ; cinq ans est la règle commune, au bit ; la montée de l'âge ne touche

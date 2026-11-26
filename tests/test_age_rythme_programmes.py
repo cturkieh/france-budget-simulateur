@@ -216,7 +216,7 @@ def test_deux_marches_rejoignent_la_regle_commune_a_la_fin_de_la_montee():
         assert _age_publie(deux, annee) == pytest.approx(_age_publie(commun, annee), abs=1e-9), annee
 
 
-@pytest.mark.parametrize('n', [2, 3, 4, 6, 7.5, 10])
+@pytest.mark.parametrize('n', [2, 3, 4, 6, 7, 10])
 def test_montee_en_n_annees_remplace_les_cinquiemes(n):
     """65 ans en N années : un N-ième par an, en entier la N-ième (2027 + N), jamais un produit avec les cinquièmes."""
     _, _, rapport, _ = simuler({'retraites': _bloc(65.0, None, n)}, annee_debut=DEBUT)
@@ -496,7 +496,7 @@ def test_mode_historique_la_loi_de_2026():
 
 # --- Durée de cotisation : la même montée, rien d'autre -------------------------------------------------------------
 
-@pytest.mark.parametrize('n', [2, 4, 7.5, 10])
+@pytest.mark.parametrize('n', [2, 4, 7, 10])
 def test_duree_de_cotisation_en_n_annees(n):
     """`duree_annees_montee` : la durée de cotisation atteint son plein effet en N années, un N-ième par an depuis
     l'année de début (bout en bout, contrat du site) ; au handler, à inflation égale, l'âge et l'indexation des
@@ -597,6 +597,49 @@ def test_regle_croisee_corrigee_et_signalee_en_tolerant(nom, bloc, retenu, reten
     assert len(signalements) == 1, signalements
     assert ref[2]['valid'] is retenu_valide
     assert _tableaux(sortie) == _tableaux(ref)
+
+
+# Un nombre d'années de montée est entier (contre-vérification, constat M3) : les programmes écrivent des années
+# entières, le registre déclare un pas de 1, et un N non entier faisait de N = 5 (la table de la règle commune, arrondie
+# au millième) un point isolé, à 0,001 point de dette 2035 de ses voisins. (bloc, bloc arrondi à l'entier le plus
+# proche, un demi vers le haut, clé)
+NON_ENTIERS = [
+    ({'age_depart': 65.0, 'age_annees_montee': 4.4}, {'age_depart': 65.0, 'age_annees_montee': 4}, 'age_annees_montee'),
+    ({'age_depart': 65.0, 'age_annees_montee': 4.6}, {'age_depart': 65.0, 'age_annees_montee': 5}, 'age_annees_montee'),
+    ({'age_depart': 65.0, 'age_annees_montee': 2.5}, {'age_depart': 65.0, 'age_annees_montee': 3}, 'age_annees_montee'),
+    ({'age_depart': 60.0, 'age_immediat': 62.0, 'age_annees_montee': 9.5},
+     {'age_depart': 60.0, 'age_immediat': 62.0, 'age_annees_montee': 10}, 'age_annees_montee'),
+    ({'duree_cotisation': 45.0, 'duree_annees_montee': 7.5}, {'duree_cotisation': 45.0, 'duree_annees_montee': 8},
+     'duree_annees_montee'),
+    ({'duree_cotisation': 45.0, 'duree_annees_montee': 3.2}, {'duree_cotisation': 45.0, 'duree_annees_montee': 3},
+     'duree_annees_montee'),
+]
+IDS_NON_ENTIERS = ['age_4_4', 'age_4_6', 'age_2_5', 'age_9_5_avec_part', 'duree_7_5', 'duree_3_2']
+
+
+@pytest.mark.parametrize('bloc,arrondi,cle', NON_ENTIERS, ids=IDS_NON_ENTIERS)
+def test_nombre_d_annees_non_entier_refuse_en_strict(bloc, arrondi, cle):
+    with pytest.raises(ExceptionGroup) as excinfo:
+        simuler({'retraites': {**bloc, 'indexation': 0.9}}, periods=3, strict=True, annee_debut=DEBUT)
+    erreurs = excinfo.value.exceptions
+    assert all(isinstance(e, ValeurInvalide) for e in erreurs), erreurs
+    assert any(cle in str(e) and 'entier' in str(e) for e in erreurs), erreurs
+
+
+@pytest.mark.parametrize('bloc,arrondi,cle', NON_ENTIERS, ids=IDS_NON_ENTIERS)
+def test_nombre_d_annees_non_entier_arrondi_et_signale_en_tolerant(bloc, arrondi, cle):
+    """Tolérant : l'entier le plus proche (un demi vers le haut), au bit le bloc arrondi, pour les quatre canaux ;
+    signalé une fois (la valeur reçue, l'entier appliqué) ; `valid` faux."""
+    sortie = simuler({'retraites': {**bloc, 'indexation': 0.9}}, annee_debut=DEBUT)
+    ref = simuler({'retraites': {**arrondi, 'indexation': 0.9}}, annee_debut=DEBUT)
+    assert sortie[2]['valid'] is False and ref[2]['valid'] is True, (sortie[2]['warnings'], ref[2]['warnings'])
+    egalite_bit_a_bit(sortie, ref, libelle=str(bloc))
+    signalements = [w for w in sortie[2]['warnings'] if w.startswith(CORRIGEE)]
+    assert len(signalements) == 1, signalements
+    assert cle in signalements[0] and 'entier' in signalements[0] and f"ramenée à {arrondi[cle]}" in signalements[0]
+    for annee in ANNEES:
+        for fonction in (_seniors.offre_seniors_niveau_pib, _seniors.chomage_seniors_ecart):
+            assert fonction({'retraites': bloc}, annee, DEBUT) == fonction({'retraites': arrondi}, annee, DEBUT)
 
 
 @pytest.mark.parametrize('age', [60.0, 62.0, 62.75, 65.0])
@@ -1018,6 +1061,9 @@ def test_balayage_des_discontinuites_sur_le_domaine_admis():
             assert not _seniors.regles_du_rythme_age(age, x, None, POLICY_START_YEAR)[1], (age, x)
     # Balayer l'âge, c'est envoyer ce que le site envoie quand le visiteur le bouge : l'âge seul, sans les clés du
     # rythme qui le qualifient (comme balayer une clé dominante retire les clés qu'elle masque) ; tout son domaine.
+    # Nombre d'années de montée : un entier, balayé sur ses entiers (aucune valeur admise entre deux).
+    assert [scan.parametre_entier('retraites', p) for p in ('age_annees_montee', 'duree_annees_montee', 'age_depart',
+                                                            'age_immediat')] == [True, True, False, False]
     porte = {'retraites': {'age_depart': 60.0, 'age_immediat': 62.0, 'age_annees_montee': 4, 'indexation': 0.9}}
     assert scan._avec(porte, 'retraites', 'age_depart', 65.0) == {'retraites': {'age_depart': 65.0, 'indexation': 0.9}}
     assert d(porte['retraites'], 'age_depart') == dom['age_depart']
