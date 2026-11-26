@@ -33,9 +33,12 @@ def test_noop_for_measure_without_named_domains():
 
     v0.6.7 : `tva_rate.taux` n'est plus l'exemple — les 55 paramètres bornés
     par `policy_measures.json` sont tous au registre. Restent sans domaine les
-    paramètres que le registre public ne déclare pas (`sante.effort_hopital`)
-    et les `intensite` portées par leur porte dédiée (INTENSITE_DOMAINS)."""
-    for measure_id, params in (('sante', {'effort_hopital': 999.0}),
+    `intensite` portées par leur porte dédiée (INTENSITE_DOMAINS) et quatre clés
+    héritées sans borne lisible dans le code (`taxe_superprofits.taux`, liste
+    motivée de tests/test_domaines_parametres_admis.py). Re-déclaré le
+    26/11/2026 (lot de corrections, partie 3) : `sante.effort_hopital`, l'ancien
+    exemple, a désormais le domaine [0 ; 100] de son curseur."""
+    for measure_id, params in (('taxe_superprofits', {'taux': 999.0}),
                                ('optimisation_dette', {'intensite': 999.0})):
         out = validate_param_domains(measure_id, params, strict=True)
         assert out is params

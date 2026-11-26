@@ -180,7 +180,13 @@ comprise ; une erreur du canal de la recherche répond HTTP 500 au lieu d'un ré
 retraite** : clé nouvelle `retraites.age_suit_la_loi` (1 = appliquer la loi ; 0 ou absente = pas de clé ; toute autre
 valeur refusée en mode strict ; un booléen ou un texte refusé) ; une requête sans âge vaut désormais 62 ans et 9 mois, et non
 plus la loi : le site doit envoyer la clé pour le budget voté (sinon dette 2032 141,32 au lieu de 140,32), et une
-simulation enregistrée sans âge change de sens.
+simulation enregistrée sans âge change de sens. **Domaines nouveaux** (26/11/2026, lot de corrections sourcées) :
+les trois efforts de santé (`sante.effort_hopital`, `effort_ambu`, `effort_prev_org`) ont le domaine de leurs
+curseurs, 0 à 100, et le taux d'exonération hérité (`exonerations_salaires.taux_exoneration`) celui d'une part, 0 à
+1 ; une valeur au-delà est ramenée à la borne, le résultat déclaré non valide (refus en mode strict), et un booléen
+y fait échouer le levier. Avant, 1 000 % d'effort à l'hôpital passait, valide. Quatre clés héritées restent sans
+domaine, motif écrit (`tests/test_domaines_parametres_admis.py`, garde : tout paramètre admis a un domaine ou une
+exception motivée). Aucun programme publié ne change.
 
 **Documentation** : METHODOLOGIE et EXPLICATION mises d'accord avec ce qui précède (garde-fous BCE, inertie 0,33,
 partage 0,54 / 0,46 déclaré calibration, salaires publics et prix, ce que la base contient, découpage des lignes et

@@ -1103,6 +1103,23 @@ _PARAM_DOMAINS_MOTEUR = {
     'immigration': {
         'ame': (0.0, 2.5),
     },
+    # Lot de corrections du 26/11/2026 (contre-vérification D, constat M4) : les trois efforts de santé n'avaient
+    # aucune borne (1 000 % d'effort à l'hôpital rendait 129,66 Md€ d'économies, résultat valide). Le handler les
+    # lit en pour cent et divise par 100 (handlers/depenses.py : 100 = tout le potentiel de la réforme) ; les
+    # curseurs du site vont de 0 à 100 au pas de 5 (relus dans tests/snapshots/measure_registry.json) ; le budget
+    # voté pose 15, 20 et 10. Domaine = celui des curseurs. Le registre public ne publie pas ces paramètres.
+    'sante': {
+        'effort_hopital': (0.0, 100.0),
+        'effort_ambu': (0.0, 100.0),
+        'effort_prev_org': (0.0, 100.0),
+    },
+    # Même lot : le taux d'exonération du mode hérité d'`exonerations_salaires` est la part des cotisations
+    # exonérée ; le mode à curseur unique le pose égal à l'intensité, bornée à [0 ; 1] (INTENSITE_DOMAINS,
+    # handlers/additionnels.py). Les autres clés héritées sans domaine sont listées, avec leur motif, par
+    # tests/test_domaines_parametres_admis.py.
+    'exonerations_salaires': {
+        'taux_exoneration': (0.0, 1.0),
+    },
 }
 
 
