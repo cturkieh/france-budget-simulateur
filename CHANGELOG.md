@@ -12,6 +12,12 @@ puis numérotée le jour de la publication. Tous les arbitrages cités sont ceux
 retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le code. Détail et limites :
 `docs/METHODOLOGIE.md` (sections nommées ci-dessous).
 
+**Ce qui change pour qui lit le site** : les chiffres des dix programmes sont recalculés (« Effets mesurés », plus
+bas) ; le simulateur sait appliquer la loi sur l'âge de la retraite quand on le lui demande, garde l'âge d'aujourd'hui
+(62 ans et 9 mois) quand aucun âge n'est choisi, et suit le rythme de l'âge qu'un programme écrit ; ses résultats
+disent, pour chaque groupe de réglages, le montant de chaque réglage et ce que le groupe rend aux recettes la même
+année. Aucune donnée que le site lisait n'est retirée (détail : « Contrat lu par le site », plus bas).
+
 **Équations**
 - **Paie publique, règle unique** (17/11/2026) : la paie d'un poste public rend aux recettes, l'année même, ce
   qu'elle porte de prélèvements, et ne crée de demande que sur son montant net ; postes rangés par service.
@@ -65,7 +71,7 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   l'indice de compétitivité compte chaque pas à la masse salariale de son année. Aucune équation ne change (égalité
   au bit avec une rampe aux mêmes valeurs) ; les trois autres taux et niveaux restent en « plein » et « rampe ».
   Effet, l'encodage de LR posant ce calendrier depuis la veille des programmes du 24/11/2026 :
-  dette 2032 de LR 140,80 → 140,46, le calendrier étant appliqué au lieu d'être ignoré ; les neuf autres programmes
+  dette 2032 de LR 140,80 → 140,46 (mesure du 24/11/2026), le calendrier étant appliqué au lieu d'être ignoré ; les neuf autres programmes
   identiques au bit. Limite « Effets ponctuels sous un calendrier » re-mesurée : effet de la baisse sur l'indice de
   compétitivité, + 5,1 % sous une rampe et + 3,1 % sous les « valeurs » de LR, par rapport à « chaque année » (au
   plus 0,03 point d'indice en 2032). § Calendrier d'un montant (« Calendrier du taux des cotisations patronales »,
@@ -108,8 +114,9 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   légal est déduit de la table de la loi par génération (loi n° 2025-1403, art. 105 ; circulaire Cnav 2026-07) :
   63,75 ans en 2031 et 2032, **64 ans dès 2033** (et non 2032) ; la dépense de base porte la loi, l'âge figé est un
   écart compté ; la simulation de référence de la recherche simule la loi. Le budget voté applique la loi
-  (Nouvelle Énergie aussi jusqu'à la veille du 24/11/2026 : 65 ans depuis) ; les scénarios sans âge chiffrable gardent 62 ans et 9 mois ; RN encodé à
-  62 ans et 42 annuités. § Retraites, « le point zéro et la loi » ; limite 36.
+  (Nouvelle Énergie aussi jusqu'à la veille du 24/11/2026 : 65 ans depuis) ; les deux scénarios sans âge chiffrable
+  (Renaissance, Institut Montaigne) appliquent la loi depuis la décision du mainteneur du 26/11/2026 (62 ans et 9 mois
+  jusque-là) ; RN encodé à 62 ans et 42 annuités. § Retraites, « le point zéro et la loi » ; limite 36.
 - **Âge de la retraite au rythme qu'écrit un programme** (décision du mainteneur du 26/11/2026) : la montée de cinq
   ans reste la règle commune (curseur du simulateur, programme qui n'écrit aucun rythme) ; un programme qui en écrit
   un le pose par trois clés facultatives du groupe retraites, sans bouton pour le visiteur. `age_immediat` : pour un
@@ -123,8 +130,9 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   du droit en vigueur s'y ajoute : « 62 ans tout de suite » compté de 61,2 à 61,9 ans les quatre premières années,
   contre-vérification du 26/11/2026) : il est refusé en mode strict, ignoré et signalé sinon (règle commune, résultat
   non valide) ; le site envoie toujours 2028. Une seule fonction rend les termes de l'écart pour les quatre canaux
-  (`_seniors.termes_ecart_age`). Clés absentes : sorties identiques au bit. Aucun programme n'est encore encodé avec
-  ces clés (le fichier des scénarios du site les portera). § Retraites, « Le rythme qu'écrit un programme » ; limite
+  (`_seniors.termes_ecart_age`). Clés absentes : sorties identiques au bit. Encodage final du site (S6, 26/11/2026) :
+  Écologistes et LFI, 62 ans tout de suite ; LR, montée de l'âge en quatre ans ; Horizons, âge et durée en dix ans ;
+  les autres programmes, la règle commune ou la loi. § Retraites, « Le rythme qu'écrit un programme » ; limite
   36 b ; garde `tests/test_age_rythme_programmes.py`.
 - **TVA dans les prix** (18 et 23/11/2026) : une seule règle, celle du pouvoir d'achat (1,0 d'une hausse, 0,5 d'une
   baisse, sans plafond), au lieu de 30 % d'une hausse plafonnés à 0,2 point et rien pour une baisse ; la TVA est
@@ -143,8 +151,8 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 - **Croissance potentielle de 2025 et 2026 : 1,2 %** au lieu de 1,1 % (lot de corrections sourcées, nuit du 25 au
   26/11/2026) : la prévision du Gouvernement donne 1,2 % pour ces deux années (avis du HCFP n° 2026-3, tableau 11,
   ligne « Gouvernement (RAA 26) » ; n° 2026-5, tableau 17, ligne « Gouvernement, 18 sept ») ; le moteur écrivait la
-  source muette sur 2026. 2027 et après inchangés ; seuils d'hystérèse inchangés (moyenne 2027-2030, 1,1 %). Effet,
-  dix scénarios au contrat du site : dette 2032 −0,08 à −0,10 point, 2035 −0,21 à −0,23, déficit 2032 +0,04 ;
+  source muette sur 2026. 2027 et après inchangés ; seuils d'hystérèse inchangés (moyenne 2027-2030, 1,1 %). Effet
+  mesuré le jour de la correction (dix scénarios, encodage S5, contrat du site) : dette 2032 −0,08 à −0,10 point, 2035 −0,21 à −0,23, déficit 2032 +0,04 ;
   aucun rang de dette 2032 ni 2035 ne change. § Inflation et Courbe de Phillips.
 - Recherche publique (23/11/2026) : stock des administrations 133,81 Md€ fin 2025 et usure 26,17 / 130,50 (≈ 20 %)
   de l'Insee (comptes de patrimoine 2025, tableaux 8.204 et 8.214), au lieu d'un stock calculé (≈ 187 Md€, usure
@@ -160,7 +168,8 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   Kamin 2010. Raison : les scénarios centraux des projections officielles (Gouvernement, Commission européenne,
   Haut-commissariat à la Stratégie et au Plan) ne font pas monter les taux avec la dette ; avec les anciennes pentes, le
   taux moyen de la dette du budget voté atteignait 4,11 % en 2035 (Commission : 3,74 %) et la charge 228,6 Md€ (5,95 %
-  du PIB), au-dessus de toutes ces projections. Avec 3 pb : taux moyen 3,76 %, charge 207,4 Md€ (5,40 %), qui reste
+  du PIB), au-dessus de toutes ces projections (mesures du 24/11/2026, moteur et encodages de ce jour-là). Avec
+  3 pb : taux moyen 3,76 %, charge 207,4 Md€ (5,40 %), qui reste
   au-dessus de la Commission (5,0 %) parce que la dette est plus haute. Face aux hypothèses de taux du projet de loi
   de finances pour 2027 prolongées (calcul de France Budget sur la dette d'avant la décision, environ un point plus
   haute en 2034) : 2035, 207,4 Md€ au bas de leur fourchette (207 à 216) ; 2032, 157,4 Md€, sous elle (163 à 170).
@@ -195,7 +204,7 @@ retour_direct` ; garde `tests/test_retour_direct_publie.py`) ; colonne `Part_TVA
 comprise ; une erreur du canal de la recherche répond HTTP 500 au lieu d'un résultat « valide ». **Âge de la
 retraite** : clé nouvelle `retraites.age_suit_la_loi` (1 = appliquer la loi ; 0 ou absente = pas de clé ; toute autre
 valeur refusée en mode strict ; un booléen ou un texte refusé) ; une requête sans âge vaut désormais 62 ans et 9 mois, et non
-plus la loi : le site doit envoyer la clé pour le budget voté (sinon dette 2032 141,32 au lieu de 140,32), et une
+plus la loi : le site doit envoyer la clé pour le budget voté (sinon dette 2032 140,77 au lieu de 139,78, mesure du 26/11/2026), et une
 simulation enregistrée sans âge change de sens. **Rythme de l'âge écrit par un programme** (26/11/2026) : trois clés
 nouvelles du groupe retraites, aucune retirée, qu'aucun curseur n'envoie : `age_immediat` (domaine 60 à 63 ans ;
 exige `age_depart` ; au moins l'âge posé et au plus la loi de l'année de début, sinon ramenée dans cet intervalle,
@@ -251,23 +260,84 @@ limite 36 b (pour un âge changé d'un coup, les trois équipes de la séance du
 et à long terme, à côté de la Cour ; courbes du graphique n° 32 de la Cour décrites et lues) ; infobulle de l'âge du
 registre (écart à la loi compté par cinquièmes ; sans âge, 62 ans et 9 mois demandés chaque année, atteints en
 2032) ; noms de partis retirés d'une limite générale ; clé d'âge hors domaine, `retour_direct` et
-`prelevements_sur_prestations`, niveau du PIB nominal face à la mission précisés.
+`prelevements_sur_prestations`, niveau du PIB nominal face à la mission précisés. Lot de publication (26/11/2026,
+encodages finaux) : photos des scénarios et bloc généré de SCENARIOS_POLITIQUES refaits ; chiffres liés aux
+scénarios re-mesurés (dettes proches en 2032 et limite 52, dotation d'investissement local, effet prix des
+rémunérations publiques) ; sensibilité de l'ordre de 2035 à la pente des prix et au rappel vers le potentiel,
+mesurée et gardée ; règle d'encodage n° 5 (montant et objet écrits, partage inconnu ; rythme écrit) ; limites 54
+(rangement d'un montant annoncé sans détail) et 55 (égalité au centième) ; prévention : trois années sous le statu
+quo, et non deux ; SCENARIOS_POLITIQUES : rythme de l'âge de chaque programme, durée de cotisation du PS à la
+référence, rangement des économies du RN ; docstrings des tests sur l'âge sans âge posé.
 
 **Encodages de la veille des programmes** (24/11/2026, après-midi, décisions du mainteneur) : cinq programmes ré-encodés sur leurs sources relues ce jour-là (RN : TVA de l'énergie à 5,5 %, économies « immigration et priorité nationale », impôts de production −20 Md€ ; Nouvelle Énergie : 65 ans et 43,5 ans de cotisation, baisses selon la règle de partage écrite par le parti ; PS : SMIC du calculateur du candidat et baisse de CSG chiffrée par le simulateur ; LR : livret Immigration, baisses financées par des économies au rythme de ces économies, cotisations des employeurs comprises
-(calendrier « valeurs » du taux, ci-dessus) ; LFI : plan textile) ; METHODOLOGIE : règles d'encodage 8 (baisses liées aux économies) et 9 (barème publié sans coût), limites 45 et 46, quatorzième colonne du tableau agrégé, chiffres re-mesurés (SMIC, recherche, dotation, effet prix) ; bloc généré de SCENARIOS_POLITIQUES, photos et pouvoir d'achat 2029 figé re-mesurés. Aucune ligne de moteur modifiée. Les tableaux « Effets mesurés » ci-dessous restent ceux des encodages d'avant la veille ; dette 2032 avec ces encodages, avant la pente du taux décidée le soir même : RN 141,42, LFI 141,32, PS 140,78, LR 140,46, Nouvelle Énergie 139,76, les cinq autres inchangés.
+(calendrier « valeurs » du taux, ci-dessus) ; LFI : plan textile) ; METHODOLOGIE : règles d'encodage 8 (baisses liées aux économies) et 9 (barème publié sans coût), limites 45 et 46, quatorzième colonne du tableau agrégé, chiffres re-mesurés (SMIC, recherche, dotation, effet prix) ; bloc généré de SCENARIOS_POLITIQUES, photos et pouvoir d'achat 2029 figé re-mesurés. Aucune ligne de moteur modifiée.
 
-**Assemblé** : tout ce qui précède. **En cours** : la garde de
-la dépense de base (fourchette de la mission jusqu'en 2030, photo des valeurs ensuite ; 2026 mesuré à 1,4095 %
-depuis la défense à l'exécuté, au-dessus du plafond de 1,4 % : à trancher). **Reporté** (choix du mainteneur du
+**Encodages finaux** (26/11/2026, décisions du mainteneur) : Renaissance et Institut Montaigne appliquent la loi pour
+l'âge (S5) ; chaque programme reçoit le rythme d'âge qu'il écrit (Écologistes et LFI : 62 ans tout de suite ; LR :
+« plein régime en 2031 », quatre ans ; Horizons : « en moins de dix ans », dix ans pour l'âge et la durée) ; la durée
+de cotisation du PS (43 ans, la loi pour les personnes nées à partir de 1966) est encodée à la référence, comme celle
+de LR ; les économies « immigration et priorité nationale » du RN restent comptées, rangées faute de détail en baisse
+des prestations de solidarité (S6). Les chiffres de cette version, plus bas, sont mesurés avec ces encodages.
+
+**Garde de la dépense de base** : fourchette de la mission jusqu'en 2030, photo des valeurs ensuite ; la borne de
+2026 lue à la précision de la source, sous 1,45 % (lot de corrections sourcées du 26/11/2026). **Reporté** (choix du mainteneur du
 23/11/2026) : revalorisation des pensions selon la loi (après la promulgation de la loi de financement de la sécurité
 sociale pour 2027), calendrier du SMIC, taille des curseurs « Fusion des agences » et « Numérique » avec le vivier
 des départs de la fonction publique, quatre petits réglages ; limites écrites (27). **En attente d'une décision, non
 inclus** : prélèvement sur les collectivités de 2026, curseur « dotations », assiettes du rabot uniforme et de la
 désindexation des aides sociales, part de la recette de la TVA sur l'énergie qui passerait dans le prix du PIB.
 
-**Effets mesurés** (mode cadre 2027-2032, contrat du site ; 1 = la dette la plus basse).
+**Effets mesurés** (mesure du 26/11/2026, mode cadre 2027-2032, contrat du site ; dette : colonne publiée
+`Dette/PIB %` du moteur, celle que le site affiche ; rang 1 = la dette la plus basse, le déficit le plus faible ;
+dix résultats valides, sans correction ni journal, mode strict identique au mode normal). Avant : la v0.9.1 avec les
+encodages que le site en ligne envoie aujourd'hui (`frontend-react/src/data/scenarios.json` de la branche principale
+du site). Après : cette version avec les encodages finaux (S6).
 
-**Pente du taux selon la dette (24/11/2026, au soir ; mêmes encodages, ceux de la veille des programmes).** Effet
+| Scénario | Dette 2032, v0.9.1 → v0.10.0 (rang) | Dette 2035 (rang) | Déficit 2032 (rang) |
+|---|---|---|---|
+| Budget 2026 voté | 138,51 → 139,78 (+1,27) ; 6 → 4 | 153,05 → 151,14 (−1,91) ; 6 → 5 | −7,34 → −7,10 (+0,24) ; 5 → 5 |
+| RN | 136,37 → 140,87 (+4,50) ; 2 → 9 | 149,01 → 154,37 (+5,36) ; 4 → 9 | −7,15 → −7,78 (−0,63) ; 4 → 8 |
+| LFI | 138,34 → 141,16 (+2,82) ; 5 → 10 | 155,39 → 157,53 (+2,14) ; 8 → 10 | −8,87 → −8,90 (−0,03) ; 9 → 10 |
+| Renaissance | 138,62 → 140,01 (+1,39) ; 7 → 5 | 153,37 → 151,55 (−1,82) ; 7 → 6 | −7,36 → −7,13 (+0,23) ; 6 → 6 |
+| Horizons | 136,89 → 139,35 (+2,46) ; 3 → 2 | 149,01 → 149,42 (+0,41) ; 3 → 3 | −6,69 → −6,76 (−0,07) ; 3 → 3 |
+| LR | 138,75 → 139,77 (+1,02) ; 8 → 3 | 148,63 → 147,58 (−1,05) ; 2 → 2 | −5,54 → −5,33 (+0,21) ; 2 → 2 |
+| PS | 136,96 → 140,24 (+3,28) ; 4 → 7 | 151,58 → 154,35 (+2,77) ; 5 → 8 | −7,61 → −8,03 (−0,42) ; 7 → 9 |
+| Les Écologistes | 139,55 → 140,19 (+0,64) ; 9 → 6 | 157,46 → 153,36 (−4,10) ; 9 → 7 | −8,25 → −7,55 (+0,70) ; 8 → 7 |
+| Institut Montaigne | 136,33 → 140,26 (+3,93) ; 1 → 8 | 140,81 → 145,98 (+5,17) ; 1 → 1 | −5,01 → −5,29 (−0,28) ; 1 → 1 |
+| Nouvelle Énergie | 142,64 → 139,22 (−3,42) ; 10 → 1 | 166,21 → 149,92 (−16,29) ; 10 → 4 | −9,95 → −6,93 (+3,02) ; 10 → 4 |
+
+La dette 2032 monte pour neuf scénarios, de +0,64 à +4,50 point, et baisse pour Nouvelle Énergie (−3,42 : 65 ans et
+43,5 ans de cotisation, baisses de prélèvements liées aux économies, encodés le 24/11/2026). L'ordre change beaucoup :
+l'Institut Montaigne passe de la dette 2032 la plus basse au 8ᵉ rang, mais garde la plus basse en 2035 ; Nouvelle
+Énergie passe du 10ᵉ au 1ᵉʳ rang en 2032. LR (139,77) et le budget voté (139,78) sont à égalité de fait en 2032
+(0,010 point en pleine précision, limite 55 de METHODOLOGIE) ; avant, Horizons et le RN l'étaient en 2035 (149,01 ;
+149,0113 et 149,0119 en pleine précision). L'ordre de 2032 dépend du réglage des multiplicateurs, et
+celui de 2035 de la pente des prix et du rappel vers le potentiel (limite 52).
+
+**D'où vient l'écart.** Deux parts, mesurées l'une après l'autre : les encodages (la v0.9.1 rejouée avec les
+encodages finaux), puis le moteur (les deux moteurs avec les encodages finaux). La v0.9.1 ne connaît ni la clé
+« appliquer la loi » de l'âge, ni les trois clés du rythme de l'âge, ni le calendrier « valeurs » du taux des
+cotisations patronales : elle les écarte, déclare le résultat non valide (sept scénarios) et compte la loi pour un
+programme sans âge ; leur effet tombe donc dans la part du moteur. Parts en points de dette :
+
+| Scénario | Dette 2032 : écart | dont encodages | dont moteur | Dette 2035 : écart | dont encodages | dont moteur |
+|---|---|---|---|---|---|---|
+| Budget 2026 voté | +1,27 | +0,00 | +1,27 | −1,91 | +0,00 | −1,91 |
+| RN | +4,50 | +2,34 | +2,16 | +5,36 | +4,67 | +0,69 |
+| LFI | +2,82 | +0,21 | +2,61 | +2,14 | +0,30 | +1,84 |
+| Renaissance | +1,39 | +0,00 | +1,39 | −1,82 | +0,00 | −1,82 |
+| Horizons | +2,46 | +0,00 | +2,46 | +0,41 | +0,00 | +0,41 |
+| LR | +1,02 | −0,93 | +1,95 | −1,05 | −1,77 | +0,72 |
+| PS | +3,28 | +1,38 | +1,90 | +2,77 | +3,20 | −0,43 |
+| Les Écologistes | +0,64 | +0,00 | +0,64 | −4,10 | −0,01 | −4,09 |
+| Institut Montaigne | +3,93 | +0,00 | +3,93 | +5,17 | +0,00 | +5,17 |
+| Nouvelle Énergie | −3,42 | −5,23 | +1,81 | −16,29 | −14,99 | −1,30 |
+
+Les tableaux des états intermédiaires de la branche (encodages d'avant la veille des programmes, encodages de la
+veille, mesurés les 23 et 24/11/2026) et l'attribution décision par décision du 24/11/2026 ne sont pas repris : les
+encodages finaux et les lots suivants les ont remplacés, et l'attribution n'a pas été refaite sur l'état final.
+
+**Effet de la pente du taux, mesuré le jour de la décision** (24/11/2026, au soir ; encodages de la veille des programmes, moteur de ce jour-là ; les chiffres finaux sont dans le tableau précédent). Effet
 de la pente de 3 pb par point de dette au-delà de 90 % (paramètres, ci-dessus), avant → après, la seule différence
 entre les deux moteurs ; rang de dette après, identique au rang avant pour les dix scénarios, en 2032 comme en 2035 :
 
@@ -290,128 +360,6 @@ taux des emprunts nouveaux 2035 de 5,23 à 4,48 %. Aucun rang ne change ; en 203
 sont à égalité au centième (écart de 0,001 point, contre 0,010 avant). Économies comptées, activité, prix, chômage,
 inégalités, pouvoir d'achat, compétitivité : identiques au bit (bougent seulement la dette, le déficit, les
 intérêts, le taux apparent et les dépenses intérêts compris).
-
-**Après la veille des programmes (24/11/2026, encodage final du site, tête assemblée avec le calendrier « valeurs »
-du taux des cotisations patronales, pente du taux comprise).** Mêmes mesures que les tableaux 1 et 2 ci-dessous, refaites avec l'encodage
-final (RN : TVA de l'énergie, économies « immigration et priorité nationale », impôts de production −20 Md€ ; Nouvelle
-Énergie : 65 ans, 43,5 ans, règle de partage ; PS : SMIC et CSG ; LR : livret Immigration, baisses au rythme des
-économies, cotisations des employeurs comprises ; LFI : plan textile). Les tableaux 1 et 2 et l'attribution qui les
-suivent restent ceux des encodages d'avant la veille (S3) et d'avant la pente du taux, gardés pour l'histoire ;
-l'attribution décision par décision n'a pas été refaite.
-
-| Scénario | Dette 2032, en ligne → cette version | Rang 2032 | Dette 2035, en ligne → cette version | Rang 2035 |
-|---|---|---|---|---|
-| Budget 2026 voté | 138,51 → 139,87 (+1,36) | 6 → 3 | 153,05 → 151,35 (−1,70) | 6 → 5 |
-| RN | 136,37 → 140,96 (+4,59) | 2 → 8 | 149,01 → 154,59 (+5,58) | 3 → 9 |
-| LFI | 138,34 → 140,85 (+2,51) | 5 → 7 | 155,39 → 157,13 (+1,74) | 8 → 10 |
-| Renaissance | 138,62 → 141,09 (+2,47) | 7 → 9 | 153,37 → 154,27 (+0,90) | 7 → 7 |
-| Horizons | 136,89 → 138,70 (+1,81) | 3 → 1 | 149,01 → 148,41 (−0,60) | 4 → 2 |
-| LR | 138,75 → 139,99 (+1,24) | 8 → 5 | 148,63 → 148,00 (−0,63) | 2 → 1 |
-| PS | 136,96 → 140,32 (+3,36) | 4 → 6 | 151,58 → 154,46 (+2,88) | 5 → 8 |
-| Les Écologistes | 139,55 → 139,87 (+0,32) | 9 → 4 | 157,46 → 152,95 (−4,51) | 9 → 6 |
-| Institut Montaigne | 136,33 → 141,34 (+5,01) | 1 → 10 | 140,81 → 148,63 (+7,82) | 1 → 3 |
-| Nouvelle Énergie | 142,64 → 139,31 (−3,33) | 10 → 2 | 166,21 → 150,14 (−16,07) | 10 → 4 |
-
-Part des encodages et part du moteur (v0.9.1 rejouée avec l'encodage final ; v0.9.1 ignore la clé « appliquer la loi »
-et le calendrier « valeurs » du taux des cotisations patronales, qu'elle ne connaît pas : LR y a ses 25 Md€ entiers dès 2028 ;
-la part « moteur » comprend la pente du taux, qui ne déplace pas la part « encodages », mesurée sur la v0.9.1) :
-
-| Scénario | Dette 2032 : écart | dont encodages | dont moteur | Dette 2035 : écart | dont encodages | dont moteur |
-|---|---|---|---|---|---|---|
-| Budget 2026 voté | +1,36 | +0,00 | +1,36 | −1,70 | +0,00 | −1,70 |
-| RN | +4,59 | +2,34 | +2,25 | +5,58 | +4,67 | +0,91 |
-| LFI | +2,51 | +0,21 | +2,30 | +1,74 | +0,30 | +1,44 |
-| Renaissance | +2,47 | +0,00 | +2,47 | +0,90 | +0,00 | +0,90 |
-| Horizons | +1,81 | +0,00 | +1,81 | −0,60 | +0,00 | −0,60 |
-| LR | +1,24 | −0,93 | +2,17 | −0,63 | −1,77 | +1,14 |
-| PS | +3,36 | +1,34 | +2,02 | +2,88 | +3,04 | −0,16 |
-| Les Écologistes | +0,32 | +0,00 | +0,32 | −4,51 | −0,01 | −4,50 |
-| Institut Montaigne | +5,01 | +0,00 | +5,01 | +7,82 | +0,00 | +7,82 |
-| Nouvelle Énergie | −3,33 | −5,23 | +1,90 | −16,07 | −14,99 | −1,08 |
-
-**1. Ce que le site publiait (v0.9.1, encodages d'alors) → ce qu'il publie (cette version, encodages mis à jour).**
-Avant : le précalcul en ligne, identique au centième à la v0.9.1 rejouée avec les encodages en ligne du site. Après :
-cette version avec les encodages mis à jour du site.
-
-| Scénario | Dette 2032 | Rang 2032 | Dette 2035 | Rang 2035 |
-|---|---|---|---|---|
-| Budget 2026 voté | 138,51 → 140,32 (+1,81) | 6 → 3 | 153,05 → 153,02 (−0,03) | 6 → 4 |
-| RN | 136,37 → 141,26 (+4,89) | 2 → 5 | 149,01 → 156,68 (+7,67) | 3 → 8 |
-| LFI | 138,34 → 141,33 (+2,99) | 5 → 6 | 155,39 → 159,01 (+3,62) | 8 → 9 |
-| Renaissance | 138,62 → 141,55 (+2,93) | 7 → 8 | 153,37 → 156,04 (+2,67) | 7 → 7 |
-| Horizons | 136,89 → 139,15 (+2,26) | 3 → 1 | 149,01 → 150,02 (+1,01) | 4 → 1 |
-| LR | 138,75 → 141,46 (+2,71) | 8 → 7 | 148,63 → 151,85 (+3,22) | 2 → 3 |
-| PS | 136,96 → 140,11 (+3,15) | 4 → 2 | 151,58 → 154,36 (+2,78) | 5 → 5 |
-| Les Écologistes | 139,55 → 140,33 (+0,78) | 9 → 4 | 157,46 → 154,72 (−2,74) | 9 → 6 |
-| Institut Montaigne | 136,33 → 141,86 (+5,53) | 1 → 9 | 140,81 → 150,47 (+9,66) | 1 → 2 |
-| Nouvelle Énergie | 142,64 → 143,52 (+0,88) | 10 → 10 | 166,21 → 162,61 (−3,60) | 10 → 10 |
-
-La dette 2032 monte pour les dix scénarios, de +0,78 à +5,53 point. Ce qui change de sens : l'Institut Montaigne
-passe de la dette 2032 la plus basse au 9e rang, le RN du 2e au 5e, Horizons du 3e au 1er, les Écologistes du 9e au
-4e. En 2035, le RN et Horizons étaient à égalité avant (149,01) ; le rang publié les départageait.
-
-**2. D'où vient l'écart.** Il se partage en deux parts, mesurées l'une après l'autre : les encodages mis à jour, sur le
-moteur v0.9.1, puis le moteur, avec les encodages mis à jour des deux côtés. Les encodages mis à jour : l'âge de la
-retraite et la durée de cotisation du RN (62 ans et 42 annuités, au lieu d'aucun âge, qui valait la loi en v0.9.1) ; la
-clé « appliquer la loi » du budget voté et de Nouvelle Énergie ; les objectifs écrits en part du PIB comptés en écart
-à ce que la dépense de base porte déjà, loi de programmation de la recherche comprise (recherche du RN, de LFI et du
-PS ; culture de LFI et aide au développement de LFI, du PS et des Écologistes, à quelques centièmes de milliard). La
-v0.9.1 ne connaît pas la clé « appliquer la loi » : elle l'écarte comme nom inconnu (le résultat est marqué invalide,
-ses chiffres sont identiques au bit à ceux de la même requête sans la clé), et un programme sans âge y vaut la loi :
-le budget voté et Nouvelle Énergie y appliquent donc la loi, comme dans cette version. Parts en points (la somme
-égale l'écart du tableau 1 à l'arrondi près) :
-
-| Scénario | Dette 2032 : écart | dont encodages | dont moteur | Dette 2035 : écart | dont encodages | dont moteur |
-|---|---|---|---|---|---|---|
-| Budget 2026 voté | +1,81 | 0 | +1,82 | −0,03 | 0 | −0,03 |
-| RN | +4,89 | +2,31 | +2,59 | +7,67 | +5,27 | +2,40 |
-| LFI | +2,99 | +0,21 | +2,77 | +3,62 | +0,31 | +3,32 |
-| Renaissance | +2,93 | 0 | +2,93 | +2,67 | 0 | +2,67 |
-| Horizons | +2,26 | 0 | +2,26 | +1,01 | 0 | +1,01 |
-| LR | +2,71 | 0 | +2,70 | +3,22 | 0 | +3,22 |
-| PS | +3,15 | +0,22 | +2,92 | +2,78 | +0,36 | +2,42 |
-| Les Écologistes | +0,78 | 0 | +0,78 | −2,74 | 0 | −2,73 |
-| Institut Montaigne | +5,53 | 0 | +5,53 | +9,66 | 0 | +9,66 |
-| Nouvelle Énergie | +0,88 | 0 | +0,88 | −3,60 | 0 | −3,60 |
-
-La part du moteur, scénario par scénario (mêmes encodages, ceux mis à jour, pour les deux moteurs) :
-
-| Scénario | Dette 2032, v0.9.1 → cette version | Rang 2032 | Dette 2035, v0.9.1 → cette version | Rang 2035 | Déficit 2032, v0.9.1 → cette version |
-|---|---|---|---|---|---|
-| Budget 2026 voté | 138,51 → 140,32 (+1,82) | 4 → 3 | 153,05 → 153,02 | 5 → 4 | −7,34 → −7,35 |
-| RN | 138,67 → 141,26 (+2,59) | 7 → 5 | 154,28 → 156,68 | 7 → 8 | −7,91 → −8,15 |
-| LFI | 138,56 → 141,33 (+2,77) | 5 → 6 | 155,69 → 159,01 | 8 → 9 | −8,92 → −9,12 |
-| Renaissance | 138,62 → 141,55 (+2,93) | 6 → 8 | 153,37 → 156,04 | 6 → 7 | −7,36 → −7,70 |
-| Horizons | 136,89 → 139,15 (+2,26) | 2 → 1 | 149,01 → 150,02 | 3 → 1 | −6,69 → −6,71 |
-| LR | 138,75 → 141,46 (+2,70) | 8 → 7 | 148,63 → 151,85 | 2 → 3 | −5,54 → −5,67 |
-| PS | 137,19 → 140,11 (+2,92) | 3 → 2 | 151,94 → 154,36 | 4 → 5 | −7,66 → −7,92 |
-| Les Écologistes | 139,55 → 140,33 (+0,78) | 9 → 4 | 157,45 → 154,72 | 9 → 6 | −8,25 → −7,77 |
-| Institut Montaigne | 136,33 → 141,86 (+5,53) | 1 → 9 | 140,81 → 150,47 | 1 → 2 | −5,01 → −5,87 |
-| Nouvelle Énergie | 142,64 → 143,52 (+0,88) | 10 → 10 | 166,21 → 162,61 | 10 → 10 | −9,95 → −9,60 |
-
-Deux programmes voient leur déficit 2032 se réduire (Écologistes, Nouvelle Énergie), les huit autres s'alourdir (de
-très peu pour le budget voté). Dans cette colonne, les objectifs de recherche écrits en part du PIB (trois
-programmes) sont encodés en écart à une dépense de base qui porte la loi de programmation ; la v0.9.1 ne la portait
-pas : elle compte à ces trois programmes 0,5 à 1,1 Md€ de recherche de moins par an que leur objectif, ce qui explique
-la part « encodages » de LFI et du PS.
-
-**Attribution, décision par décision** (écart de dette des dix scénarios, en points, mesuré sur l'export de chaque
-commit, contrat du site, encodages finaux du site à chaque étape ; les décisions avant le 23/11/2026 sont regroupées ;
-la somme des étapes donne, scénario par scénario, la part du moteur ci-dessus) :
-
-| Étape | Dette 2032 | Dette 2035 |
-|---|---|---|
-| Lots de la vague jusqu'au 22/11/2026 (paie publique, inflation, dépense de base, loi militaire et contribution européenne, découpage, retours fiscaux…) | +0,50 à +5,77 | −3,43 à +9,19 |
-| Traînée de dette retirée | −1,18 à −0,99 | −3,24 à −2,77 |
-| Facteurs de conjoncture des multiplicateurs retirés | −0,61 à +0,01 | −0,90 à +0,01 |
-| Défense 2026 à l'exécuté | −0,15 à −0,14 | −0,25 à −0,24 |
-| Recherche : stock et usure de l'Insee, stock de référence sur le PIB, délai de 6,5 ans | 0 à +3,04 (trois programmes) | 0 à +7,94 |
-| Remise de taux plafonnée à 40 pb | 0 à +0,13 (deux programmes) | 0 à +0,30 |
-| Croissance potentielle année par année | +0,18 à +0,20 | +1,28 à +1,36 |
-| Loi de programmation de la recherche dans la base | +0,35 à +0,39 | +0,61 à +0,68 |
-| TVA dans les prix, sorties `par_levier` et `Part_TVA_Prix_PIB` | 0 (aucun programme ne touche la TVA) | 0 |
-| Calendrier légal de l'âge corrigé (64 ans en 2033) | −0,19 à 0 (six programmes) | −0,07 à 0 |
-| Âge de la retraite : sans âge posé, 62 ans et 9 mois ; clé « appliquer la loi » ; horloge à l'année de début | 0 à +1,00 (deux programmes, ceux qui ne posent aucun âge) | 0 à +2,59 |
 
 ## [v0.9.1] — 2026-11-16 — cotisations salariales : le point suit son assiette
 
