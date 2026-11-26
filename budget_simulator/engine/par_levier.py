@@ -3,8 +3,10 @@
 Demande du mainteneur du 23/11/2026 : sous chaque curseur, le site écrit l'effet du réglage sur le déficit ; quand un
 groupe du moteur réunit plusieurs leviers (retraites, chômage…), il ne publiait que le total du groupe.
 
-Contrat publié : dans le dictionnaire d'un groupe, ``par_levier`` = {paramètre du moteur : Md€}, effet net signé sur
-le solde (positif = le déficit baisse), dont la somme vaut ``recettes − depenses`` du groupe la même année, à
+Contrat publié : dans le dictionnaire d'un groupe, ``par_levier`` = {paramètre du moteur : Md€}, montant signé avant
+le retour direct (positif = une économie ou une recette en plus ; l'effet du groupe sur le solde ajoute la clé
+``retour_direct`` du groupe, ce que la paie publique et les prestations rendent aux recettes l'année même,
+``engine/orchestrator.py``), dont la somme vaut ``recettes − depenses`` du groupe la même année, à
 ``TOLERANCE_MD`` près (mêmes termes additionnés dans un autre ordre). Chaque montant est le terme que le calcul du
 groupe additionne déjà, écrit par le handler là où il le calcule, ou, pour une formule du registre, la formule évaluée
 avec ce seul paramètre (``orchestrator._par_levier_formule``). Deux précisions pour le lecteur :

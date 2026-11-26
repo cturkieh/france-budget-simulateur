@@ -2,8 +2,9 @@
 
 Contrat (``engine/par_levier.py``, demande du mainteneur du 23/11/2026, page d'expérience du dépôt parent
 ``docs/experiences/2026-11-23-detail-par-levier-additivite.md``) : dans le dictionnaire d'un groupe, le
-sous-dictionnaire ``par_levier`` = {paramètre du moteur : Md€}, effet net signé sur le solde (positif = le déficit
-baisse), dont la somme vaut ``recettes − depenses`` du groupe la même année. Chaque montant est le terme que le
+sous-dictionnaire ``par_levier`` = {paramètre du moteur : Md€}, montant signé avant le retour direct (positif = une
+économie ou une recette en plus ; l'effet du groupe sur le solde ajoute sa clé ``retour_direct``,
+tests/test_retour_direct_publie.py), dont la somme vaut ``recettes − depenses`` du groupe la même année. Chaque montant est le terme que le
 calcul du groupe additionne déjà ; aucun partage n'est inventé. Un groupe qui ne se découpe pas sans règle arbitraire
 ne publie pas ``par_levier``. La publication ne change aucun résultat.
 
