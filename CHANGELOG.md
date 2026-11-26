@@ -276,6 +276,14 @@ d'EXPLICATION et tableau des profils par famille re-mesurés ; seizième colonne
 encodages finaux) ; trois effets d'étape
 annoncés « à re-mesurer » déclarés non re-mesurés, avec renvoi aux « Effets mesurés ».
 
+**Reprise après la contre-vérification finale** (26/11/2026, textes et tests seulement, aucun chiffre des dix
+scénarios ne change) : les six montants rangés par nous, chacun mesuré sous un autre rangement, publiés avec la même
+phrase et gardés (ci-dessus) ; « pleine précision » remplacée par l'écart des valeurs publiées ou la valeur du moteur
+avant son arrondi d'affichage ; « vague du moteur, non publiée » remplacée par « version 0.10.0 » ; Horizons, la durée
+de dix ans dite comme notre lecture ; règle n° 5, un rythme écrit est encodé quand le simulateur sait le représenter ;
+infobulle de `retraites.duree_annees_montee` et limite 36 : « sans effet » seulement pour un début jusqu'en 2028 ;
+deux tests de plus sur la porte du rythme et la garde des sauts.
+
 **Encodages de la veille des programmes** (24/11/2026, après-midi, décisions du mainteneur) : cinq programmes ré-encodés sur leurs sources relues ce jour-là (RN : TVA de l'énergie à 5,5 %, économies « immigration et priorité nationale », impôts de production −20 Md€ ; Nouvelle Énergie : 65 ans et 43,5 ans de cotisation, baisses selon la règle de partage écrite par le parti ; PS : SMIC du calculateur du candidat et baisse de CSG chiffrée par le simulateur ; LR : livret Immigration, baisses financées par des économies au rythme de ces économies, cotisations des employeurs comprises
 (calendrier « valeurs » du taux, ci-dessus) ; LFI : plan textile) ; METHODOLOGIE : règles d'encodage 8 (baisses liées aux économies) et 9 (barème publié sans coût), limites 45 et 46, quatorzième colonne du tableau agrégé, chiffres re-mesurés (SMIC, recherche, dotation, effet prix) ; bloc généré de SCENARIOS_POLITIQUES, photos et pouvoir d'achat 2029 figé re-mesurés. Aucune ligne de moteur modifiée.
 
