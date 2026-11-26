@@ -807,3 +807,31 @@ def test_increment_d_offre_de_la_part_tout_de_suite_publie():
     niveaux = [_seniors.somme_des_termes(OFFRE_SENIORS_PIB_NIVEAU_LT * t.part * t.ecart for t in _seniors.termes_ecart_age(
         'offre', -1.0, 2026 + k, 2026, rythme)) / (61.0 - retraites_ref_age_ans(2026 + k)) for k in range(2)]
     assert 100 * (niveaux[1] - niveaux[0]) == pytest.approx(increment, abs=1e-12)
+
+
+def test_la_cle_la_loi_masque_le_rythme_meme_avec_un_age():
+    """La clé « la loi » à côté d'un âge ET d'une part tout de suite : la loi seule, au bit (tolérant, signalé) ; au
+    handler, aucun euro d'âge même si l'âge masqué et la part tout de suite sont dans le bloc."""
+    bloc = {**LOI, 'age_depart': 60.0, 'age_immediat': 62.0}
+    sortie = simuler({'retraites': {**bloc, 'indexation': 0.9}}, annee_debut=DEBUT)
+    ref = simuler({'retraites': {**LOI, 'indexation': 0.9}}, annee_debut=DEBUT)
+    assert sortie[2]['valid'] is False
+    assert _tableaux(sortie) == _tableaux(ref)
+    for annee in ANNEES:
+        _, impacts = _handler({**bloc, 'indexation': 1.0}, annee)
+        assert impacts['par_levier']['age_depart'] == 0.0, annee
+        assert _seniors.offre_seniors_niveau_pib({'retraites': bloc}, annee, DEBUT) == 0.0
+
+
+@pytest.mark.parametrize('brut,borne', [
+    ({'age_depart': 65.0, 'age_annees_montee': 1}, {'age_depart': 65.0, 'age_annees_montee': 2.0}),
+    ({'age_depart': 65.0, 'age_annees_montee': 30}, {'age_depart': 65.0, 'age_annees_montee': 10.0}),
+    ({'age_depart': 58.0, 'age_immediat': 60.0}, {'age_depart': 60.0, 'age_immediat': 60.0}),
+    ({'age_depart': 70.0, 'age_annees_montee': 4}, {'age_depart': 67.0, 'age_annees_montee': 4}),
+], ids=['montee_1', 'montee_30', 'age_58', 'age_70'])
+def test_lecture_macro_bornee_comme_la_porte(brut, borne):
+    """Entrée brute (celle des canaux macro en mode strict, avant la porte) : âge posé et durée de la montée bornés au
+    domaine comme la porte les rend au handler."""
+    for annee in range(2026, 2036):
+        for fonction in (_seniors.offre_seniors_niveau_pib, _seniors.chomage_seniors_ecart):
+            assert fonction({'retraites': brut}, annee, DEBUT) == fonction({'retraites': borne}, annee, DEBUT)
