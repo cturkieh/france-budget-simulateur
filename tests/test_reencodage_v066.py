@@ -192,7 +192,7 @@ def test_a3_les_valeurs_hors_curseur_sont_dans_le_domaine_moteur():
 @_REGISTRE
 def test_b0_registre_et_scenarios_couvrent_les_memes_programmes():
     """La référence est le droit réajusté plus la clé « la loi » de l'âge (re-déclaré le 23/11/2026 : le budget
-    voté applique la loi, le droit en vigueur ne pose aucun âge, 62 ans et 9 mois pour toujours)."""
+    voté applique la loi, le droit en vigueur ne pose aucun âge, 62 ans et 9 mois demandés chaque année, atteints en 2032)."""
     assert set(SOURCES) == set(SCENARIOS)
     attendu = {**_params(DROIT_REAJUSTE), ('retraites', 'age_suit_la_loi'): 1}
     assert REFERENCE in SCENARIOS and _params(SCENARIOS[REFERENCE]) == attendu

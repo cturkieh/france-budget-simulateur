@@ -1,4 +1,4 @@
-"""Âge de la retraite : sans âge posé, 62 ans et 9 mois pour toujours ; « appliquer la loi » est une clé explicite.
+"""Âge de la retraite : sans âge posé, 62 ans et 9 mois demandés chaque année, atteints en 2032 ; « appliquer la loi » est une clé explicite.
 
 Décision du mainteneur du 23/11/2026 : le point de départ est l'âge valable aujourd'hui (62 ans et 9 mois), pas le
 calendrier légal ; un programme qui applique la loi le dit (``retraites.age_suit_la_loi``), un programme qui pose un
@@ -277,7 +277,7 @@ def test_horloge_du_gel_et_de_la_loi_inchangees():
 
 
 def test_effet_affiche_de_63_ans_contre_le_point_zero_au_centime():
-    """Effet direct du curseur à 63 ans, compté depuis le point de départ (requête vide, 62,75 pour toujours) :
+    """Effet direct du curseur à 63 ans, compté depuis le point de départ (requête vide, 62,75 demandés chaque année, atteints en 2032) :
     0,25 an × 6,0 Md€ × (1 − fuite sociale) × montée en charge par cohortes depuis 2028, chaque année, au centime.
     Sans l'horloge ouverte à l'année de début, 63 ans (égal à la loi en 2028) ouvrait son écart en 2029 et
     affichait +2,17 Md€ en 2032 au lieu de +1,36."""

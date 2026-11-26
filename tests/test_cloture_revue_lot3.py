@@ -123,7 +123,7 @@ def test_annee_debut_ecart_sans_curseur_retombe_sur_l_annee_de_depart():
     """Écart identiquement nul (aucun levier retraites, ou la clé « la loi ») :
     l'ancrage n'a aucun effet observable, la fonction doit rendre le défaut sans
     lever ni boucler. Re-déclaré le 23/11/2026 : un bloc retraites SANS âge vaut
-    62,75 pour toujours, son écart s'ouvre comme celui du gel (2028)."""
+    62,75 demandés chaque année, atteints en 2032, son écart s'ouvre comme celui du gel (2028)."""
     assert retraites_annee_debut_ecart_age({}) == POLICY_START_YEAR
     assert retraites_annee_debut_ecart_age(
         {'retraites': {'age_suit_la_loi': 1}}) == POLICY_START_YEAR
@@ -225,7 +225,7 @@ def test_canaux_macro_et_canal_budgetaire_voient_le_meme_ecart(valeur, annee):
     une quantité) : le levier est en échec, compté nul — écart nul des deux
     côtés (tests/test_gardes_booleens.py). Re-déclaré le 23/11/2026 : l'échec
     du levier est un écart nul, et non le handler sans âge (qui vaut désormais
-    62,75 pour toujours) ; NaN, retiré par la porte, vaut l'âge absent des deux
+    62,75 demandés chaque année, atteints en 2032) ; NaN, retiré par la porte, vaut l'âge absent des deux
     côtés."""
     brut = {'age_depart': valeur}
     try:
@@ -247,7 +247,7 @@ def test_nan_produit_la_meme_trajectoire_qu_un_age_non_pose():
     borne basse » — c'est-à-dire la retraite à 60 ans, +17,0 pt de dette 2035
     (179,1 contre 162,1), imputés par le moteur à un utilisateur qui n'avait
     posé aucun âge. Attendu : la trajectoire du même bloc retraites sans âge
-    (re-déclaré le 23/11/2026 : 62,75 pour toujours ; la référence n'est plus
+    (re-déclaré le 23/11/2026 : 62,75 demandés chaque année, atteints en 2032 ; la référence n'est plus
     la requête sans levier, qui en mode historique ne fait tourner aucun levier
     retraites).
 
@@ -285,7 +285,7 @@ def test_une_valeur_non_numerique_reste_neutre_cote_moteur():
     amont de la boucle des mesures, court-circuiterait la porte unique — on
     dégrade donc à neutre, sans rien avaler (le handler alerte la même année).
     ``None`` n'est pas une valeur non numérique : la porte le retire et le
-    levier applique son défaut, 62,75 pour toujours (re-déclaré le 23/11/2026),
+    levier applique son défaut, 62,75 demandés chaque année, atteints en 2032 (re-déclaré le 23/11/2026),
     comme un âge absent."""
     assert retraites_ecart_age_ans_moteur(_mesures('soixante'), 2030) == 0.0
     assert (retraites_ecart_age_ans_moteur(_mesures(None), 2030)

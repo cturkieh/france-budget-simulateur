@@ -66,7 +66,7 @@ def _simuler(mesures, mode):
 def _pib_de_reference(mode):
     """PIB en valeur, année par année, du budget voté dans le même mode (2025 : PIB de base du moteur) : la requête
     qui n'a que la clé « la loi » de l'âge (simulator.REQUETE_DE_REFERENCE). Re-déclaré le 23/11/2026 : c'était la
-    requête vide, qui porte désormais 62 ans et 9 mois pour toujours."""
+    requête vide, qui porte désormais 62 ans et 9 mois demandés chaque année, atteints en 2032."""
     ref = _simuler({'retraites': {'age_suit_la_loi': 1}}, mode)
     return {ref.annee_base: ref.base_params['pib_base'], **ref.__dict__['_pib_releve']}
 

@@ -80,7 +80,7 @@ def test_part_reelle_de_l_ancienne_assiette_publiee_liee_a_la_mesure():
     Photo re-mesurée le 24/11/2026 sur la tête 9a504d6 : 7,4499 (7,456 → 7,450 au retrait des facteurs de
     conjoncture des multiplicateurs, décision du mainteneur du 23/11/2026, e4b8921, attribution étape par
     étape de la vague ; la même valeur, 7,44994, aux têtes 3d86ef6 et 9a504d6). Re-mesurée à la tête c6d6163 : 7,4476 (lot
-    « âge de la retraite », 1b0ec71 : la requête sans bloc retraites porte 62 ans et 9 mois pour toujours)."""
+    « âge de la retraite », 1b0ec71 : la requête sans bloc retraites porte 62 ans et 9 mois demandés chaque année, atteints en 2032)."""
     from pathlib import Path
     _, ctx = _coupes({'rabot_uniforme': {'taux_reduction': 0.08, 'exclure_defense': 0, 'exclure_ue': 0}})
     # Re-mesurée le 26/11/2026 (lot de corrections sourcées, re-déclaré le même jour) : 7,4476 → 7,4554, croissance

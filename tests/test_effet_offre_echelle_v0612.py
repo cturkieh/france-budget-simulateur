@@ -474,7 +474,7 @@ def _fr(x, signe=False):
 
 
 # Budget 2026 voté tel que le moteur le tient : droit en vigueur + la clé « la loi » de l'âge (lot « âge de la
-# retraite », 1b0ec71 : sans âge posé, le bloc retraites du droit porterait 62 ans et 9 mois pour toujours ; avec la
+# retraite », 1b0ec71 : sans âge posé, le bloc retraites du droit porterait 62 ans et 9 mois demandés chaque année, atteints en 2032 ; avec la
 # clé, identique au bit au droit en vigueur d'avant le lot). Re-déclaré le 24/11/2026 pour les deux tests de
 # l'investissement vert, qui disent « budget 2026 voté ».
 BUDGET_VOTE = {**DROIT, 'retraites': {**DROIT['retraites'], 'age_suit_la_loi': 1}}
@@ -991,7 +991,7 @@ def _pib_de_reference(annee_debut):
     """PIB en valeur de RÉFÉRENCE, année par année : celui du programme de référence du même mode, lancé à part et
     relevé sur le bloc « demande » (autre voie que celle du code ; 2025 : PIB de base du moteur). Depuis le lot « âge
     de la retraite » (1b0ec71), la référence est la requête qui n'a que la clé « la loi » de l'âge
-    (simulator.REQUETE_DE_REFERENCE), écrite ici en clair : la requête vide porte 62 ans et 9 mois pour toujours."""
+    (simulator.REQUETE_DE_REFERENCE), écrite ici en clair : la requête vide porte 62 ans et 9 mois demandés chaque année, atteints en 2032."""
     if annee_debut not in _CACHE_REFERENCE:
         ref = _ReleveDuPib(periods=10, mesures={'retraites': {'age_suit_la_loi': 1}}, annee_debut=annee_debut)
         ref.simulate()

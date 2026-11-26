@@ -32,7 +32,7 @@ _PLATEAU_YEAR = POLICY_START_YEAR + RETRAITES_EROSION_PLATEAU_ANS - 1
 def _delta_depenses(indexation: float, year: int) -> float:
     """Impact dépenses (Md€, négatif = économie) du handler retraites —
     âge à la loi (clé « la loi » ; re-déclaré le 23/11/2026 : sans âge, le bloc
-    vaut 62,75 pour toujours et ajouterait le coût de ce gel), durée au défaut."""
+    vaut 62,75 demandés chaque année, atteints en 2032, et ajouterait le coût de ce gel), durée au défaut."""
     sim = BudgetSimulatorV45(mesures={})
     delta, _, _ = sim._apply_retraites(
         {}, {'indexation': indexation, 'age_suit_la_loi': 1}, year, _GDP, _INFLATION, _UNEMP

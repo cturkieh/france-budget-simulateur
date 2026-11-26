@@ -36,7 +36,7 @@ from budget_simulator.simulator import BudgetSimulatorV45
 
 # Clé « la loi » posée avec l'indexation : l'âge ne porte aucun écart, seul le
 # levier d'indexation joue. Re-déclaré le 23/11/2026 : sans âge, un bloc
-# retraites vaut 62,75 pour toujours et ajouterait le coût de ce gel.
+# retraites vaut 62,75 demandés chaque année, atteints en 2032, et ajouterait le coût de ce gel.
 LOI = {'age_suit_la_loi': 1}
 
 

@@ -881,7 +881,7 @@ def test_lecture_defensive_du_parametre_age():
 
     4e RECALIBRAGE (décision du mainteneur du 23/11/2026) : ce que la porte
     RETIRE (``None``, NaN, ±inf) rend le levier à son défaut, qui n'est plus
-    un écart nul mais 62,75 pour toujours ; ce qui fait lever la porte (texte,
+    un écart nul mais 62,75 demandés chaque année, atteints en 2032 ; ce qui fait lever la porte (texte,
     booléen : levier en échec) reste neutre."""
     for valeur in ('pas-un-nombre', True, False):
         mesures = {'retraites': {'age_depart': valeur}}

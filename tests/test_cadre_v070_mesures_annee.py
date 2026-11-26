@@ -79,7 +79,7 @@ def test_garde_le_budget_vote_de_l_app_egal_au_droit_en_vigueur():
 
     Re-déclaré le 23/11/2026 (décision du mainteneur) : le budget voté applique la
     loi sur l'âge, la clé ``retraites.age_suit_la_loi`` ; le droit en vigueur, lui,
-    ne pose aucun âge (62 ans et 9 mois pour toujours, le point de départ du
+    ne pose aucun âge (62 ans et 9 mois demandés chaque année, atteints en 2032, le point de départ du
     simulateur). Le scénario est donc le droit réajusté PLUS cette seule clé."""
     app = json.loads(FRONT_SCENARIOS.read_text(encoding='utf-8'))['plf_2026']['apiMeasures']
     # Release P : valeurs datées comprises, au premier budget du mandat (une
@@ -225,7 +225,7 @@ def test_g_programme_vide_en_cadre_est_le_droit_en_vigueur():
 
     Re-déclaré le 23/11/2026 (décision du mainteneur) : ``plf_2026`` applique la
     loi sur l'âge (clé ``retraites.age_suit_la_loi``), le droit en vigueur non
-    (62 ans et 9 mois pour toujours) ; le budget voté est donc au bit la requête
+    (62 ans et 9 mois demandés chaque année, atteints en 2032) ; le budget voté est donc au bit la requête
     qui n'a que cette clé, et la requête vide reste le droit réajusté."""
     vide = simuler({}, annee_debut=DEBUT)
     egalite_bit_a_bit(vide, simuler(copy.deepcopy(DROIT_REAJUSTE), annee_debut=DEBUT))

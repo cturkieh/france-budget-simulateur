@@ -2,7 +2,7 @@
 
 La référence d'âge est le calendrier légal (62,75 ans en 2026-2027, 64,0 ans
 dès 2033), qui est dans la dépense de base. Sans âge posé, le moteur applique
-62 ans et 9 mois POUR TOUJOURS (décision du mainteneur du 23/11/2026,
+62 ans et 9 mois DEMANDÉS CHAQUE ANNÉE, atteints en 2032 (décision du mainteneur du 23/11/2026,
 ``constants.RETRAITES_AGE_STATU_QUO_ANS``) : le maintien de l'âge d'aujourd'hui
 au-delà de 2027, chiffré contre la loi, jusqu'à 6,78 Md€/an de pensions dès 2033.
 Appliquer la loi est la clé ``age_suit_la_loi`` ; elle seule est neutre.
@@ -63,7 +63,7 @@ def _scenarios_publies():
 
 @pytest.mark.parametrize('year', _MILLESIMES)
 def test_le_defaut_du_moteur_vaut_62_ans_et_9_mois_sur_tous_les_millesimes(year):
-    """Le défaut livré (aucun âge) vaut 62,75 pour toujours : son écart à la loi
+    """Le défaut livré (aucun âge) vaut 62,75 demandés chaque année, atteints en 2032 : son écart à la loi
     est EXACTEMENT 62,75 − âge légal de l'année, nul en 2026-2027, −1,25 dès 2033.
 
     Re-déclaré le 23/11/2026 (décision du mainteneur : le point de départ est
@@ -84,7 +84,7 @@ def test_la_cle_loi_est_neutre_sur_tous_les_millesimes(year):
 def test_le_defaut_du_moteur_ne_change_pas_la_trajectoire():
     """Vu de la trajectoire publiée : le bloc `retraites` par défaut ne pose
     aucun âge, il rend donc exactement la même dette que ce bloc privé de tout
-    âge (62 ans et 9 mois pour toujours dans les deux cas). Un âge écrit dans le
+    âge (62 ans et 9 mois demandés chaque année, atteints en 2032, dans les deux cas). Un âge écrit dans le
     défaut chiffrerait une réforme que personne n'a demandée.
     """
     defauts = load_default_values()['retraites']
