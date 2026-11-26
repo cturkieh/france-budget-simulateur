@@ -977,6 +977,31 @@ def test_la_methodologie_et_l_api_citent_les_trois_cles():
         assert f'`retraites.{cle}`' in retraites, cle
 
 
+def test_la_description_de_l_api_dit_ce_que_le_moteur_applique_hors_des_regles():
+    """Description de `/simulate` (contre-vérification, constat A3) : hors des règles du rythme, la clé est IGNORÉE
+    sans âge posé ou pour un début après la limite, la part tout de suite est RAMENÉE dans l'intervalle et appliquée,
+    un nombre d'années non entier est ramené à l'entier le plus proche ; chaque correction dans `report.warnings`, pas
+    dans `report.leviers_ecretes` (dont la forme est celle d'une borne de domaine ou du vivier). Le contrat est vérifié
+    sur la réponse du moteur."""
+    spec = importlib.util.spec_from_file_location('api_age_rythme_desc', RACINE / 'api.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    doc = ' '.join(module.simulate.__doc__.split())
+    i = doc.index('**Âge de la retraite**')
+    age = doc[i:doc.index('- Mode cadre', i)]
+    for attendu in ("ignorée sans âge posé ou pour un début après", "ramenée dans cet intervalle et appliquée",
+                    "ramené à l'entier le plus proche", "`report.warnings`", "jamais dans `report.leviers_ecretes`"):
+        assert attendu in age, attendu
+    assert 'clé ignorée et `report.valid` à `false` sinon' not in age
+    sortie = simuler({'retraites': {'age_depart': 62.0, 'age_immediat': 61.0, 'age_annees_montee': 3.6}},
+                     annee_debut=DEBUT)
+    assert sortie[2]['valid'] is False
+    assert not [e for e in sortie[2].get('leviers_ecretes', []) if e['levier'].startswith('retraites.')]
+    signalements = [w for w in sortie[2]['warnings'] if w.startswith(CORRIGEE)]
+    assert [w for w in signalements if 'age_immediat' in w and 'ramenée à 62' in w], signalements
+    assert [w for w in signalements if 'age_annees_montee' in w and 'ramenée à 4' in w], signalements
+
+
 def test_limite_36_g_duree_de_la_montee_illisible_resultat_hybride_declare():
     """Limite 36 g : un texte pour la durée de la montée de la durée de cotisation fait échouer le levier (aucun euro
     compté) quand l'offre de travail et le chômage gardent l'âge posé — résultat hybride, déclaré et signalé non

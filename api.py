@@ -442,7 +442,9 @@ async def simulate(request: SimulationRequest):
       corrigée ») et passe `report.valid` à `false` ; le serveur trace un
       WARNING par levier.
     - `report.leviers_ecretes` (v0.7.2) : les valeurs que le moteur n'a pas
-      appliquées telles quelles, sous forme structurée. Champ `motif` :
+      appliquées telles quelles, sous forme structurée (les corrections des
+      règles du rythme de l'âge, plus bas, n'y figurent pas : elles sont dans
+      `report.warnings`). Champ `motif` :
       - `"domaine"` : valeur ramenée à une borne de domaine, une entrée par
         paramètre : `{"levier": "fonction_publique.effectifs", "demande":
         -600000, "applique": -500000.0, "borne": [-500000.0, 60000.0],
@@ -500,9 +502,16 @@ async def simulate(request: SimulationRequest):
       `retraites.duree_annees_montee` (même chose pour la durée de
       cotisation, à tout début). Les deux clés de l'âge exigent `age_depart`
       et un début jusqu'en 2028 (au-delà, le rythme écrit ne serait pas
-      compté tel quel ; cinq ans écrits, la règle commune, restent admis) ;
-      hors de ces règles, 422 en strict, clé ignorée et `report.valid` à
-      `false` sinon.
+      compté tel quel ; cinq ans écrits, la règle commune, restent admis).
+      Hors de ces règles : 422 en strict ; sinon, une clé de l'âge est
+      ignorée sans âge posé ou pour un début après 2028 (la règle commune
+      s'applique), une part tout de suite hors de [`age_depart` ; loi de
+      l'année de début] est ramenée dans cet intervalle et appliquée (la loi
+      l'emporte si `age_depart` la dépasse), un nombre d'années non entier
+      est ramené à l'entier le plus proche ; chaque correction figure dans
+      `report.warnings` (« Entrée ou sortie corrigée », la valeur appliquée)
+      et passe `report.valid` à `false`, jamais dans `report.leviers_ecretes`
+      (bornes de domaine et vivier seulement).
     - Mode cadre (`annee_debut` > 2026), règle « présent = imposé, absent =
       hérité » (v0.7.2) : un paramètre présent est appliqué tel quel, même égal
       au budget voté ; un levier absent, ou un paramètre absent ou `null` d'un
