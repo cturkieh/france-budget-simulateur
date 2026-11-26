@@ -594,7 +594,13 @@ def test_non_regression_deficit_2026():
     le temps 2 encode (1,5 Md€ de CSG + 3,4 Md€ d'effort des collectivités = 4,9 Md€, effet direct lu dans
     les impacts ; mesuré 3,48 Md€ après la réaction de l'activité). Simulation du budget voté : à
     re-mesurer après chaque changement du budget voté ; re-mesuré à la tête c6d6163 (lot « âge de la
-    retraite », budget voté avec la clé « la loi ») : −5,43, sans le temps 2 −5,54 (−3,50 Md€), inchangés."""
+    retraite », budget voté avec la clé « la loi ») : −5,43, sans le temps 2 −5,54 (−3,50 Md€), inchangés.
+
+    Re-déclaré le 26/11/2026 (lot de corrections sourcées, nuit du 26 au 27) : croissance potentielle de 2025 et 2026
+    à 1,2 % au lieu de 1,1 % (prévision du Gouvernement, avis du HCFP n° 2026-3, tableau 11, et n° 2026-5,
+    tableau 17) ; en mode historique, la croissance de 2026 monte d'autant : déficit 2026 −5,43 → −5,37 %, toujours
+    dans ±0,3 de l'atterrissage observé ; écart au voté publié −0,43 → −0,37 point (limite 40 de la Documentation),
+    tolérance de ±10 % inchangée."""
     import copy
     from budget_simulator.config import load_default_values
     source = json.loads((_RACINE / 'budget_simulator' / 'data' / 'atterrissage_observe.json')
@@ -609,7 +615,7 @@ def test_non_regression_deficit_2026():
         f"(tolerance ±{TOLERANCE_DEFICIT_2026} ; cible votee {CIBLE_DEFICIT_2026} %, ecart publie)")
     # Écart au VOTÉ publié comme limite (Documentation), gardé à ±10 % comme les autres cibles de source extérieure
     # (relecture du réfuteur du 24/11/2026, REFUTATION.md § 15) : −0,43 point mesuré.
-    ecart_publie = -0.43
+    ecart_publie = -0.37          # −0,43 jusqu'au 26/11/2026 (croissance potentielle de 2025-2026 à 1,2 %)
     ecart = deficit - CIBLE_DEFICIT_2026
     assert abs(ecart - ecart_publie) <= 0.10 * abs(ecart_publie), (
         f"deficit 2026 {deficit:.2f} % : ecart au vote {ecart:+.2f} point hors de ±10 % de l'ecart publie "

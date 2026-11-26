@@ -340,7 +340,9 @@ def _defaut(levier, param):
 
 
 # Écarts publiés au tableau 3.4 du FMI, H0 à H4 (None = dans la précision du tableau) ; voir le test ci-dessous.
-ECARTS_PUBLIES_AU_TABLEAU_DU_FMI = (0.00085, 0.00129, 0.00263, 0.00454, 0.00439)
+# Re-déclaré le 26/11/2026 (lot de corrections sourcées) : (None, 0.00093, 0.00234, 0.00439, 0.00438) ; jusque-là
+# (0.00085, 0.00129, 0.00263, 0.00454, 0.00439). Voir la docstring du test.
+ECARTS_PUBLIES_AU_TABLEAU_DU_FMI = (None, 0.00093, 0.00234, 0.00439, 0.00438)
 
 
 def test_chemin_de_l_investissement_sur_le_tableau_du_fmi():
@@ -357,7 +359,15 @@ def test_chemin_de_l_investissement_sur_le_tableau_du_fmi():
     +0,00085 / +0,00129 / +0,00263 / +0,00454 / +0,00439, PUBLIÉS comme limite (Documentation) et
     gardés à ±10 %. Le recalage du profil de l'impulsion d'investissement sur le tableau est un lot de
     paramètres à part, noté (proposition du lot L11 : ne pas élargir, recaler). Une année revenue dans
-    la précision du tableau fait rougir le test : retirer alors sa limite publiée."""
+    la précision du tableau fait rougir le test : retirer alors sa limite publiée.
+
+    Re-déclaré le 26/11/2026 (lot de corrections sourcées, nuit du 26 au 27) : croissance potentielle de 2025 et 2026
+    à 1,2 % au lieu de 1,1 % (prévision du Gouvernement, avis du HCFP n° 2026-3, tableau 11, et n° 2026-5,
+    tableau 17). Écarts mesurés sur le moteur corrigé, H0 à H4 : +0,0004 / +0,00093 / +0,00234 / +0,00439 /
+    +0,00438. H0 revient dans la précision du tableau (0,0005) : sa limite est retirée (None, la garde exige
+    désormais |écart| < précision) ; H1 et H2 sortent des ±10 % des écarts publiés (−28 % et −11 %) : écarts publiés
+    re-déclarés à la mesure, la tolérance de ±10 % et la précision du tableau restent ; limite 38 de la Documentation
+    réécrite."""
     total = _chemin(**TRANSITION)
     demande = _chemin(**TRANSITION, offre=False)
     ecarts = [round(total[h] - CHEMIN_CIBLE_INVESTISSEMENT[h], 5) for h in range(5)]

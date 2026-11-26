@@ -126,8 +126,12 @@ def test_v2_02_colonne_potentiel_total_2030_est_le_potentiel_consomme():
     # 2031). Année vérifiée 2031 (ANNEE_VERIFIEE) : croissance 0,916838, gap 0,370382,
     # potentiel consommé 1,000000 ; préparé pour 2032 : 1,188388 (pouvoir gardé).
     # Simulation sans bloc retraites (mode historique) : re-mesurée à la tête c6d6163, inchangée.
-    assert df.loc[ANNEE_VERIFIEE, 'Croissance %'] == pytest.approx(0.916838, abs=5e-7)
-    assert detail.loc[ANNEE_VERIFIEE, 'Output_Gap %'] == pytest.approx(0.370382, abs=5e-7)
+    # Lot de corrections sourcées (26/11/2026, re-déclaré le même jour) : croissance potentielle de 2025 et 2026 à
+    # 1,2 % au lieu de 1,1 % (avis du HCFP n° 2026-3, tableau 11, et n° 2026-5, tableau 17) : croissance
+    # 0,916838 → 0,916916, gap 0,370382 → 0,370035, potentiel consommé 1,000000 inchangé ; préparé pour 2032 :
+    # 1,188388 → 1,188205 (pouvoir gardé).
+    assert df.loc[ANNEE_VERIFIEE, 'Croissance %'] == pytest.approx(0.916916, abs=5e-7)
+    assert detail.loc[ANNEE_VERIFIEE, 'Output_Gap %'] == pytest.approx(0.370035, abs=5e-7)
     assert consomme[ANNEE_VERIFIEE]['total'] * 100 == pytest.approx(1.000000, abs=5e-7)
     assert abs(consomme[ANNEE_VERIFIEE + 1]['total'] - consomme[ANNEE_VERIFIEE]['total']) * 100 > 0.01
 

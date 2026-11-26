@@ -68,8 +68,9 @@ Growth = Potentiel + Multiplicateur fiscal + Rappel vers le potentiel + Effets s
 **Composantes :**
 
 - **Potentiel** : capacité productive de l'économie. Le moteur suit la prévision du Gouvernement, reprise et
-  jugée plausible par la mission IGF de juillet 2026 : **tendanciel de 1,1 % en 2026** (la source ne dit rien
-  de 2026, le moteur garde le tendanciel d'entrée), **1,2 % en 2027 et 2028**, puis **1,0 % à partir de 2029**,
+  jugée plausible par la mission IGF de juillet 2026 : **tendanciel de 1,2 % en 2026** (comme en 2025 ; avis du
+  Haut Conseil des finances publiques n° 2026-3, tableau 11, et n° 2026-5, tableau 17), **1,2 % en 2027 et 2028**
+  aussi, puis **1,0 % à partir de 2029**,
   prolongé ensuite comme le fait la mission (arbitrage du mainteneur du 23/11/2026). L'investissement productif
   peut l'augmenter (§ « Croissance Potentielle Supply-Side »).
 - **Dette et croissance : aucun lien direct** (arbitrage du mainteneur du 23/11/2026). Jusque-là, une « traînée
@@ -276,17 +277,17 @@ sécurité sociale pour 2027 en discussion) : METHODOLOGIE, § Retraites et limi
 Deficit = Depenses - Recettes
 ```
 
-**Calibration baseline — statu quo NU, mesure sur l'etat livre (re-mesure de la vague du moteur de novembre 2026, pente du taux du 24/11/2026 comprise ; avant la vague : -5,30 / 129,23 / -9,06 / 151,32) :**
-- Deficit 2026 : -5,65% du PIB
-- Dette 2030 : 131,58% du PIB (HCFP : >125% sans ajustement ; mission de juillet 2026 : 130,5, que le moteur depasse desormais)
-- Deficit 2035 : -8,05% du PIB
-- Dette 2035 : 151,86% du PIB
+**Calibration baseline — statu quo NU, mesure sur l'etat livre, mode sans annee de debut (re-mesure de la vague du moteur de novembre 2026, pente du taux du 24/11/2026 et croissance potentielle de 2025-2026 a 1,2 % du 26/11/2026 comprises ; avant cette derniere : -5,65 / 131,58 / -8,05 / 151,86 ; avant la vague : -5,30 / 129,23 / -9,06 / 151,32) :**
+- Deficit 2026 : -5,59% du PIB
+- Dette 2030 : 131,18% du PIB (HCFP : >125% sans ajustement ; mission de juillet 2026 : 130,5, que le moteur depasse desormais)
+- Deficit 2035 : -7,95% du PIB
+- Dette 2035 : 151,11% du PIB
 
 > **Deux objets a ne pas confondre.** Ci-dessus, le **statu quo NU** : le moteur
 > sans aucune mesure. Ce n'est PAS ce que le site sert : le point de depart du
 > simulateur est le scenario **« Budget 2026 vote, reajuste sur l'execution 2026 »**, qui encode la loi de
-> finances reajustee sur l'execution 2026, avec la loi des retraites, et rend -5,58 % de deficit 2026, 131,58 % de
-> dette 2030 et 151,12 % en 2035, en mode historique (depuis la v0.8.1, la surtaxe d'IS votee pour 2026 seulement
+> finances reajustee sur l'execution 2026, avec la loi des retraites, et rend -5,52 % de deficit 2026, 131,18 % de
+> dette 2030 et 150,37 % en 2035, en mode historique (depuis la v0.8.1, la surtaxe d'IS votee pour 2026 seulement
 > n'y est plus comptee, et ce mode l'applique des 2026 ; le site part de l'atterrissage 2026, -5,5 %). Jusqu'au 26/08/2026 cette page publiait -5,05 / ~129,5 / ~150 % —
 > des valeurs d'avant les lots 8 et 9, perimees de 10 a 12 points. Une garde de
 > la suite moteur (`tests/test_chiffres_publies_v061.py`) recalcule desormais
@@ -1013,10 +1014,10 @@ Avec une dette a 115,7% du PIB, la France fait face a un trilemme impossible :
 Le simulateur a ete calibre avec l'assistance d'un agent economiste expert. Les trajectoires baseline sont coherentes :
 - Croissance reelle des depenses primaires : +0,8 a +1,4%/an de 2026 a 2030 (tendanciel officiel +1,0-1,2%) ; apres 2030, la base ne prolonge que le vote, et les valeurs mesurees sont figees par une photo
 - Elasticite recettes / PIB nominal : 1,00 (ratio recettes/PIB stable ~52,2%)
-- Deficit 2026 : -5,65% PIB en statu quo NU ; **-5,58% pour le scenario de reference** « Budget 2026 vote, reajuste sur l'execution 2026 », qui est ce que le site sert (loi votee : -5,0%)
-- Dette 2030 : 131,58% PIB en statu quo NU comme pour le scenario de reference (HCFP : >125% sans ajustement)
-- Dette 2035 : 151,86% PIB en statu quo NU ; 151,12% pour le scenario de reference, desormais en dessous du statu quo (il etait au-dessus avant la vague du moteur de novembre 2026). Deficit 2035 : -8,05% / -7,82%
-- Croissance potentielle : tendanciel de 1,1 % en 2026, 1,2 % en 2027 et 2028, 1,0 % à partir de 2029 (prévision du Gouvernement reprise par la mission IGF 07/2026, prolongée comme elle) ; potentiel total du statu quo = tendanciel ; extensible avec investissement soutenu
+- Deficit 2026 : -5,59% PIB en statu quo NU ; **-5,52% pour le scenario de reference** « Budget 2026 vote, reajuste sur l'execution 2026 », qui est ce que le site sert (loi votee : -5,0%)
+- Dette 2030 : 131,18% PIB en statu quo NU comme pour le scenario de reference (HCFP : >125% sans ajustement)
+- Dette 2035 : 151,11% PIB en statu quo NU ; 150,37% pour le scenario de reference, desormais en dessous du statu quo (il etait au-dessus avant la vague du moteur de novembre 2026). Deficit 2035 : -7,95% / -7,72% (mode sans annee de debut ; avant la croissance potentielle de 2025-2026 a 1,2 % du 26/11/2026 : -5,65 / -5,58 ; 131,58 ; 151,86 / 151,12 ; -8,05 / -7,82)
+- Croissance potentielle : tendanciel de 1,2 % en 2026 (comme en 2025), 1,2 % en 2027 et 2028, 1,0 % à partir de 2029 (prévision du Gouvernement, avis du HCFP n° 2026-3 et 2026-5, reprise par la mission IGF 07/2026, prolongée comme elle) ; potentiel total du statu quo = tendanciel ; extensible avec investissement soutenu
 - Chomage NAIRU : ~7,5%
 - Inflation : point fixe 1,6% (`INFLATION_STRUCTURELLE`, deflateur du PIB), pente de moyen terme 0,33 (`PHILLIPS_PENTE_MT`), gap initial de +0,2% (`OUTPUT_GAP_INITIAL`), effective statu quo ~1,5-1,6% (ecart de production legerement positif ; ~1,2-1,5 % avant la vague de novembre 2026) ; cible BCE 2,0% : plus lue par le moteur (garde-fou de surchauffe retire par la vague de novembre 2026)
 

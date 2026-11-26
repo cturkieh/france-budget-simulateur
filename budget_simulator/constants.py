@@ -540,23 +540,34 @@ BCE_PLANCHER_ACCOMMODANT = 0.008  # 0,8 % — seuil de la politique monétaire a
 # ce domaine : dette de modèle déclarée. Garde : tests/test_eviction_retiree.py.
 
 # --- Croissance potentielle, année par année ---
-# Prévision du Gouvernement, reprise et jugée plausible par la mission
-# Jaravel/Ragot/Tavernier/Valla (07/2026) : « la prévision de croissance
-# potentielle du rapport annuel d'avancement (RAA) pour 2026 est de 1,2 % en 2027
-# et 2028, puis 1,0 % à partir de 2029 […] La mission juge plausible ce
-# scénario » ; au-delà, « en prolongeant au-delà de 2029 les hypothèses du RAA »
-# (docs/plans/suite-backlog-2026-11/sources-rythmes-base/pdf/mission.txt du dépôt
-# parent, l. 389-394 et 1169-1170 ; arbitrage du mainteneur du 23/11/2026). Le
-# tendanciel suit ce profil : 1,2 % en 2027 et 2028, 1,0 % dès 2029 et ensuite.
-# 2026 et avant : la source est muette ; le moteur garde 1,1 %, le tendanciel
-# d'entrée (publié pour 2025, consommé en 2026). Le potentiel total du moteur
+# Prévision du Gouvernement (rapport annuel d'avancement 2026, « RAA », inchangée
+# au projet de loi de finances pour 2027), telle que la reproduit le Haut Conseil
+# des finances publiques : avis n° 2026-3, tableau 11, ligne « Gouvernement
+# (RAA 26), 10 avr. » : 1,2 / 1,2 / 1,2 / 1,2 / 1,0 % de 2025 à 2029 (« Elle est de
+# 1,2 % par an (1,0 % en 2029, Tableau 11) ») ; avis n° 2026-5, tableau 17, ligne
+# « Gouvernement, 18 sept » : 1,2 / 1,2 / 1,2 / 1,2 / 1,0 / 1,0 % de 2025 à 2030
+# (docs/plans/veille-2026-11-24/projections/hcfp_2026-3_raa2026.txt, l. 1151-1166,
+# et hcfp_2026-5_plf2027.txt, l. 2061-2078, du dépôt parent ; relus le 26/11/2026).
+# La mission Jaravel/Ragot/Tavernier/Valla (07/2026) la reprend pour 2027 à 2029 :
+# « la prévision de croissance potentielle du rapport annuel d'avancement (RAA)
+# pour 2026 est de 1,2 % en 2027 et 2028, puis 1,0 % à partir de 2029 […] La
+# mission juge plausible ce scénario » ; au-delà, « en prolongeant au-delà de 2029
+# les hypothèses du RAA » (docs/plans/suite-backlog-2026-11/sources-rythmes-base/
+# pdf/mission.txt du dépôt parent, l. 389-394 et 1169-1170 ; arbitrage du
+# mainteneur du 23/11/2026). Le tendanciel suit ce profil : 1,2 % de 2025 à 2028,
+# 1,0 % dès 2029 et ensuite. Jusqu'au 26/11/2026, le moteur gardait 1,1 % pour 2025
+# et 2026 en écrivant la source muette sur ces années ; elle donne 1,2 %.
+# Le tendanciel d'entrée (base_params, publié pour 2025, consommé en 2026) est une
+# seule valeur : celle de 2026, égale à celle de 2025 dans la source (garde :
+# tests/test_croissance_potentielle_raa.py). Le potentiel total du moteur
 # (croissance_potentielle_totale()) = tendanciel + offre structurelle + offre de
 # travail, ces deux dernières nulles au statu quo. Calé sur rien d'autre : le
 # corridor de la mission qui en résulte (tests/test_calibration_mission_v060.py)
 # est publié tel quel (METHODOLOGIE).
 CROISSANCE_POTENTIELLE_MISSION = 0.011  # moyenne 2027-2030 de la prévision du RAA 2026 (seuils d'hystérèse ci-dessous)
-CROISSANCE_POTENTIELLE = CROISSANCE_POTENTIELLE_MISSION  # tendanciel d'entrée, 2026 et avant : 1,1 %
-CROISSANCE_POTENTIELLE_RAA_2026 = {2027: 0.012, 2028: 0.012, 2029: 0.010}  # puis la dernière valeur
+CROISSANCE_POTENTIELLE_RAA_2026 = {2025: 0.012, 2026: 0.012, 2027: 0.012, 2028: 0.012,
+                                   2029: 0.010}  # puis la dernière valeur
+CROISSANCE_POTENTIELLE = CROISSANCE_POTENTIELLE_RAA_2026[2026]  # tendanciel d'entrée (2025 et 2026) : 1,2 %
 
 
 def croissance_potentielle_de_l_annee(annee: int) -> float:
@@ -572,7 +583,7 @@ def croissance_potentielle_de_l_annee(annee: int) -> float:
 
 # Bornes de l'hystérèse du tendanciel, RELATIVES à sa valeur de départ décalée du
 # profil de l'année (croissance_potentielle_de_l_annee) : −0,4 / +0,1 point, soit
-# [0,7 ; 1,2 %] pour un tendanciel de 1,1 %. Absolues, elles
+# [0,8 ; 1,3 %] pour un tendanciel de 1,2 %. Absolues, elles
 # rendraient l'hystérèse POSITIVE impossible dès qu'un tendanciel de départ
 # dépasse le plafond, tout en laissant la négative : asymétrie défavorable aux
 # seuls programmes expansifs.
@@ -584,8 +595,9 @@ HYSTERESE_POTENTIEL_MARGE_HAUTE = 0.001
 # un boom : un choc d'offre (bonus au-dessus du tendanciel) ferait baisser le
 # chômage (propriété P1, tests/test_okun_potentiel_v061.py).
 # Seuils historiques en croissance (chômage −1,5 / +2,0 % ; potentiel ±2,0 %)
-# ré-exprimés en écart au potentiel officiel (1,1 %) : identiques en valeur pour
-# une économie à son potentiel officiel.
+# ré-exprimés en écart à la moyenne 2027-2030 de la prévision officielle (1,1 %,
+# CROISSANCE_POTENTIELLE_MISSION) : identiques en valeur pour une économie qui croît
+# de 1,1 %. Le tendanciel de 2025 et 2026 (1,2 %) ne les déplace pas.
 HYSTERESE_CHOMAGE_ECART_BAS = -0.015 - CROISSANCE_POTENTIELLE_MISSION    # −2,6 pts
 HYSTERESE_CHOMAGE_ECART_HAUT = 0.020 - CROISSANCE_POTENTIELLE_MISSION    # +0,9 pt
 HYSTERESE_POTENTIEL_ECART_BAS = -0.020 - CROISSANCE_POTENTIELLE_MISSION  # −3,1 pts

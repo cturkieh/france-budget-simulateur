@@ -132,16 +132,18 @@ def _critical_constants() -> tuple[CriticalConstant, ...]:
             must_appear_in=_ALL_DOCS,
         ),
         CriticalConstant(
-            name="CROISSANCE_POTENTIELLE (tendanciel de 2026 et avant)",
+            name="CROISSANCE_POTENTIELLE (tendanciel d'entrée, 2025 et 2026)",
             source="constants.CROISSANCE_POTENTIELLE",
             raw_value=constants.CROISSANCE_POTENTIELLE,
             # Traînée de dette retirée (arbitrage du mainteneur du 23/11/2026) : plus de 1,2285 %. Puis, le même jour, le
-            # tendanciel suit la prévision du RAA 2026 année par année (sujet 9) : 1,1 % reste le tendanciel d'entrée,
-            # celui de 2026 (la source est muette sur 2026), d'où un motif daté.
-            representations=("1,1%", "1,1 %"),
-            # Motif contextuel : « 1,1 % » nu figure une vingtaine de fois dans les docs pour d'autres raisons (faux-vert
+            # tendanciel suit la prévision du RAA 2026 année par année (sujet 9). Re-déclaré le 26/11/2026 (lot de
+            # corrections sourcées) : le tendanciel d'entrée, celui de 2025 et 2026, vaut 1,2 %, la valeur de la
+            # prévision pour ces deux années (avis du HCFP n° 2026-3, tableau 11 ; n° 2026-5, tableau 17) ; ancienne
+            # représentation « 1,1 % », motif « tendanciel de 1,1 % en 2026 ». Motif daté, même forme.
+            representations=("1,2%", "1,2 %"),
+            # Motif contextuel : « 1,2 % » nu figure de nombreuses fois dans les docs pour d'autres raisons (faux-vert
             # constaté par la réfutation du 23/11/2026). Garde négative sur l'ancienne valeur : test ci-dessous.
-            doc_patterns=("tendanciel de 1,1 % en 2026", "tendanciel de 1,1% en 2026"),
+            doc_patterns=("tendanciel de 1,2 % en 2026", "tendanciel de 1,2% en 2026"),
             must_appear_in=_ALL_DOCS,
         ),
         CriticalConstant(

@@ -70,14 +70,15 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   désindexation sur 90 Md€), en attendant une décision.
 - **Traînée de dette retirée** (23/11/2026) : le niveau de la dette ne freine plus ni la croissance effective ni le
   potentiel (le coefficient −0,005 au-delà de 90 % n'avait pas de source établie : Heimberger 2023, méta-analyse,
-  effet nul non rejeté) ; le tendanciel de départ redevient le potentiel officiel, 1,1 %, au lieu de 1,2285 %. La
+  effet nul non rejeté) ; le tendanciel de départ redevient la valeur de la prévision officielle, sans terme de dette (1,1 % ce jour-là, la
+  moyenne 2027-2030 ; 1,2 % depuis la correction de 2025 et 2026 du 26/11/2026), au lieu de 1,2285 %. La
   dette pèse par la prime de taux et la charge d'intérêts. § Inflation et Courbe de Phillips, « Dette et croissance ».
 - **Multiplicateurs sans conjoncture** (23/11/2026) : × 1,15 en récession et × 0,85 en expansion retirés ensemble
   (Auerbach & Gorodnichenko 2012 contre Ramey & Zubairy 2018, aucun facteur commun à tous les instruments). Le
   facteur × 0,95 au-delà de 110 % de dette et le régime de taux plancher, inertes, restent (nettoyage non fait : il
   change des sorties au bit). § Régimes conjoncturels.
-- **Croissance potentielle année par année** (23/11/2026, au soir) : tendanciel de 1,1 % en 2026, 1,2 % en 2027 et
-  2028, 1,0 % à partir de 2029 (prévision du Gouvernement, RAA 2026, reprise et jugée plausible par la mission de
+- **Croissance potentielle année par année** (23/11/2026, au soir ; 2025 et 2026 corrigés le 26/11/2026, voir
+  plus bas) : tendanciel de 1,2 % en 2026, 1,2 % en 2027 et 2028, 1,0 % à partir de 2029 (prévision du Gouvernement, RAA 2026, reprise et jugée plausible par la mission de
   juillet 2026, prolongée comme elle), au lieu de 1,1 % chaque année. § Inflation et Courbe de Phillips.
 - **Recherche publique** (23/11/2026) : le stock de référence suit le PIB en valeur de la simulation de référence du même
   mode (le droit en vigueur avec la loi des retraites ; en mode cadre, le budget voté), simulée à part seulement si le programme déplace le stock ; la productivité suit
@@ -114,6 +115,12 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
 - Taux des émissions nouvelles : ancre 0,0282, point observé 3,64 % au 31/10/2026 (AFT), au lieu de 3,47 % (17/11/2026).
 - Pente de la courbe de Phillips 0,33 (DG Trésor, *Trésor-Éco* n° 233), au lieu de 0,20 (18/11/2026).
 - Écart de production de départ +0,2 % (Gouvernement, avis HCFP-2026-5, tableau 17), au lieu de −0,7 % (18/11/2026).
+- **Croissance potentielle de 2025 et 2026 : 1,2 %** au lieu de 1,1 % (lot de corrections sourcées, nuit du 26 au
+  27/11/2026) : la prévision du Gouvernement donne 1,2 % pour ces deux années (avis du HCFP n° 2026-3, tableau 11,
+  ligne « Gouvernement (RAA 26) » ; n° 2026-5, tableau 17, ligne « Gouvernement, 18 sept ») ; le moteur écrivait la
+  source muette sur 2026. 2027 et après inchangés ; seuils d'hystérèse inchangés (moyenne 2027-2030, 1,1 %). Effet,
+  dix scénarios au contrat du site : dette 2032 −0,08 à −0,10 point, 2035 −0,21 à −0,23, déficit 2032 +0,04 ;
+  aucun rang de dette 2032 ni 2035 ne change. § Inflation et Courbe de Phillips.
 - Recherche publique (23/11/2026) : stock des administrations 133,81 Md€ fin 2025 et usure 26,17 / 130,50 (≈ 20 %)
   de l'Insee (comptes de patrimoine 2025, tableaux 8.204 et 8.214), au lieu d'un stock calculé (≈ 187 Md€, usure
   15 %) ; `INVESTISSEMENT_RD_APU_MD_EUR` retirée ; délai de 6,5 ans (`DELAI_EFFET_RD_PUBLIQUE_ANNEES`).

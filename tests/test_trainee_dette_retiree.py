@@ -46,11 +46,17 @@ def test_la_croissance_et_le_potentiel_ne_lisent_pas_la_dette():
 
 
 def test_le_tendanciel_de_depart_est_le_potentiel_de_la_mission():
-    """Sans traînée, la formule de ré-ancrage rend le potentiel tel quel : 1,1 % (moyenne 2027-2030 de la prévision
-    du rapport annuel d'avancement 2026, que la mission Jaravel/Ragot/Tavernier/Valla de 07/2026 juge plausible), et
-    non 1,1 % + 0,005 × (1,157 − 0,9) = 1,2285 %."""
-    assert constants.CROISSANCE_POTENTIELLE == constants.CROISSANCE_POTENTIELLE_MISSION == 0.011
-    assert BudgetSimulatorV45(periods=1).base_params['croissance_potentielle'] == 0.011
+    """Sans traînée, la formule de ré-ancrage rend le potentiel tel quel, sans terme de dette : le tendanciel de départ
+    est la valeur de la prévision, et non elle + 0,005 × (1,157 − 0,9) (1,2285 % quand elle valait 1,1 %).
+
+    Re-déclaré le 26/11/2026 (lot de corrections sourcées, nuit du 26 au 27) : le tendanciel de départ, celui de 2025
+    et 2026, vaut 1,2 %, la valeur de la prévision du Gouvernement pour ces deux années (avis du HCFP n° 2026-3,
+    tableau 11, et n° 2026-5, tableau 17 ; tests/test_croissance_potentielle_raa.py). Ancienne valeur gardée ici :
+    1,1 %, égale à CROISSANCE_POTENTIELLE_MISSION (moyenne 2027-2030 de la prévision), qui reste 1,1 % et ne sert plus
+    qu'aux seuils d'hystérèse."""
+    assert constants.CROISSANCE_POTENTIELLE == 0.012               # 0,011 jusqu'au 26/11/2026
+    assert constants.CROISSANCE_POTENTIELLE_MISSION == 0.011
+    assert BudgetSimulatorV45(periods=1).base_params['croissance_potentielle'] == constants.CROISSANCE_POTENTIELLE
 
 
 @pytest.fixture(scope='module')

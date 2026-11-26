@@ -55,10 +55,10 @@ def test_v2_03_dix_revalorisations_a_2_pourcent_ecart_exact():
 
 # Gel des pensions seul : clé « la loi » posée (re-déclaré le 23/11/2026 : sans âge, le bloc ajouterait le coût du
 # maintien de 62,75 ans). Valeurs attendues re-mesurées à chaque décision qui déplace la dette (docstring ci-dessous,
-# dernière : la pente du taux du 24/11/2026).
+# dernière : la croissance potentielle de 2025-2026 du 26/11/2026).
 @pytest.mark.parametrize('mesures, dette_2035', [
-    pytest.param({'retraites': {'indexation': 0.0, 'age_suit_la_loi': 1}}, 149.32, id='gel_pensions'),
-    pytest.param({'prestations_indexation': {'taux_indexation': 0.0}}, 151.07,
+    pytest.param({'retraites': {'indexation': 0.0, 'age_suit_la_loi': 1}}, 148.57, id='gel_pensions'),
+    pytest.param({'prestations_indexation': {'taux_indexation': 0.0}}, 150.32,
                  id='gel_prestations'),
 ])
 def test_v2_03_dette_2035_des_gels_totaux(mesures, dette_2035):
@@ -103,7 +103,12 @@ def test_v2_03_dette_2035_des_gels_totaux(mesures, dette_2035):
     Décision du mainteneur du 24/11/2026 (re-déclaré le même jour) : pente du taux des émissions de 3 pb par
     point de dette au-delà de 90 %, à tout niveau, au lieu de 5,5 puis 8 au-delà de 120 et 150 % ; la charge
     d'intérêts baisse, le gel reste une
-    consolidation : 150,82 → 149,32 et 152,60 → 151,07."""
+    consolidation : 150,82 → 149,32 et 152,60 → 151,07.
+    Lot de corrections sourcées (26/11/2026, nuit ; re-déclaré le même jour) : croissance potentielle de 2025 et 2026
+    à 1,2 % au lieu de 1,1 % (prévision du Gouvernement, avis du HCFP n° 2026-3, tableau 11, et n° 2026-5,
+    tableau 17) ; en mode historique, la croissance de 2026 monte d'autant et le niveau du PIB avec elle :
+    149,32 → 148,57 et 151,07 → 150,32 (mesure du moteur corrigé, garde rouge à 148,57 et 150,32 avant ce
+    changement de valeur attendue)."""
     df, _, _ = BudgetSimulatorV45(periods=10, mesures=mesures).simulate()
     dette = df.loc[df['Année'] == 2035, 'Dette/PIB %'].iloc[0]
     assert dette == pytest.approx(dette_2035, abs=0.005)
