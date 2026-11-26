@@ -1006,7 +1006,8 @@ nées de 1963 à mars 1965, qui partent en 2026 et 2027. Un programme a trois ch
 
 **Le rythme qu'écrit un programme** (décision du mainteneur du 26/11/2026). La montée de cinq ans est la règle commune :
 celle du curseur du simulateur, et celle d'un programme qui n'écrit aucun rythme. Un programme qui en écrit un le garde,
-par deux capacités du moteur que seul son encodage pose (aucun bouton du simulateur) :
+par deux capacités du moteur que seul son encodage pose (aucun bouton du simulateur), pour un début jusqu'en 2028
+(au-delà, le rythme de l'âge écrit n'est pas compté, limite 36 e) :
 
 - **une part tout de suite** (`retraites.age_immediat`) : pour un retour « immédiat » à un âge plus bas, l'écart entre
   cet âge et la loi de chaque année compte en entier dès l'année de début (pensions ; pour l'offre de travail et le
@@ -6044,8 +6045,9 @@ la règle est décrite ; la liste les rassemble.
     puis 43 % ; OFCE 55 % puis 55 % ; DG Trésor, faute de long terme, 50 % puis 100 % de son effet à vingt ans (33 %
     puis 67 % de son effet à dix ans, le plus haut). *Le rythme qu'écrit un programme* (décision du mainteneur du
     26/11/2026 ; posé par l'encodage du programme, aucun bouton du simulateur, dont le curseur garde la règle
-    commune) : (i) **part tout de suite** (`retraites.age_immediat`) : l'écart entre cet âge et la loi de chaque année
-    compte en entier dès l'année de début pour les pensions et la fuite vers les autres prestations (source : la Cour,
+    commune ; pour un début jusqu'en 2028, voir (e)) : (i) **part tout de suite** (`retraites.age_immediat`) : l'écart
+    entre cet âge et la loi de chaque année compte en entier dès l'année de début (début jusqu'en 2028) pour les
+    pensions et la fuite vers les autres prestations (source : la Cour,
     annexe n° 3 ci-dessus, effet d'un trimestre retiré d'un coup au-delà du milliard d'euros dès la première année ;
     quand l'âge baisse d'un coup, tous ceux qui sont entre les deux âges peuvent partir aussitôt) ; pour l'offre de
     travail et le chômage, les profils du COR sans délai de progressivité (absorption : moyenne des trois modèles du
@@ -6060,7 +6062,8 @@ la règle est décrite ; la liste les rassemble.
     une hausse d'un an ; pour une baisse tout de suite, ils s'appliquent en miroir, comme le barème de 6,0 Md€ (M8).
     (ii) **montée en N années** (`retraites.age_annees_montee` pour l'âge, `retraites.duree_annees_montee` pour la
     durée de cotisation, de 2 à 10) : un N-ième de l'écart par an à partir de l'année de début, en entier la N-ième
-    année, à la place des cinquièmes et jamais en plus d'eux ; pour l'offre de travail et le chômage, le profil du COR
+    année (pour l'âge, début jusqu'en 2028 ; pour la durée de cotisation, tout début), à la place des cinquièmes et
+    jamais en plus d'eux ; pour l'offre de travail et le chômage, le profil du COR
     multiplié par la même montée (convention M11) ; cinq ans est la règle commune, au bit ; la montée de l'âge ne touche
     ni la durée de cotisation ni l'indexation des pensions, et réciproquement. Les années se comptent depuis l'année de
     début : une date écrite (« plein régime en 2031 ») devient un nombre d'années pour l'année de début du site (2028 :
@@ -6095,9 +6098,18 @@ la règle est décrite ; la liste les rassemble.
     dette 2035 −1,15 pour 2032 : les pensions sont les mêmes, l'offre de travail et le chômage repartent de zéro au
     début) ; « appliquer la loi » coûte quand le début est postérieur à 2028, parce que le droit en vigueur ne porte
     aucun âge et que les années d'avant le début gardent 62 ans et 9 mois (dette 2032 +0,01 point pour un début en
-    2029, +0,05 en 2030, +0,11 en 2031, +0,24 en 2032 ; +0,49 en 2035 pour 2032, par rapport à un début en 2028). Le
-    site envoie toujours 2028 ; avant tout changement de l'année de début du site, faire porter la loi au droit en
-    vigueur ; (f) sans année de début (mode historique de l'interface de
+    2029, +0,05 en 2030, +0,11 en 2031, +0,24 en 2032 ; +0,49 en 2035 pour 2032, par rapport à un début en 2028). Pour
+    la même raison, un **rythme de l'âge écrit** (limite b : une part tout de suite, ou une montée de l'âge d'une
+    autre durée que cinq ans) n'est compté tel qu'écrit que pour un début jusqu'en 2028 : au-delà, la part héritée du
+    droit en vigueur (62 ans et 9 mois, dont l'écart à la loi se compte par cinquièmes depuis 2028, et non depuis le
+    début) s'ajouterait au rythme écrit (« 62 ans tout de suite » aurait été compté de 61,2 à 61,9 ans les quatre
+    premières années pour un début en 2029 à 2032, « 65 ans en quatre ans » atteint en cinq ans pour un début en
+    2030 : contre-vérification du 26/11/2026). Le moteur ne compte donc pas ce rythme : refusé en mode strict, ignoré
+    sinon (la règle commune s'applique, le résultat est déclaré non valide) ; cinq ans écrits, qui sont la règle
+    commune, restent admis. La durée de la montée de la durée de cotisation n'a pas ce défaut (le droit en vigueur
+    pose la durée de référence) : comptée telle qu'écrite à tout début. L'année 2028 est dérivée du droit en vigueur
+    (`_seniors.annee_debut_max_du_rythme_de_l_age`). Le site envoie toujours 2028 ; avant tout changement de l'année de
+    début du site, faire porter la loi au droit en vigueur ; (f) sans année de début (mode historique de l'interface de
     programmation), une requête sans bloc retraites n'applique aucune mesure sur les retraites : l'âge suit la loi ; un
     bloc retraites, même vide ou limité à l'indexation, demande 62 ans et 9 mois chaque année, comme sur le site ;
     (g) si le levier retraites est refusé à cause d'un autre paramètre (une valeur illisible pour l'indexation, la

@@ -60,6 +60,8 @@ GEANT = 10 ** 400
 # Un an d'écart d'âge, net de la fuite vers les autres prestations (Md€) : le montant publié sous `age_depart`.
 NET = RETRAITES_COEFF_AGE_MD_EUR * (1 - FUITE_SOCIALE_RESIDUELLE)
 REGLE_COMMUNE = PHASING_RETRAITES_5ANS.index(1.0) + 1  # 5 ans, lu dans la table publiée
+# Dernière année de début où un rythme écrit est compté tel qu'écrit (dérivée du droit en vigueur : 2028).
+LIMITE = _seniors.annee_debut_max_du_rythme_de_l_age()
 
 
 # --- Formule attendue, écrite indépendamment du moteur ------------------------------------------------------------
@@ -229,15 +231,18 @@ def test_montee_en_n_annees_remplace_les_cinquiemes(n):
 
 # --- 5. Les quatre canaux alignés chaque année ---------------------------------------------------------------------
 
-@pytest.mark.parametrize('debut', [DEBUT, 2030], ids=['2028', '2030'])
+@pytest.mark.parametrize('debut', [POLICY_START_YEAR, 2027, DEBUT, 2030], ids=['historique', '2027', '2028', '2030'])
 @pytest.mark.parametrize('age,immediat,n', CAS, ids=IDS)
 def test_quatre_canaux_alignes_chaque_annee(age, immediat, n, debut):
     """Pensions, fuite sociale (handler), offre de travail et chômage (moteur) partent des MÊMES composantes de
-    l'année : même âge posé, même part tout de suite, même montée, même horloge (l'année de début)."""
+    l'année : même âge posé, même part tout de suite, même montée, même horloge (l'année de début). Après 2028, les
+    quatre ignorent ensemble le rythme écrit (règle commune ; cinq ans écrits sont la règle commune)."""
     if immediat is not None and immediat > retraites_ref_age_ans(debut):
-        immediat = retraites_ref_age_ans(debut)  # même cas, admis au début 2030 aussi
+        immediat = retraites_ref_age_ans(debut)  # même cas, admis à cette année de début aussi
     params = _bloc(age, immediat, n, indexation=1.0)
     mesures = {'retraites': dict(params)}
+    if debut > LIMITE:
+        immediat, n = None, None
     for annee in range(debut, debut + 10):
         delta, impacts = _handler(params, annee, debut)
         brut = RETRAITES_COEFF_AGE_MD_EUR * ecart_compte('pensions', age, annee, debut, immediat, n)
@@ -312,21 +317,171 @@ def test_ordre_des_rythmes_pour_une_hausse():
 # --- Année de début autre que 2028, mode historique ------------------------------------------------------------------
 
 def test_rangs_relatifs_a_l_annee_de_debut():
-    """Début 2030 : la part tout de suite compte en entier dès 2030 (pas 2028), la montée en quatre ans est pleine en
-    2033 ; la loi de l'année de début est celle de 2030 (63,5 ans)."""
-    mesures_imm = {'retraites': _bloc(62.0, 63.5)}
-    mesures_n4 = {'retraites': _bloc(65.0, None, 4)}
-    for annee in range(2026, 2036):
-        assert _seniors.offre_seniors_niveau_pib(mesures_imm, annee, 2030) == pytest.approx(
-            OFFRE_SENIORS_PIB_NIVEAU_LT * ecart_compte('offre', 62.0, annee, 2030, 63.5), abs=1e-15)
-        delta, impacts = _handler(_bloc(65.0, None, 4, indexation=1.0), annee, 2030)
-        part = 0.0 if annee < 2030 else min(1.0, (annee - 2030 + 1) / 4)
-        assert impacts.get('par_levier', {}).get('age_depart', 0.0) == pytest.approx(
-            NET * (65.0 - retraites_ref_age_ans(annee)) * part, abs=1e-9), annee
-        assert _seniors.chomage_seniors_ecart(mesures_n4, annee, 2030) == pytest.approx(
-            CHOMAGE_SENIORS_PIC * ecart_compte('chomage', 65.0, annee, 2030, None, 4), abs=1e-15)
-    _, _, rapport, _ = simuler({'retraites': _bloc(62.0, 63.5)}, annee_debut=2030)
+    """Début 2027 (simulation complète, montants publiés) : la part tout de suite compte en entier dès 2027 (pas
+    2028), la montée en quatre ans est pleine en 2030 ; la loi de l'année de début est celle de 2027 (62,75 ans)."""
+    debut = 2027
+    for bloc, immediat, n in ((_bloc(62.0, 62.5), 62.5, None), (_bloc(65.0, None, 4), None, 4)):
+        _, _, rapport, _ = simuler({'retraites': dict(bloc)}, annee_debut=debut)
+        assert rapport['valid'] is True, rapport['warnings']
+        for annee in range(debut, 2036):
+            attendu = NET * ecart_compte('pensions', bloc['age_depart'], annee, debut, immediat, n)
+            assert _age_publie(rapport, annee) == pytest.approx(attendu, abs=1e-9), (bloc, annee)
+        for annee in range(2026, 2036):
+            for canal, fonction, coef in (('offre', _seniors.offre_seniors_niveau_pib, OFFRE_SENIORS_PIB_NIVEAU_LT),
+                                          ('chomage', _seniors.chomage_seniors_ecart, CHOMAGE_SENIORS_PIC)):
+                assert fonction({'retraites': dict(bloc)}, annee, debut) == pytest.approx(
+                    coef * ecart_compte(canal, bloc['age_depart'], annee, debut, immediat, n), abs=1e-15)
+    # 2027, tapé à la main : (62,5 − 62,75) en entier + (62 − 62,5) × un cinquième = −0,35 an (la règle commune : −0,15).
+    assert _age_publie(simuler({'retraites': _bloc(62.0, 62.5)}, annee_debut=debut)[2], debut) == pytest.approx(
+        NET * -0.35, abs=1e-9)
+
+
+# --- Début après 2028 : un rythme écrit n'est compté que s'il l'est tel qu'écrit (contre-vérification, A2) ---------
+#
+# En mode cadre, le levier vaut droit (horloge 2026) + [programme − droit] (horloge du début). Le droit en vigueur ne pose
+# aucun âge : 62 ans et 9 mois, dont l'écart à la loi s'ouvre en 2028. Pour un début jusqu'en 2028, ses deux termes
+# s'annulent ; après, leur différence s'ajoute au rythme écrit (« 62 ans tout de suite » compté de 61,2 à 61,9 ans pour un
+# début en 2029 à 2032, mesure de la contre-vérification). Décision : le moteur ne rend pas un chiffre qu'il sait faux en
+# le déclarant valide ; au-delà de 2028, le rythme écrit est refusé en strict, ignoré et signalé sinon.
+
+# Les quatre formes écrites : (nom, âge posé, part tout de suite, durée de la montée).
+FORMES = [('62_tout_de_suite', 62.0, 62.0, None), ('60_dont_62_tout_de_suite', 60.0, 62.0, None),
+          ('65_en_quatre_ans', 65.0, None, 4), ('65_en_dix_ans', 65.0, None, 10)]
+IDS_FORMES = [f[0] for f in FORMES]
+
+
+def _age_ecrit(age, immediat, n, annee, origine):
+    """Âge que le programme écrit pour l'année (tapé ici, sans le moteur) : la part tout de suite en entier dès
+    l'origine, puis le reste par cinquièmes ou en N années ; sans part tout de suite, la loi plus l'écart monté."""
+    k = annee - origine
+    def montee(m):
+        return min(1.0, (k + 1) / m) if m is not None else (0.2, 0.4, 0.6, 0.8, 1.0)[min(k, 4)]
+    if immediat is not None:
+        return immediat + (age - immediat) * montee(n)
+    return retraites_ref_age_ans(annee) + (age - retraites_ref_age_ans(annee)) * montee(n)
+
+
+def test_la_limite_est_derivee_du_droit_en_vigueur(monkeypatch):
+    """2028 n'est écrit nulle part dans le moteur : c'est l'année où s'ouvre l'écart à la loi du droit en vigueur (qui
+    ne pose aucun âge), comptée depuis 2026 ; sans bloc retraites dans le droit, aucune limite."""
+    from budget_simulator.constants import RETRAITES_AGE_STATU_QUO_ANS
+    from budget_simulator.engine import cadre
+    assert LIMITE == _seniors.retraites_annee_debut_ecart_age(cadre.charger_droit_en_vigueur().mesures,
+                                                              POLICY_START_YEAR)
+    assert LIMITE == min(a for a in range(POLICY_START_YEAR, 2040)
+                         if retraites_ref_age_ans(a) != RETRAITES_AGE_STATU_QUO_ANS) == 2028
+    vrai = cadre.charger_droit_en_vigueur
+
+    def sans_retraites():
+        droit = vrai()
+        droit.mesures.pop('retraites')
+        return droit
+    monkeypatch.setattr(cadre, 'charger_droit_en_vigueur', sans_retraites)
+    assert _seniors.annee_debut_max_du_rythme_de_l_age() is None
+    import ast
+    import inspect
+    for fonction in (_seniors.regles_du_rythme_age, _seniors.annee_debut_max_du_rythme_de_l_age):
+        arbre = ast.parse(inspect.getsource(fonction))
+        assert not [n.value for n in ast.walk(arbre) if isinstance(n, ast.Constant) and n.value == LIMITE], \
+            f"{fonction.__name__} : année limite saisie au lieu d'être dérivée"
+
+
+@pytest.mark.parametrize('strict', [False, True], ids=['tolerant', 'strict'])
+@pytest.mark.parametrize('debut', [None, 2027, LIMITE], ids=['historique', '2027', str(LIMITE)])
+@pytest.mark.parametrize('nom,age,immediat,n', FORMES, ids=IDS_FORMES)
+def test_jusqu_a_la_limite_l_age_compte_publie_est_celui_ecrit(nom, age, immediat, n, debut, strict):
+    """Simulation complète, montant publié sous `age_depart` : l'âge compté (loi + montant / 5,424 Md€) vaut chaque
+    année l'âge que le programme écrit, en mode historique et pour un début en 2027 et 2028 ; résultat valide."""
+    origine = POLICY_START_YEAR if debut is None else debut
+    _, _, rapport, _ = simuler({'retraites': _bloc(age, immediat, n, indexation=1.0)}, strict=strict,
+                               annee_debut=debut)
     assert rapport['valid'] is True, rapport['warnings']
+    for annee in range(origine, POLICY_START_YEAR + 10):
+        compte = retraites_ref_age_ans(annee) + _age_publie(rapport, annee) / NET
+        assert compte == pytest.approx(_age_ecrit(age, immediat, n, annee, origine), abs=1e-9), annee
+
+
+APRES_LA_LIMITE = list(range(LIMITE + 1, 2033))
+
+
+@pytest.mark.parametrize('debut', APRES_LA_LIMITE)
+@pytest.mark.parametrize('nom,age,immediat,n', FORMES, ids=IDS_FORMES)
+def test_apres_la_limite_rythme_refuse_en_strict(nom, age, immediat, n, debut):
+    with pytest.raises(ExceptionGroup) as excinfo:
+        simuler({'retraites': _bloc(age, immediat, n, indexation=0.9)}, strict=True, annee_debut=debut)
+    erreurs = excinfo.value.exceptions
+    assert all(isinstance(e, ValeurInvalide) for e in erreurs), erreurs
+    assert any(f"jusqu'en {LIMITE}" in str(e) for e in erreurs), erreurs
+
+
+@pytest.mark.parametrize('debut', APRES_LA_LIMITE)
+@pytest.mark.parametrize('nom,age,immediat,n', FORMES, ids=IDS_FORMES)
+def test_apres_la_limite_rythme_ignore_et_signale_en_tolerant(nom, age, immediat, n, debut):
+    """Tolérant : la trajectoire est celle du même bloc sans le rythme, au bit (tableaux, détail, impacts) ; le
+    rythme est signalé (une correction par clé écrite, avec la limite) ; `valid` faux."""
+    sortie = simuler({'retraites': _bloc(age, immediat, n, indexation=0.9)}, annee_debut=debut)
+    ref = simuler({'retraites': _bloc(age, indexation=0.9)}, annee_debut=debut)
+    assert sortie[2]['valid'] is False and ref[2]['valid'] is True
+    egalite_bit_a_bit(sortie, ref, libelle=f"{nom} {debut}")
+    signalements = [w for w in sortie[2]['warnings'] if w.startswith(CORRIGEE)]
+    ecrites = [c for c, v in (('age_immediat', immediat), ('age_annees_montee', n)) if v is not None]
+    assert len(signalements) == len(ecrites), signalements
+    for cle in ecrites:
+        assert [w for w in signalements if cle in w and f"jusqu'en {LIMITE}" in w and 'clé ignorée' in w], signalements
+
+
+@pytest.mark.parametrize('debut', APRES_LA_LIMITE)
+@pytest.mark.parametrize('n', [2, 4, 10])
+def test_apres_la_limite_la_duree_de_cotisation_est_comptee_selon_la_formule(n, debut):
+    """La durée de la montée de la durée de cotisation n'a pas ce défaut (le droit en vigueur pose la durée de
+    référence, sa part est nulle sur les deux horloges) : comptée selon la formule à tout début, résultat valide, dans
+    les deux modes (simulation complète). Un âge posé sans rythme fait publier le groupe chaque année (le rapport ne
+    publie pas un groupe dont l'effet net de l'année est sous 0,1 Md€)."""
+    for strict in (False, True):
+        _, _, rapport, _ = simuler({'retraites': {'age_depart': 65.0, 'duree_cotisation': 45.0,
+                                                  'duree_annees_montee': n}}, strict=strict, annee_debut=debut)
+        assert rapport['valid'] is True, rapport['warnings']
+        for annee in range(debut, POLICY_START_YEAR + 10):
+            attendu = RETRAITES_COEFF_DUREE_MD_EUR * (45.0 - RETRAITES_REF_DUREE_ANS) * min(1.0, (annee - debut + 1) / n)
+            assert _groupe(rapport, annee)['par_levier']['duree_cotisation'] == pytest.approx(attendu, abs=1e-9)
+
+
+def test_limite_36_e_rythme_apres_la_limite_chiffres_recalcules():
+    """Limite 36 e : ce qu'un rythme écrit aurait compté après 2028, recalculé depuis le mécanisme qu'elle décrit (la
+    part héritée du droit, 62 ans et 9 mois comptés par cinquièmes depuis 2028 plutôt que depuis le début, ajoutée au
+    rythme écrit) : « 62 ans tout de suite » de 61,2 à 61,9 ans les quatre premières années pour un début en 2029 à
+    2032 ; « 65 ans en quatre ans » atteint en cinq ans pour un début en 2030."""
+    from budget_simulator.constants import RETRAITES_AGE_STATU_QUO_ANS
+    cinquiemes = lambda k: _table(PHASING_RETRAITES_5ANS, k)  # noqa: E731
+
+    def heritee(annee, debut):
+        return (RETRAITES_AGE_STATU_QUO_ANS - retraites_ref_age_ans(annee)) * (
+            cinquiemes(annee - LIMITE) - cinquiemes(annee - debut))
+    comptes = [62.0 + heritee(debut + k, debut) for debut in APRES_LA_LIMITE for k in range(4)]
+    texte = ' '.join(_limite_36().split())
+    m = re.search(r"« 62 ans tout de suite » aurait été compté de (\d+,\d+) à (\d+,\d+) ans les quatre premières "
+                  r"années pour un début en (\d{4}) à (\d{4}), « 65 ans en quatre ans » atteint en cinq ans pour un "
+                  r"début en (\d{4})", texte)
+    assert m, "phrase de la limite 36 e introuvable"
+    assert (_nombre(m.group(1)), _nombre(m.group(2))) == (round(min(comptes), 2), round(max(comptes), 2))
+    assert (int(m.group(3)), int(m.group(4))) == (APRES_LA_LIMITE[0], APRES_LA_LIMITE[-1])
+    debut = int(m.group(5))
+    age_65 = [retraites_ref_age_ans(a) + (65.0 - retraites_ref_age_ans(a)) * min(1.0, (a - debut + 1) / 4)
+              + heritee(a, debut) for a in range(debut, debut + 6)]
+    assert [round(x, 9) >= 65.0 for x in age_65].index(True) == 4, age_65
+    assert f"n'est compté tel qu'écrit que pour un début jusqu'en {LIMITE}" in texte
+
+
+@pytest.mark.parametrize('strict', [False, True], ids=['tolerant', 'strict'])
+def test_api_apres_la_limite_refus_ou_signalement_jamais_500(client_api, monkeypatch, strict):
+    monkeypatch.setenv('BUDGETLAB_STRICT', '1' if strict else '')
+    for retraites in ({'age_depart': 62.0, 'age_immediat': 62.0}, {'age_depart': 65.0, 'age_annees_montee': 4}):
+        reponse = client_api.post('/simulate', json={'mesures': {'retraites': retraites}, 'annee_debut': LIMITE + 2})
+        if strict:
+            assert reponse.status_code == 422, reponse.text[:400]
+        else:
+            assert reponse.status_code == 200, reponse.text[:400]
+            assert reponse.json()['report']['valid'] is False
 
 
 def test_mode_historique_la_loi_de_2026():
@@ -390,27 +545,30 @@ def test_detail_par_levier_somme_tenue_sans_cle_nouvelle():
 # --- 7. Porte d'entrée : domaines, règles croisées, valeurs mal formées ---------------------------------------------
 
 def test_domaines_des_trois_cles():
-    """La part tout de suite va de la borne basse de l'âge à la plus haute loi d'une année de début possible
-    (63,75 ans, loi de 2031 et 2032) : toute valeur du domaine est admise pour un début et un âge posé."""
-    from budget_simulator.engine.cadre import ANNEE_DEBUT_MAX, ANNEE_DEBUT_MIN
-    plus_haute_loi = max(retraites_ref_age_ans(a) for a in range(ANNEE_DEBUT_MIN, ANNEE_DEBUT_MAX + 1))
+    """La part tout de suite va de la borne basse de l'âge à la plus haute loi d'une année de début où un rythme écrit
+    est admis (63 ans, loi de 2028) : toute valeur du domaine est admise pour un tel début et un âge posé, aucune
+    au-dessus ne l'est jamais."""
+    from budget_simulator.engine.cadre import ANNEE_DEBUT_MIN
+    plus_haute_loi = max(retraites_ref_age_ans(a) for a in range(ANNEE_DEBUT_MIN, LIMITE + 1))
     assert PARAM_DOMAINS['retraites']['age_immediat'] == (PARAM_DOMAINS['retraites']['age_depart'][0],
-                                                          plus_haute_loi) == (60.0, 63.75)
+                                                          plus_haute_loi) == (60.0, 63.0)
     assert PARAM_DOMAINS['retraites']['age_annees_montee'] == (2.0, 10.0)
     assert PARAM_DOMAINS['retraites']['duree_annees_montee'] == (2.0, 10.0)
 
 
-# (cas, bloc, bloc équivalent, bloc équivalent valide, clé, fragment du motif, ce qui est appliqué) — début 2028,
-# loi de l'année de début 63 ans.
+# (cas, bloc, bloc équivalent, bloc équivalent valide, clé, fragment du motif, ce qui est appliqué) — début 2027, loi
+# de l'année de début 62,75 ans : sous la borne haute du domaine (63 ans, la loi de 2028), une part au-dessus de la
+# loi de l'année de début reste dans le domaine (au début 2028, la porte des valeurs la bornerait avant).
+DEBUT_HORS_REGLES = 2027
 HORS_REGLES = [
     ('sans_age_immediat', {'age_immediat': 62.0}, {}, True, 'age_immediat', 'sans âge posé', 'clé ignorée'),
     ('sans_age_montee', {'age_annees_montee': 4}, {}, True, 'age_annees_montee', 'sans âge posé', 'clé ignorée'),
-    ('hausse_tout_de_suite', {'age_depart': 65.0, 'age_immediat': 63.5}, {'age_depart': 65.0, 'age_immediat': 63.0},
-     False, 'age_immediat', 'seulement une baisse', 'ramenée à 63'),
-    ('hausse_part_basse', {'age_depart': 65.0, 'age_immediat': 62.0}, {'age_depart': 65.0, 'age_immediat': 63.0},
-     False, 'age_immediat', 'seulement une baisse', 'ramenée à 63'),
-    ('au_dessus_de_la_loi', {'age_depart': 62.0, 'age_immediat': 63.25}, {'age_depart': 62.0, 'age_immediat': 63.0},
-     True, 'age_immediat', 'seulement une baisse', 'ramenée à 63'),
+    ('hausse_tout_de_suite', {'age_depart': 65.0, 'age_immediat': 63.0}, {'age_depart': 65.0, 'age_immediat': 62.75},
+     False, 'age_immediat', 'seulement une baisse', 'ramenée à 62,75'),
+    ('hausse_part_basse', {'age_depart': 65.0, 'age_immediat': 62.0}, {'age_depart': 65.0, 'age_immediat': 62.75},
+     False, 'age_immediat', 'seulement une baisse', 'ramenée à 62,75'),
+    ('au_dessus_de_la_loi', {'age_depart': 62.0, 'age_immediat': 63.0}, {'age_depart': 62.0, 'age_immediat': 62.75},
+     True, 'age_immediat', 'seulement une baisse', 'ramenée à 62,75'),
     ('sous_l_age_pose', {'age_depart': 62.0, 'age_immediat': 61.0}, {'age_depart': 62.0, 'age_immediat': 62.0},
      True, 'age_immediat', "au moins l'âge posé", 'ramenée à 62'),
 ]
@@ -420,7 +578,7 @@ IDS_HORS = [r[0] for r in HORS_REGLES]
 @pytest.mark.parametrize('nom,bloc,retenu,retenu_valide,cle,motif,suite', HORS_REGLES, ids=IDS_HORS)
 def test_regle_croisee_refusee_en_strict(nom, bloc, retenu, retenu_valide, cle, motif, suite):
     with pytest.raises(ExceptionGroup) as excinfo:
-        simuler({'retraites': {**bloc, 'indexation': 0.9}}, periods=4, strict=True, annee_debut=DEBUT)
+        simuler({'retraites': {**bloc, 'indexation': 0.9}}, periods=4, strict=True, annee_debut=DEBUT_HORS_REGLES)
     erreurs = excinfo.value.exceptions
     assert all(isinstance(e, ValeurInvalide) for e in erreurs), erreurs
     assert any(cle in str(e) and motif in str(e) for e in erreurs), erreurs
@@ -431,8 +589,8 @@ def test_regle_croisee_corrigee_et_signalee_en_tolerant(nom, bloc, retenu, reten
     """Tolérant : sans âge posé, la clé est ignorée ; hors de [âge posé ; loi de l'année de début], la part tout de
     suite est ramenée dans l'intervalle (la loi l'emporte si l'âge posé la dépasse). Trajectoire du bloc équivalent,
     au bit ; signalé une fois, avec le motif et ce qui est appliqué ; `valid` faux."""
-    sortie = simuler({'retraites': {**bloc, 'indexation': 0.9}}, annee_debut=DEBUT)
-    ref = simuler({'retraites': {**retenu, 'indexation': 0.9}}, annee_debut=DEBUT)
+    sortie = simuler({'retraites': {**bloc, 'indexation': 0.9}}, annee_debut=DEBUT_HORS_REGLES)
+    ref = simuler({'retraites': {**retenu, 'indexation': 0.9}}, annee_debut=DEBUT_HORS_REGLES)
     assert sortie[2]['valid'] is False
     signalements = [w for w in sortie[2]['warnings'] if w.startswith(CORRIGEE)]
     assert [w for w in signalements if cle in w and motif in w and suite in w], signalements
@@ -554,8 +712,7 @@ def test_hors_domaine_borne_en_tolerant_refuse_en_strict(bloc, borne):
                          ids=['null', 'nan', 'geant', '70', '58', 'booleen', 'texte'])
 def test_lecture_macro_suit_la_porte_pour_la_part_tout_de_suite(valeur):
     """Les canaux macro lisent l'entrée telle que la porte la rend au handler : retirée (null, non fini), bornée
-    (70 → 63,75, 58 → 60), puis la règle croisée (63,75 → 63, la loi de 2028) ; levier en échec (texte, booléen) :
-    neutre."""
+    (70 → 63, 58 → 60), puis la règle croisée ; levier en échec (texte, booléen) : neutre."""
     brut = {'retraites': {'age_depart': 60.0, 'age_immediat': valeur}}
     if valeur in (None,) or (isinstance(valeur, float) and math.isnan(valeur)) or valeur is GEANT:
         retenu = {'retraites': {'age_depart': 60.0}}

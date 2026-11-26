@@ -411,6 +411,33 @@ def _ans(age: float) -> str:
     return f"{age:g}".replace('.', ',')
 
 
+def annee_debut_max_du_rythme_de_l_age() -> Optional[int]:
+    """Dernière année de début (horloge du levier) où un rythme de l'âge écrit par un
+    programme est compté tel qu'écrit ; ``None`` : aucune limite. DÉRIVÉE du droit en
+    vigueur, jamais saisie : c'est l'année où s'ouvre l'écart à la loi du droit en
+    vigueur, compté depuis 2026 (2028 aujourd'hui : le droit ne pose aucun âge,
+    ``engine.cadre.valider_droit_composable``, donc 62 ans et 9 mois, que la loi dépasse
+    en 2028).
+
+    Pourquoi (contre-vérification du 26/11/2026, constat A2) : en mode cadre, le
+    levier vaut droit (horloge 2026) + [programme − droit] (horloge du début). Pour un
+    début jusqu'à cette année-là, les deux termes du droit ont la même horloge et
+    s'annulent ; après, il reste la différence entre « cinquièmes depuis 2028 » et
+    « cinquièmes depuis le début » de l'écart du droit, qui s'ajoute au rythme écrit :
+    « 62 ans tout de suite » était compté de 61,2 à 61,9 ans pendant quatre ans pour un
+    début en 2029 à 2032. La correction de fond (faire porter la loi au droit en
+    vigueur, limite 36 e de la documentation) n'est pas faite : au-delà, le rythme
+    écrit est ignoré (``regles_du_rythme_age``), jamais compté faux.
+
+    Sans bloc retraites dans le droit en vigueur, le levier y vaut zéro sur les deux
+    horloges : aucune limite."""
+    from .engine.cadre import charger_droit_en_vigueur
+    droit = charger_droit_en_vigueur().mesures
+    if not isinstance(droit.get('retraites'), dict):
+        return None
+    return retraites_annee_debut_ecart_age(droit, POLICY_START_YEAR)
+
+
 def intervalle_part_tout_de_suite(age_pose: float, origine: int) -> Optional[Tuple[float, float]]:
     """Où la part tout de suite est admise pour un âge posé : [âge posé ; loi de
     l'année de début] ; ``None`` si l'âge posé dépasse cette loi (une hausse :
@@ -445,7 +472,13 @@ def regles_du_rythme_age(age_pose: Optional[float], age_immediat: Optional[float
       X la dépasse (A1 retenue = min(max(A1, X), L)), comme une valeur hors
       domaine est ramenée à sa borne : la réponse du moteur reste continue en
       A1 et en X (garde des discontinuités), et une hausse n'est jamais
-      comptée tout de suite."""
+      comptée tout de suite.
+    - Un rythme écrit (une part tout de suite, ou une montée d'une autre durée
+      que la règle commune) n'est admis que pour une ``origine`` au plus égale à
+      ``annee_debut_max_du_rythme_de_l_age()`` (2028) : au-delà, il ne serait pas
+      compté tel qu'écrit ; il est ignoré, l'écart suit la règle commune. Cinq ans
+      écrits sont la règle commune, admis à toute année de début (au bit la clé
+      absente)."""
     refus: Dict[str, str] = {}
     if age_pose is None:
         for cle, valeur in (('age_immediat', age_immediat), ('age_annees_montee', annees_montee)):
@@ -453,6 +486,18 @@ def regles_du_rythme_age(age_pose: Optional[float], age_immediat: Optional[float
                 refus[cle] = ("sans âge posé (age_depart), un rythme de l'âge ne s'applique à rien : le "
                               "programme garde 62 ans et 9 mois, comptés par cinquièmes")
         return RythmeAge(None, None, None), refus
+    ecrits = [cle for cle, ecrit in (('age_immediat', age_immediat is not None),
+                                     ('age_annees_montee', annees_montee is not None
+                                      and annees_montee != RETRAITES_ANNEES_MONTEE_REGLE_COMMUNE)) if ecrit]
+    if ecrits:
+        limite = annee_debut_max_du_rythme_de_l_age()
+        if limite is not None and origine > limite:
+            for cle in ecrits:
+                refus[cle] = (f"le programme commence en {origine} : un rythme de l'âge n'est compté tel qu'écrit "
+                              f"que pour un début jusqu'en {limite} (au-delà, une part du droit en vigueur s'y "
+                              f"ajouterait ; documentation, limite 36 e) ; la règle commune s'applique, un "
+                              f"cinquième de l'écart par an")
+            return RythmeAge(age_pose, None, None), refus
     if age_immediat is not None:
         loi = retraites_ref_age_ans(origine)
         if intervalle_part_tout_de_suite(age_pose, origine) is None:

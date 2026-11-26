@@ -98,17 +98,23 @@ def domaine_du_balayage(mesures, levier, param, lo, hi, annee_debut=None):
     la clé n'est lue par personne) ; la part tout de suite, en plus, seulement
     entre l'âge posé et la loi de l'année de début
     (``_seniors.intervalle_part_tout_de_suite``, la règle même de la porte ;
-    ``None`` si cet intervalle est vide ou réduit à un point)."""
+    ``None`` si cet intervalle est vide ou réduit à un point). Pour un début
+    après ``_seniors.annee_debut_max_du_rythme_de_l_age()`` (2028), la porte
+    ignore tout rythme écrit : aucune des deux clés n'est balayée."""
     if levier != 'retraites' or param not in ('age_immediat', 'age_annees_montee'):
         return lo, hi
     age = (mesures.get('retraites') or {}).get('age_depart')
     if age is None:
         return None
+    from budget_simulator.constants import POLICY_START_YEAR
+    from budget_simulator._seniors import annee_debut_max_du_rythme_de_l_age, intervalle_part_tout_de_suite
+    origine = annee_debut or POLICY_START_YEAR
+    limite = annee_debut_max_du_rythme_de_l_age()
+    if limite is not None and origine > limite:
+        return None
     if param == 'age_annees_montee':
         return lo, hi
-    from budget_simulator.constants import POLICY_START_YEAR
-    from budget_simulator._seniors import intervalle_part_tout_de_suite
-    intervalle = intervalle_part_tout_de_suite(age, annee_debut or POLICY_START_YEAR)
+    intervalle = intervalle_part_tout_de_suite(age, origine)
     if intervalle is None:
         return None
     bas, haut = max(lo, intervalle[0]), min(hi, intervalle[1])

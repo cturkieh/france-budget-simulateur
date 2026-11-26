@@ -491,14 +491,18 @@ async def simulate(request: SimulationRequest):
       la loi. L'écart d'un âge posé à la loi de l'année se compte par
       cinquièmes (en entier la cinquième année) ; un programme qui écrit un
       autre rythme le pose (aucun curseur ne l'envoie) :
-      `retraites.age_immediat` (âge appliqué tout de suite : l'écart à la loi
-      jusqu'à cet âge compte en entier dès l'année de début ; une baisse
-      seulement, au moins `age_depart` et au plus la loi de l'année de début),
-      `retraites.age_annees_montee` (plein effet de la montée de l'âge en 2 à
-      10 années au lieu de cinq) et `retraites.duree_annees_montee` (même chose
-      pour la durée de cotisation). Les deux clés de l'âge exigent
-      `age_depart` ; hors de ces règles, 422 en strict, clé ignorée et
-      `report.valid` à `false` sinon.
+      `retraites.age_immediat` (âge appliqué tout de suite : pour un début
+      jusqu'en 2028, l'écart à la loi jusqu'à cet âge compte en entier dès
+      l'année de début ; une baisse seulement, au moins `age_depart` et au
+      plus la loi de l'année de début),
+      `retraites.age_annees_montee` (pour un début jusqu'en 2028, plein effet
+      de la montée de l'âge en 2 à 10 années au lieu de cinq) et
+      `retraites.duree_annees_montee` (même chose pour la durée de
+      cotisation, à tout début). Les deux clés de l'âge exigent `age_depart`
+      et un début jusqu'en 2028 (au-delà, le rythme écrit ne serait pas
+      compté tel quel ; cinq ans écrits, la règle commune, restent admis) ;
+      hors de ces règles, 422 en strict, clé ignorée et `report.valid` à
+      `false` sinon.
     - Mode cadre (`annee_debut` > 2026), règle « présent = imposé, absent =
       hérité » (v0.7.2) : un paramètre présent est appliqué tel quel, même égal
       au budget voté ; un levier absent, ou un paramètre absent ou `null` d'un
