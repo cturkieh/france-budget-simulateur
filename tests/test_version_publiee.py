@@ -7,6 +7,7 @@ dans une source unique : ``budget_simulator.__version__``. Aucun autre fichier d
 ce numéro ; le CHANGELOG, qui décrit chaque version, doit commencer par la même.
 """
 import importlib.util
+import os
 import re
 from pathlib import Path
 
@@ -46,6 +47,27 @@ def test_changelog_commence_par_la_version_publiee():
     premiere = re.search(r"^## \[v(\d+\.\d+\.\d+)\]", CHANGELOG.read_text(encoding="utf-8"), re.M)
     assert premiere, "aucune entrée « ## [vX.Y.Z] » dans le CHANGELOG"
     assert premiere.group(1) == budget_simulator.__version__
+
+
+@pytest.mark.integration
+@pytest.mark.skipif((os.environ.get('BUDGETLAB_RELEASE_E_PRET') or '').strip() != '1',
+                    reason="garde avant étiquette : ne s'exécute qu'avec BUDGETLAB_RELEASE_E_PRET=1, "
+                           "posée avant tout tag")
+def test_avant_l_etiquette_la_premiere_entree_du_changelog_est_la_version():
+    """Avant tout tag (même garde que test_release_e_socle::test_aucun_levier_non_livre_avant_le_tag) : la PREMIÈRE
+    entrée « ## [...] » du CHANGELOG est « ## [v{__version__}] ».
+
+    Le test précédent cherche la première entrée NUMÉROTÉE : il saute une section « ## [Non publiée] » et compare
+    alors l'ancien numéro à lui-même, si bien que publier sans relever le numéro, ni nommer la section, le laisse
+    vert (contre-vérification D du 26/11/2026, m10). Ignoré pendant l'assemblage, où la section « Non publiée »
+    est légitime ; posé à 1 pour la suite complète avant l'étiquette, il rougit tant que la section n'est pas
+    numérotée au numéro de ``__version__``."""
+    import budget_simulator
+    premiere = re.search(r"^## \[([^\]]+)\]", CHANGELOG.read_text(encoding="utf-8"), re.M)
+    assert premiere, "aucune entrée « ## [...] » dans le CHANGELOG"
+    assert premiere.group(1) == f"v{budget_simulator.__version__}", (
+        f"première entrée du CHANGELOG « {premiere.group(1)} », version publiée v{budget_simulator.__version__} : "
+        "numéroter la section et relever __version__ avant l'étiquette")
 
 
 def test_numero_jamais_recopie_dans_le_code():
