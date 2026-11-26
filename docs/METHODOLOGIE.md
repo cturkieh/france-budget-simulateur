@@ -1164,13 +1164,15 @@ an d'age). Les trois modeles a long terme : I-MIP 0,93 / OFCE 0,78 /
 DG Tresor 0,7 a 20 ans.
 
 **C'est un effet de NIVEAU, pas de TAUX** — la distinction est structurante.
-Le moteur ne consomme que l'**increment annuel** de ce niveau : +0,12 point de
-croissance au maximum, une seule annee (2030), et jamais plus de +0,15.
-Exception, la part d'un âge appliquée tout de suite qu'un programme écrit
-(`retraites.age_immediat`, limite 36 b) : elle suit le profil du COR sans la
-montée par générations (0,125 du long terme la première année, 0,347 la
-deuxième) : pour un an d'écart maintenu, l'incrément atteint 0,18 point la
-deuxième année.
+Le moteur ne consomme que l'**increment annuel** de ce niveau : avec la règle
+commune (montée de cinq ans), +0,12 point de croissance au maximum, une seule
+annee (2030), et jamais plus de +0,15. Un rythme écrit par un programme
+(limite 36 b) change le profil, donc l'incrément, pour un an d'écart maintenu :
+la part d'un âge appliquée tout de suite (`retraites.age_immediat`) suit le
+profil du COR sans la montée par générations (0,125 du long terme la première
+année, 0,347 la deuxième), d'où 0,18 point la deuxième année ; une montée en
+deux ans (`retraites.age_annees_montee`) atteint 0,23 point la deuxième année,
+en trois ans 0,15 ; à partir de quatre ans, jamais plus de 0,12.
 Montee en charge (fraction du niveau de long terme, par annee) :
 
 | Annee | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |

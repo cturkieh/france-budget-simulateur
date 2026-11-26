@@ -1016,22 +1016,51 @@ def test_limite_36_g_duree_de_la_montee_illisible_resultat_hybride_declare():
     assert 'la durée de sa montée' in ' '.join(_limite_36().split())
 
 
-def test_increment_d_offre_de_la_part_tout_de_suite_publie():
-    """§ Canal emploi seniors : profil sans montée par générations (0,125 puis 0,347 du long terme) et incrément de la
-    deuxième année pour un an d'écart maintenu, 0,80 % × (0,347 − 0,125) = 0,18 point, recalculés."""
-    i = METHODOLOGIE.index("Exception, la part d'un âge appliquée tout de suite")
-    phrase = ' '.join(METHODOLOGIE[i:i + 600].split())
-    m = re.search(r"\((\d,\d+) du long terme la première année, (\d,\d+) la deuxième\) : pour un an d'écart "
-                  r"maintenu, l'incrément atteint (\d,\d\d) point la deuxième année", phrase)
+# Un an d'écart maintenu : âge de 63 ans quand la loi est plate (64 ans dès 2033), écart ouvert en 2033.
+_PLATEAU = 2033
+assert retraites_ref_age_ans(_PLATEAU) == retraites_ref_age_ans(_PLATEAU + 20) == 64.0
+
+
+def _increments_d_offre(rythme_age, annees=12):
+    """Incréments annuels (points de PIB) du niveau d'offre de travail pour un an d'écart maintenu, lus dans la fonction
+    unique des termes."""
+    niveaux = [100 * _seniors.somme_des_termes(OFFRE_SENIORS_PIB_NIVEAU_LT * t.part * t.ecart
+                                               for t in _seniors.termes_ecart_age('offre', -1.0, _PLATEAU + k, _PLATEAU,
+                                                                                  rythme_age)) / -1.0
+               for k in range(annees)]
+    return [niveaux[0]] + [b - a for a, b in zip(niveaux, niveaux[1:])]
+
+
+def test_increment_d_offre_par_rythme_publie():
+    """§ Canal emploi seniors (contre-vérification, constat A3) : l'incrément annuel du niveau d'offre de travail, pour
+    un an d'écart maintenu, recalculé pour la règle commune, la part tout de suite et chaque montée en N années ; le
+    texte donne le plus haut de chaque rythme (la phrase « jamais plus de +0,15 » ne vaut que pour la règle commune)."""
+    i = METHODOLOGIE.index("**C'est un effet de NIVEAU, pas de TAUX**")
+    phrase = ' '.join(METHODOLOGIE[i:i + 1400].split())
+    m = re.search(r"avec la règle commune \(montée de cinq ans\), \+(\d,\d\d) point de croissance au maximum, une seule "
+                  r"annee \(2030\), et jamais plus de \+(\d,\d\d)\. .*?sans la montée par générations \((\d,\d+) du long "
+                  r"terme la première année, (\d,\d+) la deuxième\), d'où (\d,\d\d) point la deuxième année ; une montée "
+                  r"en deux ans \(`retraites\.age_annees_montee`\) atteint (\d,\d\d) point la deuxième année, en trois ans "
+                  r"(\d,\d\d) ; à partir de quatre ans, jamais plus de (\d,\d\d)\.", phrase)
     assert m, phrase
-    assert _nombre(m.group(1)) == ABSORPTION_OFFRE_SENIORS[0] and _nombre(m.group(2)) == ABSORPTION_OFFRE_SENIORS[1]
-    increment = 100 * OFFRE_SENIORS_PIB_NIVEAU_LT * (ABSORPTION_OFFRE_SENIORS[1] - ABSORPTION_OFFRE_SENIORS[0])
-    assert _nombre(m.group(3)) == pytest.approx(increment, abs=0.005)
-    # Le même incrément, lu dans la fonction unique : un an d'écart tout de suite, sans reste.
-    rythme = _seniors.RythmeAge(61.0, 61.0, None)
-    niveaux = [_seniors.somme_des_termes(OFFRE_SENIORS_PIB_NIVEAU_LT * t.part * t.ecart for t in _seniors.termes_ecart_age(
-        'offre', -1.0, 2026 + k, 2026, rythme)) / (61.0 - retraites_ref_age_ans(2026 + k)) for k in range(2)]
-    assert 100 * (niveaux[1] - niveaux[0]) == pytest.approx(increment, abs=1e-12)
+    commune = _increments_d_offre(None)
+    tout_de_suite = _increments_d_offre(_seniors.RythmeAge(63.0, 63.0, None))
+    montee = {n: _increments_d_offre(_seniors.RythmeAge(63.0, None, n)) for n in range(2, 11)}
+    # Recalcul indépendant des tables publiées : profil du COR × N-ièmes, ou table de la règle commune.
+    for n, increments in montee.items():
+        niveaux = [100 * OFFRE_SENIORS_PIB_NIVEAU_LT * (_table(PHASING_OFFRE_SENIORS, k) if n == REGLE_COMMUNE else
+                                                         _table(ABSORPTION_OFFRE_SENIORS, k) * min(1.0, (k + 1) / n))
+                   for k in range(12)]
+        assert increments == pytest.approx([niveaux[0]] + [b - a for a, b in zip(niveaux, niveaux[1:])], abs=1e-12)
+    assert _nombre(m.group(1)) == pytest.approx(max(commune), abs=0.005)
+    assert max(commune) == pytest.approx(commune[4], abs=1e-12)  # la cinquième année : 2030 en mode historique
+    assert max(commune) <= _nombre(m.group(2))
+    assert _nombre(m.group(3)) == ABSORPTION_OFFRE_SENIORS[0] and _nombre(m.group(4)) == ABSORPTION_OFFRE_SENIORS[1]
+    assert _nombre(m.group(5)) == pytest.approx(max(tout_de_suite), abs=0.005) and max(tout_de_suite) == tout_de_suite[1]
+    assert _nombre(m.group(6)) == pytest.approx(max(montee[2]), abs=0.005) and max(montee[2]) == montee[2][1]
+    assert _nombre(m.group(7)) == pytest.approx(max(montee[3]), abs=0.005)
+    assert _nombre(m.group(8)) == pytest.approx(max(max(montee[n]) for n in range(4, 11)), abs=0.005)
+    assert max(max(montee[n]) for n in range(4, 11)) < _nombre(m.group(7)) < _nombre(m.group(5)) < _nombre(m.group(6))
 
 
 def test_la_cle_la_loi_masque_le_rythme_meme_avec_un_age():
