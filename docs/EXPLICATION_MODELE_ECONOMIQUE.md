@@ -918,28 +918,30 @@ Endettement Etat en hausse -> Taux marche en hausse -> Investissement prive en b
 - Chomage : 7,6%
 - Pouvoir d'achat : 100
 
-**Trajectoire baseline — statu quo NU, mesuree sur l'etat livre (26/08/2026) :**
+**Trajectoire baseline — statu quo NU, mode sans année de début, mesurée le 26/11/2026 (version 0.10.0) :**
 
 | Variable | 2025 | 2030 | 2035 |
 |----------|------|------|------|
-| Croissance | 0,80% | 1,11% | 0,97% |
-| Inflation | 1,10% | 1,53% | 1,58% |
-| Chomage | 7,60% | 7,44% | 7,41% |
-| Dette/PIB | 115,70% | 129,23% | 151,32% |
-| Deficit/PIB | -5,08% | -6,45% | -9,06% |
+| Croissance | 0,80% | 0,98% | 0,99% |
+| Inflation | 1,10% | 1,63% | 1,61% |
+| Chomage | 7,60% | 7,61% | 7,59% |
+| Dette/PIB | 115,70% | 131,18% | 151,11% |
+| Deficit/PIB | -5,08% | -6,96% | -7,95% |
 
 Les lignes Inflation de ce tableau affichaient ~1,1% en 2030 comme en 2035
 jusqu'au 26/08/2026 — c'est-a-dire precisement la variable que le recalage de
 la courbe de Phillips existe pour corriger, laissee a sa valeur d'avant. Tableau
 re-mesure en entier le 07/10/2026 (v0.6.7) : ses lignes croissance, inflation,
 chomage et deficit 2030 etaient encore celles d'etats anterieurs. Dette et deficit
-re-mesures le 08/11/2026 (v0.7.2 : dette de depart recalee a 115,7 %).
+re-mesures le 08/11/2026 (v0.7.2 : dette de depart recalee a 115,7 %). Tableau re-mesuré en entier le 26/11/2026,
+sur le moteur de la vague de novembre 2026 (il valait jusque-là, mesuré le 26/08/2026 : dette 129,23 % en 2030 et
+151,32 % en 2035, déficit 2035 −9,06 %).
 
 **Analyse :**
-- La dette monte a 151,32% d'ici 2035 sans aucune mesure (129,23% des 2030 — HCFP : >125% sans ajustement)
+- La dette monte a 151,11% d'ici 2035 sans aucune mesure (131,18% des 2030 — HCFP : >125% sans ajustement)
 - Le deficit se creuse sous l'effet des depenses (vieillissement, defense, sante) et de la boule de neige des interets
-- La croissance suit le potentiel (la traînée de dette qui l'érodait dans ce tableau de 08/2026 est retirée depuis le 23/11/2026)
-- L'inflation effective reste sous le point fixe 1,6% (output gap negatif)
+- La croissance suit le potentiel (1,0 % par an à partir de 2029 ; la traînée de dette, qui l'érodait jusqu'au 23/11/2026, est retirée)
+- L'inflation effective est au point fixe de 1,6 % ou juste au-dessus (1,63 % en 2030, 1,61 % en 2035 : écart de production légèrement positif)
 - Avant la v4.0, la meme baseline affichait ~132% de dette en 2035 : l'ecart venait d'un « assainissement implicite gratuit » (~24 Md EUR/an) cree par l'ancienne mecanique d'assemblage, pas d'hypotheses economiques
 
 ---
@@ -957,7 +959,7 @@ re-mesures le 08/11/2026 (v0.7.2 : dette de depart recalee a 115,7 %).
 - Deficit/PIB passe de 5% a ~3,5%
 
 **Impact sur trajectoire :**
-- Trajectoire de dette très en dessous du statu quo NU (151,32 % en 2035 dans ce tableau de 08/2026), donc charge d'intérêts et prime de taux plus basses ; jusqu'au 23/11/2026, la « traînée de dette », retirée depuis, ajoutait un gain de croissance
+- Trajectoire de dette très en dessous du statu quo NU (151,11 % en 2035 dans ce tableau), donc charge d'intérêts et prime de taux plus basses ; jusqu'au 23/11/2026, la « traînée de dette », retirée depuis, ajoutait un gain de croissance
 - Croissance maintenue a ~1,0%
 - PA legerement inferieur au statu quo a court terme (effort budgetaire), ecart resorbe ensuite
 
@@ -1011,7 +1013,7 @@ Avec une dette a 115,7% du PIB, la France fait face a un trilemme impossible :
 **IL FAUT CHOISIR :**
 - Accepter un PA qui stagne (~+0,3 pt/an en statu quo : croissance faible, gains quasi nuls en fin d'horizon)
 - OU reformer (fiscal, structurel)
-- OU laisser filer la dette (insoutenable : 129,23% des 2030, 151,32% en 2035 sans aucune mesure)
+- OU laisser filer la dette (insoutenable : 131,18 % dès 2030, 151,11 % en 2035 sans aucune mesure)
 
 ### Points Cles du Modele v4.0
 
