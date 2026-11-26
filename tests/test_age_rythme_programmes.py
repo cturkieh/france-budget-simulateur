@@ -775,3 +775,35 @@ def test_la_methodologie_et_l_api_citent_les_trois_cles():
     retraites = METHODOLOGIE[i:METHODOLOGIE.index('**Limites déclarées**', i)]
     for cle in NOUVELLES:
         assert f'`retraites.{cle}`' in retraites, cle
+
+
+def test_limite_36_g_duree_de_la_montee_illisible_resultat_hybride_declare():
+    """Limite 36 g : un texte pour la durée de la montée de la durée de cotisation fait échouer le levier (aucun euro
+    compté) quand l'offre de travail et le chômage gardent l'âge posé — résultat hybride, déclaré et signalé non
+    valide ; un texte pour la part tout de suite rend au contraire tous les canaux neutres (test plus haut)."""
+    bloc = {'age_depart': 62.0, 'duree_cotisation': 44.0, 'duree_annees_montee': 'dix'}
+    _, _, rapport, _ = simuler({'retraites': dict(bloc)}, annee_debut=DEBUT)
+    assert rapport['valid'] is False
+    for annee in ANNEES:
+        assert _groupe(rapport, annee).get('depenses', 0.0) == 0.0, annee
+        assert _seniors.offre_seniors_niveau_pib({'retraites': bloc}, annee, DEBUT) == pytest.approx(
+            OFFRE_SENIORS_PIB_NIVEAU_LT * ecart_compte('offre', 62.0, annee, DEBUT), abs=1e-15)
+    assert 'la durée de sa montée' in ' '.join(_limite_36().split())
+
+
+def test_increment_d_offre_de_la_part_tout_de_suite_publie():
+    """§ Canal emploi seniors : profil sans montée par générations (0,125 puis 0,347 du long terme) et incrément de la
+    deuxième année pour un an d'écart maintenu, 0,80 % × (0,347 − 0,125) = 0,18 point, recalculés."""
+    i = METHODOLOGIE.index("Exception, la part d'un âge appliquée tout de suite")
+    phrase = ' '.join(METHODOLOGIE[i:i + 600].split())
+    m = re.search(r"\((\d,\d+) du long terme la première année, (\d,\d+) la deuxième\) : pour un an d'écart "
+                  r"maintenu, l'incrément atteint (\d,\d\d) point la deuxième année", phrase)
+    assert m, phrase
+    assert _nombre(m.group(1)) == ABSORPTION_OFFRE_SENIORS[0] and _nombre(m.group(2)) == ABSORPTION_OFFRE_SENIORS[1]
+    increment = 100 * OFFRE_SENIORS_PIB_NIVEAU_LT * (ABSORPTION_OFFRE_SENIORS[1] - ABSORPTION_OFFRE_SENIORS[0])
+    assert _nombre(m.group(3)) == pytest.approx(increment, abs=0.005)
+    # Le même incrément, lu dans la fonction unique : un an d'écart tout de suite, sans reste.
+    rythme = _seniors.RythmeAge(61.0, 61.0, None)
+    niveaux = [_seniors.somme_des_termes(OFFRE_SENIORS_PIB_NIVEAU_LT * t.part * t.ecart for t in _seniors.termes_ecart_age(
+        'offre', -1.0, 2026 + k, 2026, rythme)) / (61.0 - retraites_ref_age_ans(2026 + k)) for k in range(2)]
+    assert 100 * (niveaux[1] - niveaux[0]) == pytest.approx(increment, abs=1e-12)

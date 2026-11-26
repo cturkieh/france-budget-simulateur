@@ -249,13 +249,18 @@ que 20 % en 2028, puis 40 %, 60 %, 80 %, et 100 % en 2032 : rien ne s'applique e
 montée sur cinq ans est une hypothèse commune à tous les programmes ; pour un âge changé d'un coup, les sources ne
 disent pas toutes la même chose : un effet presque complet en un à deux ans pour la Cour des comptes (un trimestre)
 et la DG Trésor, une montée plus lente vers le long terme pour l'I-MIP et l'OFCE (COR, séance du 26/03/2026 ;
-chiffres des trois équipes : METHODOLOGIE, limite 36 b). La dépense « si rien ne change » porte la loi : rester à
+chiffres des trois équipes : METHODOLOGIE, limite 36 b). Un programme qui écrit un autre rythme le garde (décision du
+mainteneur du 26/11/2026) : un retour « immédiat » à un âge plus bas compte en entier dès la première année, puisque
+tous ceux qui sont entre les deux âges peuvent partir aussitôt (Cour des comptes, février 2025, annexe n° 3) ; une
+montée écrite sur un autre nombre d'années (quatre, dix…) atteint son plein effet en ce nombre d'années. Une hausse
+« d'un coup » n'a pas de règle (les sources ne disent pas la même chose, aucun programme ne l'écrit). Le curseur du
+simulateur garde la montée de cinq ans, sans bouton en plus. La dépense « si rien ne change » porte la loi : rester à
 62 ans et 9 mois est donc compté comme un coût, appliquer la loi comme un gain par rapport au point zéro. Exception
 assumée : 64 ans « selon la loi » monte d'un trimestre par génération, sans écart à la loi, alors que 64 ans et
 3 mois ouvre dès la première année un écart à la loi de l'année (compté à 20 % la première année) ; le passage de
 l'un à l'autre n'est pas régulier. Limites (un seul âge et une seule durée par
-programme, rythmes écrits par les programmes non encodés, durée de référence de 42,5 ans, loi de financement de la
-sécurité sociale pour 2027 en discussion) : METHODOLOGIE, § Retraites et limite 36.
+programme, hausse « d'un coup » non modélisée, durée de référence de 42,5 ans, loi de financement de la sécurité
+sociale pour 2027 en discussion) : METHODOLOGIE, § Retraites et limite 36.
 
 **Taux de croissance reels par categorie (historique, v3.0 ; remplace par le tableau de METHODOLOGIE) :**
 

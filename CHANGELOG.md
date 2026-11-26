@@ -110,6 +110,18 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   écart compté ; la simulation de référence de la recherche simule la loi. Le budget voté applique la loi
   (Nouvelle Énergie aussi jusqu'à la veille du 24/11/2026 : 65 ans depuis) ; les scénarios sans âge chiffrable gardent 62 ans et 9 mois ; RN encodé à
   62 ans et 42 annuités. § Retraites, « le point zéro et la loi » ; limite 36.
+- **Âge de la retraite au rythme qu'écrit un programme** (décision du mainteneur du 26/11/2026) : la montée de cinq ans
+  reste la règle commune (curseur du simulateur, programme qui n'écrit aucun rythme) ; un programme qui en écrit un le
+  pose par trois clés facultatives du groupe retraites, sans bouton pour le visiteur. `age_immediat` : l'écart entre
+  cet âge et la loi de chaque année compte en entier dès l'année de début (pensions et fuite ; offre de travail et
+  chômage aux profils du COR sans délai de progressivité, `ABSORPTION_OFFRE_SENIORS` et `RESORPTION_CHOMAGE_SENIORS`,
+  désormais lus) ; le reste de l'âge posé suit la montée ; une baisse seulement, au moins l'âge posé et au plus la loi
+  de l'année de début (source : Cour des comptes, février 2025, annexe n° 3 ; une hausse d'un coup n'a pas de règle).
+  `age_annees_montee` et `duree_annees_montee` : plein effet en N années (2 à 10), un N-ième par an, à la place des
+  cinquièmes, pour l'âge et pour la durée de cotisation ; cinq ans est la règle commune. Une seule fonction rend les
+  termes de l'écart pour les quatre canaux (`_seniors.termes_ecart_age`). Clés absentes : sorties identiques au bit.
+  Aucun programme n'est encore encodé avec ces clés (le fichier des scénarios du site les portera). § Retraites,
+  « Le rythme qu'écrit un programme » ; limite 36 b ; garde `tests/test_age_rythme_programmes.py`.
 - **TVA dans les prix** (18 et 23/11/2026) : une seule règle, celle du pouvoir d'achat (1,0 d'une hausse, 0,5 d'une
   baisse, sans plafond), au lieu de 30 % d'une hausse plafonnés à 0,2 point et rien pour une baisse ; la TVA est
   comptée une fois dans le prix de la consommation (sa part dans le prix du PIB en est retirée, le coin fiscal la
@@ -180,7 +192,13 @@ comprise ; une erreur du canal de la recherche répond HTTP 500 au lieu d'un ré
 retraite** : clé nouvelle `retraites.age_suit_la_loi` (1 = appliquer la loi ; 0 ou absente = pas de clé ; toute autre
 valeur refusée en mode strict ; un booléen ou un texte refusé) ; une requête sans âge vaut désormais 62 ans et 9 mois, et non
 plus la loi : le site doit envoyer la clé pour le budget voté (sinon dette 2032 141,32 au lieu de 140,32), et une
-simulation enregistrée sans âge change de sens. **Domaines nouveaux** (26/11/2026, lot de corrections sourcées) :
+simulation enregistrée sans âge change de sens. **Rythme de l'âge écrit par un programme** (26/11/2026) : trois clés
+nouvelles du groupe retraites, aucune retirée, qu'aucun curseur n'envoie : `age_immediat` (domaine 60 à 63,75 ans ;
+exige `age_depart` ; au moins l'âge posé et au plus la loi de l'année de début, sinon ramenée dans cet intervalle,
+résultat non valide, refus en mode strict ; sans âge posé, ignorée), `age_annees_montee` (2 à 10 ; exige `age_depart`)
+et `duree_annees_montee` (2 à 10) ; la clé « appliquer la loi » masque les deux clés de l'âge (modes exclusifs) ; le
+droit en vigueur n'en porte aucune. Pour que fiche et simulateur chiffrent la même chose, le site envoie les clés d'un
+programme qui les porte, et les retire dès que le visiteur bouge l'âge. **Domaines nouveaux** (26/11/2026, lot de corrections sourcées) :
 les trois efforts de santé (`sante.effort_hopital`, `effort_ambu`, `effort_prev_org`) ont le domaine de leurs
 curseurs, 0 à 100, et le taux d'exonération hérité (`exonerations_salaires.taux_exoneration`) celui d'une part, 0 à
 1 ; une valeur au-delà est ramenée à la borne, le résultat déclaré non valide (refus en mode strict), et un booléen

@@ -980,8 +980,8 @@ trois lignes (limite).
 
 | Parametre | Reference | Impact |
 |-----------|-----------|--------|
-| Age legal | point zéro : l'âge en vigueur aujourd'hui, 62,75 ans (62 ans et 9 mois), quand aucun âge n'est choisi ; la loi, qui monte d'un trimestre par génération jusqu'à 64,0 ans en 2033, quand le programme l'applique ; sinon l'âge choisi, dont l'écart à la loi s'ouvre l'année de début et se monte sur cinq ans (20 % en 2028, 100 % en 2032) | bareme PLAT et SYMETRIQUE : +/-6,0 Md EUR par annee d'age d'ecart a la loi de l'annee, sur tout le domaine 60-67 ans ; phasing cohortes 5 ans |
-| Duree cotisation | 42,5 ans (170 trimestres) | +/-2 Md EUR par semestre (+/-4 Md EUR par annee, phasing 5 ans) |
+| Age legal | point zéro : l'âge en vigueur aujourd'hui, 62,75 ans (62 ans et 9 mois), quand aucun âge n'est choisi ; la loi, qui monte d'un trimestre par génération jusqu'à 64,0 ans en 2033, quand le programme l'applique ; sinon l'âge choisi, dont l'écart à la loi s'ouvre l'année de début et se monte sur cinq ans (20 % en 2028, 100 % en 2032), ou au rythme qu'écrit le programme (part tout de suite, montée en N années) | bareme PLAT et SYMETRIQUE : +/-6,0 Md EUR par annee d'age d'ecart a la loi de l'annee, sur tout le domaine 60-67 ans ; phasing cohortes 5 ans (ou rythme écrit) |
+| Duree cotisation | 42,5 ans (170 trimestres) | +/-2 Md EUR par semestre (+/-4 Md EUR par annee, phasing 5 ans, ou N années si le programme l'écrit) |
 | Indexation | 100% inflation | v0.6.7 : écart de niveau composé des revalorisations évitées (chacune à l'inflation de l'année précédente, N−1) sur les pensions dont la loi fixe la revalorisation (environ 302 Md€ en 2025 ; jusqu'à la vague de novembre 2026 : 0,86 de la masse nominale des pensions), SYMETRIQUE au premier ordre, plateau 7 ans |
 
 ### Hypotheses Economiques
@@ -1003,6 +1003,23 @@ nées de 1963 à mars 1965, qui partent en 2026 et 2027. Un programme a trois ch
    et se monte sur cinq ans : le simulateur en compte 20 % en 2028, puis 40 %, 60 %, 80 %, et 100 % en 2032. Rien ne
    s'applique en entier la première année. Cette montée est une hypothèse commune de mise en œuvre, la même pour
    tous, pas un délai mesuré (limite 36 b).
+
+**Le rythme qu'écrit un programme** (décision du mainteneur du 26/11/2026). La montée de cinq ans est la règle commune :
+celle du curseur du simulateur, et celle d'un programme qui n'écrit aucun rythme. Un programme qui en écrit un le garde,
+par deux capacités du moteur que seul son encodage pose (aucun bouton du simulateur) :
+
+- **une part tout de suite** (`retraites.age_immediat`) : pour un retour « immédiat » à un âge plus bas, l'écart entre
+  cet âge et la loi de chaque année compte en entier dès l'année de début (pensions ; pour l'offre de travail et le
+  chômage, les profils du COR sans délai de progressivité) ; le reste de l'âge posé suit la montée. Seulement une
+  baisse : cette part est au moins l'âge posé et au plus l'âge de la loi de l'année de début. Elle exige un âge posé ;
+- **une montée en N années** (`retraites.age_annees_montee` pour l'âge, `retraites.duree_annees_montee` pour la durée
+  de cotisation, de 2 à 10) : l'écart atteint son plein effet en N années, un N-ième par an, au lieu de cinq. Elle
+  remplace les cinquièmes et ne s'y ajoute jamais ; cinq ans est la règle commune, au bit.
+
+La clé « appliquer la loi » masque les deux clés de l'âge, comme elle masque l'âge ; le droit en vigueur n'en porte
+aucune. Une seule fonction du moteur rend, chaque année, les termes de l'écart pour les pensions (et la fuite vers les
+autres prestations), l'offre de travail et le chômage (`_seniors.termes_ecart_age`) : les canaux restent alignés.
+Sources, conventions et limites : limite 36 b ; gardes : `tests/test_age_rythme_programmes.py`.
 
 Sur le site, le budget voté applique la loi (affiché « 64 ans »). Quand un programme n'écrit rien sur l'âge, le
 simulateur ne lui prête ni la loi ni un autre âge : il garde l'âge en vigueur aujourd'hui, et la fiche du programme
@@ -1029,18 +1046,25 @@ trimestre trop tôt.
 âge compté = âge de la loi de l'année + économie de pensions mesurée / 5,424 Md€, le barème de 6,0 Md€ par année
 d'âge net de la fuite de 9,6 % vers les autres prestations) :
 
-| Âge demandé | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 et après |
-|---|---|---|---|---|---|---|
-| la loi | 63,00 | 63,25 | 63,50 | 63,75 | 63,75 | 64,00 |
-| aucun âge (62 ans et 9 mois) | 62,95 | 63,05 | 63,05 | 62,95 | 62,75 | 62,75 |
-| 60 ans | 62,40 | 61,95 | 61,40 | 60,75 | 60,00 | 60,00 |
-| 62 ans | 62,80 | 62,75 | 62,60 | 62,35 | 62,00 | 62,00 |
-| 64 ans posé | 63,20 | 63,55 | 63,80 | 63,95 | 64,00 | 64,00 |
-| 65 ans | 63,40 | 63,95 | 64,40 | 64,75 | 65,00 | 65,00 |
+| Âge demandé | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 |
+|---|---|---|---|---|---|---|---|---|
+| la loi | 63,00 | 63,25 | 63,50 | 63,75 | 63,75 | 64,00 | 64,00 | 64,00 |
+| aucun âge (62 ans et 9 mois) | 62,95 | 63,05 | 63,05 | 62,95 | 62,75 | 62,75 | 62,75 | 62,75 |
+| 60 ans | 62,40 | 61,95 | 61,40 | 60,75 | 60,00 | 60,00 | 60,00 | 60,00 |
+| 62 ans | 62,80 | 62,75 | 62,60 | 62,35 | 62,00 | 62,00 | 62,00 | 62,00 |
+| 64 ans posé | 63,20 | 63,55 | 63,80 | 63,95 | 64,00 | 64,00 | 64,00 | 64,00 |
+| 65 ans | 63,40 | 63,95 | 64,40 | 64,75 | 65,00 | 65,00 | 65,00 | 65,00 |
+| 62 ans tout de suite | 62,00 | 62,00 | 62,00 | 62,00 | 62,00 | 62,00 | 62,00 | 62,00 |
+| 60 ans, dont 62 ans tout de suite | 61,60 | 61,20 | 60,80 | 60,40 | 60,00 | 60,00 | 60,00 | 60,00 |
+| 65 ans en quatre ans | 63,50 | 64,13 | 64,63 | 65,00 | 65,00 | 65,00 | 65,00 | 65,00 |
+| 65 ans en dix ans | 63,20 | 63,60 | 63,95 | 64,25 | 64,38 | 64,60 | 64,70 | 64,80 |
 
 Lecture : un programme qui demande 62 ans dès 2028 voit compter 62,80 ans en 2028, plus que l'âge d'aujourd'hui ;
 « 64 ans posé » n'est pas la loi (il est au-dessus d'elle jusqu'en 2032, puis égal) ; l'âge demandé n'est atteint
-qu'en 2032. Gardes de la montée en charge : `tests/test_age_statu_quo_et_loi.py`, `tests/test_retraites_v061.py`.
+qu'en 2032. Les quatre dernières lignes sont les rythmes qu'un programme peut écrire (ci-dessus) : 62 ans tout de suite
+compte 62 ans dès 2028 ; 60 ans dont 62 tout de suite compte 62 ans tout de suite, puis le reste par cinquièmes ;
+65 ans en quatre ans est atteint en 2031, en dix ans en 2037 (64,80 en 2035). Gardes : `tests/test_age_statu_quo_et_loi.py`,
+`tests/test_retraites_v061.py`, `tests/test_age_rythme_programmes.py` (chaque cellule recalculée).
 
 **Ce que contient la dépense de base : la loi.** Les rythmes des pensions viennent de la mission IGF de juillet 2026,
 qui « tient compte de la suspension de la réforme des retraites jusqu'en 2028 » et dont les dépenses « progressent
@@ -1061,8 +1085,8 @@ historique de l'API (sans année de début), une requête sans bloc retraites n'
 retraites : l'âge suit la loi ; un bloc retraites, même vide ou limité à l'indexation, applique 62 ans et 9 mois pour
 toujours, comme sur le site.
 
-**Limites déclarées** (limite 36 de « Limites et Précautions ») : continuité autour de 64 ans ; rythmes écrits par
-les programmes non encodés ; âges et durées par âge du premier emploi, décote, suppression de l'âge légal non
+**Limites déclarées** (limite 36 de « Limites et Précautions ») : continuité autour de 64 ans ; rythme de l'âge (règle
+commune, part tout de suite, montée en N années, hausse d'un coup non modélisée) ; âges et durées par âge du premier emploi, décote, suppression de l'âge légal non
 représentables ; durée de cotisation de référence ; programme débutant en 2027, ou en 2029 ou après ; mode historique ;
 levier refusé pour un autre paramètre ; loi de financement de la sécurité sociale pour 2027 en discussion.
 
@@ -1141,6 +1165,11 @@ DG Tresor 0,7 a 20 ans.
 **C'est un effet de NIVEAU, pas de TAUX** — la distinction est structurante.
 Le moteur ne consomme que l'**increment annuel** de ce niveau : +0,12 point de
 croissance au maximum, une seule annee (2030), et jamais plus de +0,15.
+Exception, la part d'un âge appliquée tout de suite qu'un programme écrit
+(`retraites.age_immediat`, limite 36 b) : elle suit le profil du COR sans la
+montée par générations (0,125 du long terme la première année, 0,347 la
+deuxième) : pour un an d'écart maintenu, l'incrément atteint 0,18 point la
+deuxième année.
 Montee en charge (fraction du niveau de long terme, par annee) :
 
 | Annee | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -5085,7 +5114,7 @@ Le modele applique des plafonds pour eviter resultats irrealistes :
 
 ### Paramètres d'entrée : noms et valeurs
 
-Un levier ne lit que les paramètres de son contrat (`budget_simulator/engine/_noms_parametres.py` et `docs/MEASURE_REGISTRY.md`, générés depuis le code des handlers et des formules). Huit leviers ont des modes exclusifs (`MODES_EXCLUSIFS`, même module généré) : avec `intensite`, les clés héritées de `taxe_superprofits` et d'`exonerations_salaires` ne sont pas lues ; avec `taux_remplacement`, `chomage_alloc.montant` non plus ; avec un rendement écrit en Md€ (`fiscalite_capital.rendement_md`, `multinationales.rendement_tsn_md`, `operations_financieres.rendement_ttf_md`), les taux et les paramètres de réaction (élasticité, érosion) du même levier non plus ; avec `cotisations_salariales.montant_md`, `baisse_points` non plus ; avec `retraites.age_suit_la_loi`, `age_depart` non plus. Une valeur hors domaine est ramenée à la borne (rejetée en mode strict), une valeur non finie est retirée, et chaque correction invalide le résultat (`report.valid: false`). Tout paramètre admis a un domaine (`PARAM_DOMAINS`, ou `INTENSITE_DOMAINS` pour une intensité) ou est un booléen déclaré, sauf quatre clés du mode hérité, dont le code ne dit pas la borne sans ambiguïté : `taxe_superprofits.taux`, `taxe_superprofits.seuil_hausse`, `taxe_superprofits.tous_secteurs` et `exonerations_salaires.seuil_hausse`. Leur valeur est lue telle quelle (limite déclarée ; aucun écran ni aucun programme publié ne les pose ; liste motivée et garde : `tests/test_domaines_parametres_admis.py`). Depuis le lot de corrections du 26/11/2026, les trois efforts de santé (`sante.effort_hopital`, `effort_ambu`, `effort_prev_org`) ont le domaine de leurs curseurs, 0 à 100, et le taux d'exonération hérité (`exonerations_salaires.taux_exoneration`) celui d'une part, 0 à 1 : avant, un effort de 1 000 % à l'hôpital rendait 129,66 Md€ d'économies de santé en 2032, résultat déclaré valide, sans avis (mesure du 26/11/2026, budget voté, contrat du site) ; il est désormais ramené à 100 (11,44 Md€ pour l'hôpital, 12,66 Md€ pour la santé), avec `report.valid: false` et une entrée dans `report.leviers_ecretes`, et un booléen y fait échouer le levier.
+Un levier ne lit que les paramètres de son contrat (`budget_simulator/engine/_noms_parametres.py` et `docs/MEASURE_REGISTRY.md`, générés depuis le code des handlers et des formules). Huit leviers ont des modes exclusifs (`MODES_EXCLUSIFS`, même module généré) : avec `intensite`, les clés héritées de `taxe_superprofits` et d'`exonerations_salaires` ne sont pas lues ; avec `taux_remplacement`, `chomage_alloc.montant` non plus ; avec un rendement écrit en Md€ (`fiscalite_capital.rendement_md`, `multinationales.rendement_tsn_md`, `operations_financieres.rendement_ttf_md`), les taux et les paramètres de réaction (élasticité, érosion) du même levier non plus ; avec `cotisations_salariales.montant_md`, `baisse_points` non plus ; avec `retraites.age_suit_la_loi`, `age_depart`, `age_immediat` et `age_annees_montee` non plus. Une valeur hors domaine est ramenée à la borne (rejetée en mode strict), une valeur non finie est retirée, et chaque correction invalide le résultat (`report.valid: false`). Tout paramètre admis a un domaine (`PARAM_DOMAINS`, ou `INTENSITE_DOMAINS` pour une intensité) ou est un booléen déclaré, sauf quatre clés du mode hérité, dont le code ne dit pas la borne sans ambiguïté : `taxe_superprofits.taux`, `taxe_superprofits.seuil_hausse`, `taxe_superprofits.tous_secteurs` et `exonerations_salaires.seuil_hausse`. Leur valeur est lue telle quelle (limite déclarée ; aucun écran ni aucun programme publié ne les pose ; liste motivée et garde : `tests/test_domaines_parametres_admis.py`). Depuis le lot de corrections du 26/11/2026, les trois efforts de santé (`sante.effort_hopital`, `effort_ambu`, `effort_prev_org`) ont le domaine de leurs curseurs, 0 à 100, et le taux d'exonération hérité (`exonerations_salaires.taux_exoneration`) celui d'une part, 0 à 1 : avant, un effort de 1 000 % à l'hôpital rendait 129,66 Md€ d'économies de santé en 2032, résultat déclaré valide, sans avis (mesure du 26/11/2026, budget voté, contrat du site) ; il est désormais ramené à 100 (11,44 Md€ pour l'hôpital, 12,66 Md€ pour la santé), avec `report.valid: false` et une entrée dans `report.leviers_ecretes`, et un booléen y fait échouer le levier.
 
 **Booléens et nombres (gardes d'entrée, v0.9.0).** Un booléen n'est pas un nombre : sur une quantité bornée (`fonction_publique.effectifs`, une intensité, un taux, un montant), `true` ou `false` fait échouer le levier comme une valeur non numérique (effet compté nul, `report.valid: false` ; 422 en mode strict). Avant, `true` valait 1 en silence : un poste créé, ou l'ISF complet pour `isf_climatique.intensite`. Un booléen reste lu comme 0/1 sur un interrupteur, c'est-à-dire un paramètre que le registre public déclare `toggle` ou de domaine 0 à 1 au pas de 1 (`csg.progressive`, `asu.asu_activation`, exclusions du rabot), comme avant. Inversement, un paramètre déclaré booléen (`chomage_alloc.degressivite`) n'admet que `true`, `false`, 0 et 1 : une autre valeur (5, 0,5) activait la dégressivité en silence ; elle est désormais retirée (le levier applique son défaut, pas de dégressivité) avec une correction (`report.valid: false`), et refusée en mode strict. Les canaux qui lisent ces valeurs hors de la porte suivent la même règle et voient le levier refusé au neutre : offre et chômage des seniors (âge de départ), point d'indice lu par le SMIC, intensité de l'ISF lue par l'impôt plancher, taux d'IS lu par les bénéfices récupérés, effet d'offre (un levier refusé n'éteint plus celui des autres), conditions des exclusions mutuelles. Les deux listes sont dérivées du registre public (`PARAM_INTERRUPTEURS`, `PARAM_BOOLEENS`, `constants.py`), jamais écrites à la main ; verrouillé par `tests/test_gardes_booleens.py`. Aucune entrée valide ne change de résultat. Limite déclarée : un levier refusé compte pour zéro en entier, y compris la valeur de droit en vigueur qu'il porte en mode cadre (`fonction_publique.effectifs: true` sur la loi de finances votée perd les suppressions de postes du droit en vigueur, alors qu'une clé absente les garde) ; c'est le traitement antérieur d'une chaîne de caractères, étendu aux booléens.
 
@@ -5987,9 +6016,22 @@ la règle est décrite ; la liste les rassemble.
     trimestre par génération, sans écart à la loi, alors que tout autre âge ouvre l'année de début un écart à la loi
     de l'année, dont le moteur compte 20 % la première année (tableau de l'âge compté, § Retraites) : l'effet de la
     première année n'est donc pas continu autour de 64 ans (64,25 ans ouvre en 2028 un écart de 1,25 an à la loi de
-    63 ans, dont 0,25 an est compté ; la loi n'en ouvre aucun) ; (b) **montée en charge de cinq ans**. Ce que disent
-    les sources pour un âge changé d'un coup, sans délai de progressivité, et elles ne disent pas toutes la même chose.
-    Cour des comptes, *Situation financière et perspectives du système de retraites*, février 2025, annexe n° 3, p. 95
+    63 ans, dont 0,25 an est compté ; la loi n'en ouvre aucun) ; (b) **rythme de l'âge**. *La règle commune* : l'écart à la loi de
+    l'année d'un âge posé se compte par cinquièmes, 20 % de l'effet plein la première année, puis 40 %, 60 %, 80 %, et
+    100 % la cinquième (2032 pour un début en 2028), pour le curseur du simulateur et pour tout programme qui n'écrit
+    aucun rythme ; c'est une hypothèse commune de mise en œuvre, pas un délai mesuré. Cinq ans de montée puis un palier,
+    c'est la forme de la courbe « AOD − 1 an » du graphique n° 32 de la Cour des comptes (*Situation financière et
+    perspectives du système de retraites*, février 2025, p. 71 : âge maintenu à 63 ans à partir de la génération 1964,
+    quand la loi de 2023 montait d'un trimestre par génération), celle d'un âge qui change génération par génération ;
+    la courbe « AOD + 1 an symétrique (générations 1964 à 1968) » du même graphique atteint son palier en 2033, après
+    six ans. Lecture de cette courbe, à l'œil, à 0,2 Md€ près, en euros constants de 2024, sur la loi de 2023 sans la
+    suspension (les étiquettes 2030 et 2031 de l'axe sont interverties dans la source ; lecture par position) : pour
+    une hausse à 65 ans, environ 0,7 / 1,0 / 2,3 / 3,5 / 3,9 Md€ de moindres dépenses de 2028 à 2032, puis 6,2 en
+    2033 ; le moteur compte, pour 65 ans posé sur le budget voté (loi avec la suspension ; mesure du 26/11/2026,
+    contrat du site), 2,4 / 4,2 / 5,4 / 6,0 / 7,5 puis 6,0 Md€ bruts de pensions en moins (barème de 6,0 Md€ par année
+    d'âge). Avec la règle commune, le moteur compte donc l'économie d'une hausse plus tôt que cette variante par
+    générations (les deux lois de référence ne sont pas les mêmes). *Un âge changé d'un coup*, sans délai de
+    progressivité : les sources ne disent pas toutes la même chose. Cour des comptes, même rapport, annexe n° 3, p. 95
     (un trimestre d'âge ajouté ou retiré d'un coup aux générations 1964 et suivantes) : « Les scénarios d'AOD
     dépassent le milliard d'euros d'impact sur le solde dès 2027 ». COR, séance du 26/03/2026, document n° 2,
     tableau 4, relèvement d'un an de l'âge d'ouverture des droits (le dossier en bref de la même séance : « Il
@@ -6000,27 +6042,34 @@ la règle est décrite ; la liste les rassemble.
     (l'horizon d'un mandat), l'effet vaut, à un an puis à deux ans : DG Trésor 50 % puis 100 % (valeurs arrondies au
     dixième de point) ; I-MIP 22 % puis 67 % ; OFCE 92 % puis 92 %. Rapporté à l'effet de long terme : I-MIP 14 %
     puis 43 % ; OFCE 55 % puis 55 % ; DG Trésor, faute de long terme, 50 % puis 100 % de son effet à vingt ans (33 %
-    puis 67 % de son effet à dix ans, le plus haut). Le moteur compte, à écart d'âge égal, 20 % de l'effet plein la
-    première année, puis 40 % la deuxième, et 100 % la cinquième. Cinq ans de montée puis un palier, c'est la forme de
-    la courbe « AOD − 1 an » du graphique n° 32 de la Cour (même rapport, p. 71 : âge maintenu à 63 ans à partir de
-    la génération 1964, quand la loi de 2023 montait d'un trimestre par génération) ; la courbe « AOD + 1 an
-    symétrique (générations 1964 à 1968) » du même graphique atteint son palier en 2033, après six ans. Lecture de
-    cette courbe, à l'œil, à 0,2 Md€ près, en euros constants de 2024, sur la loi de 2023 sans la suspension (les
-    étiquettes 2030 et 2031 de l'axe sont interverties dans la source ; lecture par position) : pour une hausse à
-    65 ans, environ 0,7 / 1,0 / 2,3 / 3,5 / 3,9 Md€ de moindres dépenses de 2028 à 2032, puis 6,2 en 2033 ; le
-    moteur compte, pour 65 ans posé sur le budget voté (loi avec la suspension ; mesure du 26/11/2026, contrat du
-    site), 2,4 / 4,2 / 5,4 / 6,0 / 7,5 puis 6,0 Md€ bruts de pensions en moins (barème de 6,0 Md€ par année d'âge).
-    Le moteur compte donc l'économie d'une hausse plus tôt que cette variante par générations, comme il compte plus
-    tard le coût d'un retour d'un coup à un âge plus bas (les deux lois de référence ne sont pas les mêmes). Ce que fait le moteur : il étale tout
-    changement d'âge sur cinq ans, de la même façon pour tous les programmes, y compris un âge qu'un programme écrit
-    « dès 2028 » ; les rythmes que certains programmes écrivent (montée progressive, plein effet à une date donnée) ne
-    sont pas encodés. Un retour d'un coup à 62 ans compterait 15,0 Md€ de pensions de plus de 2028 à 2031 (4,8 + 4,5
-    + 3,6 + 2,1, barème de 6,0 Md€ par année d'âge ; 13,6 Md€ après la fuite vers les autres prestations). Ordre de
-    grandeur sur la dette (mesure du 26/11/2026, budget voté, contrat du site ; essai sans montée en charge sur les
-    pensions, l'offre de travail et le chômage, aux profils du COR) : 62 ans, dette 2032 +2,20 point par rapport à la
-    loi au lieu de +1,79, 2035 +4,84 au lieu de +4,21 ; 60 ans, +4,99 au lieu de +3,95 et +10,42 au lieu de +8,80 ;
-    65 ans, −1,95 au lieu de −1,42 et −3,40 au lieu de −2,58. Le choix d'une convention ou de l'autre appartient au
-    mainteneur ; (c) un seul âge et
+    puis 67 % de son effet à dix ans, le plus haut). *Le rythme qu'écrit un programme* (décision du mainteneur du
+    26/11/2026 ; posé par l'encodage du programme, aucun bouton du simulateur, dont le curseur garde la règle
+    commune) : (i) **part tout de suite** (`retraites.age_immediat`) : l'écart entre cet âge et la loi de chaque année
+    compte en entier dès l'année de début pour les pensions et la fuite vers les autres prestations (source : la Cour,
+    annexe n° 3 ci-dessus, effet d'un trimestre retiré d'un coup au-delà du milliard d'euros dès la première année ;
+    quand l'âge baisse d'un coup, tous ceux qui sont entre les deux âges peuvent partir aussitôt) ; pour l'offre de
+    travail et le chômage, les profils du COR sans délai de progressivité (absorption : moyenne des trois modèles du
+    document n° 2, tableau 4, rapportée au long terme, 0,125 la première année et 0,347 la deuxième ; résorption :
+    profil de l'OFCE, même tableau ; `ABSORPTION_OFFRE_SENIORS` et `RESORPTION_CHOMAGE_SENIORS`) ; le reste de l'âge
+    posé suit la montée. **Seulement une baisse** : cette part est au moins l'âge posé et au plus l'âge de la loi de
+    l'année de début ; hors de cet intervalle, elle y est ramenée (la loi l'emportant si l'âge posé la dépasse : une
+    hausse n'est jamais comptée tout de suite), le résultat est déclaré non valide, et la requête est refusée en mode
+    strict ; sans âge posé, elle est ignorée. Une hausse d'un coup n'a pas de règle : la Cour compte un trimestre
+    ajouté en entier dès la première année, la DG Trésor la moitié de l'effet d'un an la première année (document
+    n° 3, tableau 4) ; aucun programme ne l'écrit. **Convention de symétrie** : les profils d'activité du COR décrivent
+    une hausse d'un an ; pour une baisse tout de suite, ils s'appliquent en miroir, comme le barème de 6,0 Md€ (M8).
+    (ii) **montée en N années** (`retraites.age_annees_montee` pour l'âge, `retraites.duree_annees_montee` pour la
+    durée de cotisation, de 2 à 10) : un N-ième de l'écart par an à partir de l'année de début, en entier la N-ième
+    année, à la place des cinquièmes et jamais en plus d'eux ; pour l'offre de travail et le chômage, le profil du COR
+    multiplié par la même montée (convention M11) ; cinq ans est la règle commune, au bit ; la montée de l'âge ne touche
+    ni la durée de cotisation ni l'indexation des pensions, et réciproquement. Les années se comptent depuis l'année de
+    début : une date écrite (« plein régime en 2031 ») devient un nombre d'années pour l'année de début du site (2028 :
+    quatre). Ordre de grandeur (mesure du 26/11/2026, budget voté, contrat du site, début 2028) : un retour tout de
+    suite à 62 ans compte 15,0 Md€ de pensions de plus de 2028 à 2031 (4,8 + 4,5 + 3,6 + 2,1, face à la règle commune,
+    barème de 6,0 Md€ par année d'âge) ; 13,6 Md€ après la fuite vers les autres prestations. Sur la dette : 62 ans
+    tout de suite, dette 2032 +2,20 points par rapport à la loi au lieu de +1,79, 2035 +4,84 au lieu de +4,21 ; 60 ans
+    tout de suite, dette 2032 +4,99 points par rapport à la loi au lieu de +3,94, 2035 +10,42 au lieu de +8,80
+    (chiffres recalculés par `tests/test_age_rythme_programmes.py`) ; (c) un seul âge et
     une seule durée de cotisation par programme : des âges ou des durées qui dépendent de l'âge du premier emploi, un
     départ possible avec décote avant l'âge du taux plein, ou la suppression de l'âge légal ne sont pas
     représentables ; la position retenue pour chaque programme est dite dans `docs/SCENARIOS_POLITIQUES.md` ; (d) la
@@ -6051,9 +6100,11 @@ la règle est décrite ; la liste les rassemble.
     vigueur ; (f) sans année de début (mode historique de l'interface de
     programmation), une requête sans bloc retraites n'applique aucune mesure sur les retraites : l'âge suit la loi ; un
     bloc retraites, même vide ou limité à l'indexation, demande 62 ans et 9 mois chaque année, comme sur le site ;
-    (g) si le levier retraites est refusé à cause d'un autre paramètre (une valeur illisible pour l'indexation,
-    par exemple), sa dépense est comptée nulle mais l'offre de travail et le chômage restent à l'âge figé : un
-    résultat hybride, signalé comme invalide par la réponse (refusé en mode strict) ; cas d'erreur, hors du site ;
+    (g) si le levier retraites est refusé à cause d'un autre paramètre (une valeur illisible pour l'indexation, la
+    durée de cotisation ou la durée de sa montée, par exemple), sa dépense est comptée nulle mais l'offre de travail
+    et le chômage restent à l'âge figé : un résultat hybride, signalé comme invalide par la réponse (refusé en mode
+    strict) ; cas d'erreur, hors du site ; une valeur illisible pour l'âge, la part tout de suite ou la durée de la
+    montée de l'âge rend, elle, tous les canaux neutres ;
     (h) la loi de financement de la sécurité sociale pour 2027 est en discussion : le Sénat a adopté le 17/11/2026,
     en première lecture et contre l'avis du Gouvernement, un amendement qui « annule la « suspension » et rétablit un
     calendrier plus rapide d'élévation de l'âge d'ouverture des droits (jusqu'à 64 ans) » (Sénat, commission des
@@ -6748,8 +6799,10 @@ vaut 2,4 / (2,4 + 9,3) = **20,5 %** (fourchette de controle 20-33 %).
 log-lineairement. La justification : le COR ne publie que les horizons 1, 2, 5,
 10, 20 ans et long terme. C'est une **convention**, pas une estimation. Le
 profil d'absorption reste ecrit en clair dans `constants.py`
-(`ABSORPTION_OFFRE_SENIORS`), sans etre consomme par le moteur, pour que le
-profil effectivement utilise demeure auditable.
+(`ABSORPTION_OFFRE_SENIORS`), pour que le profil effectivement utilise demeure
+auditable ; depuis le 26/11/2026, il est aussi consommé pour le rythme qu'écrit
+un programme (part de l'âge tout de suite, montée en N années, limite 36 b), de
+même que le profil de résorption (`RESORPTION_CHOMAGE_SENIORS`).
 
 **M11. Le produit des deux montees en charge.** Le choix : le profil
 d'absorption macroeconomique est **multiplie** par la montee en charge par
@@ -6757,7 +6810,10 @@ cohortes sur 5 ans. L'alternative ecartee : n'appliquer que l'un des deux — le
 calibrage COR est explicitement sans progressivite. La justification : les deux
 profils decrivent des phenomenes distincts, l'absorption du choc par l'economie
 d'un cote et l'arrivee des cohortes de l'autre ; le raisonnement tient, mais
-**le produit n'est mesure par personne**. Sensibilite testee : le bouclage a dix
+**le produit n'est mesure par personne**. Rythme écrit par un programme (26/11/2026,
+limite 36 b) : la part d'un âge appliquée tout de suite prend le profil du COR
+seul, celui d'un âge changé sans délai de progressivité ; une montée en N années
+garde le produit, avec cette montée. Sensibilite testee : le bouclage a dix
 ans vaut **17,5 Md EUR avec** la multiplication et **18,2 sans**, contre 17,7
 dans la decomposition de la Cour — le choix ne change pas la conclusion.
 
@@ -6792,7 +6848,9 @@ début du programme, même s'il égale la loi cette année-là (un âge de 63 an
 égal à la loi de 2028, n'attend plus 2029) ; l'âge de 62 ans et 9 mois d'un
 programme sans âge ouvre la sienne l'année où il s'écarte de la loi, 2028. L'alternative ecartee : convoluer une suite de chocs
 annuels. La justification : une convolution exigerait de decomposer un profil
-publie en reponses impulsionnelles, ce que le COR ne publie pas. Consequence
+publie en reponses impulsionnelles, ce que le COR ne publie pas. Un rythme écrit
+par un programme (part tout de suite, montée en N années, 26/11/2026) découpe
+l'écart de l'année en deux termes au plus, datés de la même horloge. Consequence
 chiffree, bornee et testee : l'increment annuel maximal de niveau de PIB par
 annee d'age atteint **0,177 pt** au lieu de 0,120 pour un ecart maintenu
 constant. Seconde consequence, sur les pensions (26/11/2026) : l'ecart d'un
