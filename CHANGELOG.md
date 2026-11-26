@@ -268,7 +268,10 @@ rémunérations publiques) ; sensibilité de l'ordre de 2035 à la pente des pri
 mesurée et gardée ; règle d'encodage n° 5 (montant et objet écrits, partage inconnu ; rythme écrit) ; limites 54
 (rangement d'un montant annoncé sans détail) et 55 (égalité au centième) ; prévention : trois années sous le statu
 quo, et non deux ; SCENARIOS_POLITIQUES : rythme de l'âge de chaque programme, durée de cotisation du PS à la
-référence, rangement des économies du RN ; docstrings des tests sur l'âge sans âge posé.
+référence, rangement des économies du RN ; docstrings des tests sur l'âge sans âge posé ; limites 41 (biais
+d'indexation) et 48 (sensibilité aux prix) re-mesurées, limites 42, 43 et 47 confirmées ; exemple du statu quo
+d'EXPLICATION re-mesuré ; seizième colonne du tableau agrégé (cette version, encodages finaux) ; trois effets d'étape
+annoncés « à re-mesurer » déclarés non re-mesurés, avec renvoi aux « Effets mesurés ».
 
 **Encodages de la veille des programmes** (24/11/2026, après-midi, décisions du mainteneur) : cinq programmes ré-encodés sur leurs sources relues ce jour-là (RN : TVA de l'énergie à 5,5 %, économies « immigration et priorité nationale », impôts de production −20 Md€ ; Nouvelle Énergie : 65 ans et 43,5 ans de cotisation, baisses selon la règle de partage écrite par le parti ; PS : SMIC du calculateur du candidat et baisse de CSG chiffrée par le simulateur ; LR : livret Immigration, baisses financées par des économies au rythme de ces économies, cotisations des employeurs comprises
 (calendrier « valeurs » du taux, ci-dessus) ; LFI : plan textile) ; METHODOLOGIE : règles d'encodage 8 (baisses liées aux économies) et 9 (barème publié sans coût), limites 45 et 46, quatorzième colonne du tableau agrégé, chiffres re-mesurés (SMIC, recherche, dotation, effet prix) ; bloc généré de SCENARIOS_POLITIQUES, photos et pouvoir d'achat 2029 figé re-mesurés. Aucune ligne de moteur modifiée.
