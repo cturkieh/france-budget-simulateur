@@ -81,7 +81,7 @@
           "step": 0.25,
           "label": "Âge légal de départ",
           "type": "number",
-          "tooltip": "Âge demandé chaque année. Son écart à l'âge de la loi s'ouvre l'année de début du programme et se compte par cinquièmes : 20 % la première année, 40 % la deuxième, en entier la cinquième (2032 pour un début en 2028). Sans âge : 62 ans et 9 mois demandés chaque année, atteints en 2032. Pour appliquer la loi (64 ans en 2033), poser age_suit_la_loi à la place."
+          "tooltip": "Âge demandé chaque année. Son écart à l'âge de la loi s'ouvre l'année de début du programme et se compte par cinquièmes : 20 % la première année, 40 % la deuxième, en entier la cinquième (2032 pour un début en 2028). Un programme qui écrit un autre rythme le pose avec age_immediat (une baisse comptée en entier dès l'année de début) ou age_annees_montee (plein effet en N années). Sans âge : 62 ans et 9 mois demandés chaque année, atteints en 2032. Pour appliquer la loi (64 ans en 2033), poser age_suit_la_loi à la place."
         },
         "age_suit_la_loi": {
           "min": 0,
@@ -106,6 +106,30 @@
           "step": 0.5,
           "label": "Durée cotisation (années)",
           "type": "number"
+        },
+        "age_immediat": {
+          "min": 60.0,
+          "max": 63.75,
+          "step": 0.25,
+          "label": "Âge : part appliquée tout de suite",
+          "type": "number",
+          "tooltip": "Âge appliqué tout de suite, pour un programme qui l'écrit. L'écart entre cet âge et l'âge de la loi de chaque année compte en entier dès l'année de début (pensions ; offre de travail et chômage aux profils du COR sans délai de progressivité) ; le reste, de cet âge à age_depart, se compte par cinquièmes, ou en age_annees_montee années. Une baisse seulement : au moins age_depart, au plus l'âge de la loi de l'année de début (63,75 ans au plus, loi de 2031 et 2032) ; hors de cet intervalle, ramené dedans (la loi l'emporte si age_depart la dépasse) et signalé, refusé en mode strict. Exige age_depart (sans lui : ignoré), masqué par age_suit_la_loi."
+        },
+        "age_annees_montee": {
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "label": "Âge : années de montée",
+          "type": "number",
+          "tooltip": "Nombre d'années jusqu'au plein effet de la montée de l'écart d'âge, pour un programme qui l'écrit : un N-ième de l'écart par an à partir de l'année de début, en entier la N-ième année (à la place des cinquièmes ; 5 = la règle commune). Exige age_depart, masqué par age_suit_la_loi ; sans effet sur la durée de cotisation et sur l'indexation. Un nombre non entier est lu tel quel."
+        },
+        "duree_annees_montee": {
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "label": "Durée de cotisation : années de montée",
+          "type": "number",
+          "tooltip": "Nombre d'années jusqu'au plein effet d'un changement de la durée de cotisation, pour un programme qui l'écrit : un N-ième par an à partir de l'année de début, en entier la N-ième année (à la place des cinquièmes ; 5 = la règle commune). Sans effet sur l'âge et sur l'indexation des pensions. Un nombre non entier est lu tel quel."
         }
       }
     },

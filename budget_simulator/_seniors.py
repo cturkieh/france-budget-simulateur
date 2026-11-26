@@ -50,6 +50,28 @@ année non nulle et applique une seule montée en charge. Une convolution
 demanderait de décomposer un profil publié en réponses impulsionnelles, ce que
 le COR ne publie pas.
 
+RYTHME ÉCRIT PAR UN PROGRAMME (décision du mainteneur du 26/11/2026) — la règle
+commune ci-dessus (une montée, cinq ans, la même pour tous) vaut quand un programme
+n'écrit aucun rythme, et pour le curseur du simulateur. Un programme qui en écrit un
+le pose par deux clés facultatives, lues ici et nulle part ailleurs
+(``termes_ecart_age``, la fonction unique des quatre canaux) :
+
+- ``age_immediat`` (A1) : l'écart à la loi de l'année jusqu'à A1 compte EN ENTIER
+  dès l'année de début — pensions et fuite à 100 %, offre de travail et chômage aux
+  profils du COR SANS délai de progressivité (``ABSORPTION_OFFRE_SENIORS``,
+  ``RESORPTION_CHOMAGE_SENIORS``) ; le reste, âge posé − A1, suit la montée.
+  Seulement une baisse (A1 au plus la loi de l'année de début, au moins l'âge posé) :
+  pour une hausse d'un coup, les sources divergent (Cour des comptes : effet entier
+  la première année ; DG Trésor : la moitié) et aucun programme ne l'écrit ;
+- ``age_annees_montee`` (N) : la partie progressive atteint son plein effet en N
+  années, un N-ième par an ; N REMPLACE les cinquièmes (jamais un produit des deux :
+  le lot écarté du 25/11/2026 empilait deux montées) ; l'activité garde la
+  convention du produit (profil du COR × la même montée).
+
+L'écart d'une année est alors la somme de deux termes, chacun daté de la même
+horloge (l'ouverture de l'écart, ci-dessus) : la convention « une seule montée » est
+gardée pour chacun. Sans ces clés, un seul terme, celui de la règle commune, au bit.
+
 AU-DELÀ DE L'HORIZON PUBLIÉ (10 ans) — convention déclarée : les deux tables
 comptent dix millésimes et ``_year_phasing`` borne à la dernière valeur.
 L'horizon du simulateur est de dix ans, mais l'API accepte ``periods`` jusqu'à
@@ -61,16 +83,20 @@ au-delà de dix ans est donc conservateur CONTRE les programmes de report
 d'âge, et il faut le dire plutôt que d'extrapoler des points que le COR ne
 publie pas.
 """
-from typing import Callable, Dict
+from typing import Callable, Dict, Iterable, NamedTuple, Optional, Tuple
 
 from .constants import (
+    ABSORPTION_OFFRE_SENIORS,
     CHOMAGE_SENIORS_PIC,
     OFFRE_SENIORS_PIB_NIVEAU_LT,
     PARAM_DOMAINS,
     PHASING_CHOMAGE_SENIORS,
     PHASING_OFFRE_SENIORS,
+    PHASING_RETRAITES_5ANS,
     POLICY_START_YEAR,
+    RESORPTION_CHOMAGE_SENIORS,
     RETRAITES_AGE_STATU_QUO_ANS,
+    RETRAITES_ANNEES_MONTEE_REGLE_COMMUNE,
     RETRAITES_REF_AGE_ANNEE_CIBLE,
     retraites_ref_age_ans,
 )
@@ -82,9 +108,42 @@ __all__ = [
     'retraites_annee_debut_ecart_age_handler',
     'retraites_ecart_age_ans',
     'retraites_ecart_age_ans_moteur',
+    'retraites_rythme_age_handler',
+    'retraites_rythme_age_moteur',
+    'regles_du_rythme_age',
+    'part_des_generations',
+    'termes_ecart_age',
+    'somme_des_termes',
     'offre_seniors_niveau_pib',
     'chomage_seniors_ecart',
 ]
+
+# Les canaux d'une mesure d'âge, pour ``termes_ecart_age`` : moindres pensions et
+# fuite sociale (handler, même part), offre de travail et chômage (moteur).
+CANAL_PENSIONS = 'pensions'
+CANAL_OFFRE = 'offre'
+CANAL_CHOMAGE = 'chomage'
+CANAUX_AGE = (CANAL_PENSIONS, CANAL_OFFRE, CANAL_CHOMAGE)
+
+# Les clés de l'âge que lisent les canaux macro (``_lecture_moteur``), en plus de
+# la clé « la loi » : l'âge posé et le rythme qu'un programme écrit.
+_CLES_DU_RYTHME = ('age_immediat', 'age_annees_montee')
+
+
+class RythmeAge(NamedTuple):
+    """Âge posé et rythme écrit, tels que le levier les applique : valeurs rendues
+    par la porte (bornées, ``null`` et non finis retirés), puis règles croisées
+    (``regles_du_rythme_age``). ``None`` = clé absente ou ignorée."""
+    age_pose: Optional[float]
+    age_immediat: Optional[float]
+    annees_montee: Optional[float]
+
+
+class TermeAge(NamedTuple):
+    """Un morceau de l'écart d'âge de l'année (années, signé : âge compté − loi) et
+    la part de son plein effet comptée cette année pour un canal."""
+    ecart: float
+    part: float
 
 # Première année où la référence légale atteint sa cible et cesse de bouger
 # (2033). DÉRIVÉE de la table de la loi par génération, jamais saisie : elle
@@ -158,49 +217,14 @@ def retraites_ecart_age_ans_moteur(mesures: Dict, year: int) -> float:
     - Ce qui fait LEVER la porte (``str``, booléen — un âge est une quantité,
       pas un interrupteur, depuis les gardes d'entrée du lot 3 —, bloc mal
       formé) reste dégradé à neutre (écart nul, comme le levier en échec) : y
-      lever ici court-circuiterait le seul chemin tracé.
+      lever ici court-circuiterait le seul chemin tracé. Même règle pour les
+      clés du rythme (``age_immediat``, ``age_annees_montee``, 26/11/2026) : un
+      texte ou un booléen fait échouer le levier, l'écart est nul.
     """
-    bloc = mesures.get('retraites')
-    # Garde de type sur le BLOC lui-même. `None` (bloc null) = levier absent,
-    # sauté par apply_measures : neutre, exactement comme la clé absente. Un
-    # payload mal formé (liste, str, nombre) levait ici une AttributeError en
-    # tête de boucle d'année, hors du `try` per-mesure — donc sans
-    # `logger.error` ni `HANDLER_FAILED_KEY`. Neutre ici, l'anomalie ressort
-    # par la porte unique la même année.
-    if not isinstance(bloc, dict):
+    lecture = _lecture_moteur(mesures)
+    if lecture is None:
         return 0.0
-    # Clé « la loi » lue comme la porte la traite : un texte ou un booléen fait
-    # échouer le levier (écart nul) ; un nombre fini est borné à [0, 1] puis
-    # seul 1 pose la clé (écart nul). 0, toute valeur ramenée à 0 ou comprise
-    # entre 0 et 1, `None` et les non-finis : la porte RETIRE la clé, qui ne
-    # pose donc rien (lecture de l'âge ci-dessous). La finitude se teste comme
-    # à la porte (`_est_fini`) : un entier JSON trop grand pour un flottant est
-    # non fini ; `math.isfinite` lèverait OverflowError ici, avant la porte
-    # (erreur 500 en strict, réfutation du 24/11/2026, § 14.2).
-    loi = bloc.get('age_suit_la_loi')
-    if loi is not None:
-        if isinstance(loi, bool) or not isinstance(loi, (int, float)):
-            return 0.0
-        if _est_fini(loi) and loi >= 1:
-            return 0.0
-    age = bloc.get('age_depart')
-    # `None` : la porte le RETIRE (null = pas de valeur, 2026-10) et le
-    # handler applique son défaut, 62 ans et 9 mois demandés chaque année
-    # (écart à la loi compté par cinquièmes, atteint en 2032 au contrat du site).
-    if age is None:
-        age = RETRAITES_AGE_STATU_QUO_ANS
-    # `str`, objets et booléens : la porte lève (un booléen n'est pas un
-    # nombre sur une quantité, `isinstance(True, int)` étant vrai en Python, il
-    # est écarté explicitement). Neutre.
-    if isinstance(age, bool) or not isinstance(age, (int, float)):
-        return 0.0
-    # NaN/±inf : la porte unique ne les clampe pas à la borne basse — elle
-    # RETIRE la clé, donc le handler retombe sur son défaut. Le canal macro
-    # suit, c'est tout l'objet de cette fonction : clamper un NaN à 60 ans,
-    # c'était faire chiffrer par le moteur, en silence, le programme
-    # d'abaissement le plus lourd de tout le domaine.
-    if age != age or age in (float('inf'), float('-inf')):
-        age = RETRAITES_AGE_STATU_QUO_ANS
+    age = lecture[0]
     # `.get` et non indexation : quand le levier n'est pas au registre, la
     # porte unique ne borne rien non plus (`validate_param_domains` no-ope).
     # Les deux canaux restent alignés, y compris registre vidé — c'est ce que
@@ -220,6 +244,87 @@ def retraites_ecart_age_ans_moteur(mesures: Dict, year: int) -> float:
     elif age > borne_haute:
         age = borne_haute
     return age - retraites_ref_age_ans(year)
+
+
+def _lecture_moteur(mesures: Dict):
+    """Lecture défensive du bloc ``retraites`` par les canaux macro, comme la
+    porte le rend au handler (règle d'alignement ci-dessus) : ``None`` quand le
+    canal est neutre (bloc absent ou mal formé, clé « la loi », levier en échec),
+    sinon ``(âge, âge posé, part tout de suite, durée de la montée)``. L'âge
+    (62,75 sans âge posé) n'est pas encore borné : ``retraites_ecart_age_ans_moteur``
+    le borne, à l'identique d'avant le lot du rythme ; les deux clés du rythme
+    sont rendues bornées (``_cle_du_rythme_moteur``), ``None`` si absentes,
+    ``null`` ou non finies."""
+    bloc = mesures.get('retraites')
+    # Garde de type sur le BLOC lui-même. `None` (bloc null) = levier absent,
+    # sauté par apply_measures : neutre, exactement comme la clé absente. Un
+    # payload mal formé (liste, str, nombre) levait ici une AttributeError en
+    # tête de boucle d'année, hors du `try` per-mesure — donc sans
+    # `logger.error` ni `HANDLER_FAILED_KEY`. Neutre ici, l'anomalie ressort
+    # par la porte unique la même année.
+    if not isinstance(bloc, dict):
+        return None
+    # Clé « la loi » lue comme la porte la traite : un texte ou un booléen fait
+    # échouer le levier (écart nul) ; un nombre fini est borné à [0, 1] puis
+    # seul 1 pose la clé (écart nul). 0, toute valeur ramenée à 0 ou comprise
+    # entre 0 et 1, `None` et les non-finis : la porte RETIRE la clé, qui ne
+    # pose donc rien (lecture de l'âge ci-dessous). La finitude se teste comme
+    # à la porte (`_est_fini`) : un entier JSON trop grand pour un flottant est
+    # non fini ; `math.isfinite` lèverait OverflowError ici, avant la porte
+    # (erreur 500 en strict, réfutation du 24/11/2026, § 14.2).
+    loi = bloc.get('age_suit_la_loi')
+    if loi is not None:
+        if isinstance(loi, bool) or not isinstance(loi, (int, float)):
+            return None
+        if _est_fini(loi) and loi >= 1:
+            return None
+    age = bloc.get('age_depart')
+    # `None` : la porte le RETIRE (null = pas de valeur, 2026-10) et le
+    # handler applique son défaut, 62 ans et 9 mois demandés chaque année
+    # (écart à la loi compté par cinquièmes, atteint en 2032 au contrat du site).
+    if age is None:
+        age = RETRAITES_AGE_STATU_QUO_ANS
+    # `str`, objets et booléens : la porte lève (un booléen n'est pas un
+    # nombre sur une quantité, `isinstance(True, int)` étant vrai en Python, il
+    # est écarté explicitement). Neutre.
+    if isinstance(age, bool) or not isinstance(age, (int, float)):
+        return None
+    # NaN/±inf : la porte unique ne les clampe pas à la borne basse — elle
+    # RETIRE la clé, donc le handler retombe sur son défaut. Le canal macro
+    # suit, c'est tout l'objet de cette fonction : clamper un NaN à 60 ans,
+    # c'était faire chiffrer par le moteur, en silence, le programme
+    # d'abaissement le plus lourd de tout le domaine.
+    if age != age or age in (float('inf'), float('-inf')):
+        age = RETRAITES_AGE_STATU_QUO_ANS
+    # Clés du rythme (26/11/2026) : un texte ou un booléen fait lever la porte,
+    # le levier échoue, le canal est neutre ; sinon la valeur telle que la porte
+    # la rend au handler.
+    rythme = []
+    for cle in _CLES_DU_RYTHME:
+        valeur = bloc.get(cle)
+        if valeur is not None and (isinstance(valeur, bool) or not isinstance(valeur, (int, float))):
+            return None
+        rythme.append(_cle_du_rythme_moteur(cle, valeur))
+    return (age, _cle_du_rythme_moteur('age_depart', bloc.get('age_depart')), *rythme)
+
+
+def _cle_du_rythme_moteur(cle: str, valeur) -> Optional[float]:
+    """Valeur numérique d'une clé du groupe retraites telle que la porte la rend
+    au handler : ``None`` si absente, ``null`` ou non finie (la porte la retire ;
+    un entier trop grand pour un flottant est non fini, ``_est_fini``) ; bornée au
+    domaine du registre sinon (la porte borne en tolérant, lève en strict). La
+    valeur est déjà un nombre (le type est contrôlé par l'appelant)."""
+    if valeur is None or not _est_fini(valeur):
+        return None
+    domaine = (PARAM_DOMAINS.get('retraites') or {}).get(cle)
+    if domaine is None:
+        return valeur
+    borne_basse, borne_haute = domaine
+    if valeur < borne_basse:
+        return borne_basse
+    if valeur > borne_haute:
+        return borne_haute
+    return valeur
 
 
 def _premiere_annee_ecart_non_nul(ecart_de_lannee: Callable[[int], float],
@@ -298,6 +403,169 @@ def retraites_annee_debut_ecart_age(mesures: Dict, origine: int = POLICY_START_Y
         lambda annee: retraites_ecart_age_ans_moteur(mesures, annee), origine)
 
 
+# --- Rythme écrit par un programme (26/11/2026) ------------------------------------------------------------------
+
+def _ans(age: float) -> str:
+    return f"{age:g}".replace('.', ',')
+
+
+def regles_du_rythme_age(age_pose: Optional[float], age_immediat: Optional[float],
+                         annees_montee: Optional[float], origine: int) -> Tuple[RythmeAge, Dict[str, str]]:
+    """Règles croisées du rythme de l'âge, SOURCE UNIQUE : appliquées par le
+    handler (``retraites_rythme_age_handler``), les canaux macro
+    (``retraites_rythme_age_moteur``) et la porte, qui les signale
+    (``engine._param_domain.valider_rythme_de_l_age`` : refus en strict,
+    correction tracée et résultat invalidé en tolérant). Entrées : valeurs telles
+    que la porte les rend (bornées au domaine, ``None`` = absente). Rend le
+    rythme retenu et, pour chaque clé hors de ces règles, son motif.
+
+    - Les deux clés qualifient un âge posé : sans ``age_depart``, elles sont
+      ignorées (un programme sans âge garde 62 ans et 9 mois, par cinquièmes).
+    - ``age_immediat`` (A1) est seulement une BAISSE : au moins l'âge posé X, au
+      plus la loi de l'année de début L (``origine`` : ``annee_debut``, 2026 en
+      mode historique). La part tout de suite (A1 − loi de l'année) n'est ainsi
+      jamais positive, et le reste (X − A1) va dans le même sens. Une hausse
+      d'un coup n'a pas de règle retenue : la Cour des comptes (février 2025,
+      annexe n° 3) compte un trimestre ajouté en entier dès la première année,
+      la DG Trésor (COR, 26/03/2026, document n° 3, tableau 4) la moitié de
+      l'effet d'un an la première année ; aucun programme ne l'écrit.
+      Hors de [X ; L], A1 est RAMENÉE dans l'intervalle, la loi l'emportant si
+      X la dépasse (A1 retenue = min(max(A1, X), L)), comme une valeur hors
+      domaine est ramenée à sa borne : la réponse du moteur reste continue en
+      A1 et en X (garde des discontinuités), et une hausse n'est jamais
+      comptée tout de suite."""
+    refus: Dict[str, str] = {}
+    if age_pose is None:
+        for cle, valeur in (('age_immediat', age_immediat), ('age_annees_montee', annees_montee)):
+            if valeur is not None:
+                refus[cle] = ("sans âge posé (age_depart), un rythme de l'âge ne s'applique à rien : le "
+                              "programme garde 62 ans et 9 mois, comptés par cinquièmes")
+        return RythmeAge(None, None, None), refus
+    if age_immediat is not None:
+        loi = retraites_ref_age_ans(origine)
+        if age_pose > loi:
+            refus['age_immediat'] = (f"l'âge posé ({_ans(age_pose)} ans) dépasse la loi de l'année de début "
+                                     f"({_ans(loi)} ans en {origine}) : une part « tout de suite » est "
+                                     f"seulement une baisse, jamais une hausse")
+        elif age_immediat > loi:
+            refus['age_immediat'] = (f"une part « tout de suite » est seulement une baisse : au plus l'âge de la "
+                                     f"loi de l'année de début ({_ans(loi)} ans en {origine})")
+        elif age_immediat < age_pose:
+            refus['age_immediat'] = (f"une part « tout de suite » est au moins l'âge posé ({_ans(age_pose)} ans), "
+                                     f"au plus la loi de l'année de début")
+        age_immediat = min(max(age_immediat, age_pose), loi)
+    return RythmeAge(age_pose, age_immediat, annees_montee), refus
+
+
+def retraites_rythme_age_handler(params: Dict, origine: int = POLICY_START_YEAR) -> RythmeAge:
+    """Rythme de l'âge lu par le HANDLER : ``params`` a traversé la porte
+    (valeurs bornées ; ``null`` et non finis retirés ; un texte ou un booléen a
+    fait échouer le levier avant d'arriver ici)."""
+    age_pose = params.get('age_depart')
+    age_immediat = params.get('age_immediat')
+    annees_montee = params.get('age_annees_montee')
+    return regles_du_rythme_age(age_pose, age_immediat, annees_montee, origine)[0]
+
+
+def retraites_rythme_age_moteur(mesures: Dict, origine: int = POLICY_START_YEAR) -> RythmeAge:
+    """Même rythme, lu par les canaux MACRO depuis ``mesures`` (entrée brute en
+    strict) : même lecture défensive que l'âge (``_lecture_moteur``), puis les
+    mêmes règles croisées. Canal neutre (clé « la loi », levier en échec) : aucun
+    rythme."""
+    lecture = _lecture_moteur(mesures)
+    if lecture is None:
+        return RythmeAge(None, None, None)
+    return regles_du_rythme_age(*lecture[1:], origine)[0]
+
+
+def part_des_generations(k: int, annees: Optional[float]) -> float:
+    """Part des générations entrées ``k`` années après l'année d'ouverture
+    (k = 0 : l'année même) : la table de la règle commune
+    (``PHASING_RETRAITES_5ANS``) quand ``annees`` est absent ou vaut le nombre
+    d'années de la règle commune (au bit) ; sinon un ``annees``-ième par an,
+    plein la ``annees``-ième année : min(1, (k + 1) / annees). Un nombre non
+    entier est lu tel quel. Avant l'ouverture (k < 0) : 0."""
+    if annees is None or annees == RETRAITES_ANNEES_MONTEE_REGLE_COMMUNE:
+        return _year_phasing(k, PHASING_RETRAITES_5ANS)
+    if k < 0:
+        return 0.0
+    return min(1.0, (k + 1) / annees)
+
+
+def _profil_sans_progressivite(canal: str):
+    """Profil du COR « sans délai de progressivité » (constants.py) : absorption
+    pour l'offre de travail, résorption pour le chômage. Lu à l'appel (jamais
+    capturé à l'import)."""
+    return ABSORPTION_OFFRE_SENIORS if canal == CANAL_OFFRE else RESORPTION_CHOMAGE_SENIORS
+
+
+def _part_progressive(canal: str, k: int, annees: Optional[float]) -> float:
+    """Part de la partie progressive de l'écart, ``k`` années après l'ouverture.
+    Règle commune : les tables câblées (pensions : cinquièmes ; offre et
+    chômage : profil du COR × cinquièmes, arrondi au millième dans la table),
+    au bit. Autre durée : la même convention, profil du COR × la montée en
+    ``annees`` années (le produit, jamais la montée de cinq ans en plus)."""
+    if annees is None or annees == RETRAITES_ANNEES_MONTEE_REGLE_COMMUNE:
+        if canal == CANAL_PENSIONS:
+            return _year_phasing(k, PHASING_RETRAITES_5ANS)
+        if canal == CANAL_OFFRE:
+            return _year_phasing(k, PHASING_OFFRE_SENIORS)
+        return _year_phasing(k, PHASING_CHOMAGE_SENIORS)
+    part = part_des_generations(k, annees)
+    if canal == CANAL_PENSIONS:
+        return part
+    return _year_phasing(k, _profil_sans_progressivite(canal)) * part
+
+
+def _part_immediate(canal: str, k: int) -> float:
+    """Part de la partie appliquée tout de suite, ``k`` années après
+    l'ouverture : pensions en entier (aucune génération n'attend : tous ceux qui
+    sont entre l'ancien et le nouvel âge peuvent partir) ; activité au profil du
+    COR sans délai de progressivité (convention de symétrie : ces profils
+    décrivent une hausse d'un an, appliqués en miroir à une baisse)."""
+    if canal == CANAL_PENSIONS:
+        return _year_phasing(k, (1.0,))
+    return _year_phasing(k, _profil_sans_progressivite(canal))
+
+
+def termes_ecart_age(canal: str, ecart_de_lannee: float, annee: int, annee_ouverture: int,
+                     rythme: Optional[RythmeAge]) -> Tuple[TermeAge, ...]:
+    """SOURCE UNIQUE de l'écart d'âge pondéré, par canal : ``pensions``
+    (moindres pensions et fuite sociale, handler), ``offre`` (offre de travail)
+    et ``chomage`` (bosse de chômage). Chaque canal multiplie son coefficient
+    par chaque terme et somme (``somme_des_termes``) : les quatre canaux
+    partent ainsi des mêmes composantes, chaque année.
+
+    - Sans part tout de suite : UN terme, l'écart de l'année
+      (``ecart_de_lannee``) et la part de la montée, règle commune ou
+      ``annees_montee`` années (``_part_progressive``) — au bit la règle
+      d'avant ce lot quand aucun rythme n'est écrit.
+    - Avec une part tout de suite A1 : DEUX termes, (A1 − loi de l'année) à la
+      part pleine (``_part_immediate``) et (âge posé − A1) à la part de la
+      montée. Leur somme d'écarts est l'écart de l'année.
+
+    ``annee_ouverture`` : l'horloge du choc (``retraites_annee_debut_ecart_age``
+    et sa lecture handler), la même pour les deux termes et les quatre canaux."""
+    if canal not in CANAUX_AGE:
+        raise ValueError(f"canal d'une mesure d'âge inconnu : {canal!r} (attendus : {CANAUX_AGE})")
+    k = annee - annee_ouverture
+    if rythme is None or rythme.age_immediat is None:
+        annees = None if rythme is None else rythme.annees_montee
+        return (TermeAge(ecart_de_lannee, _part_progressive(canal, k, annees)),)
+    return (TermeAge(rythme.age_immediat - retraites_ref_age_ans(annee), _part_immediate(canal, k)),
+            TermeAge(rythme.age_pose - rythme.age_immediat, _part_progressive(canal, k, rythme.annees_montee)))
+
+
+def somme_des_termes(montants: Iterable[float]) -> float:
+    """Somme des montants des termes, le premier rendu tel quel quand il est
+    seul (jamais 0 + x : au bit la valeur d'avant ce lot sans rythme écrit)."""
+    montants = iter(montants)
+    total = next(montants)
+    for montant in montants:
+        total += montant
+    return total
+
+
 def offre_seniors_niveau_pib(mesures: Dict, year: int, origine: int = POLICY_START_YEAR) -> float:
     """Surcroît de NIVEAU de PIB (en fraction) imputable au canal d'offre.
 
@@ -308,12 +576,13 @@ def offre_seniors_niveau_pib(mesures: Dict, year: int, origine: int = POLICY_STA
     aussi, ce qui est la bonne comptabilité.
 
     Le profil d'absorption, lui, est indexé sur le DÉBUT DE L'ÉCART du
-    programme (cf. ``retraites_annee_debut_ecart_age``).
+    programme (cf. ``retraites_annee_debut_ecart_age``). Termes de l'écart :
+    ``termes_ecart_age`` (règle commune, ou rythme écrit par le programme).
     """
-    return (OFFRE_SENIORS_PIB_NIVEAU_LT
-            * _year_phasing(year - retraites_annee_debut_ecart_age(mesures, origine),
-                            PHASING_OFFRE_SENIORS)
-            * retraites_ecart_age_ans_moteur(mesures, year))
+    termes = termes_ecart_age(CANAL_OFFRE, retraites_ecart_age_ans_moteur(mesures, year), year,
+                              retraites_annee_debut_ecart_age(mesures, origine),
+                              retraites_rythme_age_moteur(mesures, origine))
+    return somme_des_termes(OFFRE_SENIORS_PIB_NIVEAU_LT * terme.part * terme.ecart for terme in termes)
 
 
 def chomage_seniors_ecart(mesures: Dict, year: int, origine: int = POLICY_START_YEAR) -> float:
@@ -328,9 +597,10 @@ def chomage_seniors_ecart(mesures: Dict, year: int, origine: int = POLICY_START_
     Le profil de résorption est indexé sur le DÉBUT DE L'ÉCART du programme
     (cf. ``retraites_annee_debut_ecart_age``) : c'est une table qui MONTE vers
     son pic avant de redescendre, la lire au millésime du run la faisait
-    démarrer déjà résorbée pour tout programme s'écartant après 2026.
+    démarrer déjà résorbée pour tout programme s'écartant après 2026. Termes de
+    l'écart : ``termes_ecart_age``, comme l'offre de travail.
     """
-    return (CHOMAGE_SENIORS_PIC
-            * _year_phasing(year - retraites_annee_debut_ecart_age(mesures, origine),
-                            PHASING_CHOMAGE_SENIORS)
-            * retraites_ecart_age_ans_moteur(mesures, year))
+    termes = termes_ecart_age(CANAL_CHOMAGE, retraites_ecart_age_ans_moteur(mesures, year), year,
+                              retraites_annee_debut_ecart_age(mesures, origine),
+                              retraites_rythme_age_moteur(mesures, origine))
+    return somme_des_termes(CHOMAGE_SENIORS_PIC * terme.part * terme.ecart for terme in termes)

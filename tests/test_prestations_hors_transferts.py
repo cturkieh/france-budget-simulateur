@@ -39,6 +39,7 @@ from budget_simulator.engine import growth as growth_mod
 from budget_simulator.engine.cadre import LEVIERS_REFUSES_EN_MODE_HISTORIQUE
 from budget_simulator.handlers._types import canaux_menages
 from budget_simulator.simulator import BudgetSimulatorV45, FiscalMultipliers
+from parametres_lies import bloc_pour_balayage
 
 S = BudgetSimulatorV45
 NETS = FiscalMultipliers.MESURES_MULTIPLICATEUR_NET
@@ -67,7 +68,8 @@ class _Capture(BudgetSimulatorV45):
 @lru_cache(maxsize=1)
 def emetteurs():
     """Leviers qui émettent un montant non nul au canal ``prestations`` quand l'un de leurs paramètres est
-    porté seul à une borne de son domaine."""
+    porté seul à une borne de son domaine (un paramètre lié avec celui qu'il qualifie,
+    ``parametres_lies.bloc_pour_balayage``)."""
     domaines = {levier: dict(params) for levier, params in PARAM_DOMAINS.items()}
     for levier, bornes in INTENSITE_DOMAINS.items():
         domaines.setdefault(levier, {})['intensite'] = bornes
@@ -76,7 +78,9 @@ def emetteurs():
         debut = 2028 if levier in LEVIERS_REFUSES_EN_MODE_HISTORIQUE else None
         for param, bornes in params.items():
             for valeur in bornes:
-                sim = _Capture(periods=6, mesures={levier: {param: valeur}}, annee_debut=debut)
+                # Paramètre lié (règle croisée de la porte) : posé avec celui qu'il qualifie.
+                bloc, debut_du_bloc = bloc_pour_balayage(levier, param, valeur, debut)
+                sim = _Capture(periods=6, mesures={levier: bloc}, annee_debut=debut_du_bloc)
                 sim.simulate()
                 if any(_prestations(imp.get(levier)) for imp in sim._impacts_vus):
                     vus.add(levier)

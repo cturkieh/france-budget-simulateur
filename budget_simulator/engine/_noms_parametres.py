@@ -56,7 +56,7 @@ NOMS_PARAMETRES_ADMIS: dict[str, frozenset[str]] = {
     'rabot_uniforme': frozenset({'exclure_defense', 'exclure_dette', 'exclure_ue', 'taux_reduction'}),
     'recette_exceptionnelle': frozenset({'montant'}),
     'recherche_publique': frozenset({'budget'}),
-    'retraites': frozenset({'age_depart', 'age_suit_la_loi', 'duree_cotisation', 'indexation'}),
+    'retraites': frozenset({'age_annees_montee', 'age_depart', 'age_immediat', 'age_suit_la_loi', 'duree_annees_montee', 'duree_cotisation', 'indexation'}),
     'sante': frozenset({'effort_ambu', 'effort_hopital', 'effort_prev_org', 'franchise_participation_taux', 'prevention_budget'}),
     'smic': frozenset({'montant_brut'}),
     'subventions_tge': frozenset({'montant'}),
@@ -87,7 +87,7 @@ MODES_EXCLUSIFS: dict[str, dict[str, frozenset[str]]] = {
         'rendement_ttf_md': frozenset({'elasticite_volume', 'taux_ttf'}),
     },
     'retraites': {
-        'age_suit_la_loi': frozenset({'age_depart'}),
+        'age_suit_la_loi': frozenset({'age_annees_montee', 'age_depart', 'age_immediat'}),
     },
     'taxe_superprofits': {
         'intensite': frozenset({'seuil_hausse', 'taux', 'tous_secteurs'}),

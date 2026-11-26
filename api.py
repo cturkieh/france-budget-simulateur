@@ -477,8 +477,8 @@ async def simulate(request: SimulationRequest):
       `operations_financieres.rendement_ttf_md`), les taux et paramètres de
       réaction du levier non plus ; avec `cotisations_salariales.montant_md`,
       `baisse_points` non plus ; avec `retraites.age_suit_la_loi`,
-      `age_depart` non plus — les fournir ensemble est traité comme un nom
-      non lu.
+      `age_depart`, `age_immediat` et `age_annees_montee` non plus — les
+      fournir ensemble est traité comme un nom non lu.
     - **Âge de la retraite** : `retraites.age_suit_la_loi` (1 = l'âge suit le
       calendrier de la loi ; 0 ou absente = pas de clé ; toute autre valeur
       est refusée en strict, ramenée au domaine sinon, et seul 1 applique la
@@ -488,7 +488,17 @@ async def simulate(request: SimulationRequest):
       (la loi, que porte la base) ; chaque correction invalide le résultat). Sans
       `age_depart` ni `age_suit_la_loi`, un bloc `retraites` appliqué compte
       62 ans et 9 mois chaque année (`RETRAITES_AGE_STATU_QUO_ANS`), et non
-      la loi.
+      la loi. L'écart d'un âge posé à la loi de l'année se compte par
+      cinquièmes (en entier la cinquième année) ; un programme qui écrit un
+      autre rythme le pose (aucun curseur ne l'envoie) :
+      `retraites.age_immediat` (âge appliqué tout de suite : l'écart à la loi
+      jusqu'à cet âge compte en entier dès l'année de début ; une baisse
+      seulement, au moins `age_depart` et au plus la loi de l'année de début),
+      `retraites.age_annees_montee` (plein effet de la montée de l'âge en 2 à
+      10 années au lieu de cinq) et `retraites.duree_annees_montee` (même chose
+      pour la durée de cotisation). Les deux clés de l'âge exigent
+      `age_depart` ; hors de ces règles, 422 en strict, clé ignorée et
+      `report.valid` à `false` sinon.
     - Mode cadre (`annee_debut` > 2026), règle « présent = imposé, absent =
       hérité » (v0.7.2) : un paramètre présent est appliqué tel quel, même égal
       au budget voté ; un levier absent, ou un paramètre absent ou `null` d'un

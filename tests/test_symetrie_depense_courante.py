@@ -55,6 +55,8 @@ from budget_simulator.constants import INTENSITE_DOMAINS, PARAM_DOMAINS
 from budget_simulator.engine.cadre import LEVIERS_REFUSES_EN_MODE_HISTORIQUE, CadreTemporel
 from budget_simulator.simulator import BudgetSimulatorV45, FiscalMultipliers
 
+from parametres_lies import bloc_pour_balayage
+
 S = BudgetSimulatorV45
 REGISTRE = Path(__file__).resolve().parent.parent / 'policy_measures.json'
 
@@ -90,14 +92,17 @@ def _domaines():
 def balayage():
     """{levier: {(flux, sens)}} : impulsions que chaque levier stocke À SON NOM quand chacun de ses
     paramètres est porté seul à l'une des bornes de son domaine (mode historique ; mode cadre 2028
-    pour un levier que le mode historique refuse)."""
+    pour un levier que le mode historique refuse ; un paramètre lié avec celui qu'il qualifie,
+    ``parametres_lies.bloc_pour_balayage``)."""
     vus = {}
     for levier, params in sorted(_domaines().items()):
         debut = 2028 if levier in LEVIERS_REFUSES_EN_MODE_HISTORIQUE else None
         vus[levier] = set()
         for param, bornes in params.items():
             for valeur in bornes:
-                sim = BudgetSimulatorV45(periods=10, mesures={levier: {param: valeur}}, annee_debut=debut)
+                # Paramètre lié (règle croisée de la porte) : posé avec celui qu'il qualifie.
+                bloc, debut_du_bloc = bloc_pour_balayage(levier, param, valeur, debut)
+                sim = BudgetSimulatorV45(periods=10, mesures={levier: bloc}, annee_debut=debut_du_bloc)
                 sim.simulate()
                 vus[levier] |= {(flux, sens) for (_a, m, flux, sens) in sim._fiscal_impulses if m == levier}
     return vus

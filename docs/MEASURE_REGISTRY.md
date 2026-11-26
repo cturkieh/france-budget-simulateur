@@ -301,8 +301,11 @@ Vérité = corps des méthodes `measure_handlers` + `constants.INTENSITE_DOMAINS
 ## `retraites` — Réforme des retraites
 - type : `fonction` · catégorie : `social`
 - paramètres lus par le handler :
+  - `age_annees_montee` (défaut : `None`)
   - `age_depart` (défaut : `RETRAITES_AGE_STATU_QUO_ANS` (non littéral))
+  - `age_immediat` (défaut : `None`)
   - `age_suit_la_loi`
+  - `duree_annees_montee` (défaut : `None`)
   - `duree_cotisation` (défaut : `RETRAITES_REF_DUREE_ANS` (non littéral))
   - `indexation` (défaut : `1.0`)
 - sliders UI (front → moteur, dérivé de `convertToAPIFormat` (apiFormat.js) / `LEVER_META` (leverMeta.js)) :

@@ -133,6 +133,7 @@ from ._param_domain import (
     validate_param_domains,
     valider_modes_exclusifs,
     valider_noms_parametres,
+    valider_rythme_de_l_age,
 )
 
 logger = logging.getLogger(__name__)
@@ -687,6 +688,18 @@ class OrchestratorMixin:
                 valider_modes_exclusifs(
                     measure_id, parameters, strict=strict_mode,
                     warned=self._domain_clamp_warned,
+                    corrections=self._corrections,
+                )
+                # Rythme de l'âge (26/11/2026) : part tout de suite et durée de la
+                # montée qualifient un âge posé ; la part tout de suite est une
+                # baisse, entre l'âge posé et la loi de l'année de début (horloge
+                # du levier). STRICT : ValeurInvalide (422) ; tolérant : la même
+                # règle est appliquée par le handler et les canaux macro
+                # (`_seniors.regles_du_rythme_age` : clé ignorée sans âge posé,
+                # part ramenée dans l'intervalle), et signalée ici.
+                valider_rythme_de_l_age(
+                    measure_id, parameters, origine=self._origine(measure_id),
+                    strict=strict_mode, warned=self._domain_clamp_warned,
                     corrections=self._corrections,
                 )
                 if measure_id in self.measure_handlers:

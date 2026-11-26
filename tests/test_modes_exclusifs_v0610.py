@@ -118,8 +118,16 @@ VALEUR = {'intensite': 0.5, 'taux_remplacement': 0.6, 'montant': 30,
           'rendement_ttf_md': 2.0, 'taux_ttf': 0.006, 'elasticite_volume': 0.1,
           # Lot 3 : mode montant des cotisations salariales.
           'montant_md': 5.0, 'baisse_points': 2.0,
-          # Âge de la retraite (23/11/2026) : la clé « la loi » masque l'âge posé.
-          'age_suit_la_loi': 1, 'age_depart': 64.0}
+          # Âge de la retraite (23/11/2026) : la clé « la loi » masque l'âge posé ;
+          # et le rythme de l'âge écrit par un programme (26/11/2026).
+          'age_suit_la_loi': 1, 'age_depart': 64.0,
+          'age_immediat': 62.0, 'age_annees_montee': 4}
+
+#: Clés qu'une clé masquée exige pour être LUE seule (règles croisées de la
+#: porte) : le rythme de l'âge qualifie un âge posé (26/11/2026). Le bloc « sans
+#: la dominante » les porte ; toute autre clé est testée seule, comme avant.
+COMPAGNON = {('retraites', 'age_immediat'): {'age_depart': 62.0},
+             ('retraites', 'age_annees_montee'): {'age_depart': 64.0}}
 
 
 def _simuler(mesures, periods=3, strict=False):
@@ -184,9 +192,11 @@ def test_cle_masquee_tolerante_signalee_trajectoire_du_mode_retenu(mid, dom, cle
 @pytest.mark.parametrize('mid,dom,cle', COUPLES, ids=['.'.join(c) for c in COUPLES])
 def test_mode_herite_seul_ou_dominante_null_inchanges(mid, dom, cle, strict):
     """Sans la dominante (absente ou `null`), la clé est LUE : aucun signal,
-    et `null` garde sa sémantique « pas de valeur » (même trajectoire)."""
-    df, _, rapport = _simuler({mid: {cle: VALEUR[cle]}}, periods=2, strict=strict)
-    df_null, _, rapport_null = _simuler({mid: {dom: None, cle: VALEUR[cle]}},
+    et `null` garde sa sémantique « pas de valeur » (même trajectoire). Une clé
+    qui en exige une autre pour être lue (``COMPAGNON``) l'a dans le bloc."""
+    compagnon = COMPAGNON.get((mid, cle), {})
+    df, _, rapport = _simuler({mid: {**compagnon, cle: VALEUR[cle]}}, periods=2, strict=strict)
+    df_null, _, rapport_null = _simuler({mid: {dom: None, **compagnon, cle: VALEUR[cle]}},
                                         periods=2, strict=strict)
     assert rapport['valid'] is True
     assert not [w for w in rapport_null['warnings'] if 'modes exclusifs' in w]

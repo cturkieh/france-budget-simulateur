@@ -48,6 +48,7 @@ from budget_simulator.engine import growth as growth_mod
 from budget_simulator.handlers._types import canaux_menages
 from budget_simulator.simulator import BudgetSimulatorV45, FiscalMultipliers
 import tests.test_symetrie_depense_courante as SYM
+from parametres_lies import bloc_pour_balayage
 
 try:   # absent avant la règle : chaque test qui en dépend échoue avec un message explicite
     from budget_simulator.engine import paie_publique as PP
@@ -415,7 +416,9 @@ def amplitudes():
         vus = out.setdefault(levier, {})
         for param, bornes in params.items():
             for valeur in bornes:
-                sim = BudgetSimulatorV45(periods=10, mesures={levier: {param: valeur}}, annee_debut=debut)
+                # Paramètre lié (règle croisée de la porte) : posé avec celui qu'il qualifie, comme au balayage.
+                bloc, debut_du_bloc = bloc_pour_balayage(levier, param, valeur, debut)
+                sim = BudgetSimulatorV45(periods=10, mesures={levier: bloc}, annee_debut=debut_du_bloc)
                 sim.simulate()
                 for (_a, m, flux, sens), (delta, _k, _p) in sim._fiscal_impulses.items():
                     if m == levier:

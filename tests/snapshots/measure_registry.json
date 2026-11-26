@@ -972,12 +972,21 @@
       "flags": [],
       "nom": "Réforme des retraites",
       "params": {
+        "age_annees_montee": {
+          "default": null
+        },
         "age_depart": {
           "default": null,
           "default_expr": "RETRAITES_AGE_STATU_QUO_ANS"
         },
+        "age_immediat": {
+          "default": null
+        },
         "age_suit_la_loi": {
           "presence_checked": true
+        },
+        "duree_annees_montee": {
+          "default": null
         },
         "duree_cotisation": {
           "default": null,
@@ -1381,8 +1390,11 @@
       "budget"
     ],
     "retraites": [
+      "age_annees_montee",
       "age_depart",
+      "age_immediat",
       "age_suit_la_loi",
+      "duree_annees_montee",
       "duree_cotisation",
       "indexation"
     ],

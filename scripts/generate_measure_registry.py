@@ -180,6 +180,10 @@ _PARAMS_FORWARDING_WHITELIST = {"_resolve_intensite_or_legacy"}
 _PARAMS_READING_HELPERS = {
     "retraites_ecart_age_ans": "budget_simulator._seniors",
     "retraites_annee_debut_ecart_age_handler": "budget_simulator._seniors",
+    # Rythme de l'âge écrit par un programme (26/11/2026) : âge posé, part tout de
+    # suite, durée de la montée, lus dans la branche « âge » du handler (donc
+    # masqués par la clé « la loi », modes exclusifs dérivés).
+    "retraites_rythme_age_handler": "budget_simulator._seniors",
 }
 
 #: Profondeur maximale de suivi (garde anti-cycle ET anti-explosion : au-delà,

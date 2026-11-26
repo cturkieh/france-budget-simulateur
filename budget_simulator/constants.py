@@ -1732,6 +1732,13 @@ RETRAITES_GINI_RESIDU_FLUX = 0.10
 # trois lignes. La mention « COR 2024 » qui figurait ici est retirée (26/11/2026) : aucune source de ce nom n'est citée
 # pour cette montée.
 PHASING_RETRAITES_5ANS = (0.20, 0.40, 0.60, 0.80, 1.00, 1.00)
+# Nombre d'années de cette montée, la règle commune (5), dérivé de la table et jamais saisi. Un programme qui écrit un
+# autre rythme le pose (décision du mainteneur du 26/11/2026) : `retraites.age_annees_montee` et
+# `retraites.duree_annees_montee` donnent le nombre d'années N jusqu'au plein effet, un N-ième par an, qui REMPLACE les
+# cinquièmes ; N égal à ce nombre est la règle commune, au bit (`_seniors.part_des_generations`). Une part de l'âge
+# appliquée tout de suite (`retraites.age_immediat`) ne passe par aucune montée : pensions en entier dès l'année de
+# début, activité aux profils du COR sans délai de progressivité (ABSORPTION_OFFRE_SENIORS, RESORPTION_CHOMAGE_SENIORS).
+RETRAITES_ANNEES_MONTEE_REGLE_COMMUNE = PHASING_RETRAITES_5ANS.index(1.00) + 1
 # Niches fiscales TGE — Cour des comptes 2024 : débouclage 30-50% Y1, 70% Y2, 100% Y3+.
 PHASING_NICHES_FISCALES_TGE = (0.40, 0.70, 1.00, 1.00, 1.00, 1.00)
 
@@ -1779,9 +1786,13 @@ OFFRE_SENIORS_PIB_NIVEAU_LT = 0.0080
 # CHOIX À ASSUMER : les horizons 3, 4 et 6 à 9 ans ne sont pas publiés —
 # interpolation log-linéaire entre les points publiés (0,393 et 0,446 pour
 # Y3-Y4 ; 0,541 / 0,578 / 0,617 / 0,658 pour Y6-Y9).
-# Non consommée par le moteur : elle existe pour que le profil ci-dessous
-# reste AUDITABLE (un test-propriété vérifie qu'il en est bien le produit par
-# la montée en charge cohortes) et pour servir de variante de sensibilité.
+# Consommée par le moteur depuis le lot du rythme de l'âge (26/11/2026), et
+# seulement pour un rythme écrit par un programme : telle quelle pour la part
+# d'un âge appliquée tout de suite (le calibrage du COR est « sans délai de
+# progressivité »), multipliée par une montée en N années sinon
+# (`_seniors.termes_ecart_age`). La règle commune lit la table câblée
+# ci-dessous, dont un test-propriété vérifie qu'elle est le produit de ce profil
+# par la montée en charge par cohortes (arrondi au millième).
 ABSORPTION_OFFRE_SENIORS = (0.125, 0.347, 0.393, 0.446, 0.507,
                             0.541, 0.578, 0.617, 0.658, 0.702)
 
@@ -1835,8 +1846,9 @@ CHOMAGE_SENIORS_PIC = 0.0018
 # 0,31 / 0,20 / 0,09 / 0,00 pt aux horizons 1 / 2 / 5 / 10 / 20 ans / LT),
 # rebasée sur son maximum (0,56 à 2 ans). CHOIX À ASSUMER : Y3-Y4 et Y6-Y9
 # sont des interpolations log-linéaires entre points publiés.
-# Non consommée par le moteur, même rôle d'auditabilité que
-# ABSORPTION_OFFRE_SENIORS ci-dessus.
+# Même usage qu'ABSORPTION_OFFRE_SENIORS ci-dessus : consommée seulement pour un
+# rythme écrit par un programme (part tout de suite, montée en N années) ; la
+# règle commune lit la table câblée ci-dessous.
 # Mécanisme sourcé de la résorption (COR Doc n° 6, partie 3) : l'offre de
 # travail accrue ralentit les salaires et le revenu global de l'économie
 # augmente — les deux canaux relèvent la demande de travail.

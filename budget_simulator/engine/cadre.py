@@ -787,11 +787,20 @@ def _lire_valeurs_datees(mesures: Dict, brut) -> Dict:
 # (RuntimeError), il ne compose pas faux en silence. Valeurs : défauts du moteur
 # (config.load_default_values).
 CANAUX_LATERAUX_HORS_HANDLERS = {
-    'retraites': ('age_depart', 'age_suit_la_loi'),
+    'retraites': ('age_depart', 'age_suit_la_loi', 'age_immediat', 'age_annees_montee'),
     'education': ('budget',),
     'recherche_publique': ('budget',),
     'transition_ecologique': ('investissement', 'renovation'),
     'tva_rate': ('taux',),
+}
+
+# Rythme écrit par un programme (26/11/2026) : part de l'âge appliquée tout de
+# suite, durée de la montée de l'âge et de la durée de cotisation. Le droit en
+# vigueur est la loi votée, dont la dépense de base porte déjà le calendrier : il
+# ne porte aucun de ces rythmes (le chargement échoue, RuntimeError). Les deux
+# clés de l'âge sont aussi lues hors des handlers (table ci-dessus).
+CLES_DE_RYTHME_DES_PROGRAMMES = {
+    'retraites': ('age_immediat', 'age_annees_montee', 'duree_annees_montee'),
 }
 
 
@@ -801,8 +810,19 @@ def valider_droit_composable(mesures: Dict, origine: str) -> None:
     et ``age_suit_la_loi`` doivent être ABSENTS : le droit en vigueur ne pose
     aucun âge (``config.load_default_values`` : 62 ans et 9 mois demandés chaque année),
     et toute autre valeur changerait les canaux macro avant l'année de début sans
-    composition."""
+    composition. Les clés de rythme d'un programme
+    (``CLES_DE_RYTHME_DES_PROGRAMMES``) aussi."""
     from ..config import load_default_values
+    for levier, cles in CLES_DE_RYTHME_DES_PROGRAMMES.items():
+        bloc = mesures.get(levier)
+        if not isinstance(bloc, dict):
+            continue
+        for cle in cles:
+            if cle in bloc:
+                raise _defaut_serveur(
+                    f"{origine} : {levier}.{cle} = {bloc[cle]!r} : un rythme écrit par un programme ; le "
+                    f"droit en vigueur est la loi votée, que la dépense de base porte déjà "
+                    f"(engine/cadre.py, CLES_DE_RYTHME_DES_PROGRAMMES)")
     defauts = load_default_values()
     for levier, cles in CANAUX_LATERAUX_HORS_HANDLERS.items():
         bloc = mesures.get(levier)

@@ -297,6 +297,44 @@ def valider_modes_exclusifs(measure_id: str, params, *, strict: bool,
         _noter(corrections, measure_id, ('PARAM_IGNORE', dominante), texte)
 
 
+def valider_rythme_de_l_age(measure_id: str, params, *, origine: int, strict: bool,
+                            warned: set | None = None,
+                            corrections: dict | None = None) -> None:
+    """Porte des RÈGLES CROISÉES du rythme de l'âge (26/11/2026) : la part
+    appliquée tout de suite (``retraites.age_immediat``) et la durée de la montée
+    (``retraites.age_annees_montee``) qualifient un âge posé, et la part tout de
+    suite est seulement une baisse, entre l'âge posé et la loi de l'année de
+    début (``origine`` : l'horloge du levier). Les règles elles-mêmes sont celles
+    que lisent le handler et les canaux macro (``_seniors.regles_du_rythme_age``,
+    source unique) : ici, on les SIGNALE, comme ``valider_modes_exclusifs``, sur
+    le bloc tel que le handler le recevra (après la porte des valeurs).
+
+    Strict → ``ValeurInvalide`` (422), message qui nomme la clé et le motif ;
+    tolérant → WARNING ``PARAM_RYTHME_AGE`` et correction (``report.valid =
+    false``) qui dit ce qui est appliqué : la clé ignorée (sans âge posé), ou la
+    part tout de suite ramenée dans [âge posé ; loi de l'année de début]. Avec la
+    clé « la loi », rien de plus : ``valider_modes_exclusifs`` signale déjà ces
+    clés comme masquées."""
+    if measure_id != 'retraites' or not isinstance(params, dict) or 'age_suit_la_loi' in params:
+        return
+    if params.get('age_immediat') is None and params.get('age_annees_montee') is None:
+        return
+    # Import tardif : `_seniors` importe ce module (`_est_fini`) à son chargement.
+    from .._seniors import regles_du_rythme_age
+    retenu, refus = regles_du_rythme_age(params.get('age_depart'), params.get('age_immediat'),
+                                         params.get('age_annees_montee'), origine)
+    for cle, motif in refus.items():
+        texte = f"{measure_id}.{cle}={_apercu(params[cle])} : {motif}"
+        if strict:
+            raise ValeurInvalide(f"{texte} (mode BUDGETLAB_STRICT)")
+        applique = retenu.age_immediat if cle == 'age_immediat' else retenu.annees_montee
+        suite = ("clé ignorée" if applique is None
+                 else f"ramenée à {applique:g}".replace('.', ','))
+        _avertir_une_fois(warned, (measure_id, 'PARAM_RYTHME_AGE', cle),
+                          "PARAM_RYTHME_AGE %s — %s, résultat invalidé", texte, suite)
+        _noter(corrections, measure_id, ('PARAM_RYTHME_AGE', cle), f"{texte} — {suite}")
+
+
 def _tracer_null(libelle: str, consequence: str, cle_dedup: tuple,
                  warned: set | None) -> None:
     """WARNING ``PARAM_NULL`` — token stable, filtrable dans Sentry Logs.

@@ -82,12 +82,15 @@ def test_les_81_parametres_bornes_par_le_registre_public_sont_au_moteur():
     paramètres bornés de v0.6.7 à v0.7.2 et les 26 des onze leviers de la
     release E (contrat § 1.1), plus le mode montant des cotisations salariales
     (lot 3) : 82 ; plus la clé « la loi » de l'âge de la retraite
-    (`retraites.age_suit_la_loi`, domaine [1 ; 1], 23/11/2026) : 83."""
+    (`retraites.age_suit_la_loi`, domaine [1 ; 1], 23/11/2026) : 83 ; plus les
+    trois clés du rythme de l'âge et de la durée de cotisation
+    (`retraites.age_immediat`, `age_annees_montee`, `duree_annees_montee`,
+    26/11/2026) : 86."""
     registre = json.loads(POLICY_MEASURES_PATH.read_text(encoding='utf-8'))
     publies = [(m['id'], p) for m in registre['mesures']
                for p, spec in (m.get('parametres') or {}).items()
                if spec.get('min') is not None and spec.get('max') is not None]
-    assert len(publies) == 83
+    assert len(publies) == 86
     manquants = [(mid, p) for mid, p in publies
                  if p not in PARAM_DOMAINS.get(mid, {})
                  and not (p == 'intensite' and mid in INTENSITE_DOMAINS)]

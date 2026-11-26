@@ -63,6 +63,8 @@ from budget_simulator.handlers._types import canaux_menages
 from budget_simulator.simulator import BudgetSimulatorV45, FiscalMultipliers
 from tests.test_bornes_entrees_sorties_v067 import CONSOLIDATION_MAXIMALE
 
+from parametres_lies import bloc_pour_balayage
+
 S = BudgetSimulatorV45
 NETS = FiscalMultipliers.MESURES_MULTIPLICATEUR_NET
 # Émetteurs à coefficient propre laissés en l'état : aucun. Le SMIC, seul cas jusqu'au lot SMIC (part
@@ -107,13 +109,16 @@ class _Capture(BudgetSimulatorV45):
 def emetteurs():
     """Leviers qui émettent un montant non nul au canal ``remunerations_publiques`` quand l'un de leurs
     paramètres est porté seul à une borne de son domaine (mode historique ; mode cadre 2028 pour un
-    levier que le mode historique refuse)."""
+    levier que le mode historique refuse ; un paramètre lié avec celui qu'il qualifie,
+    ``parametres_lies.bloc_pour_balayage``)."""
     vus = set()
     for levier, params in sorted(_domaines().items()):
         debut = 2028 if levier in LEVIERS_REFUSES_EN_MODE_HISTORIQUE else None
         for param, bornes in params.items():
             for valeur in bornes:
-                sim = _Capture(periods=6, mesures={levier: {param: valeur}}, annee_debut=debut)
+                # Paramètre lié (règle croisée de la porte) : posé avec celui qu'il qualifie.
+                bloc, debut_du_bloc = bloc_pour_balayage(levier, param, valeur, debut)
+                sim = _Capture(periods=6, mesures={levier: bloc}, annee_debut=debut_du_bloc)
                 sim.simulate()
                 if any(_remuneration(imp.get(levier)) for imp in sim._impacts_vus):
                     vus.add(levier)

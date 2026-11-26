@@ -6,7 +6,9 @@ Mesures couvertes (6 handlers) :
   année d'écart au DROIT EN VIGUEUR de l'année (calendrier légal post-LFSS
   2026 : 62,75 ans jusqu'en 2027, puis 63 à 63,75 de 2028 à 2032, 64,0 dès 2033),
   net de 9,6 % de fuite sociale résiduelle, montée en charge sur cinq ans
-  (hypothèse commune, constants.PHASING_RETRAITES_5ANS). Sans âge posé, 62,75 ans
+  (hypothèse commune, constants.PHASING_RETRAITES_5ANS) ou au rythme qu'écrit le
+  programme (part de l'âge appliquée tout de suite, montée en N années de l'âge
+  et de la durée : ``_seniors.termes_ecart_age``). Sans âge posé, 62,75 ans
   demandés chaque année (atteints en 2032) ; la clé ``age_suit_la_loi``
   applique la loi (écart nul). Gini/PA modulés selon la mortalité différentielle et la
   désindexation. Le « -16 Md€/an » de la v0.5.1 et le barème à deux segments
@@ -149,7 +151,6 @@ from ..constants import (
     GINI_DUREE_SURPOIDS,
     GINI_SOLIDARITE_PAR_MD,
     FUITE_SOCIALE_RESIDUELLE,
-    PHASING_RETRAITES_5ANS,
     POLICY_START_YEAR,
     PREVENTION_BASE_MD_EUR,
     PREVENTION_OFFSET_CENTRAL_CAP,
@@ -174,11 +175,16 @@ from ..constants import (
 from .._logging import _log_debug
 from ..depense.lignes import ASSIETTE_DESINDEXATION_MINIMA_2025_EN_ATTENTE, PENSIONS_GELABLES_2025
 from .._seniors import (
+    CANAL_PENSIONS,
+    part_des_generations,
     retraites_annee_debut_ecart_age_handler,
     retraites_ecart_age_ans,
+    retraites_rythme_age_handler,
+    somme_des_termes,
+    termes_ecart_age,
 )
 from ..engine.cadre import charger_droit_en_vigueur, reference_du_profil
-from ._phasing import _year_phasing, asu_is_active, asu_phasing
+from ._phasing import asu_is_active, asu_phasing
 from ._types import ImpactsDict, canaux_menages
 
 
@@ -439,15 +445,19 @@ class DepensesMixin(_MixinBase):
         origine = self._origine('retraites')
         if 'age_suit_la_loi' in params:
             # « Appliquer la loi » : l'âge de chaque année est l'âge légal, aucun
-            # écart. Exclusif de `age_depart` (modes exclusifs générés depuis ce
-            # test : la porte refuse les deux ensemble).
-            ecart_age, annee_ouverture_age = 0.0, origine
+            # écart. Exclusif de `age_depart` et du rythme de l'âge (modes
+            # exclusifs générés depuis ce test : la porte refuse les clés
+            # ensemble).
+            ecart_age, annee_ouverture_age, rythme_age = 0.0, origine, None
         else:
             # Âge posé : son écart à la loi de l'année s'ouvre l'année de début et
-            # se monte sur cinq ans ; sans âge, 62 ans et 9 mois demandés chaque
-            # année (constants.RETRAITES_AGE_STATU_QUO_ANS), atteints en 2032.
+            # se monte sur cinq ans, ou au rythme que le programme écrit (part
+            # tout de suite, durée de la montée : `_seniors.termes_ecart_age`) ;
+            # sans âge, 62 ans et 9 mois demandés chaque année
+            # (constants.RETRAITES_AGE_STATU_QUO_ANS), atteints en 2032.
             ecart_age = retraites_ecart_age_ans(params, year)
             annee_ouverture_age = retraites_annee_debut_ecart_age_handler(params, origine)
+            rythme_age = retraites_rythme_age_handler(params, origine)
         # NOTE (lot 7) : il n'y a plus de clé d'identité `age` dans le gating
         # one-time du Gini ci-dessous. Elle n'y a plus sa place depuis que le
         # canal d'âge lit l'horloge du CHOC, qui est déjà stable d'une année
@@ -456,26 +466,25 @@ class DepensesMixin(_MixinBase):
         # l'effet du calendrier légal 2028-2033.
         indexation = params.get('indexation', 1.0)
         duration = params.get('duree_cotisation', RETRAITES_REF_DUREE_ANS)
-        # Montee en charge sur cinq ans (PHASING_RETRAITES_5ANS : hypothese commune de mise en oeuvre,
-        # sources et limite dans constants.py). Formules SYMETRIQUES
-        # autour des references : hausse = economie, baisse = surcout miroir
-        # (cf METHODOLOGIE.md § Retraites).
+        # Montée en charge par générations (règle commune de cinq ans, sources et
+        # limite dans constants.py ; ou le nombre d'années qu'écrit le programme).
+        # Formules SYMÉTRIQUES autour des références : hausse = économie, baisse =
+        # surcoût miroir (cf METHODOLOGIE.md § Retraites).
         year_idx = max(0, year - origine)
-        # Horloge du RUN — pour les leviers dont l'ecart s'ouvre des la
-        # premiere annee simulee (duree de cotisation, indexation : leurs
-        # references sont FIXES).
-        phasing = _year_phasing(year_idx, PHASING_RETRAITES_5ANS)
-        # Horloge du CHOC — pour le levier d'age, dont la reference est un
-        # CALENDRIER (I3). Meme montee en charge par cohortes, meme index que
-        # les canaux macro, qui l'incluent multiplicativement dans
-        # PHASING_OFFRE_SENIORS / PHASING_CHOMAGE_SENIORS. Sans cet alignement
-        # (revue adverse 25/08), un programme s'ecartant en 2028 avait les
-        # memes generations reputees entrees a 100 % pour les moindres pensions
-        # et a 60 % pour l'offre de travail, la meme annee. Les deux horloges
-        # COINCIDENT des que l'ecart s'ouvre en 2026, ce qui est le cas de tout
-        # age different de la valeur gelee : l'alignement ne deplace que ce
-        # seul point du domaine, mais c'est celui du curseur laisse au gel.
-        phasing_age = _year_phasing(year - annee_ouverture_age, PHASING_RETRAITES_5ANS)
+        # Horloge du RUN — pour la durée de cotisation, dont la référence est
+        # FIXE : son écart s'ouvre dès l'année de début. `duree_annees_montee` :
+        # plein effet en ce nombre d'années au lieu de cinq (même part des
+        # générations que l'âge, `_seniors.part_des_generations`).
+        phasing_duree = part_des_generations(year_idx, params.get('duree_annees_montee'))
+        # Horloge du CHOC — pour le levier d'âge, dont la référence est un
+        # CALENDRIER (I3) : la même que les canaux macro (offre de travail,
+        # chômage), qui partent des MÊMES termes (`termes_ecart_age`, source
+        # unique). Sans cet alignement (revue adverse 25/08), un programme
+        # s'écartant en 2028 avait les mêmes générations réputées entrées à 100 %
+        # pour les moindres pensions et à 60 % pour l'offre de travail, la même
+        # année. Les deux horloges COÏNCIDENT dès que l'écart s'ouvre à l'année de
+        # début, ce qui est le cas de tout âge posé autre que 62 ans et 9 mois.
+        termes_age = termes_ecart_age(CANAL_PENSIONS, ecart_age, year, annee_ouverture_age, rythme_age)
         delta_spending = 0.0
         # v0.6.1 — barème d'âge PLAT et STRICTEMENT SYMÉTRIQUE : une année
         # d'âge = RETRAITES_COEFF_AGE_MD_EUR de moindres dépenses de pension,
@@ -484,9 +493,11 @@ class DepensesMixin(_MixinBase):
         # — sources, choix assumés et bande de sensibilité dans constants.py).
         # Le barème v0.6.0 (14,2 sous 64 ans) reposait sur une collision entre
         # deux « 17,7 Md€ » sans rapport ; sa falaise de −58 % à 64 ans venait
-        # entièrement de ce premier segment, pas d'un phénomène sourcé.
-        economie_brute_age = RETRAITES_COEFF_AGE_MD_EUR * ecart_age
-        delta_spending -= economie_brute_age * phasing_age
+        # entièrement de ce premier segment, pas d'un phénomène sourcé. Chaque
+        # terme de l'écart (règle commune : un seul) compte à sa part de l'année.
+        economie_age = somme_des_termes(RETRAITES_COEFF_AGE_MD_EUR * terme.ecart * terme.part
+                                        for terme in termes_age)
+        delta_spending -= economie_age
         # Fuite sociale résiduelle (v0.6.1, I9) : une partie des seniors
         # décalés bascule sur d'autres prestations, ce qui ANNULE une part de
         # l'économie brute. On ne retient que 9,6 % (indemnités journalières
@@ -497,8 +508,8 @@ class DepensesMixin(_MixinBase):
         # la bosse seniors (engine/unemployment.py) fait précisément bouger.
         # SYMÉTRIQUE comme le reste du levier : un abaissement d'âge économise
         # ces mêmes prestations. Sources : constants.py § CANAL EMPLOI SENIORS.
-        delta_spending += economie_brute_age * phasing_age * FUITE_SOCIALE_RESIDUELLE
-        delta_spending -= RETRAITES_COEFF_DUREE_MD_EUR * (duration - RETRAITES_REF_DUREE_ANS) * phasing
+        delta_spending += economie_age * FUITE_SOCIALE_RESIDUELLE
+        delta_spending -= RETRAITES_COEFF_DUREE_MD_EUR * (duration - RETRAITES_REF_DUREE_ANS) * phasing_duree
         # Indexation (v0.6.7, audit Codex bloc B constat 2) : écart de NIVEAU
         # composé des revalorisations écoulées, chacune à l'inflation de SON
         # année, sur la masse nominale indexée de l'année — même forme que
@@ -578,10 +589,9 @@ class DepensesMixin(_MixinBase):
             # Montant de chaque levier sur le solde (engine/par_levier.py) : les trois termes
             # additionnés ci-dessus, âge net de sa fuite sociale.
             'par_levier': {
-                'age_depart': 0.0 - (economie_brute_age * phasing_age * FUITE_SOCIALE_RESIDUELLE
-                                     - economie_brute_age * phasing_age),
+                'age_depart': 0.0 - (economie_age * FUITE_SOCIALE_RESIDUELLE - economie_age),
                 'duree_cotisation': 0.0 - (-RETRAITES_COEFF_DUREE_MD_EUR
-                                           * (duration - RETRAITES_REF_DUREE_ANS) * phasing),
+                                           * (duration - RETRAITES_REF_DUREE_ANS) * phasing_duree),
                 'indexation': 0.0 - (-masse_indexee * ecart_indexation),
             },
         }

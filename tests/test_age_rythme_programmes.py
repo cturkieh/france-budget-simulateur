@@ -390,26 +390,35 @@ def test_detail_par_levier_somme_tenue_sans_cle_nouvelle():
 # --- 7. Porte d'entrée : domaines, règles croisées, valeurs mal formées ---------------------------------------------
 
 def test_domaines_des_trois_cles():
-    assert PARAM_DOMAINS['retraites']['age_immediat'] == PARAM_DOMAINS['retraites']['age_depart'] == (60.0, 67.0)
+    """La part tout de suite va de la borne basse de l'âge à la plus haute loi d'une année de début possible
+    (63,75 ans, loi de 2031 et 2032) : toute valeur du domaine est admise pour un début et un âge posé."""
+    from budget_simulator.engine.cadre import ANNEE_DEBUT_MAX, ANNEE_DEBUT_MIN
+    plus_haute_loi = max(retraites_ref_age_ans(a) for a in range(ANNEE_DEBUT_MIN, ANNEE_DEBUT_MAX + 1))
+    assert PARAM_DOMAINS['retraites']['age_immediat'] == (PARAM_DOMAINS['retraites']['age_depart'][0],
+                                                          plus_haute_loi) == (60.0, 63.75)
     assert PARAM_DOMAINS['retraites']['age_annees_montee'] == (2.0, 10.0)
     assert PARAM_DOMAINS['retraites']['duree_annees_montee'] == (2.0, 10.0)
 
 
-# (cas, bloc, bloc retenu, clé ignorée, fragment du motif écrit)
-REFUS = [
-    ('sans_age_immediat', {'age_immediat': 62.0}, {}, 'age_immediat', 'sans âge posé'),
-    ('sans_age_montee', {'age_annees_montee': 4}, {}, 'age_annees_montee', 'sans âge posé'),
-    ('hausse_tout_de_suite', {'age_depart': 65.0, 'age_immediat': 64.0}, {'age_depart': 65.0}, 'age_immediat',
-     'seulement une baisse'),
-    ('au_dessus_de_la_loi', {'age_depart': 62.0, 'age_immediat': 63.25}, {'age_depart': 62.0}, 'age_immediat',
-     'seulement une baisse'),
-    ('sous_l_age_pose', {'age_depart': 62.0, 'age_immediat': 61.0}, {'age_depart': 62.0}, 'age_immediat',
-     "au moins l'âge posé"),
+# (cas, bloc, bloc équivalent, bloc équivalent valide, clé, fragment du motif, ce qui est appliqué) — début 2028,
+# loi de l'année de début 63 ans.
+HORS_REGLES = [
+    ('sans_age_immediat', {'age_immediat': 62.0}, {}, True, 'age_immediat', 'sans âge posé', 'clé ignorée'),
+    ('sans_age_montee', {'age_annees_montee': 4}, {}, True, 'age_annees_montee', 'sans âge posé', 'clé ignorée'),
+    ('hausse_tout_de_suite', {'age_depart': 65.0, 'age_immediat': 63.5}, {'age_depart': 65.0, 'age_immediat': 63.0},
+     False, 'age_immediat', 'seulement une baisse', 'ramenée à 63'),
+    ('hausse_part_basse', {'age_depart': 65.0, 'age_immediat': 62.0}, {'age_depart': 65.0, 'age_immediat': 63.0},
+     False, 'age_immediat', 'seulement une baisse', 'ramenée à 63'),
+    ('au_dessus_de_la_loi', {'age_depart': 62.0, 'age_immediat': 63.25}, {'age_depart': 62.0, 'age_immediat': 63.0},
+     True, 'age_immediat', 'seulement une baisse', 'ramenée à 63'),
+    ('sous_l_age_pose', {'age_depart': 62.0, 'age_immediat': 61.0}, {'age_depart': 62.0, 'age_immediat': 62.0},
+     True, 'age_immediat', "au moins l'âge posé", 'ramenée à 62'),
 ]
+IDS_HORS = [r[0] for r in HORS_REGLES]
 
 
-@pytest.mark.parametrize('nom,bloc,retenu,cle,motif', REFUS, ids=[r[0] for r in REFUS])
-def test_regle_croisee_refusee_en_strict(nom, bloc, retenu, cle, motif):
+@pytest.mark.parametrize('nom,bloc,retenu,retenu_valide,cle,motif,suite', HORS_REGLES, ids=IDS_HORS)
+def test_regle_croisee_refusee_en_strict(nom, bloc, retenu, retenu_valide, cle, motif, suite):
     with pytest.raises(ExceptionGroup) as excinfo:
         simuler({'retraites': {**bloc, 'indexation': 0.9}}, periods=4, strict=True, annee_debut=DEBUT)
     erreurs = excinfo.value.exceptions
@@ -417,17 +426,39 @@ def test_regle_croisee_refusee_en_strict(nom, bloc, retenu, cle, motif):
     assert any(cle in str(e) and motif in str(e) for e in erreurs), erreurs
 
 
-@pytest.mark.parametrize('nom,bloc,retenu,cle,motif', REFUS, ids=[r[0] for r in REFUS])
-def test_regle_croisee_ignoree_et_signalee_en_tolerant(nom, bloc, retenu, cle, motif):
-    """Tolérant : la clé est ignorée (trajectoire du bloc sans elle, au bit), signalée avec son motif, `valid` faux."""
+@pytest.mark.parametrize('nom,bloc,retenu,retenu_valide,cle,motif,suite', HORS_REGLES, ids=IDS_HORS)
+def test_regle_croisee_corrigee_et_signalee_en_tolerant(nom, bloc, retenu, retenu_valide, cle, motif, suite):
+    """Tolérant : sans âge posé, la clé est ignorée ; hors de [âge posé ; loi de l'année de début], la part tout de
+    suite est ramenée dans l'intervalle (la loi l'emporte si l'âge posé la dépasse). Trajectoire du bloc équivalent,
+    au bit ; signalé une fois, avec le motif et ce qui est appliqué ; `valid` faux."""
     sortie = simuler({'retraites': {**bloc, 'indexation': 0.9}}, annee_debut=DEBUT)
     ref = simuler({'retraites': {**retenu, 'indexation': 0.9}}, annee_debut=DEBUT)
     assert sortie[2]['valid'] is False
     signalements = [w for w in sortie[2]['warnings'] if w.startswith(CORRIGEE)]
-    assert [w for w in signalements if cle in w and motif in w], signalements
+    assert [w for w in signalements if cle in w and motif in w and suite in w], signalements
     assert len(signalements) == 1, signalements
-    assert ref[2]['valid'] is True
+    assert ref[2]['valid'] is retenu_valide
     assert _tableaux(sortie) == _tableaux(ref)
+
+
+@pytest.mark.parametrize('age', [60.0, 62.0, 62.75, 65.0])
+def test_reponse_continue_aux_bornes_de_la_regle(age):
+    """La correction est continue : une part tout de suite juste hors de [âge posé ; loi de 2028] donne le montant de
+    la borne, à 1e-9 Md€ près pour un écart de 1e-7 an ; un âge posé qui franchit la loi avec une part tout de suite
+    aussi. Rien ne saute (garde des discontinuités, scripts/scan_discontinuites.py)."""
+    eps = 1e-7
+    loi = retraites_ref_age_ans(DEBUT)
+    paires = [((age, min(max(age, 60.0), loi) - eps), (age, min(max(age, 60.0), loi))),
+              ((age, loi + eps), (age, loi)),
+              ((loi - eps, 62.0), (loi + eps, 62.0))]
+    for (x1, a1), (x2, a2) in paires:
+        for annee in range(DEBUT, DEBUT + 10):
+            _, i1 = _handler(_bloc(x1, a1, indexation=1.0), annee)
+            _, i2 = _handler(_bloc(x2, a2, indexation=1.0), annee)
+            assert abs(i1['par_levier']['age_depart'] - i2['par_levier']['age_depart']) <= 1e-5, (x1, a1, x2, a2)
+            for fonction in (_seniors.offre_seniors_niveau_pib, _seniors.chomage_seniors_ecart):
+                assert abs(fonction({'retraites': _bloc(x1, a1)}, annee, DEBUT)
+                           - fonction({'retraites': _bloc(x2, a2)}, annee, DEBUT)) <= 1e-8
 
 
 @pytest.mark.parametrize('cle,valeur', [('age_immediat', 62.0), ('age_annees_montee', 4)])
@@ -503,10 +534,11 @@ def test_texte_ou_booleen_levier_en_echec_et_canaux_macro_neutres(cle, valeur):
 
 @pytest.mark.parametrize('bloc,borne', [
     ({'age_depart': 60.0, 'age_immediat': 58.0}, {'age_depart': 60.0, 'age_immediat': 60.0}),
+    ({'age_depart': 60.0, 'age_immediat': 64.0}, {'age_depart': 60.0, 'age_immediat': 63.0}),
     ({'age_depart': 65.0, 'age_annees_montee': 1}, {'age_depart': 65.0, 'age_annees_montee': 2.0}),
     ({'age_depart': 65.0, 'age_annees_montee': 25}, {'age_depart': 65.0, 'age_annees_montee': 10.0}),
     ({'duree_cotisation': 45.0, 'duree_annees_montee': 0.5}, {'duree_cotisation': 45.0, 'duree_annees_montee': 2.0}),
-], ids=['immediat_sous_60', 'montee_1', 'montee_25', 'duree_montee_0_5'])
+], ids=['immediat_sous_60', 'immediat_64', 'montee_1', 'montee_25', 'duree_montee_0_5'])
 def test_hors_domaine_borne_en_tolerant_refuse_en_strict(bloc, borne):
     sortie = simuler({'retraites': dict(bloc)}, annee_debut=DEBUT)
     ref = simuler({'retraites': dict(borne)}, annee_debut=DEBUT)
@@ -522,12 +554,13 @@ def test_hors_domaine_borne_en_tolerant_refuse_en_strict(bloc, borne):
                          ids=['null', 'nan', 'geant', '70', '58', 'booleen', 'texte'])
 def test_lecture_macro_suit_la_porte_pour_la_part_tout_de_suite(valeur):
     """Les canaux macro lisent l'entrée telle que la porte la rend au handler : retirée (null, non fini), bornée
-    (70 → 67, 58 → 60), puis la règle croisée ; levier en échec (texte, booléen) : neutre."""
+    (70 → 63,75, 58 → 60), puis la règle croisée (63,75 → 63, la loi de 2028) ; levier en échec (texte, booléen) :
+    neutre."""
     brut = {'retraites': {'age_depart': 60.0, 'age_immediat': valeur}}
     if valeur in (None,) or (isinstance(valeur, float) and math.isnan(valeur)) or valeur is GEANT:
         retenu = {'retraites': {'age_depart': 60.0}}
     elif valeur == 70.0:
-        retenu = {'retraites': {'age_depart': 60.0}}   # 67 > loi de 2028 : ignorée
+        retenu = {'retraites': {'age_depart': 60.0, 'age_immediat': 63.0}}
     elif valeur == 58.0:
         retenu = {'retraites': {'age_depart': 60.0, 'age_immediat': 60.0}}
     else:
