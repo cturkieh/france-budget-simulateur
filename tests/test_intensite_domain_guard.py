@@ -130,8 +130,10 @@ def test_str_intensite_raises_typeerror_not_valueerror(strict):
 
 
 def test_registry_excludes_bimodal_effort_levers():
-    """fraude_* (`effort` bimodal intensité-vs-Md€) HORS périmètre v1
-    (renvoyé au chantier Item 2). Garde-fou anti-régression de périmètre."""
+    """fraude_* hors d'INTENSITE_DOMAINS : leur `effort` n'est pas une
+    intensité de cette porte ; il est borné à [0 ; 1] par PARAM_DOMAINS depuis
+    la v0.6.3, qui a supprimé sa lecture bimodale (intensité ou Md€).
+    Garde-fou anti-régression de périmètre."""
     assert 'fraude_fiscale' not in INTENSITE_DOMAINS
     assert 'fraude_sociale' not in INTENSITE_DOMAINS
     assert set(INTENSITE_DOMAINS) == {

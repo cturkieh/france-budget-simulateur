@@ -460,9 +460,7 @@
     },
     "fraude_fiscale": {
       "categorie": "fiscalite",
-      "flags": [
-        "KNOWN_SEMANTIC_EFFORT_BIMODAL"
-      ],
+      "flags": [],
       "nom": "Lutte contre la fraude fiscale",
       "params": {
         "effort": {
@@ -482,9 +480,7 @@
     },
     "fraude_sociale": {
       "categorie": "social",
-      "flags": [
-        "KNOWN_SEMANTIC_EFFORT_BIMODAL"
-      ],
+      "flags": [],
       "nom": "Lutte contre la fraude sociale",
       "params": {
         "effort": {

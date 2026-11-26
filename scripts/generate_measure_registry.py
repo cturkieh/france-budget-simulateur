@@ -501,10 +501,10 @@ def _flags(mid: str, params: dict, *, intensite_driven: bool) -> list[str]:
         f.append("UNMODELED_PARAM_ACCESS")
     if intensite_driven:
         f.append("INTENSITE_DRIVEN")
-    if mid in ("fraude_fiscale", "fraude_sociale"):
-        # cf. spec D4 : effort = intensité 0-1 (UI) OU Md€ bruts (>1, legacy
-        # scénarios/API). Documenté tel quel, AUCUN changement de calcul.
-        f.append("KNOWN_SEMANTIC_EFFORT_BIMODAL")
+    # Plus de drapeau KNOWN_SEMANTIC_EFFORT_BIMODAL pour fraude_fiscale et
+    # fraude_sociale (lot de corrections du 26/11/2026, contre-vérification D,
+    # m3) : la lecture « > 1 = Md€ » a été supprimée des deux handlers en v0.6.3
+    # et l'effort est borné à [0 ; 1] par PARAM_DOMAINS (handlers/efficience.py).
     if mid == "asu":
         # Vérifié-vivant : lu par depenses._apply_asu (cf. config.py défauts
         # 'asu'). Pas de n° de ligne figé (pourrirait au 1er edit).

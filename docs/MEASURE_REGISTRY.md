@@ -142,7 +142,6 @@ Vérité = corps des méthodes `measure_handlers` + `constants.INTENSITE_DOMAINS
 
 ## `fraude_fiscale` — Lutte contre la fraude fiscale
 - type : `fonction` · catégorie : `fiscalite`
-- flags : `KNOWN_SEMANTIC_EFFORT_BIMODAL`
 - paramètres lus par le handler :
   - `effort` (défaut : `0`)
 - sliders UI (front → moteur, dérivé de `convertToAPIFormat` (apiFormat.js) / `LEVER_META` (leverMeta.js)) :
@@ -150,7 +149,6 @@ Vérité = corps des méthodes `measure_handlers` + `constants.INTENSITE_DOMAINS
 
 ## `fraude_sociale` — Lutte contre la fraude sociale
 - type : `fonction` · catégorie : `social`
-- flags : `KNOWN_SEMANTIC_EFFORT_BIMODAL`
 - paramètres lus par le handler :
   - `effort` (défaut : `0`)
 - sliders UI (front → moteur, dérivé de `convertToAPIFormat` (apiFormat.js) / `LEVER_META` (leverMeta.js)) :
