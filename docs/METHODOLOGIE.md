@@ -6316,6 +6316,11 @@ et mesures : § Multiplicateurs, « Pourquoi les dettes des programmes sont proc
     en 2032 au programme qui le porte ; le partager par moitié entre les deux relève la dette 2032 de 0,21 point et
     celle de 2035 de 0,38, sans changer de rang (mesure du 26/11/2026, contrat du site ; le programme concerné et ses
     chiffres : `docs/SCENARIOS_POLITIQUES.md`).
+55. **Égalité au centième** : la dette est publiée au centième de point de PIB. Deux scénarios dont les dettes
+    publiées sont égales, ou séparées d'un centième de point, sont à égalité : leur ordre dépend d'arrondis et de
+    réglages bien plus fins que la précision du simulateur, et ne se lit pas. C'est le cas aujourd'hui de deux
+    scénarios en 2032 (0,010 point en pleine précision, mesure du 26/11/2026 ; les chiffres par scénario :
+    `docs/SCENARIOS_POLITIQUES.md` et le journal des changements).
 
 ---
 

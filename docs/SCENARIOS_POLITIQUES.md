@@ -177,6 +177,10 @@ de METHODOLOGIE) : encodés à 43, ils recevraient une économie pour la loi ell
 référence, sans économie. Pour le PS (mesure du 26/11/2026, contrat du site) : dette 2032 140,24 % du PIB au lieu de
 140,23 encodé à 43 ans, 2035 154,35 au lieu de 154,25, déficit 2032 −8,03 au lieu de −7,99 ; aucun rang ne change.
 
+**Égalité au centième** (limite 55 de METHODOLOGIE). En 2032, LR (139,77 % du PIB) et le budget voté (139,78) sont
+séparés de 0,010 point en pleine précision (mesure du 26/11/2026, contrat du site) : égalité de fait, leur ordre ne se
+lit pas.
+
 ---
 
 ## Paramètres injectés (généré — ne pas éditer à la main)
