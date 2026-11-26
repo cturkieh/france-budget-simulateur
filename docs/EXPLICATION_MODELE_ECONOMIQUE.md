@@ -370,8 +370,10 @@ PA(t)   = 100 × RDB réel(t) / RDB(2025) / UC(t)
 
 **Mécanisme :**
 - La croissance agit sur la part privée du revenu (salaires, revenus d'activité et du
-  patrimoine) : c'est par elle que passent les impôts sur les entreprises, les embauches et
-  l'investissement publics.
+  patrimoine) : c'est par elle que passent les impôts sur les entreprises, l'investissement
+  public et la plus grande part des embauches publiques ; les postes rendus dans un service
+  individuel (éducation, santé : 38,2 % des postes) entrent, eux, comme une hausse de salaire
+  (règle unique de la paie publique, METHODOLOGIE § Fonction Publique).
 - Les mesures qui touchent DIRECTEMENT les ménages entrent en euros : prestations en espèces
   (pensions, allocations, minima, AAH ; la santé et l'APA sont des transferts en nature, hors
   revenu disponible), impôts directs (IR, CSG, cotisations salariales, part ménages de la taxe
@@ -556,7 +558,8 @@ un revenu en plus pour ceux qui sont là, comme une prestation. Le moteur le tra
 transfert (0,65 point de PIB au bout de 4 ans pour un point de PIB), dans les deux sens ; jusqu'ici, le point
 d'indice comptait comme une dépense courante (0,79) et la revalorisation des enseignants comme un
 investissement (1,41). Les embauches, les suppressions de postes et le reste du budget de l'éducation ne
-changent pas. Deux modèles publiés encadrent ce choix : celui de l'OFCE met les salaires publics au niveau des
+changeaient pas à ce lot ; depuis, la règle unique de la paie publique range chaque poste selon le service qu'il
+rend (METHODOLOGIE § Fonction Publique, « Paie publique : la règle unique »). Deux modèles publiés encadrent ce choix : celui de l'OFCE met les salaires publics au niveau des
 prestations sociales, celui de la Commission européenne un peu plus bas. Dans ces modèles, l'effet arrive plus
 lentement que dans le moteur, qui le fait jouer surtout la première année : c'est une limite déclarée.
 Les sept programmes publiés qui relèvent ces salaires voient leur dette 2032 monter de 0,16 à 0,59 point en mode

@@ -1584,9 +1584,12 @@ relire : quel niveau figer.
 
 ### Impacts Macroeconomiques
 
-**NEUTRALITE TOTALE** : Mesures d'efficience pure
+**Effets hors du solde** : mesures d'efficience pour les curseurs d'effort, sauf les franchises
 - Gini : 0 (pas de changement redistributif)
-- Pouvoir d'achat : 0 (pas de changement reste a charge ; canaux ménages nuls)
+- Pouvoir d'achat : 0 pour les curseurs d'effort (hôpital, ville, prévention) ; **les franchises et participations
+  forfaitaires entrent au revenu des ménages**, euro pour euro, au canal des prestations : relevées de 120 à 200 % du
+  niveau actuel, −1,34 Md€ de revenu par an ; abaissées à 60 %, +1,34 Md€ (mesure du 26/11/2026, budget voté,
+  contrat du site ; jusque-là cette ligne écrivait « canaux ménages nuls »)
 - Competitivite : 0 (optimisation interne)
 
 ---
@@ -1632,10 +1635,12 @@ départs de son année. Chaque poste vaut le coût complet chargé `COUT_MOYEN_A
 du moteur depuis v0.6.7 — celui qui fait croître la masse salariale du statu quo (~70 k
 EUR en 2035). Figé jusqu'en v0.6.6, il sous-estimait les économies d'une réduction comme le
 coût d'une création, d'environ 15 % en fin d'horizon. Le curseur « effectifs » applique le
-même coût, la même année : un poste vaut autant pour les deux leviers. Toutes les masses de
-la fonction publique suivent ce même indice : la masse salariale du point d'indice (330 Md
-EUR), la part FP d'une hausse du SMIC (50 Md EUR) et les coûts de la réforme (0,15 Md EUR par
-point d'intensité, 2026-2029), tous calés en euros 2025. La réforme ne porte plus de pénalité
+même coût, la même année : un poste vaut autant pour les deux leviers. La masse salariale du
+point d'indice (330 Md EUR) et les coûts de la réforme (0,15 Md EUR par point d'intensité,
+2026-2029), calés en euros 2025, suivent ce même indice. La paie publique d'une hausse du
+SMIC n'est plus une « part FP » de 50 Md EUR : c'est la ligne « masse salariale dans le secteur
+public » du tableau 9 du Trésor (260 M EUR de 2017 par point de hausse), mise à l'échelle des
+salaires bruts et du PIB de la simulation (§ SMIC). La réforme ne porte plus de pénalité
 de « dégradation du service » : celle de 0,3 Md EUR par an, ajoutée quand la fusion dépassait
 70 % avec une numérisation sous 30 %, n'avait pas de source et faisait une marche aux deux
 seuils ; elle est retirée (arbitrage du mainteneur du 18/11/2026). Indexer les économies d'une réduction d'effectifs sans indexer le coût
@@ -1661,8 +1666,9 @@ par an de 2027 à 2032, la cible pleine en 2032 et au-delà. 2032 est l'année q
 les sources du RN (« trajectoire 2027-2032 ») et de LR (« sur le quinquennat ») ; aucune
 source de programme n'annonce une cible plus rapide. Exemple : −201 000 postes donnent
 −33 500 en 2027 et −201 000 en 2032. Une création de postes suit la même rampe
-(+60 000 donnent +10 000 en 2027) ; elle n'a pas d'effet direct sur le pouvoir d'achat
-(v0.6.8 : par la croissance seulement).
+(+60 000 donnent +10 000 en 2027). Depuis la règle unique de la paie publique (ci-dessous), la
+part de ces postes rendue dans un service individuel (38,2 %) entre au revenu des ménages à sa
+part nette, comme une hausse de salaire ; le reste passe par la croissance.
 
 **Plafond partagé avec la réforme de l'État.** Une réduction opère par non-remplacement
 des départs (157 000 par an), le vivier de la réforme. Réforme + curseur ne suppriment
@@ -1709,6 +1715,59 @@ commune les fait monter de 2027 à 2032 au lieu de les appliquer en 2026 : 0,19 
 d'économie de moins en 2026, rien au-delà de 2032 (déficit 2026 de référence −5,16 % au
 lieu de −5,15 %). Propriétés verrouillées par `tests/test_fp_rampe_v067.py`.
 
+### Paie publique : la règle unique (vague du moteur de novembre 2026)
+
+**Ce que fait le code** (`engine/paie_publique.py`, `constants.py`, `handlers/efficience.py` ; arbitrages du
+mainteneur du 17/11/2026). Toute variation de paie publique, hausse ou baisse de rémunération des agents en place
+(point d'indice, revalorisation des enseignants, paie publique d'une hausse du SMIC) comme postes créés ou supprimés
+(curseur des effectifs, postes non remplacés de la réforme de l'État, postes d'enseignants), est comptée au coût
+employeur dans la dépense, et suivie d'une seule façon :
+
+1. **Une part revient aux recettes l'année même** : les cotisations des employeurs publics à des caisses publiques
+   et les retenues des agents. Taux de retour : 46,46 % du coût (1 − 247,6 / 370,0 × 0,80 : rémunérations des
+   administrations de 2025, 370,0 Md€ cotisations des employeurs comprises et 247,6 Md€ en brut, d'après FIPECO ;
+   part nette du brut 0,80, calculée par le code à partir des taux de service-public.fr avec une part de primes
+   d'environ 25 % du brut, que le code déclare non sourcée) ; enseignants : 53,25 % (titre 2 du projet de loi de
+   finances pour 2026, cotisations au compte « Pensions » comprises ; déduction du code) ; paie publique d'une
+   hausse du SMIC : 0, le tableau du Trésor étant déjà consolidé. Ce retour s'ajoute aux recettes des mesures de
+   l'année, donc à l'effort que lit la prime de taux.
+2. **La demande ne porte que sur le net** : le reste, 53,54 % du coût, devient un revenu des agents ; c'est la part
+   que lit aussi l'indice de pouvoir d'achat.
+3. **Un poste se range selon le service qu'il rend.** Un poste d'un service individuel (éducation, santé : méthode
+   « output » des comptes nationaux, SEC 2010 § 10.29 ; Insee, « Le partage volume-prix, base 2014 », p. 21) relève
+   le PIB en valeur sans en relever le volume : il est compté comme un prix, comme une hausse de salaire (même
+   retour, même demande, même effet sur le pouvoir d'achat). Un poste d'un service collectif (méthode des intrants,
+   SEC 2010 § 10.30) compte en volume : sa production, évaluée à son coût, entre au PIB l'année du changement
+   d'effectif, puis l'activité privée revient vers son potentiel comme pour toute dépense. Part des services
+   individuels : **38,2 %** des postes de la fonction publique, (1 105,1 + 1 110,2) / 5 803,9 milliers d'agents
+   (DGAFP, rapport annuel sur l'état de la fonction publique, édition 2025, effectifs au 31/12/2023 : ministère de
+   l'Éducation nationale hors établissements publics ; hôpitaux, Ehpad hospitaliers compris ; toute la fonction
+   publique), lecture stricte ; **borne haute 0,518** (éducation avec ses établissements publics, toute la fonction
+   publique hospitalière, filières sociale et médico-sociale de la territoriale), non retenue ; aucune source ne
+   publie cette part, elle croise les effectifs avec la méthode de l'Insee. Postes d'enseignants : 100 % en prix.
+4. **Recettes organiques** : l'élasticité des recettes au PIB ne prélève pas sur la production des postes comptés en
+   volume ; l'orchestrateur retire de ses recettes organiques le taux de prélèvement de l'année × leur coût.
+
+Les sources nommées ici sont celles que cite le code (`constants.py`) ; elles n'ont pas été relues par le lot de
+corrections du 26/11/2026, qui a mesuré les parts : 46,46 %, 53,25 %, 38,17 %.
+
+**Ce que cela fait à la dette** (mesure du 26/11/2026, budget voté au contrat du site, le curseur des effectifs seul
+déplacé ; dette rapportée au PIB, écart au budget voté) :
+
+| Postes | Dépense 2032 | Dette en Md€, 2032 | PIB publié, 2032 | Dette en % du PIB, 2032 | 2035 |
+|---|---|---|---|---|---|
+| −400 000 | −26,2 Md€ | −28,5 Md€ | −1,27 % | **+0,99 point** | +0,21 |
+| −250 000 | −16,3 Md€ | −17,7 Md€ | −0,79 % | +0,61 point | +0,12 |
+| −97 000 | −6,2 Md€ | −6,7 Md€ | −0,30 % | +0,23 point | +0,05 |
+| +140 000 | +9,5 Md€ | +10,4 Md€ | +0,46 % | −0,35 point | −0,07 |
+
+En clair : supprimer des postes fait baisser la dette en euros, mais le PIB publié baisse davantage, parce qu'un
+poste public est compté dans la richesse produite à son coût (convention des comptes nationaux) ; la dette
+rapportée au PIB monte donc, jusqu'en 2035. Créer des postes fait l'inverse. À coût égal, une hausse de salaire et
+une embauche sont désormais traitées de façon comparable la première année (point d'indice +3 %, 10,3 Md€ en 2028 :
+PIB publié +0,42 % et dette −0,41 point par 10 Md€ de coût ; 140 000 postes, 1,7 Md€ en 2028 : +0,43 % et −0,43
+point par 10 Md€). Mesures : dossier du lot de corrections du 26/11/2026.
+
 ### SMIC et Fonction Publique (Correction v3.0)
 
 **Double-comptage corrige** : Quand le SMIC augmente, l'impact sur la fonction publique est calcule en delta :
@@ -1729,11 +1788,14 @@ rien ne change. La règle `max(0, s − p)` elle-même est gardée (arbitrage du
   publiées ici jusqu'au 07/10/2026 n'étaient pas celles du moteur.
 - **Pouvoir d'achat** (v0.6.8, arbitrage du mainteneur) : le point d'indice est un revenu
   des agents en place, canal `rémunérations publiques`, compté à sa part nette (0,535 € par €
-  de coût) chaque année ; les créations et suppressions de postes n'ont pas d'effet direct
-  (elles passent par la croissance)
+  de coût) chaque année ; depuis la règle unique de la paie publique, la part des postes créés
+  ou supprimés rendue dans un service individuel (38,2 %) passe par le même canal, le reste par
+  la croissance (140 000 postes : +1,94 Md€ de revenu des ménages en 2032, mesure du 26/11/2026)
 - **Croissance** (lot 5b, arbitrage du mainteneur du 16/11/2026) : le point d'indice, ce même
-  montant, prend le traitement des transferts (coefficient et profil), dans les deux sens ; les
-  créations et suppressions de postes restent de la dépense courante. Depuis le lot SMIC, la paie
+  montant, prend le traitement des transferts (coefficient et profil), dans les deux sens, sur sa
+  part nette ; les créations et suppressions de postes suivent la règle unique (§ ci-dessus) : la
+  part des services individuels comme une hausse de salaire, le reste en volume (production au
+  coût l'année du changement d'effectif). Depuis le lot SMIC, la paie
   publique d'une hausse du SMIC (poste du Trésor, § SMIC) prend le même traitement
   2027-2032 ; suppressions : aucun effet (attrition naturelle, pas de licenciement).
 
@@ -3220,22 +3282,24 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > : (1) mesure sans rétroaction : la prime de taux lit le ratio de dette au PIB interne ;
 > rapporté au PIB publié, le ratio de dette de 2032 serait abaissé d'environ 0,2 point par point de PIB de
 > coût (mesuré : au plus 0,25 point, mode cadre 2028, quand la traînée de dette, retirée depuis, lisait aussi ce
-> ratio ; ordre de grandeur du lot 5d, non re-mesuré depuis) ; (2) les effectifs ne sont pas concernés : la valeur ajoutée
-> directe d'une embauche, en volume, reste portée par le multiplicateur de la dépense courante, qui agit dès l'année
-> du budget depuis le lot 6 (0,69 % de PIB la première année pour un point de PIB de masse salariale), alors que les
-> modèles publiés donnent 1,2 à 2,0 point de PIB par point de PIB de masse salariale la première année (OFCE, *Revue
-> de l'OFCE* n° 116, 2011 : 1,2 ; OFCE, policy brief n° 17, 2017 : 2,0) ; à coût égal, une hausse de salaire et une
-> embauche ne sont donc pas traitées de façon comparable la première année : au sens du SEC, chacune ajoute son coût
-> au PIB en valeur, en prix pour l'une, en volume pour l'autre ; dans le moteur, pour un point de PIB de coût dès
-> 2028 (mode cadre), la hausse de salaire relève le PIB publié de 1,67 % et abaisse le ratio de dette de 1,40 point
-> la première année, l'embauche relève le PIB de 0,69 % et l'abaisse de 0,21 point (avant le calendrier du lot 6 :
-> +1 % et −0,20 point contre 0 et +1,05) ; (3) l'effort budgétaire (colonne « Effort_Budgétaire % ») reste rapporté
+> ratio ; ordre de grandeur du lot 5d, non re-mesuré depuis) ; (2) les effectifs : depuis la règle unique de la paie
+> publique (§ Fonction Publique, « Paie publique : la règle unique »), la part des postes créés ou supprimés rendue
+> dans un service individuel (38,2 %) est émise au même canal qu'une hausse de salaire et porte le même effet prix
+> sur le PIB publié ; le reste compte en volume, sa production évaluée à son coût l'année du changement d'effectif.
+> À coût égal, une hausse de salaire et une embauche sont désormais traitées de façon comparable la première année
+> (mesure du 26/11/2026, budget voté, mode cadre 2028 : par 10 Md€ de coût en 2028, PIB publié +0,42 % et dette
+> −0,41 point pour le point d'indice, +0,43 % et −0,43 point pour des postes créés). Les modèles publiés donnent 1,2
+> à 2,0 point de PIB par point de PIB de masse salariale la première année (OFCE, *Revue de l'OFCE* n° 116, 2011 :
+> 1,2 ; OFCE, policy brief n° 17, 2017 : 2,0). Les chiffres écrits ici jusqu'au 26/11/2026 (pour un point de PIB de
+> coût : salaire, PIB publié +1,67 % et dette −1,40 point ; embauche, +0,69 % et −0,21 point) dataient d'avant la
+> règle unique ; (3) l'effort budgétaire (colonne « Effort_Budgétaire % ») reste rapporté
 > au PIB interne, comme la taille des impulsions qu'il mesure (écart au PIB publié : au plus 0,033 point de PIB) ;
 > l'écart de production, en volume, n'est pas touché ; (4) le ratio des recettes publié baisse sans que les recettes
-> bougent : le retour immédiat des cotisations n'est pas modélisé à part (limite (2) du lot 5b). Test :
+> bougent : l'effet prix ne touche pas les recettes ; le retour aux recettes de l'année est, lui, compté depuis la
+> règle unique de la paie publique (46,46 % du coût ; jusque-là « non modélisé à part », limite (2) du lot 5b). Test :
 > `tests/test_effet_prix_remunerations.py` (identité publiée PIB = PIB réel × déflateur, avec et sans rémunération ;
 > inflation publiée = variation du déflateur publié ; chaque année, le PIB publié porte exactement le coût employeur
-> de l'année, effectifs exclus, SMIC compris ; ratios publiés × PIB publié = ratios internes × PIB interne ; toute
+> de l'année, SMIC compris, postes pour leur seule part rendue dans un service individuel ; ratios publiés × PIB publié = ratios internes × PIB interne ; toute
 > autre colonne identique au bit, indice des prix à la consommation compris ; sans rémunération, tout identique au
 > bit ; le SMIC seul relève le PIB publié du montant de son canal, rien d'autre ; hausse et baisse en miroir ;
 > chiffres du paragraphe « Ce qui bouge » liés à la mesure, en pleine précision, sauf les rangs ; mutations « prix
@@ -3245,7 +3309,8 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > précision, sans les arrondis de sortie du moteur ; re-mesuré sur la vague du moteur de novembre 2026) : les sept
 > programmes qui relèvent le point d'indice, la revalorisation des enseignants ou le SMIC. Les groupes se lisent dans
 > les paramètres des programmes : un programme relève le point d'indice, les salaires ou les postes d'enseignants, ou
-> le SMIC ; les effectifs n'entrent pas (l'effet prix ne porte pas sur les embauches) ; répartition : deux qui
+> le SMIC ; les effectifs n'y entrent que pour la part de leurs postes rendue dans un service individuel (règle
+> unique de la paie publique) ; répartition : deux qui
 > relèvent le point d'indice, un qui revalorise les enseignants et relève le SMIC, quatre qui revalorisent les
 > enseignants, quatre sans levier de paie relevé, la référence comprise. Depuis la règle unique de la paie publique,
 > le droit en vigueur verse lui-même des rémunérations : la référence porte un effet prix (+0,003 point de dette
@@ -5265,7 +5330,7 @@ dès la première année. La méthode unique (coefficients physiques et bornés)
   | prestations | retraites (âge, durée, indexation), allocations chômage, ASU (effort + recours, hors coût de bascule), indexation des minima, franchises santé, part « prestations en espèces » du rabot uniforme (pensions, chômage, minima, AAH ; santé et APA, transferts en nature, à 0 comme dans le levier santé), baisse des prestations quand le SMIC monte (Trésor, tableau 8) | +1 € de RDB par € |
   | rémunérations publiques | point d'indice, revalorisation des enseignants, paie publique d'une hausse du SMIC (Trésor, tableau 9) | n = 0,535 € par € de coût |
   | salaires privés | SMIC : salaires nets du tableau 8 du Trésor (revenu brut − cotisations des salariés), moins la part nette des agents publics | +1 € de RDB par € |
-  | **aucun** (par la croissance) | impôts de production, IS, cotisations patronales, niches et subventions des entreprises, superprofits, exonérations de cotisations patronales, embauches et suppressions de postes publics, investissement, rénovation (aide à l'investissement, hors RDB), recherche, efficience, fraude, gestion de la dette ; mesures « formule » côté dépenses (côté recettes : avis explicite dans la réponse, aucune n'existe au registre) | 0 direct |
+  | **aucun** (par la croissance) | impôts de production, IS, cotisations patronales, niches et subventions des entreprises, superprofits, exonérations de cotisations patronales, part « en volume » des embauches et suppressions de postes publics (61,8 % ; la part des services individuels, 38,2 %, passe au canal des rémunérations publiques, règle unique de la paie publique), investissement, rénovation (aide à l'investissement, hors RDB), recherche, efficience, fraude, gestion de la dette ; mesures « formule » côté dépenses (côté recettes : avis explicite dans la réponse, aucune n'existe au registre) | 0 direct |
 
 - **Arbitrages du mainteneur (v0.6.8)** : (1) un impôt sur les entreprises n'a aucun effet
   direct sur le pouvoir d'achat, il passe par la croissance et l'emploi ; (2) la dépense
