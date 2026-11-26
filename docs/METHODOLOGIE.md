@@ -6197,7 +6197,8 @@ décisions de la session du 24/11/2026, mandat de nuit du mainteneur ; mesures d
     (−5,0) ; −5,43 et 0,43 avant la croissance potentielle de 2025-2026 à 1,2 % (26/11/2026). Le site, lui, part de
     l'atterrissage observé.
 41. **Biais d'indexation sur le prix du PIB plutôt que sur les prix à la consommation** : 4,6 points de dette 2035
-    (4,64 pour le statu quo, 4,65 pour le scénario publié, mesure du 24/11/2026 avec la pente du taux de 3 pb) ; le
+    (4,64 pour le statu quo comme pour le scénario publié, mesure du 26/11/2026 ; 4,64 et 4,65 le 24/11/2026, avec la
+    pente du taux de 3 pb, avant la croissance potentielle de 2025-2026 à 1,2 %) ; le
     choix flatte la dette et le déficit (§ Inflation, « Ce que mesure la variable inflation »). Il valait 5,5 points au
     26/08/2026, 4,9 (4,88 / 4,87) avant la pente du taux ; les reculs viennent du retrait de la traînée de dette, puis
     de la pente du taux, qui allège la charge d'intérêts de la dette supplémentaire.
@@ -6257,10 +6258,10 @@ même étude donnent davantage quand la dette est déjà haute).
     plus hauts (de 1,7 % en 2026 à 2,3 % en 2035, déduits du *Debt Sustainability Monitor 2025*) mais une croissance
     en volume plus basse (0,6 à 1,0 % par an) : les deux donnent à peu près la même croissance en valeur (Gouvernement
     et mission : 2,6 à 2,9 % par an de 2027 à 2030 ; Commission : 2,7 à 3,0 % de 2027 à 2035) ; celle du simulateur
-    est un peu plus basse (2,5 à 2,7 % par an de 2028 à 2035 pour le budget voté). **Sensibilité** (mesure du moteur
-    actuel, prix de long terme portés de 1,6 à 2,1 %, soit environ un demi-point de prix de plus chaque année) : la
-    dette de 2032 baisserait d'environ 4,6 points pour tous les scénarios (de 4,5 à 4,8 ; budget voté 139,87 →
-    135,30 % du PIB), celle de 2035 d'environ 7,7 points (de 7,6 à 8,0), et l'ordre des scénarios ne bougerait pas de
+    est un peu plus basse (2,5 à 2,7 % par an de 2028 à 2035 pour le budget voté). **Sensibilité** (mesure du
+    26/11/2026, encodages publiés, prix de long terme portés de 1,6 à 2,1 %, soit environ un demi-point de prix de plus
+    chaque année) : la dette de 2032 baisserait d'environ 4,6 points pour tous les scénarios (de 4,5 à 4,8 ; budget
+    voté 139,78 → 135,21 % du PIB), celle de 2035 d'environ 7,7 points (de 7,6 à 8,0), et l'ordre des scénarios ne bougerait pas de
     plus de deux places. Ce chiffre est un majorant : le taux des emprunts nouveaux du simulateur ne suit pas la
     hausse des prix française (limite 19), si bien que des prix plus hauts n'y alourdissent pas la charge d'intérêts.
     Sur l'écart de dette 2035 avec la projection de la Commission, mesuré avant la décision sur la pente (153,0 contre
