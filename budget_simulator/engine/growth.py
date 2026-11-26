@@ -622,6 +622,7 @@ class GrowthMixin:
         # (eco_state ci-dessous) : aucun lien direct entre son niveau et la
         # croissance (limite déclarée, constants.py, « Dette et croissance »).
         debt_ratio = economic_state['debt_ratio']
+        # Lues, jamais utilisées plus bas (relevé du 26/11/2026) : sans effet sur le calcul.
         unemployment = economic_state.get('unemployment', 0.076)
         deficit_ratio = economic_state.get('deficit_ratio', -0.054)
 

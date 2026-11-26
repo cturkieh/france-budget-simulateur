@@ -120,7 +120,9 @@ class DebtMixin:
     def calculate_interest_payment(self, debt_total: float, marginal_rate: float) -> Tuple[float, float]:
         """
         Calcule charge d'intérêts avec renouvellement progressif.
-        Maturité moyenne dette française : 8 ans (source: AFT 2024).
+        Maturité moyenne retenue : 8 ans (« AFT 2024 », non relu). La mission de juillet
+        2026 écrit « dont la maturité moyenne est de 8,5 ans » (mission.txt du dépôt
+        parent, l. 1165, relu le 26/11/2026) : écart signalé, valeur inchangée.
 
         v0.6.0 — repricing LINÉAIRE approximé (revue adverse 24/08) : le taux
         géométrique 1/maturité donnait une demi-vie de repricing ~7 ans, alors

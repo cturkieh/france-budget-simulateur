@@ -239,7 +239,8 @@ if GINI_BASE - GINI_DUREE_SURPOIDS * (GINI_BASE - GINI_C_ARE) < -1.0:
 # Ce même base_params['inflation_base'] est consommé à la fois par simulator.py
 # et par orchestrator.py (chemin année 0) : aucun littéral 0.010 dupliqué.
 # Ce N'EST PAS l'intercept de Phillips (cf. INFLATION_STRUCTURELLE ci-dessous)
-# ni la cible BCE (ancrage de convergence ~2,0 %, dans le rappel BCE inflation.py).
+# ni la cible BCE (BCE_CIBLE_INFLATION, 2,0 %, que lisait la règle monétaire du moteur, retirée
+# par la vague de novembre 2026 : engine/inflation.py, docstring, « RETIRÉ »).
 INFLATION_BASE = 0.011  # graine inertie année 0 = déflateur PIB 2025 réalisé +1,1 % (INSEE Première n° 2105, 29/05/2026, comptes de la Nation 2025 — révisé de +1,2 %)
 # INFLATION_INERTIE : poids ρ de l'inflation PASSÉE dans la courbe de Phillips
 # ancrée — π_t = (1−ρ)·(π* + κ·gap_t) + ρ·π_{t−1}. Paramètre de VITESSE de
@@ -337,11 +338,13 @@ PHILLIPS_PENTE_MT = 0.33  # pente de moyen terme sur l'output gap — Trésor-É
 
 # OUTPUT_GAP_INITIAL : niveau de l'output gap posé sur l'année de BASE (2025),
 # donc la valeur que lit la courbe de Phillips de la PREMIÈRE année simulée
-# (l'année de base ne passe pas par la récurrence). La récurrence
-# gap_t = 0,8·gap_{t−1} + 0,2·(g − g*) (engine/orchestrator.py) déroule
-# ensuite le sentier — elle n'est PAS remplacée : avec l'identité comptable,
-# en statu quo (croissance = potentielle) le gap ne se refermerait jamais et
-# l'inflation resterait durablement déprimée. On corrige le NIVEAU, pas la LOI.
+# (l'année de base ne passe pas par la récurrence). Depuis la v0.6.7, l'écart de
+# production suit l'identité (1 + gap_t) = (1 + gap_{t−1}) × (1 + g_t) / (1 + g*_t)
+# (engine/orchestrator.py, prochain_output_gap), et le rappel vers le potentiel
+# (λ = OUTPUT_GAP_RAPPEL = 0,2) vit dans l'équation de CROISSANCE (engine/growth.py) :
+# c'est le PIB qui revient vers son potentiel. L'ancienne récurrence
+# gap_t = 0,8·gap_{t−1} + 0,2·(g − g*), que ce commentaire disait non remplacée, ne
+# l'est plus. On corrige ici le NIVEAU de départ, pas la LOI.
 #
 # v0.6.0 : −1,5 %, sans aucun commentaire de source, et DUPLIQUÉ en deux
 # points de simulator.py (§B.2 item 19). v0.6.1 : −0,7 %, attribué à l'année de

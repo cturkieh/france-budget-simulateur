@@ -356,7 +356,8 @@ class CompetitiviteMixin(_MixinBase):
         montant_base = 97
         delta_revenue = (montant_base - montant)  # Baisse = -recettes fiscales
 
-        # Impact PIB : -10 Md€ = +0.12% PIB
+        # Lue par le seul journal de débogage ci-dessous (relevé du 26/11/2026) : sans effet
+        # sur le calcul ; la règle « −10 Md€ = +0,12 % de PIB » n'est pas appliquée.
         impact_pib_pct = delta_revenue * 0.012
 
         # Impact emploi capté via impact_chomage (canal unique pour éviter double comptabilisation)
@@ -383,13 +384,11 @@ class CompetitiviteMixin(_MixinBase):
         # Sources: CAE 2015, France Stratégie 2019
         # Mécanisme: Impôts production ↑ → Compétitivité ↓ → Délocalisation/investissement ↓ → Emploi ↓
         # Magnitude: +10 Md€ impôts → +0.05 à +0.10 pt chômage
-        # Formule conservative: +0.0007 pt chômage par Md€ (coefficient médian)
-        # Exemple: Hausse 15 Md€ → delta_revenue = -15 → impact = -(-15) * 0.0001 = +0.0015 pt
-        #          Baisse 10 Md€ → delta_revenue = +10 → impact = -(+10) * 0.0001 = -0.0010 pt
-        # delta_revenue POSITIF si baisse impôts (97→87 = +10)
-        # delta_revenue NÉGATIF si hausse impôts (97→112 = -15)
-        # Impact: Hausse 15 Md€ → +0.10 pt, Baisse 10 Md€ → -0.07 pt
-        # RECALIBRÉ pour +10 Md€ → +0.07 pt
+        # Ce que fait le code (ligne ci-dessous) : 0,00007 par Md€ en fraction de taux, soit
+        # 0,007 point de chômage par Md€ : hausse de 15 Md€ (97 → 112, delta_revenue = −15) →
+        # +0,105 point ; baisse de 10 Md€ (97 → 87, delta_revenue = +10) → −0,07 point. Les
+        # exemples à 0,0001 et le « 0,0007 pt par Md€ » qu'écrivait ce commentaire ne sont
+        # pas ceux du code (relevé du 26/11/2026).
         def _effet_impots_production_emploi(p):
             return -(montant_base - p['montant']) * 0.00007
 

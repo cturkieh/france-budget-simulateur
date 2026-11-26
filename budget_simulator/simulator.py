@@ -272,8 +272,11 @@ class FiscalMultipliers:
         # Economic Policy 4(2), 2012, p. 1-27 : « large differences in the size of
         # spending multipliers in recessions and expansions » ; Ramey & Zubairy,
         # « Government Spending Multipliers in Good Times and in Bad », Journal of
-        # Political Economy 126(2), 2018, p. 850-901 : « no evidence that
-        # multipliers differ by the amount of slack in the economy » —, toutes deux
+        # Political Economy 126(2), 2018, p. 850-901, résumé : « we estimate
+        # multipliers that are below unity irrespective of the amount of slack in
+        # the economy » (le document de travail NBER 20719 de 2014 écrivait « no
+        # evidence that multipliers differ by the amount of slack in the economy » ;
+        # relus le 26/11/2026) —, toutes deux
         # sur la dépense publique américaine, et aucune ne donne de facteur commun
         # à tous les instruments. Garde : tests/test_multiplicateurs_sans_conjoncture.py.
         self.adjustments = {
@@ -833,7 +836,7 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         self.output_gap_courant = OUTPUT_GAP_INITIAL  # source unique (constants.py)
         self.debt_structure = {
             'taux_moyen': 0.019,
-            'taux_marginal': 0.036,
+            'taux_marginal': 0.036,      # sans lecteur (relevé du 26/11/2026)
             'maturite_moyenne': 8.0
         }
 
