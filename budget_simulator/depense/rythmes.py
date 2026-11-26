@@ -56,9 +56,13 @@ RYTHMES_HORS_PRIX = MappingProxyType({
                     "publiques à l'horizon 2050 », document de travail n° 2026-01 (09/2026), p. 48 — aide à "
                     "l'autonomie des personnes âgées 32,1 Md€ (2025) → 54,2 Md€ de 2025 (2050), « augmentation "
                     "de 69 %, hors inflation » ; (54,2 / 32,1)^(1/25) − 1 ≈ 2,1 %/an. Limites : moyenne "
-                    "2025-2050 ; périmètre personnes âgées seulement (poste du moteur APA + AAH)"),),
+                    "2025-2050 ; périmètre personnes âgées seulement (ligne « dépendance » du moteur ; "
+                    "l'AAH est dans la ligne « handicap »)"),),
     'minima_sociaux': ((PREMIERE_ANNEE_SIMULEE, 0.007,
-                        "Indexation inflation pleine + montée prime activité (ex-0.005)"),),
+                        "Valeur héritée de la v0.9.1 (« Indexation inflation pleine + montée prime "
+                        "activité », ex-0.005), gardée par l'arbitrage du mainteneur du 23/11/2026 ; "
+                        "rapprochement avec la mission de juillet 2026 et limite : METHODOLOGIE, tableau "
+                        "des rythmes"),),
     'masse_salariale': ((PREMIERE_ANNEE_SIMULEE, 0.003,
                          "Arbitrage du mainteneur du 22/11/2026, calcul de France Budget : hypothèse de la "
                          "direction du budget reprise par le COR, rapport annuel de juin 2026 (le salaire moyen "

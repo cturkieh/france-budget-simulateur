@@ -576,10 +576,14 @@ Toutes les lignes suivent en plus les prix (indexation mixte, § « Assemblage d
 **La loi de programmation militaire dans la base** (arbitrage du mainteneur du 22/11/2026). La base suit
 la loi n° 2026-791 du 16 août 2026, article 3 : crédits de paiement de la mission « Défense » de 57,1 /
 63,3 / 69,5 / 72,6 / 75,7 Md€ de 2026 à 2030, en euros courants, contre 50,5 en 2025. **2026 est pris à
-l'exécuté**, 57,8 Md€ : les 57,1 de la loi plus 0,7 Md€ de crédits de paiement ouverts sur la mission
-« Défense » par le projet de loi de finances de fin de gestion pour 2026 (n° 3434 du 04/11/2026, exposé des
-motifs et état B : 700 000 000 €) ; ce dépassement est compté en 2026 seulement, la loi dès 2027
-(arbitrage du mainteneur du 23/11/2026). La ligne défense
+57,8 Md€** : les 57,1 de la loi plus 0,7 Md€ de crédits de paiement dont le projet de loi de finances de fin de
+gestion pour 2026 (n° 3434 du 04/11/2026, exposé des motifs et état B : 700 000 000 €) demande l'ouverture sur la
+mission « Défense » ; ce dépassement est compté en 2026 seulement, la loi dès 2027 (arbitrage du mainteneur du
+23/11/2026). Ce n'est pas l'exécution, qui ne sera connue qu'en 2027 : c'est la loi plus une ouverture demandée
+par un projet de loi. Le même état B (relu le 26/11/2026 dans ses extraits) porte aussi 1 419 801 819 € de
+crédits de paiement au titre des « Modifications intervenues en gestion », non comptés, sur des crédits initiaux
+de 66 475 476 236 € (titre 2 compris, donc pensions comprises), un autre périmètre que celui de la loi de
+programmation (57,1 Md€). La ligne défense
 porte déjà la dépense de 2025 : seules les hausses sur 2025 s'y ajoutent, chaque année ramenées aux prix
 de 2025 par l'indice des dépenses. Hors de la loi, la ligne n'a pas de rythme propre (0 % hors prix).
 Après 2030, dernière année de la loi, le volume reste stable : c'est une **hypothèse du simulateur**.
@@ -604,7 +608,12 @@ nommée de la ligne « autres » (22,983 Md€ en 2025, Eurostat, opération D76
 publiques). Montants : **28,44 Md€ en 2026**, voté (loi n° 2026-103 de finances pour 2026, art. 143 :
 28 439 880 549 €) ; **30,9 Md€ en 2027**, prévision « à date » de l'annexe « Relations financières avec
 l'Union européenne » du projet de loi de finances pour 2027, pas un montant voté ; ensuite, le montant
-suit les prix. **Limites** : la base de 2025 vient de la comptabilité nationale, les montants votés du
+suit les prix. **2027 est une exception à la règle « la base porte le voté »** : la règle seule donnerait 28,44
+Md€ puis les prix. Écart mesuré (26/11/2026, dix scénarios au contrat du site, aucun rang ne change) : avec le
+voté seul (28,44 puis les prix), dette 2032 −0,42 à −0,39 point, 2035 −0,66 à −0,61 ; avec le tableau 4 de la
+mission de juillet 2026 (28 / 31 / 35 / 39 / 38 Md€ de 2026 à 2030, « un scénario basé sur la proposition de CFP de
+la Commission européenne », retenu « conventionnellement »), +0,93 à +1,04 et +1,55 à +1,72. Le choix entre les
+trois lectures est une décision du mainteneur ; aucune valeur ne change dans cette version. **Limites** : la base de 2025 vient de la comptabilité nationale, les montants votés du
 budget de l'État (prélèvement sur recettes) : les périmètres ne sont pas identiques, et l'exécution 2025
 du prélèvement n'a pas été relue. Les sommes que l'Union verse en France (politique agricole, plan de
 relance…) ne réduisent pas la contribution dans le moteur : l'annexe le dit, « les retours français ne
@@ -710,9 +719,20 @@ hospitalier compris).
   décembre 2026 ; en attendant, chaque case de 2024 suit la hausse de sa nature entre 2024 et 2025. Un
   poste qui a crû plus vite que sa nature (la défense, par exemple) est sous-estimé ; arrondi à 0,1 Md€.
 - Retraites : 416,0 Md€ (comptes nationaux) et non 422,2 (COR, frais de gestion et action sociale
-  compris). Le 0,9 % est la moyenne que le COR publie pour 2030-2045, pas un rythme propre à 2031-2035 ;
-  la mission se contredit : son tableau donne environ 1,4 à 1,6 % hors prix sur 2026-2030, alors que ses
-  hypothèses écrites (retraités +0,5 % par an, pension moyenne +0,5 %) en donneraient environ 1 %.
+  compris). D'où vient chaque rythme : **1,6 % jusqu'en 2030** reprend le tableau 4 de la mission de juillet
+  2026 (« Retraites » 354 → 401 Md€ de 2026 à 2030, en euros courants, moins environ 1,6 % de prix par an) ;
+  ce périmètre exclut les pensions des fonctionnaires de l'État, comptées dans « Crédits des ministères, y
+  compris CAS pensions » (même tableau), alors que le moteur l'applique à toutes les pensions. **0,9 % dès
+  2031** vient du COR, rapport annuel de juin 2026, tableau 2.1 (« Taux de croissance annuel moyen des
+  dépenses de retraite (euros constants 2023) ») : 0,9 % sur 2030-2045, moyenne de la période, le COR
+  ajoutant que la hausse du nombre de retraités « serait toutefois plus soutenue en début de période qu'en
+  fin de période ». Le même tableau donne **0,9 % aussi sur 2025-2030** : la rupture de 2031 n'est pas dans
+  le COR, c'est un changement de source. La mission se contredit par ailleurs : son tableau donne environ
+  1,4 à 1,6 % hors prix sur 2026-2030, ses hypothèses écrites (retraités +0,5 % par an, pension moyenne
+  +0,5 %) environ 1 %. **Écart mesuré** (26/11/2026, dix scénarios au contrat du site) : avec 0,9 % dès 2026,
+  dette 2032 −1,93 à −1,76 point, 2035 −3,30 à −3,09, pour tous ; en 2032, deux scénarios séparés de 0,03
+  point échangent leur rang, aucun en 2035 ; avec 1,6 % sans rupture, +0,29 à +0,32 et +1,51 à +1,61, aucun
+  rang. Aucune valeur ne change dans cette version : le profil des retraites est une décision du mainteneur.
 - Santé : 1,9 % est une soustraction de France Budget, qu'aucun document n'écrit ; les autres sources lues
   donnent des rythmes de 1,0 % à 2,7 % selon le périmètre et le scénario (Cour des comptes et direction
   de la sécurité sociale, Cnam, HCFP, HCSP).
@@ -721,8 +741,11 @@ hospitalier compris).
 - Salaires publics : le 0,3 % a été retenu le 22/11/2026 pour toute la paie publique ; depuis le découpage
   du 23/11/2026, il ne s'applique plus qu'à la part hors santé et hors armées. Il vient du salaire moyen
   des agents de l'État, pas de toute la fonction publique ; après 2032, le COR monte à environ 0,75 %
-  hors prix, non retenu. La part des salaires publics dans le revenu des ménages, le revenu des agents
-  (370 Md€) et le curseur du point d'indice (330 Md€) gardent leurs anciennes conventions : limite.
+  hors prix, non retenu. Le revenu des agents (370 Md€) et le curseur du point d'indice (330 Md€) gardent
+  leurs anciennes conventions : limite. L'indice de pouvoir d'achat, lui, lit le nouveau rythme : sa masse
+  salariale publique de base suit le rythme hors prix de la ligne « salaires », 0,3 % depuis le 22/11/2026
+  (0,6 % avant), au prix du PIB (`engine/orchestrator.py`) ; il s'applique aux 370 Md€ de salaires, santé
+  et armées comprises, que la dépense fait croître autrement : limite.
 - Enveloppes à 0 % : un programme qui veut plus l'écrit par ses leviers ; la part de France 2030 dans
   les investissements n'est pas identifiable.
 - Le plafond (60 % du PIB) et le plancher (45 %) de la dépense de base portent sur la dépense entière,
@@ -744,21 +767,38 @@ partie nommée de cette ligne, jamais la ligne entière sans le dire :
   loi, la ligne entière ou cette valeur. Le curseur « dotations » lui-même garde sa formule et son défaut
   (120 Md€).
 
-**Après 2030, la base ne prolonge que le voté.** Elle est donc plus basse que les prévisions officielles
+**La base ne prolonge que le voté, dès 2027.** Elle est donc plus basse que les prévisions officielles
 de dépense à politique inchangée, qui anticipent aussi des besoins que personne n'a encore votés (embauches,
 revalorisations, nouvelles lois de programmation). C'est un choix de méthode : un programme se compare au
-voté, pas à une prévision de ce qui pourrait être voté.
+voté, pas à une prévision de ce qui pourrait être voté. Ce choix joue dès 2027, pas seulement après 2030
+(mesure du 26/11/2026, budget voté au contrat du site) : le solde primaire vaut −2,96 / −3,17 / −3,11 / −3,08 /
+−3,05 % du PIB de 2026 à 2030, puis s'améliore seul jusqu'à −2,19 % en 2035 (dépense primaire 55,55 % du PIB en
+2030, 54,68 % en 2035) ; le déficit −5,50 / −6,04 / −6,29 / −6,56 / −6,84 % de 2026 à 2030, −7,58 % en 2035. La
+mission de juillet 2026 (tableau 5, « à politique inchangée ») : solde primaire −2,4 / −3,0 / −3,0 / −3,1 / −3,1 %,
+déficit −5,0 / −5,9 / −6,2 / −6,6 / −6,8 %, et elle précise que si le déficit de 5,0 % de 2026 n'était pas atteint,
+« l'écart à cette cible devrait être ajouté […] au déficit tendanciel calculé ». Le moteur part de −5,5 % en 2026
+(atterrissage observé) : décalée de cet écart, la trajectoire de la mission donne −7,3 % en 2030 (déduit), et le
+moteur, à −6,84 %, est environ 0,5 point plus favorable ; son solde primaire se dégrade de 0,09 point de 2026 à
+2030, celui de la mission de 0,7.
 
 **Garde-fou de la dépense de base** (arbitrage du mainteneur du 23/11/2026). De 2026 à 2030, la croissance
-réelle des dépenses primaires du statu quo doit rester dans la fourchette que donne la mission de juillet
-2026 (de +0,8 % à +1,4 % par an). Après 2030, aucune source ne donne de fourchette pour une base qui ne
+réelle des dépenses primaires du statu quo doit rester entre +0,8 % et +1,4 % par an. Cette fourchette est
+celle du projet, héritée de la v0.9.1, qui la justifiait ainsi : « Le tendanciel officiel « politique
+inchangée » France est +1,0-1,2 %/an (LPFP/Commission) ; les ajustements démographiques du moteur
+(vieillissement, dépendance) restent dans [0,8 ; 1,4] » (`tests/test_baseline_properties.py` de la v0.9.1). La
+mission de juillet 2026 n'en donne pas : elle encadre les autres dépenses de l'État « entre une croissance
+« zéro volume » […] et la croissance potentielle » ; jusqu'au 26/11/2026, cette page lui attribuait la
+fourchette. Après 2030, aucune source ne donne de fourchette pour une base qui ne
 prolonge que le voté : les valeurs mesurées sont figées par une photo, et toute hausse de rythme d'une ligne
 la fait rougir (`tests/test_baseline_properties.py`). Mesure du moteur, statu quo (mode historique), croissance
 réelle des dépenses primaires : 1,41 / 1,28 / 1,20 / 1,04 / 1,04 % de 2026 à 2030 ; puis 0,74 / 0,75 / 0,75 / 0,76 /
 0,76 % de 2031 à 2035, sous la fourchette qui valait jusque-là pour toutes les années : c'est l'effet attendu d'une
 base qui ne prolonge que le voté. **Limite** : 2026 dépasse le haut de la fourchette d'un centième de point
-(1,4095 %), depuis que la défense de 2026 est prise à l'exécuté (57,8 Md€ au lieu des 57,1 de la loi) ; la garde
-n'est pas élargie, l'écart est déclaré.
+(1,4095 %), depuis que la défense de 2026 est prise à 57,8 Md€ (la loi, 57,1, plus l'ouverture du projet de loi
+de finances de fin de gestion) ; la garde a été re-déclarée le 24/11/2026 pour 2026 seulement (décision de la
+session, mandat de nuit du mainteneur) : elle lit 2026 sous 1,45 %, la fourchette venant de prévisions données à
+une décimale ; 2027 à 2030 gardent [0,8 % ; 1,4 %] strict. Jusqu'au 26/11/2026, cette page écrivait que la garde
+n'était pas élargie : elle l'est, pour 2026, d'un demi-centième de point.
 
 
 ### Calibrage sur Projections Officielles (historique, v3.0)
@@ -851,7 +891,7 @@ Depuis la refonte « assemblage temporel » (juin 2026), les taux par categorie 
 Depenses(t) = Depenses(t-1) x (1 + g_vol) x (1 + pi_idx)
 ```
 
-- `g_vol` : croissance en VOLUME — moyenne des taux reels par categorie (rythme de l'année civile, plus deux règles propres encore en place : la transition écologique et le minimum des collectivités ; depuis la vague de novembre 2026, plus de supplément daté ni de facteur de conjoncture), ponderee par les parts courantes de chaque categorie, plus les composantes votées
+- `g_vol` : croissance en VOLUME — moyenne des taux reels par categorie (rythme de l'année civile, plus une règle propre encore en place, le minimum des collectivités, inerte depuis que leur ligne vaut 0 dans le découpage du 23/11/2026 ; la règle de la transition écologique est retirée depuis le 22/11/2026 ; depuis la vague de novembre 2026, plus de supplément daté ni de facteur de conjoncture), ponderee par les parts courantes de chaque categorie, plus les composantes votées
 - `pi_idx` : indexation mixte des prix — **54%** de la depense suit l'inflation **PASSEE** (pensions et prestations revalorisees sur l'inflation N-1 ; constante `INDEXATION_DEPENSES_INFLATION_PASSEE`), **46%** suit le deflateur **contemporain**. Le partage 54 / 46 est une **calibration** : la fiche FIPECO longtemps citée ici (« L'impact de l'inflation sur le déficit public », 08/04/2026, § B.1) compte environ 500 Md€ de prestations sociales indexées, de droit ou de fait, soit environ 30 % de la dépense primaire, et ne le fonde donc pas (citation retirée comme fondement, arbitrage du mainteneur du 21/11/2026). Les pensions de base suivent cette règle commune, pas encore celle de la loi (prix à la consommation de l'année passée, revalorisation au 1er janvier) : limite 26 de « Limites et Précautions ». Voir « Salaires publics et prix » ci-dessous
 
 Le chainage sur le niveau de l'annee precedente supprime PAR CONSTRUCTION l'ancien regime special 2026 (« bridging year » a formule fermee + taux d'amorcage exogene, dont le niveau etait jete au passage a l'annee 2). C'est la pratique institutionnelle standard (CBO/OBR/DG Tresor) : l'annee 1 se distingue par ses donnees, jamais par sa mecanique. Garde-fou de la croissance reelle des depenses primaires du statu quo : voir « Garde-fou de la dépense de base » dans « Ce que la base contient » ci-dessus (fourchette de la mission jusqu'en 2030, photo ensuite ; jusqu'à la vague de novembre 2026, la fourchette valait pour chaque année).
@@ -5425,7 +5465,7 @@ légèrement plus haut que celui de la mission (+0,05 % en 2030). Mesure du mote
 peu plus optimiste. La lecture qui suit (« solde primaire légèrement trop favorable ») décrit le moteur
 d'avant la vague.
 
-Re-mesurées le 12/11/2026 (release de paramètres P, moteur v0.8.1) : la référence ne compte plus la surtaxe d'IS votée pour 2026 seulement (0 dès 2027, valeur datée ; en mode historique, 0 dès 2026). Re-mesurées le 15/11/2026 (lot 1 : terme d'effort de l'inflation et éviction retirés, coefficient des transferts recalé ; 2027-2030 seulement, 2026 identique), puis au lot 5 (la hausse de défense du scénario prend le coefficient de la coupe de dépense courante ; 2027-2030 seulement). Re-mesurées le 16/11/2026 (lot 6, calendrier de l'impulsion : le budget de chaque année agit dès cette année ; 2026-2030), puis après le recalage des coefficients d'impact du même lot (release de paramètres), puis au lot 5c (la dotation du scénario, sous le défaut du moteur, a pour moitié le traitement de l'investissement local ; 2027-2030 seulement). Lecture : le PIB nominal est désormais honnête (niveau 2030 à +0,18 % de la mission, tolérance ±0,6) ; l'écart de dette (−1,09 pt en 2030) révèle un solde primaire du statu quo légèrement trop favorable — le résidu (b) décrit dans `tests/test_calibration_mission_v060.py`, que le PIB nominal trop bas compensait jusqu'ici. Chantier ouvert v0.6.8 (bloc dépenses). Statu quo NU (aucune mesure), vague de novembre 2026 : dette 2030 132,02 %, 2035 154,19 %.
+Re-mesurées le 12/11/2026 (release de paramètres P, moteur v0.8.1) : la référence ne compte plus la surtaxe d'IS votée pour 2026 seulement (0 dès 2027, valeur datée ; en mode historique, 0 dès 2026). Re-mesurées le 15/11/2026 (lot 1 : terme d'effort de l'inflation et éviction retirés, coefficient des transferts recalé ; 2027-2030 seulement, 2026 identique), puis au lot 5 (la hausse de défense du scénario prend le coefficient de la coupe de dépense courante ; 2027-2030 seulement). Re-mesurées le 16/11/2026 (lot 6, calendrier de l'impulsion : le budget de chaque année agit dès cette année ; 2026-2030), puis après le recalage des coefficients d'impact du même lot (release de paramètres), puis au lot 5c (la dotation du scénario, sous le défaut du moteur, a pour moitié le traitement de l'investissement local ; 2027-2030 seulement). Lecture : le PIB nominal est désormais honnête (niveau 2030 à +0,18 % de la mission, tolérance ±0,6) ; l'écart de dette (−1,09 pt en 2030) révèle un solde primaire du statu quo légèrement trop favorable — le résidu (b) décrit dans `tests/test_calibration_mission_v060.py`, que le PIB nominal trop bas compensait jusqu'ici. Chantier ouvert v0.6.8 (bloc dépenses). Statu quo NU (aucune mesure), vague de novembre 2026 : dette 2030 131,18 %, 2035 151,11 % (mesure du 26/11/2026, croissance potentielle de 2025-2026 à 1,2 % comprise ; cette phrase écrivait 132,02 et 154,19, chiffres d'une étape intermédiaire de la vague).
 
 | Indicateur | Valeur | Horizon |
 |------------|--------|---------|

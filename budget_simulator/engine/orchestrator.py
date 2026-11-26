@@ -1637,7 +1637,9 @@ class OrchestratorMixin:
             # NIVEAU : l'année t ne lit que les grandeurs de t (PIB nominal,
             # déflateur, euros des mesures par canal ménages). La masse salariale
             # publique de BASE suit le volume tendanciel du statu quo
-            # (spending_growth_rates, 0,6 %/an) au prix du déflateur : identique en
+            # (spending_growth_rates['masse_salariale'] : le rythme hors prix de la
+            # ligne « salaires », 0,3 %/an depuis le 22/11/2026, 0,6 % avant) au prix
+            # du déflateur : identique en
             # réel pour tous les scénarios, ni la croissance, ni l'écart de
             # production, ni l'indexation passée n'y touchent (arbitrage 2 : seules
             # les mesures de rémunération la déplacent, par leur canal).

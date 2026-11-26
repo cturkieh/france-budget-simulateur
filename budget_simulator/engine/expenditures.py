@@ -235,8 +235,9 @@ class ExpendituresMixin:
         # déflateur — ignorait l'écrêtage). Un plafond sticky transformerait un
         # garde-fou ponctuel en consolidation permanente silencieuse (revue
         # 2026-06-10). Plafonds inactifs sur les dix scénarios publiés (ratio de
-        # base maximal mesuré le 23/11/2026, mode cadre : 58,3 %, Institut
-        # Montaigne ; une mesure datée, pas une garantie) ; s'ils mordent, le
+        # base maximal mesuré le 26/11/2026, mode cadre, encodages S5 : 58,55 %,
+        # Institut Montaigne, 2030 ; 58,3 % le 23/11/2026 ; une mesure datée, pas
+        # une garantie) ; s'ils mordent, le
         # log ci-dessous le rend visible (le validateur aval ne peut pas le
         # voir : il borne à 65 % un ratio que le plafond clampe à 60 %).
         self.depenses_primaires_precedentes = nominal_spending

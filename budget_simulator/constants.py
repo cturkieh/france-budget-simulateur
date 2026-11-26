@@ -84,11 +84,13 @@ CHOMAGE_DUREE_REF_MOIS = 18   # durée de référence (<55 ans, réforme avril 2
 # forfaitaire.
 CHOMAGE_MONTANT_REF_MD = 36.6  # Md€ ∝ allocation, à taux 60 % et 18 mois (Unédic 2025, dérivation ci-dessus)
 CHOMAGE_TAUX_REF = 0.60       # taux de remplacement de la base
-# Catégorie de dépense baseline « chomage » (simulator.spending_categories_base,
-# indexée u/u_base) : périmètre RÉGIME entier ≈ allocations 35,6 + aides 1,3 +
-# points retraite 2,4 + activité partielle ≈ 39,4 (Unédic 2025), arrondi 40
-# historique conservé. Deux périmètres = deux constantes : celle-ci n'est PAS
-# la base ∝ allocation du canal taux (CHOMAGE_MONTANT_REF_MD).
+# Ancienne catégorie de dépense baseline « chomage » (v0.9.1,
+# simulator.spending_categories_base, indexée u/u_base) : périmètre RÉGIME entier ≈
+# allocations 35,6 + aides 1,3 + points retraite 2,4 + activité partielle ≈ 39,4
+# (Unédic 2025), arrondi 40. Depuis le découpage du 23/11/2026, la ligne « chômage »
+# de la base vaut 43,2 Md€ en 2025 (depense/lignes.py) et le moteur ne lit plus
+# cette constante (seul un test la lit). Elle n'est PAS la base ∝ allocation du
+# canal taux (CHOMAGE_MONTANT_REF_MD).
 CHOMAGE_DEPENSE_BASELINE_MD = 40
 # Facteurs de dégressivité (héritage v4.5, non re-sourcés par la passe v0.6.4
 # qui n'a fait que les NOMMER — sortis des littéraux du handler, même geste que
@@ -1412,10 +1414,12 @@ REPERCUSSION_BAISSE_FISCALITE_INDIRECTE = 0.5
 # Allocation aux adultes handicapés (AAH) 2025 : 15,9 Md€ (Sénat, avis n° 147
 # t. V sur le PLF 2025, « Solidarité, insertion et égalité des chances » :
 # « les crédits dédiés au versement de l'AAH représentent 15,9 milliards
-# d'euros pour 2025 »). Seule part EN ESPÈCES de la catégorie « dépendance »
-# du moteur (APA + AAH, 35 Md€) : l'APA est une prestation EN NATURE (elle
-# finance un plan d'aide, DREES), hors RDB comme les remboursements de santé.
-# Sert au canal ``prestations`` du rabot uniforme (handlers/montaigne.py).
+# d'euros pour 2025 »). Part EN ESPÈCES de l'ancienne catégorie « dépendance »
+# de la v0.9.1 (APA + AAH, 35 Md€), que garde l'assiette en attente du rabot :
+# l'APA est une prestation EN NATURE (elle finance un plan d'aide, DREES), hors
+# RDB comme les remboursements de santé. Sert au canal ``prestations`` du rabot
+# uniforme (handlers/montaigne.py) et, depuis le découpage du 23/11/2026, à la
+# ligne « handicap » de la base (depense/lignes.py).
 AAH_2025_MD_EUR = 15.9
 # Rabot uniforme (handlers/montaigne.py) : part du PIB de la défense exclue de
 # l'assiette, dont la catégorie « équipements » (exclue en entier) ; le reste est
@@ -3108,9 +3112,10 @@ TVA_ENERGIE_CONSO_GAZ_MD = 60.0
 IS_COMPET_PAR_MD = 0.015
 IMPOTS_PRODUCTION_COMPET_PAR_MD = 0.020
 IS_EXCEPTIONNEL_COMPET_PAR_MD = 0.003
-# simulator.py, spending_categories_base['retraites'] : masse des pensions de
-# l'année de base du moteur (Md€). Écart connu au COR (401 Md€ en 2025) :
-# donnée à revoir dans une passe de données dédiée, pas dans ce socle.
+# Ancienne masse des pensions de l'année de base (v0.9.1,
+# simulator.spending_categories_base['retraites'], Md€). Depuis le découpage du
+# 23/11/2026, la ligne « retraites » de la base vaut 416,0 Md€ en 2025
+# (depense/lignes.py) et le moteur ne lit plus cette constante (seul un test la lit).
 MASSE_RETRAITES_2025_MD_EUR = 380
 
 

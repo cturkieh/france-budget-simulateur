@@ -104,7 +104,10 @@ LIGNES_IDENTIFIEES_2025 = MappingProxyType({
     # 02, 05, 07, 09, et 04 D9 (2024 : 80,2).
     'aides_entreprises': 78.2,
     # Protection de l'environnement (déchets, eaux usées, pollution, nature),
-    # hors salaires et investissement : 05 hors D1 et P5L (2024 : 16,3).
+    # hors salaires et investissement : 05 hors D1 et P5L (2024 : 16,76 dans le
+    # tableau 3.301 de l'Insee, relu le 26/11/2026, et non 16,3 comme l'écrivait ce
+    # commentaire ; la valeur de 2025 ci-dessous n'est pas re-dérivée ici : écart à
+    # instruire, valeur inchangée).
     'transition_eco': 16.3,
 })
 
