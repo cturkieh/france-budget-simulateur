@@ -270,7 +270,8 @@ mesurée et gardée ; règle d'encodage n° 5 (montant et objet écrits, partage
 quo, et non deux ; SCENARIOS_POLITIQUES : rythme de l'âge de chaque programme, durée de cotisation du PS à la
 référence, rangement des économies du RN ; docstrings des tests sur l'âge sans âge posé ; limites 41 (biais
 d'indexation) et 48 (sensibilité aux prix) re-mesurées, limites 42, 43 et 47 confirmées ; exemple du statu quo
-d'EXPLICATION re-mesuré ; seizième colonne du tableau agrégé (cette version, encodages finaux) ; trois effets d'étape
+d'EXPLICATION et tableau des profils par famille re-mesurés ; seizième colonne du tableau agrégé (cette version,
+encodages finaux) ; trois effets d'étape
 annoncés « à re-mesurer » déclarés non re-mesurés, avec renvoi aux « Effets mesurés ».
 
 **Encodages de la veille des programmes** (24/11/2026, après-midi, décisions du mainteneur) : cinq programmes ré-encodés sur leurs sources relues ce jour-là (RN : TVA de l'énergie à 5,5 %, économies « immigration et priorité nationale », impôts de production −20 Md€ ; Nouvelle Énergie : 65 ans et 43,5 ans de cotisation, baisses selon la règle de partage écrite par le parti ; PS : SMIC du calculateur du candidat et baisse de CSG chiffrée par le simulateur ; LR : livret Immigration, baisses financées par des économies au rythme de ces économies, cotisations des employeurs comprises

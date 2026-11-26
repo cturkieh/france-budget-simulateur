@@ -3950,17 +3950,18 @@ maximum du curseur, −0,020, −0,019 puis −0,008 point en mode historique, �
 mesure du 26/11/2026, pleine précision), par le dénominateur ; la dette en euros reste au-dessus du statu quo chaque
 année, et le ratio dès la quatrième année (`tests/test_prevention_v061.py`, deux modes ; limite 43).
 
-**Profils par famille** (choc permanent d'un point de PIB posé au premier budget, mode cadre 2028 ; PIB en volume,
-écart en % au cas sans choc ; H0 = année du premier budget, H4 = « quatre ans après » ; coefficients recalés ;
-profil de l'investissement calé sur le FMI, dont le levier de capital public ajoute son canal d'offre à cette
-demande).
+**Profils par famille** (choc permanent d'un point de PIB posé au premier budget, mode cadre 2028, requête vide ; PIB
+en volume, écart en % au cas sans choc ; H0 = année du premier budget, H4 = « quatre ans après » ; coefficients
+recalés ; profil de l'investissement calé sur le FMI, dont le levier de capital public ajoute son canal d'offre à
+cette demande ; mesure du 26/11/2026, pleine précision ; les valeurs publiées jusque-là s'en écartaient d'un centième
+au plus de H0 à H4, et de 0,04 à 0,11 en H9).
 
 | Famille | H0 | H1 | H2 | H4 | H9 | Avant le lot 6 (H0 ; H4) | Sources, année du choc ; 5ᵉ année |
 |---|---|---|---|---|---|---|---|
-| Dépense courante | 0,69 | 0,94 | 0,98 | 0,80 | 0,20 | 0,00 ; 0,80 | Mésange 0,78 ; 0,86 |
-| Transferts | 0,67 | 0,91 | 0,88 | 0,66 | 0,12 | 0,00 ; 0,65 | OFCE 2011 (prestations) 1,0 ; 0,9 |
-| Investissement, demande seule | 0,46 | 0,76 | 1,04 | 1,29 | 0,41 | 0,00 ; 1,42 | FMI (total) 0,46 ; 1,54 — Mésange 1,31 ; 0,93 |
-| Hausse d'impôts | −0,57 | −0,78 | −0,81 | −0,66 | −0,12 | 0,00 ; −0,65 | Mésange (TVA) −0,32 ; −0,81 |
+| Dépense courante | 0,68 | 0,93 | 0,98 | 0,80 | 0,28 | 0,00 ; 0,80 | Mésange 0,78 ; 0,86 |
+| Transferts | 0,66 | 0,90 | 0,87 | 0,66 | 0,22 | 0,00 ; 0,65 | OFCE 2011 (prestations) 1,0 ; 0,9 |
+| Investissement, demande seule | 0,46 | 0,76 | 1,04 | 1,29 | 0,45 | 0,00 ; 1,42 | FMI (total) 0,46 ; 1,54 — Mésange 1,31 ; 0,93 |
+| Hausse d'impôts | −0,57 | −0,77 | −0,81 | −0,66 | −0,23 | 0,00 ; −0,65 | Mésange (TVA) −0,32 ; −0,81 |
 
 ### DECAY_PROFILE (Profil Temporel Differencie v3.1)
 
