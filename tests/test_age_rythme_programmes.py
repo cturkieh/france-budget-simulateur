@@ -1046,6 +1046,67 @@ def test_la_description_de_l_api_dit_ce_que_le_moteur_applique_hors_des_regles()
     assert [w for w in signalements if 'age_annees_montee' in w and 'ramenée à 4' in w], signalements
 
 
+def _fr(x):
+    return f"{x:g}".replace('.', ',')
+
+
+def test_chiffres_des_textes_publics_du_rythme():
+    """Chaque chiffre des textes publics du lot hors du tableau et de la limite 36 b déjà gardés (contre-vérification,
+    constat M6 : mutations D01 à D06 non détectées), recalculé depuis le registre, la loi, la formule et l'année limite
+    dérivée du droit en vigueur : infobulles, description de `/simulate`, § Retraites, limite 36 b, journal."""
+    import json
+    bloc = next(m for m in json.loads((RACINE / 'policy_measures.json').read_text(encoding='utf-8'))['mesures']
+                if m['id'] == 'retraites')['parametres']
+    dom = PARAM_DOMAINS['retraites']
+    n_min, n_max = (int(x) for x in dom['age_annees_montee'])
+    assert dom['duree_annees_montee'] == dom['age_annees_montee']
+    bas, haut = dom['age_immediat']
+    loi_limite = retraites_ref_age_ans(LIMITE)
+    # Infobulles du registre public.
+    t = ' '.join(bloc['age_immediat']['tooltip'].split())
+    assert f"({_fr(loi_limite)} ans au plus, loi de {LIMITE})" in t and haut == loi_limite
+    assert f"au plus tard en {LIMITE}" in t and f"Pour un début après {LIMITE}" in t
+    assert f"au plus tard en {LIMITE}" in bloc['age_depart']['tooltip']
+    assert f"pour un début après {LIMITE}, une autre durée que {REGLE_COMMUNE}" in bloc['age_annees_montee']['tooltip']
+    for cle in ('age_annees_montee', 'duree_annees_montee'):
+        assert f"{REGLE_COMMUNE} = la règle commune" in bloc[cle]['tooltip'], cle
+        assert 'non entier est lu tel quel' not in bloc[cle]['tooltip'] and 'Un nombre entier' in bloc[cle]['tooltip']
+    assert f"celle de référence ({_fr(RETRAITES_REF_DUREE_ANS)} ans" in bloc['duree_annees_montee']['tooltip']
+    # Description de /simulate.
+    spec = importlib.util.spec_from_file_location('api_age_rythme_chiffres', RACINE / 'api.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    doc = ' '.join(module.simulate.__doc__.split())
+    assert f"en {n_min} à {n_max} années au lieu de cinq ; un entier" in doc
+    assert doc.count(f"jusqu'en {LIMITE}") >= 3 and f"début après {LIMITE}" in doc
+    # § Retraites et limite 36 b.
+    i = METHODOLOGIE.index('**Âge de départ — le point zéro et la loi')
+    retraites = ' '.join(METHODOLOGIE[i:METHODOLOGIE.index('**Limites déclarées**', i)].split())
+    assert f"un entier de {n_min} à {n_max})" in retraites and f"pour un début jusqu'en {LIMITE}" in retraites
+    an4, an10 = DEBUT + 4 - 1, DEBUT + 10 - 1
+    age_2035 = retraites_ref_age_ans(2035) + (65.0 - retraites_ref_age_ans(2035)) * min(1.0, (2035 - DEBUT + 1) / 10)
+    assert f"65 ans en quatre ans est atteint en {an4}, en dix ans en {an10} ({age_2035:.2f} en 2035)".replace(
+        '.', ',') in retraites
+    limite_36 = ' '.join(_limite_36().split())
+    assert (f"{_fr(ABSORPTION_OFFRE_SENIORS[0])} la première année et {_fr(ABSORPTION_OFFRE_SENIORS[1])} la deuxième"
+            in limite_36)
+    assert f"un entier de {n_min} à {n_max} ;" in limite_36 and f"début jusqu'en {LIMITE}" in limite_36
+    assert f"celle de référence ({_fr(RETRAITES_REF_DUREE_ANS)} ans" in limite_36
+    # Journal des changements.
+    journal = ' '.join((RACINE / 'CHANGELOG.md').read_text(encoding='utf-8').split())
+    assert f"`age_immediat` (domaine {_fr(bas)} à {_fr(haut)} ans ;" in journal
+    assert journal.count(f"(entier, {n_min} à {n_max} ;") == 2 and f"début jusqu'en {LIMITE} seulement" in journal
+    assert f"plein effet en N années ({n_min} à {n_max})" in journal
+    # Phrases contradictoires (constat M5) : « rien en entier la première année » ne vaut que sans rythme écrit, et la
+    # Cour n'écrit pas le raisonnement « tous ceux qui sont entre les deux âges peuvent partir aussitôt ».
+    explication = ' '.join((RACINE / 'docs' / 'EXPLICATION_MODELE_ECONOMIQUE.md').read_text(encoding='utf-8').split())
+    for nom, texte in (('METHODOLOGIE', ' '.join(METHODOLOGIE.split())), ('EXPLICATION', explication)):
+        for m in re.finditer(r"rien ne s'applique en entier la première année", texte, re.IGNORECASE):
+            avant = texte[max(0, m.start() - 60):m.start()].lower()
+            assert 'sans rythme écrit' in avant, (nom, texte[m.start() - 80:m.end()])
+    assert 'peuvent partir aussitôt (Cour' not in explication
+
+
 def test_limite_36_g_duree_de_la_montee_illisible_resultat_hybride_declare():
     """Limite 36 g : un texte pour la durée de la montée de la durée de cotisation fait échouer le levier (aucun euro
     compté) quand l'offre de travail et le chômage gardent l'âge posé — résultat hybride, déclaré et signalé non
