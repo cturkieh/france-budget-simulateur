@@ -515,6 +515,50 @@ def test_duree_de_cotisation_en_n_annees(n):
             assert impacts_avec['par_levier'][cle] == impacts_sans['par_levier'][cle], (cle, annee)
 
 
+@pytest.mark.parametrize('n', [None, 4], ids=['cinquiemes', 'quatre_ans'])
+@pytest.mark.parametrize('debut', [None, 2027], ids=['historique', '2027'])
+def test_duree_sans_age_pose_compte_depuis_l_annee_de_debut(debut, n):
+    """Une durée de cotisation posée sans âge monte depuis l'année de début (horloge du levier), pas depuis l'ouverture
+    de l'écart de l'âge figé à 62 ans et 9 mois (2028) : les deux horloges diffèrent ici, en mode historique et pour un
+    début en 2027 (au début 2028, elles coïncident). Simulation complète, montant publié (mutation C05 de la
+    contre-vérification, non détectée jusque-là)."""
+    origine = POLICY_START_YEAR if debut is None else debut
+    bloc = {'duree_cotisation': 44.0, 'indexation': 0.9}
+    if n is not None:
+        bloc['duree_annees_montee'] = n
+    _, _, rapport, _ = simuler({'retraites': bloc}, annee_debut=debut)
+    assert rapport['valid'] is True, rapport['warnings']
+    for annee in range(origine, POLICY_START_YEAR + 10):
+        attendu = RETRAITES_COEFF_DUREE_MD_EUR * (44.0 - RETRAITES_REF_DUREE_ANS) * _generations(annee - origine, n)
+        assert _groupe(rapport, annee)['par_levier']['duree_cotisation'] == pytest.approx(attendu, abs=1e-9), annee
+    assert _groupe(rapport, origine)['par_levier']['duree_cotisation'] != 0.0
+
+
+def test_part_tout_de_suite_au_dela_de_dix_ans():
+    """Horizon de quinze ans (le moteur appelé comme bibliothèque ne borne pas `periods`, l'API le borne à 10) : la part
+    tout de suite compte toujours en entier, la onzième année et après (mutation C14 de la contre-vérification)."""
+    _, _, rapport, _ = simuler({'retraites': _bloc(60.0, 62.0)}, periods=15)
+    assert rapport['valid'] is True, rapport['warnings']
+    annees = [l['Année'] for l in rapport['measure_impacts_by_year']]
+    assert max(annees) >= POLICY_START_YEAR + 12, annees
+    for annee in range(POLICY_START_YEAR, max(annees) + 1):
+        attendu = NET * ecart_compte('pensions', 60.0, annee, POLICY_START_YEAR, 62.0, None)
+        assert _age_publie(rapport, annee) == pytest.approx(attendu, abs=1e-9), annee
+
+
+@pytest.mark.parametrize('n', [2, 3, 10])
+def test_part_tout_de_suite_egale_a_l_age_pose_avec_une_montee_ecrite(n):
+    """Part tout de suite égale à l'âge posé : il ne reste rien à monter, la durée de la montée écrite n'y change rien
+    (au bit le bloc sans elle, résultat valide, l'âge écrit chaque année) ; jamais lue comme une montée de tout l'écart
+    (mutation C15 de la contre-vérification)."""
+    avec = simuler({'retraites': _bloc(62.0, 62.0, n, indexation=0.9)}, annee_debut=DEBUT)
+    sans = simuler({'retraites': _bloc(62.0, 62.0, indexation=0.9)}, annee_debut=DEBUT)
+    assert avec[2]['valid'] is True, avec[2]['warnings']
+    egalite_bit_a_bit(avec, sans, libelle=str(n))
+    for annee in ANNEES:
+        assert retraites_ref_age_ans(annee) + _age_publie(avec[2], annee) / NET == pytest.approx(62.0, abs=1e-9)
+
+
 def test_montee_de_l_age_ne_touche_ni_la_duree_ni_l_indexation():
     """À inflation égale (handler seul), la durée de la montée de l'âge et la part tout de suite ne changent que le
     montant de l'âge : durée de cotisation et indexation identiques au bit."""
