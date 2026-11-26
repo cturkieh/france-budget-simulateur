@@ -835,3 +835,27 @@ def test_lecture_macro_bornee_comme_la_porte(brut, borne):
     for annee in range(2026, 2036):
         for fonction in (_seniors.offre_seniors_niveau_pib, _seniors.chomage_seniors_ecart):
             assert fonction({'retraites': brut}, annee, DEBUT) == fonction({'retraites': borne}, annee, DEBUT)
+
+
+def test_balayage_des_discontinuites_sur_le_domaine_admis():
+    """Le balayage des discontinuités (scripts/scan_discontinuites.py) ne balaye une clé liée que là où la porte
+    l'admet : la part tout de suite entre l'âge posé et la loi de l'année de début, la durée de la montée de l'âge avec
+    un âge posé ; tout autre paramètre, son domaine. La règle est celle de la porte (`intervalle_part_tout_de_suite`)."""
+    import importlib.util as iu
+    spec = iu.spec_from_file_location('scan_rythme', RACINE / 'scripts' / 'scan_discontinuites.py')
+    scan = iu.module_from_spec(spec)
+    spec.loader.exec_module(scan)
+    dom = PARAM_DOMAINS['retraites']
+    d = lambda m, p, debut=None: scan.domaine_du_balayage({'retraites': m}, 'retraites', p, *dom[p], debut)  # noqa: E731
+    assert d({'age_depart': 62.0}, 'age_immediat') == (62.0, 62.75)
+    assert d({'age_depart': 60.0}, 'age_immediat', DEBUT) == (60.0, 63.0)
+    assert d({'age_depart': 65.0}, 'age_immediat') is None
+    assert d({'age_depart': 62.75}, 'age_immediat') is None
+    assert d({}, 'age_immediat') is None and d({}, 'age_annees_montee') is None
+    assert d({'age_depart': 65.0}, 'age_annees_montee') == dom['age_annees_montee']
+    assert d({}, 'duree_annees_montee') == dom['duree_annees_montee']
+    assert scan.domaine_du_balayage({}, 'tva_rate', 'taux', 0.1, 0.3) == (0.1, 0.3)
+    for age in (60.0, 61.5, 62.0, 62.5):
+        bas, haut = d({'age_depart': age}, 'age_immediat')
+        for x in (bas, (bas + haut) / 2, haut):
+            assert not _seniors.regles_du_rythme_age(age, x, None, POLICY_START_YEAR)[1], (age, x)

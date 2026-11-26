@@ -18,6 +18,11 @@ Un paramètre MASQUÉ dans le scénario par un mode exclusif (v0.6.10 :
 balayé : le handler ne le lit pas, le balayer ne testait rien (courbe plate) et
 la porte des modes exclusifs le rejette désormais en strict. Le canal reste
 balayé par la clé qui le masque ; le nombre de balayages écartés est affiché.
+Un paramètre LIÉ (rythme de l'âge, 26/11/2026 : la part tout de suite et la
+durée de la montée de l'âge qualifient un âge posé, et la part tout de suite
+est comprise entre l'âge posé et la loi de l'année de début) n'est balayé que
+là où la porte l'admet dans le scénario (``domaine_du_balayage``) : hors de là,
+la valeur est corrigée (tolérant, correction continue) ou refusée (strict).
 
 Usage :
   python3 scripts/scan_discontinuites.py [--points N] [--scenarios a,b] [--json sortie.json]
@@ -82,6 +87,31 @@ def parametre_masque(mesures, levier, param):
     bloc = mesures.get(levier) or {}
     return any(bloc.get(dominante) is not None and param in masques
                for dominante, masques in MODES_EXCLUSIFS.get(levier, {}).items())
+
+
+def domaine_du_balayage(mesures, levier, param, lo, hi, annee_debut=None):
+    """Bornes du balayage de ``levier.param`` dans ``mesures`` : son domaine
+    [lo ; hi], sauf pour un paramètre LIÉ (règles croisées de la porte,
+    ``_seniors.regles_du_rythme_age``) : la durée de la montée de l'âge et la part
+    tout de suite ne se lisent qu'avec un âge posé (sinon ``None`` : non balayé,
+    la clé n'est lue par personne) ; la part tout de suite, en plus, seulement
+    entre l'âge posé et la loi de l'année de début
+    (``_seniors.intervalle_part_tout_de_suite``, la règle même de la porte ;
+    ``None`` si cet intervalle est vide ou réduit à un point)."""
+    if levier != 'retraites' or param not in ('age_immediat', 'age_annees_montee'):
+        return lo, hi
+    age = (mesures.get('retraites') or {}).get('age_depart')
+    if age is None:
+        return None
+    if param == 'age_annees_montee':
+        return lo, hi
+    from budget_simulator.constants import POLICY_START_YEAR
+    from budget_simulator._seniors import intervalle_part_tout_de_suite
+    intervalle = intervalle_part_tout_de_suite(age, annee_debut or POLICY_START_YEAR)
+    if intervalle is None:
+        return None
+    bas, haut = max(lo, intervalle[0]), min(hi, intervalle[1])
+    return (bas, haut) if bas < haut else None
 
 
 def _avec(mesures, levier, param, x):
@@ -175,6 +205,15 @@ def main():
                  for sid, m in scen.items() for levier, dom in PARAM_DOMAINS.items()
                  if levier not in LEVIERS_NON_LIVRES
                  for param, (lo, hi) in dom.items() if param not in DRAPEAUX]
+    # Paramètres liés : bornés au domaine que la porte admet dans le scénario, ou écartés.
+    lies = len(candidats)
+    candidats = [(m, sid, levier, param, *bornes, n, col)
+                 for m, sid, levier, param, lo, hi, n, col in candidats
+                 for bornes in [domaine_du_balayage(m, levier, param, lo, hi, annee_debut_du_balayage(levier))]
+                 if bornes is not None]
+    if len(candidats) < lies:
+        print(f'{lies - len(candidats)} balayage(s) écarté(s) : paramètre lié non lu dans le scénario '
+              f'(rythme de l\'âge sans âge posé, ou part tout de suite sans intervalle admis)')
     if LEVIERS_NON_LIVRES:
         print(f'{len(LEVIERS_NON_LIVRES)} levier(s) non livré(s) écarté(s) (squelettes de la '
               f'release E, refusent toute valeur non neutre) : {", ".join(sorted(LEVIERS_NON_LIVRES))}')

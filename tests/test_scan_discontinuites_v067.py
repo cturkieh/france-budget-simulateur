@@ -88,7 +88,13 @@ def test_aucun_saut_hors_interrupteurs(sid, pleine_precision):
             # strict ; son canal est balayé par la clé qui le masque.
             if param in scan.DRAPEAUX or scan.parametre_masque(mesures, levier, param):
                 continue
-            sauts += [s for s in scan.balayer(mesures, sid, levier, param, float(lo), float(hi), POINTS)
+            # 26/11/2026 : un paramètre lié (rythme de l'âge) est balayé là où la porte l'admet dans le
+            # scénario, ou pas du tout (non lu) ; tout autre paramètre sur son domaine, comme avant.
+            bornes = scan.domaine_du_balayage(mesures, levier, param, float(lo), float(hi),
+                                              scan.annee_debut_du_balayage(levier))
+            if bornes is None:
+                continue
+            sauts += [s for s in scan.balayer(mesures, sid, levier, param, *bornes, POINTS)
                       if abs(s['saut_dette_2035']) > EPSILON_PT]
     assert not sauts, '\n'.join(
         f"{s['parametre']} @ {s['x']:.6g} : {s['saut_dette_2035']:+.4f} pt (divergence {s['divergence']})"

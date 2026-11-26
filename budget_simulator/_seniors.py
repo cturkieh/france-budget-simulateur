@@ -409,6 +409,16 @@ def _ans(age: float) -> str:
     return f"{age:g}".replace('.', ',')
 
 
+def intervalle_part_tout_de_suite(age_pose: float, origine: int) -> Optional[Tuple[float, float]]:
+    """Où la part tout de suite est admise pour un âge posé : [âge posé ; loi de
+    l'année de début] ; ``None`` si l'âge posé dépasse cette loi (une hausse :
+    aucune part tout de suite admise). Lue par ``regles_du_rythme_age`` et par le
+    balayage des discontinuités (``scripts/scan_discontinuites.py``), qui ne
+    balaye une clé liée que là où la porte l'admet."""
+    loi = retraites_ref_age_ans(origine)
+    return None if age_pose > loi else (age_pose, loi)
+
+
 def regles_du_rythme_age(age_pose: Optional[float], age_immediat: Optional[float],
                          annees_montee: Optional[float], origine: int) -> Tuple[RythmeAge, Dict[str, str]]:
     """Règles croisées du rythme de l'âge, SOURCE UNIQUE : appliquées par le
@@ -443,7 +453,7 @@ def regles_du_rythme_age(age_pose: Optional[float], age_immediat: Optional[float
         return RythmeAge(None, None, None), refus
     if age_immediat is not None:
         loi = retraites_ref_age_ans(origine)
-        if age_pose > loi:
+        if intervalle_part_tout_de_suite(age_pose, origine) is None:
             refus['age_immediat'] = (f"l'âge posé ({_ans(age_pose)} ans) dépasse la loi de l'année de début "
                                      f"({_ans(loi)} ans en {origine}) : une part « tout de suite » est "
                                      f"seulement une baisse, jamais une hausse")
