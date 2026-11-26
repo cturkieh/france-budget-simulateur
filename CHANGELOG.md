@@ -19,6 +19,11 @@ retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le co
   l'inflation française. **Régimes « déflation » et « tensions » retirés** (18/11/2026) : la courbe de Phillips est
   une seule droite, l'écart de chômage n'y entre plus. La borne [−0,3 % ; 3 %] reste (réglage technique). Ce retrait
   déplace des rangs de dette (à chiffrer à la publication). § Inflation et Courbe de Phillips.
+- **Avis de la borne d'inflation** (lot de corrections sourcées, 26/11/2026) : l'année où la borne [−0,3 % ; 3 %]
+  mord, `report.warnings` porte un avis « borne d'inflation […] atteinte », avec l'inflation calculée et l'inflation
+  retenue de chaque année, sur le modèle du filet de croissance ; le calcul ne change pas, le résultat reste valide.
+  Aucun des dix programmes publiés ne reçoit cet avis (sorties identiques au bit) ; des compositions de curseurs, si
+  (limite 28). Garde : `tests/test_borne_inflation_avis.py`.
 - **Retour d'impôt sur le revenu des cotisations salariales** (18/11/2026) : 17,1 % du montant, l'année même (PLF
   2018, évaluation préalable de l'article 38) ; rien pour la CSG. **CSG, CRDS et Casa des prestations en espèces**
   (18/11/2026) : retour aux recettes l'année même, demande et revenu disponible sur le net, taux moyen par nature

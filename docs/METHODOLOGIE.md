@@ -4001,8 +4001,12 @@ Inflation = (1 - 0,33) × (1,6% + 0,33 × Output gap) + 0,33 × Inflation preced
 soit, pour un output gap constant, un point fixe `pi = 1,6% + 0,33 x gap`. Les deux 0,33 sont deux
 paramètres distincts qui ont la même valeur par coïncidence : le premier et le troisième sont l'inertie
 `rho` (`INFLATION_INERTIE`, 0,33 depuis la v0.6.3 ; cette formule écrivait encore 0,5), le second est la
-pente (`PHILLIPS_PENTE_MT`). Le résultat est ensuite borné à [−0,3 % ; 3 %], un réglage technique
-instruit à part.
+pente (`PHILLIPS_PENTE_MT`). Le résultat est ensuite borné à [−0,3 % ; 3 %] (`BORNE_INFLATION`,
+`engine/inflation.py`), un réglage technique sans source, instruit à part. **L'année où la borne mord, un avis le
+dit** (depuis le 26/11/2026) : « borne d'inflation [−0,30 % ; 3,00 %] atteinte : année (inflation calculée, inflation
+retenue) ; … », dans `report.warnings`, sur le modèle de l'avis du filet de croissance ; le calcul ne change pas et le
+résultat reste valide. Aucun des dix programmes publiés ne l'atteint ; des compositions de curseurs, si (limite 28).
+Garde : `tests/test_borne_inflation_avis.py`.
 
 **Règles retirées par la vague de novembre 2026** (arbitrages du mainteneur du 18/11/2026, faute de
 source) : la **règle monétaire** propre au moteur (au-dessus de 2 %, rappel à mi-chemin vers 2 % ;
@@ -5651,8 +5655,14 @@ la règle est décrite ; la liste les rassemble.
     estimé de l'ordre de 0,003 point (non mesuré) ; l'exactitude demanderait d'écrire le passage en niveau et
     de décider du sort de la borne ; (e) **borne** : quand la borne [−0,3 % ; 3 %] de l'inflation mord l'année
     du passage, la part de la TVA est ce qu'elle laisse passer, et le reste du passage est perdu (cas construit
-    pour la faire mordre : 0,347 point perdu sur 1,450) ; aucun programme publié ne l'atteint, même avec la TVA
-    aux extrêmes de ses curseurs.
+    pour la faire mordre : 0,347 point perdu sur 1,450) ; aucun des dix programmes publiés ne l'atteint, même avec
+    la TVA aux extrêmes de ses curseurs. Des compositions de curseurs l'atteignent, et un avis le dit depuis le
+    26/11/2026 (« borne d'inflation […] atteinte », inflation calculée et retenue de chaque année), sans changer le
+    calcul ni la validité du résultat. Mesures du 26/11/2026, contrat du site : un programme à fortes économies plus un
+    rabot uniforme de 7 % la touche en 2033 et 2034 (−0,42 et −0,31 % calculés), de 10 % de 2031 à 2034 (jusqu'à
+    −0,64 % calculés) ; un programme de dépense plus des cotisations patronales à 17 % touche le plafond de 3 % de 2031
+    à 2034 (jusqu'à 3,18 % calculés). Quand la borne basse mord, elle soutient les prix, donc le PIB en euros, et
+    allège la dette rapportée au PIB.
 29. **Garde générale de l'effet d'offre** : pour les canaux d'offre autres que la recherche (capital public de
     l'État et des collectivités, rénovation, éducation), une erreur de calcul éteint encore l'effet d'offre de
     l'année et laisse une trace d'erreur, au lieu d'arrêter la simulation (décision du 23/11/2026 : inchangée).

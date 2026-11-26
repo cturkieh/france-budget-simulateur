@@ -229,6 +229,12 @@ from ..constants import (
     PHILLIPS_PENTE_MT,
 )
 
+# Borne de l'inflation de l'année, en fin de calcul : un réglage technique du moteur, sans source (ni pour la fonder,
+# ni pour la retirer). Quand elle mord, l'année, l'inflation calculée et l'inflation retenue sont consignées pour un avis
+# du rapport (``_avis_borne_inflation``, ``engine/orchestrator.py``), comme le filet de croissance ; le calcul ne
+# change pas (lot de corrections sourcées du 26/11/2026, constat M3 de la contre-vérification B).
+BORNE_INFLATION = (-0.003, 0.030)
+
 
 def point_fixe_phillips_ancree(output_gap: float) -> float:
     """π̄ = π* + κ_LR · gap — l'ancrage vers lequel converge le régime.
@@ -353,9 +359,14 @@ class InflationMixin:
 
         # Bruit N(0 ; 0,05 %) RETIRÉ en v0.6.7, même raison que la croissance
         # (engine/growth.py) : un tirage à graine fixe n'est pas une calibration.
-        borne = (-0.003, 0.030)
+        borne = BORNE_INFLATION
         inflation_hors_borne = inflation
         inflation = np.clip(inflation_hors_borne, *borne)
+        # Borne atteinte : consignée (année civile, valeur calculée, valeur retenue) pour l'avis du rapport. Le bloc
+        # « hors de l'effet propre » du budget tourne sur une copie de l'état, jetée ensuite : seule la passe réelle de
+        # l'année est consignée. Une clé par année : la dernière écriture de l'année est la sienne.
+        if inflation != inflation_hors_borne and hasattr(self, '_borne_inflation'):
+            self._borne_inflation[self.annee_base + year] = (float(inflation_hors_borne), float(inflation))
 
         # Part de la TVA dans l'inflation de l'année : le passage de l'année seul
         # (l'inertie a lu l'inflation précédente hors de sa part) ; près d'une

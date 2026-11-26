@@ -117,6 +117,7 @@ from .cadre import (
     verifier_grandeur,
 )
 from .growth import niveaux_du_budget
+from .inflation import BORNE_INFLATION
 from .growth import au_pib_publie
 from . import paie_publique
 from . import par_levier
@@ -230,6 +231,18 @@ def _avis_filet_croissance(ecretages) -> str:
     return (f"filet de croissance [{pct(CROISSANCE_FILET_MIN)} % ; {pct(CROISSANCE_FILET_MAX)} %] "
             f"atteint : {annees} — hors du domaine de validité des multiplicateurs linéaires, "
             f"croissance non écrêtée ; résultats à lire avec prudence")
+
+
+def _avis_borne_inflation(ecretages) -> str:
+    """Avis de la borne d'inflation (lot de corrections sourcées du 26/11/2026, constat M3 de la contre-vérification
+    B) : une ligne, chaque année où la borne ``BORNE_INFLATION`` mord, avec l'inflation calculée et l'inflation
+    retenue ; même forme que l'avis du filet de croissance. ``ecretages`` : {année: (calculée, retenue)}, fractions."""
+    def pct(x):
+        return f"{x * 100:.2f}".replace('.', ',').replace('-', '−')
+    annees = ' ; '.join(f"{annee} ({pct(calculee)} % calculés, {pct(retenue)} % retenus)"
+                        for annee, (calculee, retenue) in sorted(ecretages.items()))
+    return (f"borne d'inflation [{pct(BORNE_INFLATION[0])} % ; {pct(BORNE_INFLATION[1])} %] atteinte : {annees} — "
+            f"réglage technique du moteur, sans source ; inflation écrêtée, résultats à lire avec prudence")
 
 
 # Ordre d'évaluation des trois mondes de la composition (lot C, v0.7.0) :
@@ -1167,6 +1180,9 @@ class OrchestratorMixin:
         # Filet de croissance (contre-vérification m6) : (année, valeur calculée,
         # valeur retenue) de chaque écrêtage, pour l'avis du rapport.
         self._filet_croissance = []
+        # Borne d'inflation (lot de corrections sourcées du 26/11/2026) : {année : (valeur calculée, valeur retenue)}
+        # de chaque année où elle mord, pour l'avis du rapport (``engine/inflation.py``, ``BORNE_INFLATION``).
+        self._borne_inflation = {}
         # Atterrissage (lot E) : années injectées DANS l'horizon simulé, journal
         # de la décomposition (une année simulée doit y être complète :
         # CadreTemporel.rapport_atterrissage).
@@ -1855,6 +1871,8 @@ class OrchestratorMixin:
             self._avis[('*', 'PLAFOND_10')] = _avis_plafond_total(self._annees_plafond_total)
         if self._filet_croissance:
             self._avis[('*', 'FILET_CROISSANCE')] = _avis_filet_croissance(self._filet_croissance)
+        if self._borne_inflation:
+            self._avis[('*', 'BORNE_INFLATION')] = _avis_borne_inflation(self._borne_inflation)
         corrections = list(self._corrections.values())
         trajectory_report['valid'] = not corrections
         trajectory_report['warnings'] = (
