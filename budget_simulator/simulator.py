@@ -55,8 +55,9 @@ logger = logging.getLogger(__name__)
 
 # Requête du budget voté, référence commune du canal recherche
 # (``_simuler_le_pib_de_reference``) : le droit en vigueur avec l'âge légal. La
-# requête vide porte 62 ans et 9 mois pour toujours (constants.py,
-# RETRAITES_AGE_STATU_QUO_ANS), une mesure d'âge.
+# requête vide demande 62 ans et 9 mois chaque année (constants.py,
+# RETRAITES_AGE_STATU_QUO_ANS ; atteints en 2032, l'écart à la loi se comptant
+# par cinquièmes), une mesure d'âge.
 REQUETE_DE_REFERENCE = {'retraites': {'age_suit_la_loi': 1}}
 
 
@@ -1089,8 +1090,8 @@ class BudgetSimulatorV45(AdditionnelsMixin, MontaigneMixin, InvestissementsMixin
         (``REQUETE_DE_REFERENCE``). En mode cadre, c'est le droit en vigueur
         réajusté avec l'âge légal, identique au bit à « Budget 2026 voté » du
         site ; en mode historique, qui ne lit pas le droit en vigueur, le statu
-        quo du moteur avec l'âge légal. Pas la requête vide : elle porte l'âge de
-        62 ans et 9 mois pour toujours, une mesure. Une référence commune :
+        quo du moteur avec l'âge légal. Pas la requête vide : elle demande
+        62 ans et 9 mois chaque année (atteints en 2032), une mesure. Une référence commune :
         le canal recherche en tire son stock de base (_stock_de_base_du_canal),
         pour que la même dépense de recherche rapporte la même chose quel que
         soit le reste du programme (arbitrage du mainteneur du 23/11/2026).

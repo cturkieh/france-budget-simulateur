@@ -22,8 +22,8 @@ def load_default_values():
     """
     return {
         'tva_rate': {'taux': 0.20},
-        # Âge de départ : AUCUNE clé. Un âge absent vaut 62 ans et 9 mois pour
-        # toujours (constants.RETRAITES_AGE_STATU_QUO_ANS, décision du mainteneur
+        # Âge de départ : AUCUNE clé. Un âge absent demande 62 ans et 9 mois chaque
+        # année (constants.RETRAITES_AGE_STATU_QUO_ANS, décision du mainteneur
         # du 23/11/2026) ; le handler le compare à l'âge légal de CHAQUE année
         # simulée (64 ans dès 2033, cf. constants.retraites_ref_age_ans), qui est
         # dans la dépense de base : le statu quo de l'âge chiffre donc le maintien

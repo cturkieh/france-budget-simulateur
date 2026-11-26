@@ -105,9 +105,10 @@ def retraites_ecart_age_ans(params: Dict, year: int) -> float:
 
     Clé ``age_suit_la_loi`` posée : l'âge de chaque année est l'âge légal,
     écart nul (la porte ne la laisse passer qu'à 1 — à 0, elle la retire : clé
-    absente — et refuse ``age_depart`` à côté : modes exclusifs). Sans âge : 62 ans et 9 mois pour
-    toujours (``RETRAITES_AGE_STATU_QUO_ANS``), donc un écart nul en 2026-2027
-    puis négatif dès que la loi dépasse cet âge.
+    absente — et refuse ``age_depart`` à côté : modes exclusifs). Sans âge : 62 ans et 9 mois
+    demandés chaque année (``RETRAITES_AGE_STATU_QUO_ANS``), donc un écart nul en 2026-2027
+    puis négatif dès que la loi dépasse cet âge (écart compté par cinquièmes à partir de
+    l'année de début, en entier la cinquième : 62 ans et 9 mois atteints en 2032 au contrat du site).
     """
     if 'age_suit_la_loi' in params:
         return 0.0
@@ -145,7 +146,7 @@ def retraites_ecart_age_ans_moteur(mesures: Dict, year: int) -> float:
       hybride que personne n'a demandé.
     - Ce que la porte RETIRE — NaN et ±inf depuis le 2026-08-26, ``None``
       depuis 2026-10 (null = pas de valeur) — rend le handler à son défaut,
-      62 ans et 9 mois pour toujours : même écart des deux côtés.
+      62 ans et 9 mois demandés chaque année : même écart des deux côtés.
     - La clé ``age_suit_la_loi`` à 1 (ou ramenée à 1 par la porte, ou un texte
       ou un booléen, sur lesquels la porte lève) : écart nul, des deux côtés. À
       0 (ou ramenée à 0, ou entre 0 et 1, ou non finie), la porte la RETIRE :
@@ -184,7 +185,8 @@ def retraites_ecart_age_ans_moteur(mesures: Dict, year: int) -> float:
             return 0.0
     age = bloc.get('age_depart')
     # `None` : la porte le RETIRE (null = pas de valeur, 2026-10) et le
-    # handler applique son défaut, 62 ans et 9 mois pour toujours.
+    # handler applique son défaut, 62 ans et 9 mois demandés chaque année
+    # (écart à la loi compté par cinquièmes, atteint en 2032 au contrat du site).
     if age is None:
         age = RETRAITES_AGE_STATU_QUO_ANS
     # `str`, objets et booléens : la porte lève (un booléen n'est pas un

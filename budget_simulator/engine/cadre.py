@@ -779,7 +779,7 @@ def _lire_valeurs_datees(mesures: Dict, brut) -> Dict:
 # Tant que le droit en vigueur reste au défaut du moteur sur ces canaux, la part
 # héritée y est nulle avant l'année de début et la lecture sur l'horloge du
 # programme est EXACTE. Âge de départ : le défaut (aucun âge, 62 ans et 9 mois
-# pour toujours) ne s'écarte de la loi qu'à partir de 2028 ; la lecture est donc
+# demandés chaque année) ne s'écarte de la loi qu'à partir de 2028 ; la lecture est donc
 # exacte pour une année de début ≤ 2028 (celle du site) ; au-delà, la part héritée
 # du gel avant le début n'est pas composée dans ces lecteurs (limite déclarée,
 # comportement inchangé). Un droit en vigueur qui s'écarte du défaut exige
@@ -799,7 +799,7 @@ def valider_droit_composable(mesures: Dict, origine: str) -> None:
     """RuntimeError si le jeu de mesures serveur s'écarte du défaut sur un canal
     latéral non composé (cf. ``CANAUX_LATERAUX_HORS_HANDLERS``). ``age_depart``
     et ``age_suit_la_loi`` doivent être ABSENTS : le droit en vigueur ne pose
-    aucun âge (``config.load_default_values`` : 62 ans et 9 mois pour toujours),
+    aucun âge (``config.load_default_values`` : 62 ans et 9 mois demandés chaque année),
     et toute autre valeur changerait les canaux macro avant l'année de début sans
     composition."""
     from ..config import load_default_values
