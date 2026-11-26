@@ -15,7 +15,7 @@ Cet outil est un simulateur citoyen indépendant, sans affiliation gouvernementa
 
 ## Les 10 scénarios
 
-Le simulateur propose **10 scénarios** : le **budget 2026 voté** (scénario de référence), **8 programmes de candidats** et **1 scénario de think tank** produit par l'Institut Montaigne. Chaque scénario fixe l'ensemble des paramètres d'entrée du moteur ; le détail chiffré exact figure dans la section générée « Paramètres injectés ».
+Le simulateur propose **10 scénarios** : le **budget 2026 voté** (scénario de référence), **8 programmes de candidats** et **1 scénario de think tank** produit par l'Institut Montaigne. Chaque scénario fixe l'ensemble des paramètres d'entrée du moteur ; le détail chiffré exact figure dans la section générée « Paramètres injectés ». Les montants annoncés sans détail par mesure et rangés par nous, pour tous les programmes, et ce que change un autre rangement : section « Montants rangés par nous faute de partage écrit ».
 
 ### Budget 2026 voté, réajusté sur l'exécution 2026
 <!-- scenario:plf_2026 -->
@@ -95,7 +95,7 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 <!-- scenario:rn_2027 -->
 
 - **Source** : Conférence de presse du 6 octobre 2026 (M. Le Pen, trajectoire financière 2027-2032 ; J. Bardella, contre-budget 2027), vidéos publiées sur rassemblementnational.fr, transcrites et relues le 12/11/2026
-- **Orientation** : trajectoire financière 2027-2032 et contre-budget 2027 présentés le 6 octobre 2026 : objectif affiché d'économies nettes en 2032, annoncées sur l'immigration, les retraites et la Sécurité sociale sans ventilation par mesure ; baisse d'impôts de production, retour du prélèvement forfaitaire unique à son taux d'avant 2026, contribution à l'Union européenne réduite, effort de recherche publique accru et enveloppe pour les outre-mer. Le paramétrage encode les mesures chiffrées par nature qui ont un levier dans le simulateur ; les enveloppes d'économies sans ventilation sont affichées dans la fiche du programme, non comptées, et les cibles de déficit et de dette annoncées sont des résultats, pas des paramètres. Depuis le 24/11/2026 : TVA de l'énergie à 5,5 % (tract officiel « Une énergie moins chère »), économies « immigration et priorité nationale » (15 Md€ la première année, 29 Md€ ensuite) et baisse des impôts de production de 20 Md€ (au lieu des 17 Md€ du contre-budget 2027), écrites sur le site de campagne, comptées. Les économies « immigration et priorité nationale » sont annoncées sans détail par mesure (le parti n'en a pas publié le détail) : faute de précision, nous avons fait le choix de les ranger en baisse des prestations de solidarité versées aux ménages (règle d'encodage n° 5 de METHODOLOGIE, « montant et objet écrits, partage inconnu ») ; le rangement sera remplacé par le détail dès qu'il sera publié. Un autre rangement plausible déplace le résultat (mesure du 26/11/2026, contrat du site, dette en % du PIB) : rangées en crédits des ministères et des opérateurs, dette 2032 141,30 au lieu de 140,87 (10ᵉ au lieu de 9ᵉ), 2035 155,12 au lieu de 154,37 (9ᵉ, inchangé), déficit 2032 −7,87 au lieu de −7,78 (8ᵉ, inchangé) ; partagées par moitié entre les deux, dette 2032 141,09 et 2035 154,75, aucun rang ne change.
+- **Orientation** : trajectoire financière 2027-2032 et contre-budget 2027 présentés le 6 octobre 2026 : objectif affiché d'économies nettes en 2032, annoncées sur l'immigration, les retraites et la Sécurité sociale sans ventilation par mesure ; baisse d'impôts de production, retour du prélèvement forfaitaire unique à son taux d'avant 2026, contribution à l'Union européenne réduite, effort de recherche publique accru et enveloppe pour les outre-mer. Le paramétrage encode les mesures chiffrées par nature qui ont un levier dans le simulateur ; les enveloppes d'économies sans ventilation sont affichées dans la fiche du programme, non comptées, et les cibles de déficit et de dette annoncées sont des résultats, pas des paramètres. Depuis le 24/11/2026 : TVA de l'énergie à 5,5 % (tract officiel « Une énergie moins chère »), économies « immigration et priorité nationale » (15 Md€ la première année, 29 Md€ ensuite) et baisse des impôts de production de 20 Md€ (au lieu des 17 Md€ du contre-budget 2027), écrites sur le site de campagne, comptées.
 
 ### Programme LFI Mélenchon 2027
 <!-- scenario:lfi_2027 -->
@@ -146,6 +146,29 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 - **Orientation** : scénario illustratif de think tank appliquant une réduction uniforme des dépenses publiques, hors postes que la note juge incompressibles (charge de la dette, défense, contribution européenne). Selon ses auteurs, cette approche, « en plus de cristalliser les résistances, traduirait une logique d’austérité sans cap plutôt qu’une stratégie cohérente de redressement ».
 
 ---
+
+## Montants rangés par nous faute de partage écrit
+
+Règle d'encodage n° 5 de METHODOLOGIE (« montant et objet écrits, partage inconnu », décision du mainteneur du
+26/11/2026) : un montant qu'un programme annonce en disant sur quoi il porte, sans le détailler par mesure, est compté ;
+le poste où il est rangé est notre choix, remplacé par le détail dès que le programme le publie. Le même protocole pour
+chacun (mesure du 26/11/2026, contrat du site, les neuf autres scénarios tels qu'encodés ; dette publiée, en % du PIB ;
+rang 1 = la dette la plus basse, ex aequo quand deux dettes publiées sont égales) : le montant est porté en entier sur
+chacun des autres postes que son objet laisse possibles ; quand le simulateur ne peut pas l'y porter en entier, c'est
+dit. Résumé : limite 54 de METHODOLOGIE ; calcul et garde : `tests/test_rangements_publies.py`.
+
+- **RN** : montant annoncé sans détail par mesure (économies « immigration et priorité nationale », 15 Md€ en 2028 puis 29 Md€ par an) ; rangé, faute de précision, en baisse des prestations de solidarité versées aux ménages ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 141,30 au lieu de 140,87 (10ᵉ au lieu de 9ᵉ).
+- **LFI** : montant annoncé sans détail par mesure (22 Md€ d'exonérations supprimées) ; rangé, faute de précision, en niches fiscales et niches sociales des grandes entreprises, au prorata de ce que le simulateur compte de chacune (57 et 68 Md€) ; avec un autre rangement (tout en niches fiscales), dette 2032 141,32 au lieu de 141,16 (10ᵉ, inchangé) ; avec un autre rangement (tout en niches sociales), dette 2032 141,02 au lieu de 141,16 (10ᵉ, inchangé).
+- **Renaissance** : montant annoncé sans détail par mesure (« plus de 7 milliards » d'économies par la réorganisation de l'État et des collectivités, lus comme 7 Md€ par an) ; rangé, faute de précision, en dotations aux collectivités ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 139,83 au lieu de 140,01 (5ᵉ, inchangé).
+- **Horizons** : montant annoncé sans détail par mesure (50 Md€ d'« aides publiques improductives » en moins) ; rangé, faute de précision, en niches fiscales et subventions des grandes entreprises, au prorata de ce que le simulateur compte de chacune (57 et 33 Md€) ; avec un autre rangement (tout en niches fiscales), dette 2032 139,10 au lieu de 139,35 (1ᵉʳ au lieu de 2ᵉ) ; avec un autre rangement (tout en subventions), impossible dans le simulateur (le simulateur ne compte que 33 Md€ de subventions).
+- **PS** : montant annoncé sans détail par mesure (« plus de 7,5 Mds € » d'économies par la suppression des doublons entre l'État et les collectivités, lus comme 7,5 Md€ par an) ; rangé, faute de précision, en dotations aux collectivités ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 140,19 au lieu de 140,24 (6ᵉ ex aequo au lieu de 7ᵉ).
+- **PS** : montant annoncé sans détail par mesure (200 Md€ d'argent public « sur la durée du quinquennat », soit 40 Md€ par an) ; rangé, faute de précision, pour moitié en prestations de solidarité versées aux ménages, pour moitié en investissement de la transition écologique ; avec un autre rangement (tout en investissement de la transition écologique), dette 2032 139,03 au lieu de 140,24 (1ᵉʳ au lieu de 7ᵉ) ; avec un autre rangement (tout en prestations de solidarité), impossible dans le simulateur (le curseur des prestations de solidarité s'arrête à 30 Md€ par an).
+
+Les autres scénarios (budget voté, LR, Écologistes, Nouvelle Énergie, Institut Montaigne) n'ont aucun montant rangé
+par nous. Pour Nouvelle Énergie, la clé de partage des économies comptées (60 % aux actifs, 20 % aux impôts de
+production) est écrite par le parti ; la partie des 200 Md€ d'économies annoncés qui n'est pas détaillée en mesures
+n'est pas comptée : elle est annoncée comme une baisse de la dépense publique, sans dire quel type de dépense (notre
+lecture : un total sans objet au sens de la règle n° 5).
 
 ## Âge de la retraite : ce que chaque scénario encode (vague du moteur de novembre 2026)
 

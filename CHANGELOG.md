@@ -268,7 +268,9 @@ rémunérations publiques) ; sensibilité de l'ordre de 2035 à la pente des pri
 mesurée et gardée ; règle d'encodage n° 5 (montant et objet écrits, partage inconnu ; rythme écrit) ; limites 54
 (rangement d'un montant annoncé sans détail) et 55 (égalité au centième) ; prévention : trois années sous le statu
 quo, et non deux ; SCENARIOS_POLITIQUES : rythme de l'âge de chaque programme, durée de cotisation du PS à la
-référence, rangement des économies du RN ; docstrings des tests sur l'âge sans âge posé ; limites 41 (biais
+référence, les six montants annoncés sans détail et rangés par nous (cinq programmes) : chacun porté en entier sur
+les autres postes que son objet laisse possibles, mesuré, publié avec la même phrase pour tous et gardé
+(`tests/test_rangements_publies.py`, limite 54 réécrite sans nom de programme) ; docstrings des tests sur l'âge sans âge posé ; limites 41 (biais
 d'indexation) et 48 (sensibilité aux prix) re-mesurées, limites 42, 43 et 47 confirmées ; exemple du statu quo
 d'EXPLICATION et tableau des profils par famille re-mesurés ; seizième colonne du tableau agrégé (cette version,
 encodages finaux) ; trois effets d'étape

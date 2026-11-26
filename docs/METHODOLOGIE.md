@@ -5835,8 +5835,10 @@ vigueur » désigne toujours cette référence.
      le choix… ») et remplacé par le détail dès que le programme le publie. Nous
      interprétons où va un montant, jamais combien : aucun montant n'est inventé ni
      pris à un tiers. Un total annoncé sans objet, ou une intention sans chiffre, est
-     affiché sur la fiche et n'est pas compté. Ce qu'un autre rangement plausible
-     change au résultat est publié (limite 54 de « Limites et Precautions »).
+     affiché sur la fiche et n'est pas compté. Ce qu'un autre rangement change au
+     résultat est mesuré pour chacun de ces montants et publié
+     (`docs/SCENARIOS_POLITIQUES.md`, § « Montants rangés par nous faute de partage
+     écrit » ; en résumé, limite 54 de « Limites et Precautions »).
    - **Rythme écrit.** Le rythme qu'un programme écrit pour une mesure est encodé
      (pour l'âge de la retraite : § Retraites, « Le rythme qu'écrit un programme ») ;
      quand la source donne une date ou une durée sans en dire la forme, la lecture
@@ -6313,13 +6315,14 @@ et mesures : § Multiplicateurs, « Pourquoi les dettes des programmes sont proc
     (cotisations patronales à 15 % et 16 %) ; sur aucun des dix programmes publiés.
 54. **Rangement d'un montant annoncé sans détail** (règle d'encodage n° 5, « montant et objet écrits, partage
     inconnu ») : quand un programme annonce un montant et dit sur quoi il porte sans le détailler par mesure, le
-    levier où il est rangé est notre choix, écrit sur sa fiche. Un autre rangement plausible change le résultat, parce
-    que les leviers n'ont pas le même effet sur l'activité : pour le plus gros de ces montants aujourd'hui (15 Md€ la
-    première année, puis 29 Md€ par an, rangés en baisse des prestations de solidarité), le ranger en crédits des
-    ministères et des opérateurs relève la dette 2032 de 0,42 point et celle de 2035 de 0,75, et fait perdre un rang
-    en 2032 au programme qui le porte ; le partager par moitié entre les deux relève la dette 2032 de 0,21 point et
-    celle de 2035 de 0,38, sans changer de rang (mesure du 26/11/2026, contrat du site ; le programme concerné et ses
-    chiffres : `docs/SCENARIOS_POLITIQUES.md`).
+    levier où il est rangé est notre choix, écrit sur sa fiche. Un autre rangement change le résultat, parce que les
+    leviers n'ont pas le même effet sur l'activité. Mesure du 26/11/2026 (contrat du site, les neuf autres scénarios
+    tels qu'encodés) : six montants sont rangés par nous, et chacun a été porté en entier sur chacun des autres postes
+    que son objet laisse possibles. L'effet sur la dette va de −1,21 à +0,43 point en 2032 et de −2,75 à +0,75 point en
+    2035 (différences des valeurs publiées) ; le rang de dette 2032 change pour quatre d'entre eux, d'un à six places ;
+    pour deux, porter le montant entier sur un autre poste est impossible dans le simulateur (assiette ou curseur trop
+    petits). Chaque montant, son rangement et ce que change un autre : `docs/SCENARIOS_POLITIQUES.md`, § « Montants
+    rangés par nous faute de partage écrit » ; calcul et garde : `tests/test_rangements_publies.py`.
 55. **Égalité au centième** : la dette est publiée au centième de point de PIB. Deux scénarios dont les dettes
     publiées sont égales, ou séparées d'un centième de point, sont à égalité : leur ordre dépend d'arrondis et de
     réglages bien plus fins que la précision du simulateur, et ne se lit pas. C'est le cas aujourd'hui de deux
