@@ -5824,6 +5824,21 @@ vigueur » désigne toujours cette référence.
    pour tous les scénarios. (Cette règle remplace, depuis la release de
    paramètres P, l'exception qui encodait une mesure non chiffrée sur des bornes
    de tiers.)
+   - **Montant et objet écrits, partage inconnu** (décision du mainteneur du
+     26/11/2026) : un montant que le programme annonce, en disant sur quoi il porte
+     (qui paie ou qui reçoit, quel type de dépense ou de recette), est compté même
+     sans détail par mesure. Le rangement entre les leviers du simulateur est alors
+     notre choix, écrit en clair sur la fiche (« faute de précision, nous avons fait
+     le choix… ») et remplacé par le détail dès que le programme le publie. Nous
+     interprétons où va un montant, jamais combien : aucun montant n'est inventé ni
+     pris à un tiers. Un total annoncé sans objet, ou une intention sans chiffre, est
+     affiché sur la fiche et n'est pas compté. Ce qu'un autre rangement plausible
+     change au résultat est publié (limite 54 de « Limites et Precautions »).
+   - **Rythme écrit.** Le rythme qu'un programme écrit pour une mesure est encodé
+     (pour l'âge de la retraite : § Retraites, « Le rythme qu'écrit un programme ») ;
+     quand la source donne une date ou une durée sans en dire la forme, la lecture
+     retenue est écrite sur la fiche. Sans rythme écrit, la règle commune du
+     simulateur s'applique.
 6. **Un levier absent de la source vivante est retiré.** Quand un document plus
    récent (contre-budget, projet chiffré) remplace la source d'un programme, une
    mesure de l'ancien document qui n'y figure plus revient au droit en vigueur.
@@ -6291,6 +6306,15 @@ et mesures : § Multiplicateurs, « Pourquoi les dettes des programmes sont proc
     groupe sans invalider le résultat (un avis seulement), et sa référence, « FMI, 2010 » dans le code, n'a ni
     titre ni page (non rouverte : réglage sans source vérifiée). Il mord sur deux positions d'un curseur du site
     (cotisations patronales à 15 % et 16 %) ; sur aucun des dix programmes publiés.
+54. **Rangement d'un montant annoncé sans détail** (règle d'encodage n° 5, « montant et objet écrits, partage
+    inconnu ») : quand un programme annonce un montant et dit sur quoi il porte sans le détailler par mesure, le
+    levier où il est rangé est notre choix, écrit sur sa fiche. Un autre rangement plausible change le résultat, parce
+    que les leviers n'ont pas le même effet sur l'activité : pour le plus gros de ces montants aujourd'hui (15 Md€ la
+    première année, puis 29 Md€ par an, rangés en baisse des prestations de solidarité), le ranger en crédits des
+    ministères et des opérateurs relève la dette 2032 de 0,42 point et celle de 2035 de 0,75, et fait perdre un rang
+    en 2032 au programme qui le porte ; le partager par moitié entre les deux relève la dette 2032 de 0,21 point et
+    celle de 2035 de 0,38, sans changer de rang (mesure du 26/11/2026, contrat du site ; le programme concerné et ses
+    chiffres : `docs/SCENARIOS_POLITIQUES.md`).
 
 ---
 
