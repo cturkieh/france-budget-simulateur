@@ -4,13 +4,13 @@ Versions publiées : tags git (`vX.Y.Z`). Ce fichier commence à la v0.6.8 ;
 l'historique antérieur est décrit dans les messages de tags et dans
 `docs/METHODOLOGIE.md` (encadrés « Corrigé en v0.6.x »).
 
-## [Non publiée] — vague du moteur de novembre 2026 (en cours d'assemblage)
+## [v0.10.0] — 2026-11-26 — vague du moteur de novembre 2026 : équations et paramètres sourcés, base de dépense votée, âge de la retraite au rythme de chaque programme
 
-**Statut** : NON PUBLIÉE. Ni numéro, ni date de publication, ni tag. Cette section décrit ce que la branche
-d'assemblage porte à ce stade ; elle sera complétée (lots restants, effets mesurés sur les dix scénarios, rangs)
-puis numérotée le jour de la publication. Tous les arbitrages cités sont ceux du mainteneur, datés ; chaque règle
-retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le code. Détail et limites :
-`docs/METHODOLOGIE.md` (sections nommées ci-dessous).
+**Statut** : v0.10.0, numéro posé le 26/11/2026 au lot de publication ; l'étiquette et la publication suivent la
+contre-vérification indépendante (décision du mainteneur). Tous les arbitrages cités sont ceux du mainteneur, datés ;
+chaque règle retirée l'est faute de source, chaque valeur nouvelle cite la sienne dans le code. Chiffres des dix
+scénarios mesurés avec les encodages finaux du site (S6). Détail et limites : `docs/METHODOLOGIE.md` (sections
+nommées ci-dessous).
 
 **Ce qui change pour qui lit le site** : les chiffres des dix programmes sont recalculés (« Effets mesurés », plus
 bas) ; le simulateur sait appliquer la loi sur l'âge de la retraite quand on le lui demande, garde l'âge d'aujourd'hui
