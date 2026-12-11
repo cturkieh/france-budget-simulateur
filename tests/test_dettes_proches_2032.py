@@ -418,7 +418,7 @@ def prix_rappel(scenarios, precision):
 def test_pente_des_prix_et_rappel_publies(passage, prix_rappel, dix):
     """Écart entre la plus haute et la plus basse des dix dettes (2032, 2035) et nombre de rangs changés sur dix par
     rapport au simulateur, pour chaque réglage de la pente des prix et du rappel vers le potentiel ; lecture publiée
-    (rangs de 2035 presque fixes sauf sous les deux réglages lents, où les dix changent)."""
+    (rangs de 2035 presque fixes sauf sous les deux réglages lents, où presque tous changent : au moins neuf sur dix)."""
     dettes = {n: {sid: {a: _ratio(s, a) for a in (2032, 2035)} for sid, s in r.items()} for n, r in prix_rappel.items()}
     ref = next(iter(PRIX_RAPPEL))
     # Le réglage du simulateur est celui du tableau A, au bit.
@@ -438,8 +438,12 @@ def test_pente_des_prix_et_rappel_publies(passage, prix_rappel, dix):
         attendus.append(f'| {n} | {_fr(ecart(n, 2032), 1)} / {_fr(ecart(n, 2035), 1)} | {cellule} |')
     autres = [n for n in PRIX_RAPPEL if n != ref and n not in PRIX_RAPPEL_LENTS]
     au_plus = max(changes[n][2035] for n in autres)
-    assert all(changes[n][2035] == 10 for n in PRIX_RAPPEL_LENTS), changes
+    au_moins = min(changes[n][2035] for n in PRIX_RAPPEL_LENTS)
+    assert au_moins >= 9, changes
     attendus += [f'au plus {au_plus} des dix rangs de 2035 changent',
-                 'les dix rangs de 2035 changent']
+                 f'au moins {au_moins} des dix rangs de 2035 changent']
     absents = _absents(passage, attendus)
     assert not absents, 'METHODOLOGIE ne publie plus la mesure (moteur ou doc à réaligner) :\n' + '\n'.join(absents)
+    # La même lecture est résumée dans EXPLICATION : elle suit la mesure, elle aussi.
+    explication = ' '.join((_RACINE / 'docs' / 'EXPLICATION_MODELE_ECONOMIQUE.md').read_text(encoding='utf-8').split())
+    assert attendus[-1] in explication, f'EXPLICATION à réaligner : « {attendus[-1]} »'

@@ -2567,11 +2567,11 @@ l'emploi, par hypothèse de la source) et traite chacun selon sa nature :
      chiffre −0,0105 point de PIB par point de hausse (modèle statique, sans effet sur l'emploi) ; l'OFCE, −0,020
      (2012) à −0,024 (2024 : −0,3 point de PIB pour 12,4 %) point (modèle e-mod, dynamique, emploi compris, à un
      an). Si l'écart entre les deux sources était entièrement réel, ajouté chaque année en coût budgétaire pur,
-     sans effet sur la demande, la dette 2032 serait plus haute de 0,22 à 0,64 point (écart de l'OFCE 2012) et de 0,32 à 0,93 point (OFCE 2024).
+     sans effet sur la demande, la dette 2032 serait plus haute de 0,22 à 0,64 point (écart de l'OFCE 2012) et de 0,32 à 0,92 point (OFCE 2024).
      Aucune des deux sources n'est « la bonne » : l'une exclut l'emploi par hypothèse, l'autre est un seul modèle.
   2. *Effet direct sur le chômage au-dessus de l'effet net de l'OFCE* — sens contraire : défavorable aux
      programmes qui relèvent le SMIC. Le moteur ajoute 0,025 point de chômage par point de hausse ; l'effet net
-     de l'OFCE, allègements compris, est de 0,007. Ramené à 0,007, le chômage 2032 serait plus bas de 0,06 à 0,16
+     de l'OFCE, allègements compris, est de 0,007. Ramené à 0,007, le chômage 2032 serait plus bas de 0,06 à 0,15
      point et la dette 2032 plus basse de 0,05 à 0,13 point (moins d'allocations).
   3. *Revenu des salariés du privé et coût du travail absents du PIB* — sens : plutôt favorable aux programmes qui
      relèvent le SMIC, contraire à celui de la limite 2. Le salaire net en plus des salariés du privé (de 4,6 à 13,7 Md€ en 2032) ne soutient pas la demande dans le moteur, et la hausse du coût du travail n'y freine pas
@@ -3458,10 +3458,10 @@ test-propriété `tests/test_multiplicateurs_centraux_v067.py`.
 > enseignants, quatre sans levier de paie relevé, la référence comprise. Depuis la règle unique de la paie publique,
 > le droit en vigueur verse lui-même des rémunérations : la référence porte un effet prix (+0,003 point de dette
 > 2032), et un scénario sans levier de paie relevé a l'effet prix de la référence, à 0,001 point près. **Seuls les rapports au PIB bougent** : la dette et le déficit en euros ne changent pas, ni les recettes ni
-> les dépenses ; c'est le PIB en valeur publié, au dénominateur, qui est relevé. Dette rapportée au PIB en 2032 : −1,638 et −1,611 point pour les deux qui relèvent le point d'indice (PIB publié 2032 plus haut de 1,16 et 1,15 %), −0,609 point pour un programme qui revalorise les enseignants et relève le SMIC, de −0,089 à −0,324 point pour les quatre autres ; déficit 2032 rapporté au PIB plus faible de 0,005 à 0,103 point ; recettes et dépenses rapportées
-> au PIB plus faibles dans la même proportion ; inflation du déflateur publiée plus haute de 0,013 à 0,236 point par
+> les dépenses ; c'est le PIB en valeur publié, au dénominateur, qui est relevé. Dette rapportée au PIB en 2032 : −1,636 et −1,611 point pour les deux qui relèvent le point d'indice (PIB publié 2032 plus haut de 1,16 et 1,15 %), −0,609 point pour un programme qui revalorise les enseignants et relève le SMIC, de −0,089 à −0,324 point pour les quatre autres ; déficit 2032 rapporté au PIB plus faible de 0,005 à 0,103 point ; recettes et dépenses rapportées
+> au PIB plus faibles dans la même proportion ; inflation du déflateur publiée plus haute de 0,013 à 0,235 point par
 > an en moyenne sur 2028-2032 (jusqu'à 1,14 point l'année d'une forte hausse) ; indice des prix à la consommation,
-> croissance, chômage, Gini et pouvoir d'achat identiques au bit. **Décomposition** (chaque levier compté seul) : le point d'indice seul abaisse la dette rapportée au PIB de 2032 de 1,571 et 1,468 point ; la revalorisation des enseignants seule de 0,026 à 0,571 point ; la part « agents publics » du SMIC seule de 0,000 à 0,148 point.
+> croissance, chômage, Gini et pouvoir d'achat identiques au bit. **Décomposition** (chaque levier compté seul) : le point d'indice seul abaisse la dette rapportée au PIB de 2032 de 1,569 et 1,468 point ; la revalorisation des enseignants seule de 0,026 à 0,571 point ; la part « agents publics » du SMIC seule de 0,000 à 0,148 point.
 > Méthode : chaque levier est mesuré seul, le coût des autres retiré ; mesurée en retirant la seule part du SMIC de
 > l'ensemble, elle vaut 0,000 à 0,147 point, l'écart venant de ce que les leviers interagissent par le PIB publié.
 > **Rangs.** En pleine précision (comme aux sorties du moteur, à deux décimales) : en dette 2032 rapportée au PIB,
@@ -3994,7 +3994,7 @@ Lot 6 (release de paramètres, arbitrage du mainteneur) : les cinq premiers term
 ### Pourquoi les dettes des programmes sont proches en 2032 (décision du mainteneur du 24/11/2026)
 
 **La question.** En 2032, les dettes des dix scénarios publiés tiennent dans une bande étroite : de 139,2 à
-141,2 % du PIB en 2032 (mode cadre 2028, mesure de cette version, taux à 3 pb par point de dette au-delà de 90 %).
+141,1 % du PIB en 2032 (mode cadre 2028, mesure de cette version, taux à 3 pb par point de dette au-delà de 90 %).
 Est-ce un artefact du réglage des multiplicateurs ? **Décision du mainteneur du 24/11/2026** : aucun multiplicateur
 n'est changé ; ce passage explique le résultat et dit à quel point il dépend du réglage.
 
@@ -4005,10 +4005,10 @@ référence pour la France : Mésange, le modèle de l'Institut national de la s
 (Insee) et de la direction générale du Trésor, et e-mod.fr, celui de l'Observatoire français des conjonctures
 économiques (OFCE). Dans les deux, l'effet sur l'activité est encore là au bout de cinq ans. Après 2032, cet effet
 s'estompe pendant que les économies continuent de réduire la dette en euros et ses intérêts : les trajectoires
-s'écartent, de 146,0 à 157,5 % du PIB en 2035. Sous les réglages des multiplicateurs testés plus bas, l'ordre de 2035
+s'écartent, de 146,0 à 157,4 % du PIB en 2035. Sous les réglages des multiplicateurs testés plus bas, l'ordre de 2035
 change peu et celui de 2032 dépend du réglage (sensibilité plus bas). Ce n'est plus vrai dans toute l'étendue de la
 pente de la courbe des prix et du rappel vers le potentiel que le simulateur cite (§ Inflation et Courbe de Phillips ;
-limite 50) : au haut de l'étendue de la pente, ou avec un rappel plus lent, les dix rangs de 2035 changent (mesure plus
+limite 50) : au haut de l'étendue de la pente, ou avec un rappel plus lent, au moins 9 des dix rangs de 2035 changent (mesure plus
 bas, « Pente des prix et rappel vers le potentiel »). Voir aussi « Une économie et la dette en part du PIB, à cinq
 ans » (§ Notes Methodologiques Generales).
 
@@ -4089,8 +4089,8 @@ Chaque réglage reproduit le chemin de sa source à la précision publiée (une 
 
 | Année | A simulateur | B bas (e-mod.fr) | C haut (Mésange) | D s'efface (Commission) |
 |---|---|---|---|---|
-| 2032 | 1,9 | 7,8 | 5,2 | 21,8 |
-| 2035 | 11,5 | 22,5 | 12,9 | 47,1 |
+| 2032 | 1,9 | 7,8 | 5,1 | 21,9 |
+| 2035 | 11,5 | 22,5 | 12,8 | 47,3 |
 
 Dette en % du PIB sous le réglage A et rang sous A / B / C / D (1 = la dette la plus basse ; rangs calculés à pleine
 précision ; scénarios dans l'ordre alphabétique de leur identifiant) :
@@ -4100,13 +4100,13 @@ précision ; scénarios dans l'ordre alphabétique de leur identifiant) :
 | `ecologistes_2027` | 140,2 | 6 / 7 / 9 / 7 | 153,4 | 7 / 7 / 8 / 7 |
 | `horizons_2027` | 139,3 | 2 / 4 / 3 / 3 | 149,4 | 3 / 3 / 3 / 3 |
 | `im_rabot_2029` | 140,3 | 8 / 1 / 7 / 1 | 146,0 | 1 / 1 / 2 / 1 |
-| `lfi_2027` | 141,2 | 10 / 10 / 10 / 10 | 157,5 | 10 / 10 / 10 / 10 |
+| `lfi_2027` | 141,1 | 10 / 10 / 10 / 10 | 157,4 | 10 / 10 / 10 / 10 |
 | `lr_2027` | 139,8 | 3 / 2 / 2 / 2 | 147,6 | 2 / 2 / 1 / 2 |
 | `nouvelle_energie_2027` | 139,2 | 1 / 3 / 1 / 4 | 149,9 | 4 / 4 / 4 / 4 |
 | `plf_2026` | 139,8 | 4 / 6 / 6 / 5 | 151,1 | 5 / 5 / 5 / 5 |
 | `ps_2027` | 140,2 | 7 / 9 / 8 / 9 | 154,4 | 8 / 9 / 9 / 9 |
 | `renaissance_2027` | 140,0 | 5 / 5 / 5 / 6 | 151,6 | 6 / 6 / 6 / 6 |
-| `rn_2027` | 140,9 | 9 / 8 / 4 / 8 | 154,4 | 9 / 8 / 7 / 8 |
+| `rn_2027` | 140,9 | 9 / 8 / 4 / 8 | 154,6 | 9 / 8 / 7 / 8 |
 
 Ce que le tableau montre :
 - **En 2035, sous ces quatre réglages des multiplicateurs, l'ordre change peu** (pour la pente des prix et le rappel
@@ -4133,23 +4133,23 @@ par le rapport des colonnes Dette et PIB) :
 | Réglage | Écart entre la plus haute et la plus basse des dix dettes, 2032 / 2035 (points de PIB) | Rangs changés sur dix par rapport au simulateur, 2032 / 2035 |
 |---|---|---|
 | Simulateur : pente 0,33, rappel 0,2 | 1,9 / 11,5 | — |
-| Pente 0 (mêmes prix pour tous les programmes) | 8,9 / 28,8 | 8 / 2 |
-| Pente 0,065 (bas de l'étendue citée) | 7,3 / 25,5 | 8 / 2 |
+| Pente 0 (mêmes prix pour tous les programmes) | 8,9 / 28,9 | 8 / 2 |
+| Pente 0,065 (bas de l'étendue citée) | 7,3 / 25,6 | 8 / 2 |
 | Pente 0,20 (valeur de la version 0.9.1) | 4,1 / 18,5 | 8 / 2 |
-| Pente 0,65 (haut de l'étendue citée) | 5,0 / 4,8 | 10 / 10 |
-| Rappel 0,1 | 4,7 / 5,8 | 7 / 10 |
-| Rappel 0,3 | 5,2 / 21,4 | 8 / 2 |
+| Pente 0,65 (haut de l'étendue citée) | 5,1 / 4,8 | 10 / 9 |
+| Rappel 0,1 | 4,7 / 5,8 | 8 / 10 |
+| Rappel 0,3 | 5,1 / 21,4 | 8 / 2 |
 
 Ce que le tableau montre : avec une pente plus faible que celle du simulateur, ou un rappel plus rapide, l'ordre de
 2032 change presque entièrement, mais au plus 2 des dix rangs de 2035 changent, et l'écart de 2035 grandit. Avec la
-pente au haut de l'étendue citée, ou un rappel deux fois plus lent, les dix rangs de 2035 changent et l'écart de 2035
+pente au haut de l'étendue citée, ou un rappel deux fois plus lent, au moins 9 des dix rangs de 2035 changent et l'écart de 2035
 tombe sous 6 points : les programmes d'économies, dont l'activité et les prix se redressent alors plus lentement,
 gardent un dénominateur plus bas. Avec la pente au haut de l'étendue, la borne basse de l'inflation du simulateur est
 atteinte (−0,30 %, avis du simulateur). L'ordre de 2035 est donc robuste aux multiplicateurs, pas à la pente des
 prix ni au rappel : il ne se lit qu'avec ces deux réglages.
 
 Mesure : France Budget, réglages calés le 24/11/2026, chiffres re-mesurés le 26/11/2026 sur cette version du
-simulateur et les encodages publiés (pente des prix et rappel : mesure du 26/11/2026) ; garde :
+simulateur et les encodages publiés (pente des prix et rappel : mesure du 26/11/2026), puis le 11/12/2026 après l'ajout de mesures écrites à deux encodages ; garde :
 `tests/test_dettes_proches_2032.py`,
 qui recalcule chaque chiffre de ce passage et vérifie que chaque réglage reproduit sa source. Limites : 49 à 52 de
 « Limites et Precautions » ; registre : M39.
@@ -5861,11 +5861,14 @@ vigueur » désigne toujours cette référence.
    budget voté ; une enveloppe d'économies sans mesure n'en fait pas partie, et la part
    de baisse qui lui serait liée n'est pas comptée non plus. Deux programmes l'écrivent
    aujourd'hui :
-   - Nouvelle Énergie : « Sur 100 euros économisés, 60 reviennent à ceux qui
-     travaillent, 20 baissent les impôts de production, 20 réduisent la dette ou
-     modernisent l’État. » et « la répartition suit la trajectoire, elle ne l’attend
-     pas » (unenouvelleenergie.fr, « Que ferait David Lisnard des 200 milliards
-     d'économies annoncés ? », lu le 24/11/2026). Chaque année, la baisse des
+   - Nouvelle Énergie : « 60 % rendus aux actifs en pouvoir d’achat net, soit 120
+     milliards, 20 % en baisse des impôts de production, soit 40 milliards », et
+     « Les 120 milliards restants sont rendus immédiatement en pouvoir d’achat », avec
+     « quatre-vingt milliards d’économies dès la première année » : la baisse suit donc
+     les économies année par année, lecture de France Budget (unenouvelleenergie.fr,
+     « Que ferait David Lisnard des 200 milliards d'économies annoncés ? », page
+     réécrite par le parti le 27/11/2026, relue le 11/12/2026 ; les phrases citées
+     jusque-là, lues le 24/11/2026, n'y figurent plus). Chaque année, la baisse des
      cotisations des salariés vaut 60 % des économies comptées, celle des impôts de
      production 20 %. Ces baisses changent elles-mêmes l'activité, donc les économies
      que le simulateur compte : les montants sont recalculés jusqu'à ce qu'ils ne
@@ -6310,9 +6313,9 @@ et mesures : § Multiplicateurs, « Pourquoi les dettes des programmes sont proc
     e-mod.fr et sur Mésange, l'écart entre la plus haute et la plus basse des dix dettes de 2032 va de 1,9 à
     7,8 points et un scénario change de 7 rangs ; en 2035, aucun ne bouge de plus de 2 rangs sous les quatre réglages
     (convention de la Commission comprise). Le simulateur publie un seul réglage ; sous ces réglages des
-    multiplicateurs, l'ordre de 2035 change peu. Il change entièrement dans l'étendue de la pente de la courbe des
+    multiplicateurs, l'ordre de 2035 change peu. Il change presque entièrement dans l'étendue de la pente de la courbe des
     prix et du rappel vers le potentiel que le simulateur cite : avec la pente au haut de l'étendue (0,65) ou un
-    rappel de 0,1 au lieu de 0,2, les dix rangs de 2035 changent (§ « Pourquoi les dettes des programmes sont
+    rappel de 0,1 au lieu de 0,2, au moins 9 des dix rangs de 2035 changent (§ « Pourquoi les dettes des programmes sont
     proches en 2032 », « Pente des prix et rappel vers le potentiel »).
 53. **Plafond de 5 % du PIB par mesure** (§ « Le plafond de 5 % du PIB par mesure ») : il rabote le montant d'un
     groupe sans invalider le résultat (un avis seulement), et sa référence, « FMI, 2010 » dans le code, n'a ni
@@ -6321,12 +6324,12 @@ et mesures : § Multiplicateurs, « Pourquoi les dettes des programmes sont proc
 54. **Rangement d'un montant annoncé sans détail** (règle d'encodage n° 5, « montant et objet écrits, partage
     inconnu ») : quand un programme annonce un montant et dit sur quoi il porte sans le détailler par mesure, le
     levier où il est rangé est notre choix, écrit sur sa fiche. Un autre rangement change le résultat, parce que les
-    leviers n'ont pas le même effet sur l'activité. Mesure du 26/11/2026 (contrat du site, les neuf autres scénarios
-    tels qu'encodés) : six montants sont rangés par nous, et chacun a été porté en entier sur chacun des autres postes
-    que son objet laisse possibles. L'effet sur la dette va de −1,21 à +0,43 point en 2032 et de −2,75 à +0,75 point en
-    2035 (différences des valeurs publiées) ; le rang de dette 2032 change pour quatre d'entre eux, d'un à six places ;
-    pour deux, porter le montant entier sur un autre poste est impossible dans le simulateur (assiette ou curseur trop
-    petits). Chaque montant, son rangement et ce que change un autre : `docs/SCENARIOS_POLITIQUES.md`, § « Montants
+    leviers n'ont pas le même effet sur l'activité. Mesure du 26/11/2026, refaite le 11/12/2026 (contrat du site, les
+    neuf autres scénarios tels qu'encodés) : six montants sont rangés par nous, et chacun a été porté en entier sur
+    chacun des autres postes que son objet laisse possibles. L'effet sur la dette va de −1,21 à +0,42 point en 2032 et
+    de −2,75 à +0,75 point en 2035 (différences des valeurs publiées) ; le rang de dette 2032 change pour quatre
+    d'entre eux, d'un à six places ; pour deux, porter le montant entier sur un autre poste est impossible dans le
+    simulateur (assiette ou curseur trop petits). Chaque montant, son rangement et ce que change un autre : `docs/SCENARIOS_POLITIQUES.md`, § « Montants
     rangés par nous faute de partage écrit » ; calcul et garde : `tests/test_rangements_publies.py`.
 55. **Égalité au centième** : la dette est publiée au centième de point de PIB. Deux scénarios dont les dettes
     publiées sont égales, ou séparées d'un centième de point, sont à égalité : leur ordre dépend d'arrondis et de
@@ -6348,18 +6351,18 @@ est le comparateur implicite de tous les programmes de parti.
 Ecart de dette 2035 de chaque programme AU scenario de reference, en points de
 PIB (un ecart plus grand = programme plus couteux que la politique votee) :
 
-| Scenario | Ecart moteur v0.6.0 | Ecart moteur v0.6.1 | Ecart au 30/08/2026 (re-encodage scenarios) | Ecart moteur v0.6.3 | Ecart moteur v0.6.4 | Ecart au 07/10/2026 (re-encodage scenarios) | Ecart moteur v0.6.7 | Ecart moteur v0.6.10 | Ecart au 02/11/2026 (re-encodage scenarios) | Ecart moteur v0.7.0 (cadre 2027-2032, dette 2032) | Ecart au 12/11/2026 (moteur v0.8.0 et release de parametres P, dette 2032) | Ecart moteur v0.9.0 (16/11/2026, dette 2032) | Ecart vague du moteur de novembre 2026 (non publiée, 24/11/2026, dette 2032) | Ecart au 24/11/2026 après la veille des programmes (non publiée, dette 2032) | Ecart après la pente du taux de 3 pb (non publiée, 24/11/2026 au soir, dette 2032) | Ecart v0.10.0, encodages finaux du site (26/11/2026, dette 2032) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `rn_2027` | +3,4 | +10,9 | +10,6 | +7,0 | +7,1 | +6,7 | +2,9 | +3,0 | +3,0 | +1,4 | -0,3 | -2,1 | +0,9 | +1,1 | +1,1 | +1,1 |
-| `lfi_2027` | +13,2 | +25,0 | +25,0 | +17,8 | +17,7 | +17,7 | +2,0 | +2,0 | +2,0 | -1,8 | +6,2 | -0,2 | +1,0 | +1,0 | +1,0 | +1,4 |
-| `renaissance_2027` | -7,1 | -4,9 | -1,5 | -0,9 | -0,9 | -0,9 | +1,9 | +1,9 | +1,9 | +0,9 | -0,2 | +0,1 | +1,2 | +1,2 | +1,2 | +0,2 |
-| `horizons_2027` | -10,8 | -7,0 | -1,3 | -0,8 | -0,8 | -8,8 | -4,8 | -4,8 | -4,8 | -1,7 | -2,1 | -1,6 | -1,2 | -1,2 | -1,2 | -0,4 |
-| `lr_2027` | -13,3 | -6,3 | -4,0 | -3,3 | -3,3 | +8,0 | +6,4 | +6,4 | +0,4 | -0,0 | -3,6 | +0,2 | +1,1 | +0,1 | +0,1 | -0,0 |
-| `ps_2027` | +0,1 | +8,4 | +8,4 | +3,8 | +3,7 | +3,7 | -5,0 | -5,1 | -5,1 | -2,3 | +1,5 | -1,5 | -0,2 | +0,5 | +0,4 | +0,5 |
-| `ecologistes_2027` | — | — | -2,2 | -5,8 | -5,8 | -5,8 | -12,7 | -12,7 | -12,7 | -4,7 | +2,6 | +1,0 | +0,0 | +0,0 | +0,0 | +0,4 |
-| `im_rabot_2029` | -33,6 | -26,7 | -27,0 | -26,8 | -26,8 | -26,8 | -15,4 | -15,4 | -15,4 | -3,2 | -3,7 | -2,2 | +1,5 | +1,5 | +1,5 | +0,5 |
-| `im_competitivite_2029` | -36,4 | -24,2 | -24,7 | -25,1 | -25,0 | -25,0 | -22,2 | -22,2 | -22,2 | -7,9 | — | — | — | — | — | — |
-| `nouvelle_energie_2027` | — | — | — | — | — | — | — | — | — | — | +5,2 | +4,1 | +3,2 | -0,6 | -0,6 | -0,6 |
+| Scenario | Ecart moteur v0.6.0 | Ecart moteur v0.6.1 | Ecart au 30/08/2026 (re-encodage scenarios) | Ecart moteur v0.6.3 | Ecart moteur v0.6.4 | Ecart au 07/10/2026 (re-encodage scenarios) | Ecart moteur v0.6.7 | Ecart moteur v0.6.10 | Ecart au 02/11/2026 (re-encodage scenarios) | Ecart moteur v0.7.0 (cadre 2027-2032, dette 2032) | Ecart au 12/11/2026 (moteur v0.8.0 et release de parametres P, dette 2032) | Ecart moteur v0.9.0 (16/11/2026, dette 2032) | Ecart vague du moteur de novembre 2026 (non publiée, 24/11/2026, dette 2032) | Ecart au 24/11/2026 après la veille des programmes (non publiée, dette 2032) | Ecart après la pente du taux de 3 pb (non publiée, 24/11/2026 au soir, dette 2032) | Ecart v0.10.0, encodages finaux du site (26/11/2026, dette 2032) | Ecart au 11/12/2026 (re-encodage de deux scénarios, dette 2032) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `rn_2027` | +3,4 | +10,9 | +10,6 | +7,0 | +7,1 | +6,7 | +2,9 | +3,0 | +3,0 | +1,4 | -0,3 | -2,1 | +0,9 | +1,1 | +1,1 | +1,1 | +1,1 |
+| `lfi_2027` | +13,2 | +25,0 | +25,0 | +17,8 | +17,7 | +17,7 | +2,0 | +2,0 | +2,0 | -1,8 | +6,2 | -0,2 | +1,0 | +1,0 | +1,0 | +1,4 | +1,3 |
+| `renaissance_2027` | -7,1 | -4,9 | -1,5 | -0,9 | -0,9 | -0,9 | +1,9 | +1,9 | +1,9 | +0,9 | -0,2 | +0,1 | +1,2 | +1,2 | +1,2 | +0,2 | +0,2 |
+| `horizons_2027` | -10,8 | -7,0 | -1,3 | -0,8 | -0,8 | -8,8 | -4,8 | -4,8 | -4,8 | -1,7 | -2,1 | -1,6 | -1,2 | -1,2 | -1,2 | -0,4 | -0,4 |
+| `lr_2027` | -13,3 | -6,3 | -4,0 | -3,3 | -3,3 | +8,0 | +6,4 | +6,4 | +0,4 | -0,0 | -3,6 | +0,2 | +1,1 | +0,1 | +0,1 | -0,0 | -0,0 |
+| `ps_2027` | +0,1 | +8,4 | +8,4 | +3,8 | +3,7 | +3,7 | -5,0 | -5,1 | -5,1 | -2,3 | +1,5 | -1,5 | -0,2 | +0,5 | +0,4 | +0,5 | +0,5 |
+| `ecologistes_2027` | — | — | -2,2 | -5,8 | -5,8 | -5,8 | -12,7 | -12,7 | -12,7 | -4,7 | +2,6 | +1,0 | +0,0 | +0,0 | +0,0 | +0,4 | +0,4 |
+| `im_rabot_2029` | -33,6 | -26,7 | -27,0 | -26,8 | -26,8 | -26,8 | -15,4 | -15,4 | -15,4 | -3,2 | -3,7 | -2,2 | +1,5 | +1,5 | +1,5 | +0,5 | +0,5 |
+| `im_competitivite_2029` | -36,4 | -24,2 | -24,7 | -25,1 | -25,0 | -25,0 | -22,2 | -22,2 | -22,2 | -7,9 | — | — | — | — | — | — | — |
+| `nouvelle_energie_2027` | — | — | — | — | — | — | — | — | — | — | +5,2 | +4,1 | +3,2 | -0,6 | -0,6 | -0,6 | -0,6 |
 
 **Mise à jour du 07/10/2026 — sixième colonne : re-encodage de trois scénarios,
 aucune ligne de moteur modifiée.** Les sept autres scénarios ont des trajectoires
@@ -6512,6 +6515,16 @@ recalculées sur cette version). La référence : 139,78 %. Les écarts vont de 
 moyen, en valeur absolue, passe de 0,8 à 0,6 point (valeurs du tableau, au centième : Nouvelle Énergie −0,56, Horizons −0,43, LR −0,01, Renaissance +0,23, Écologistes +0,41, PS +0,46, Institut Montaigne +0,48, RN +1,09, LFI +1,38).
 Deux écarts changent de signe ou quittent zéro : LR passe de +0,1 à −0,0 (−0,01 : à égalité de fait avec la référence,
 limite 55), les Écologistes de +0,0 à +0,4. Mesure : journal des changements, v0.10.0, « Effets mesurés ».
+
+**Mise à jour du 11/12/2026 — dix-septième colonne : re-encodage de deux scénarios, aucune ligne de moteur modifiée.**
+Même objet (dette 2032, mode cadre), moteur de la version 0.10.0 ; les huit autres scénarios ont des trajectoires
+identiques au bit. Ce qui bouge vient de trois mesures écrites par les candidats, relues dans leur source le
+11/12/2026 : RN (+1,09 → +1,13), l'octroi de mer réformé et compensé aux collectivités (1,8 Md€ par an, article du
+27/11/2026) et les moyens des services d'incendie et de secours au rythme de la lettre « Aux pompiers » (0,6 Md€ en 2028, 1,2 Md€ à
+partir de 2031) ; LFI (+1,38 → +1,32), le plan d'investissement pour la restauration de la nature du 08/12/2026
+(1,5 Md€ par an pour l'État). Les écarts vont de −0,6 point (Nouvelle Énergie) à +1,3 (LFI) ; l'écart moyen,
+en valeur absolue, reste de 0,6 point. Aucun changement de signe ni de rang de dette 2032. Lectures retenues et
+limites : fiches des deux programmes, `docs/SCENARIOS_POLITIQUES.md`.
 
 **Mise a jour du 31/08/2026 — sens agrege de la v0.6.4 (calage chomage,
 cinquieme colonne).** Le recalage de la base du canal taux (40 -> 36,6 Md EUR,

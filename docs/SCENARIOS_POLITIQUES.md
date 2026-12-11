@@ -152,13 +152,14 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 Règle d'encodage n° 5 de METHODOLOGIE (« montant et objet écrits, partage inconnu », décision du mainteneur du
 26/11/2026) : un montant qu'un programme annonce en disant sur quoi il porte, sans le détailler par mesure, est compté ;
 le poste où il est rangé est notre choix, remplacé par le détail dès que le programme le publie. Le même protocole pour
-chacun (mesure du 26/11/2026, contrat du site, les neuf autres scénarios tels qu'encodés ; dette publiée, en % du PIB ;
+chacun (mesure du 26/11/2026, refaite le 11/12/2026 pour le RN et LFI, dont l'encodage a reçu des mesures écrites ;
+contrat du site, les neuf autres scénarios tels qu'encodés ; dette publiée, en % du PIB ;
 rang 1 = la dette la plus basse, ex aequo quand deux dettes publiées sont égales) : le montant est porté en entier sur
 chacun des autres postes que son objet laisse possibles ; quand le simulateur ne peut pas l'y porter en entier, c'est
 dit. Résumé : limite 54 de METHODOLOGIE ; calcul et garde : `tests/test_rangements_publies.py`.
 
-- **RN** : montant annoncé sans détail par mesure (économies « immigration et priorité nationale », 15 Md€ en 2028 puis 29 Md€ par an) ; rangé, faute de précision, en baisse des prestations de solidarité versées aux ménages ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 141,30 au lieu de 140,87 (10ᵉ au lieu de 9ᵉ).
-- **LFI** : montant annoncé sans détail par mesure (22 Md€ d'exonérations supprimées) ; rangé, faute de précision, en niches fiscales et niches sociales des grandes entreprises, au prorata de ce que le simulateur compte de chacune (57 et 68 Md€) ; avec un autre rangement (tout en niches fiscales), dette 2032 141,32 au lieu de 141,16 (10ᵉ, inchangé) ; avec un autre rangement (tout en niches sociales), dette 2032 141,01 au lieu de 141,16 (10ᵉ, inchangé).
+- **RN** : montant annoncé sans détail par mesure (économies « immigration et priorité nationale », 15 Md€ en 2028 puis 29 Md€ par an) ; rangé, faute de précision, en baisse des prestations de solidarité versées aux ménages ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 141,33 au lieu de 140,91 (10ᵉ au lieu de 9ᵉ).
+- **LFI** : montant annoncé sans détail par mesure (22 Md€ d'exonérations supprimées) ; rangé, faute de précision, en niches fiscales et niches sociales des grandes entreprises, au prorata de ce que le simulateur compte de chacune (57 et 68 Md€) ; avec un autre rangement (tout en niches fiscales), dette 2032 141,27 au lieu de 141,10 (10ᵉ, inchangé) ; avec un autre rangement (tout en niches sociales), dette 2032 140,96 au lieu de 141,10 (10ᵉ, inchangé).
 - **Renaissance** : montant annoncé sans détail par mesure (« plus de 7 milliards » d'économies par la réorganisation de l'État et des collectivités, lus comme 7 Md€ par an) ; rangé, faute de précision, en dotations aux collectivités ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 139,83 au lieu de 140,01 (5ᵉ, inchangé).
 - **Horizons** : montant annoncé sans détail par mesure (50 Md€ d'« aides publiques improductives » en moins) ; rangé, faute de précision, en niches fiscales et subventions des grandes entreprises, au prorata de ce que le simulateur compte de chacune (57 et 33 Md€) ; avec un autre rangement (tout en niches fiscales), dette 2032 139,10 au lieu de 139,35 (1ᵉʳ au lieu de 2ᵉ) ; avec un autre rangement (tout en subventions), impossible dans le simulateur (le simulateur ne compte que 33 Md€ de subventions).
 - **PS** : montant annoncé sans détail par mesure (« plus de 7,5 Mds € » d'économies par la suppression des doublons entre l'État et les collectivités, lus comme 7,5 Md€ par an) ; rangé, faute de précision, en dotations aux collectivités ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 140,19 au lieu de 140,24 (6ᵉ ex aequo au lieu de 7ᵉ).
@@ -228,7 +229,7 @@ pas.
 | csg | progressive | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | csg | taux | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.085523 | 0.108039 | 0.098039 | 0.098039 |
 | defense | budget | 58 | 58 | 58 | 58 | 58 | 58.1 | 58 | 58 | 58 | 58 |
-| depenses_publiques | credits_etat | — | 3.24 | 27.19 | 10 | — | -55.9112 | 2.6 | 3 | — | — |
+| depenses_publiques | credits_etat | — | 6 | 27.19 | 10 | — | -55.9112 | 2.6 | 3 | — | — |
 | depenses_publiques | ondam | — | — | 2.4 | — | — | -5.9861 | 9.6 | — | — | 0.75 |
 | depenses_publiques | transferts_capital | — | — | — | 0.66 | — | — | — | — | — | — |
 | droits_succession | variation | — | — | 20 | — | — | — | 25 | — | — | — |
@@ -293,13 +294,13 @@ pas.
 | subventions_tge | montant | 33 | 33 | 33 | 33 | 14.67 | 28.6464 | 33 | 33 | 33 | 33 |
 | taxe_superprofits | intensite | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | transferts_etranger | montant | — | -9 | 10.13 | — | — | -3.8094 | 10.13 | 10.13 | — | — |
-| transition_ecologique | investissement | 0 | 0 | 6.6 | 0 | 1.02 | 0 | 20 | 7 | 0 | 0 |
+| transition_ecologique | investissement | 0 | 0 | 8.1 | 0 | 1.02 | 0 | 20 | 7 | 0 | 0 |
 | transition_ecologique | renovation | 0 | 0 | 7.05 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | transition_ecologique | taxe_carbone | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 | 44.6 |
 | tva_energie | taux | 0.2 | 0.055 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 |
 | tva_rate | taux | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 |
 
-- Calendrier, Programme RN Le Pen 2027, `depenses_publiques.credits_etat` : montée progressive jusqu'à la fin du mandat (rampe)
+- Calendrier, Programme RN Le Pen 2027, `depenses_publiques.credits_etat` : montant fixé pour chaque année, 2028 : 3, 2029 : 3.8, 2030 : 4.6, 2031 : 5.4, 2032 : 6 (valeurs)
 - Calendrier, Programme RN Le Pen 2027, `prestations_menages.solidarite` : montant fixé pour chaque année, 2028 : -15, 2029 : -29, 2030 : -29, 2031 : -29, 2032 : -29 (valeurs)
 - Calendrier, Programme RN Le Pen 2027, `recherche_publique.budget` : montant fixé pour chaque année, 2028 : 11.87, 2029 : 14.3, 2030 : 16.75, 2031 : 19.61, 2032 : 20.15 (valeurs)
 - Calendrier, Programme LFI Mélenchon 2027, `depenses_publiques.credits_etat` : montant fixé pour chaque année, 2028 : 17.12, 2029 : 19.64, 2030 : 22.15, 2031 : 24.67, 2032 : 27.19 (valeurs)

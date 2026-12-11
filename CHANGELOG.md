@@ -18,6 +18,35 @@ bas) ; le simulateur sait appliquer la loi sur l'âge de la retraite quand on le
 disent, pour chaque groupe de réglages, le montant de chaque réglage et ce que le groupe rend aux recettes la même
 année. Aucune donnée que le site lisait n'est retirée (détail : « Contrat lu par le site », plus bas).
 
+**Depuis la publication — 11/12/2026 : documents et photos de référence réalignés sur deux encodages du site.**
+Aucune ligne du moteur ne change, le numéro reste 0.10.0 : pour une même requête, le calcul rend le même résultat.
+Le site compte trois mesures écrites par des candidats, relues dans leur source le 11/12/2026 :
+- **RN** : octroi de mer réformé et compensé aux collectivités (« coûtera 1,8 milliard d'euros », article du
+  27/11/2026, lu comme un montant annuel, compté dès 2028 en dépense de l'État) ; moyens des services d'incendie et
+  de secours au rythme de la lettre « Aux pompiers » (PDF créé le 03/12/2026 ; « 400 millions d’euros la première année », 200 millions de plus chaque année,
+  1,2 Md€ en 2031 ; première année lue comme 2027). Crédits de l'État : 3,0 ; 3,8 ; 4,6 ; 5,4 ; 6,0 Md€ de 2028 à 2032
+  (calendrier « valeurs » : rythme de la lettre pour les pompiers ; montée de l'Outre-mer et départ de l'octroi de
+  mer en 2028, lectures écrites sur la fiche), au lieu de 3,24 Md€ montés d'un cinquième par an.
+- **LFI** : plan d'investissement pour la restauration de la nature du 08/12/2026, 1,5 Md€ par an pour l'État, par la
+  règle déjà appliquée au plan textile ; investissement de la transition écologique 6,6 → 8,1 Md€ par an. Le plan dit
+  se financer en majorité par redéploiement, sans montant : aucune économie n'est comptée à ce titre, c'est écrit sur
+  la fiche.
+- **Nouvelle Énergie** : aucune valeur ne change ; la règle d'encodage n° 8 de METHODOLOGIE cite les phrases en ligne
+  depuis la réécriture de la page du parti (27/11/2026), à la place de celles qui n'y figurent plus.
+
+Effets (mode cadre 2027-2032, contrat du site, dette publiée) : RN, dette 2032 140,87 → 140,91 % du PIB, dette 2035
+154,37 → 154,58, déficit 2032 −7,78 → −7,82 ; LFI, dette 2032 141,16 → 141,10, dette 2035 157,53 → 157,45, déficit 2032
+−8,89 → −8,90. Les huit autres scénarios : identiques au bit. Aucun rang de dette ne change, en 2032 comme en 2035.
+
+Réalignés : `docs/SCENARIOS_POLITIQUES.md` (table des paramètres, montants rangés par nous) ; `docs/METHODOLOGIE.md`
+(règle d'encodage n° 8 ; « Pourquoi les dettes des programmes sont proches en 2032 » ; limites 52 et 54 ; effet prix
+des rémunérations ; limites du SMIC ; tableau agrégé, dix-septième colonne) ; `docs/EXPLICATION_MODELE_ECONOMIQUE.md` (même lecture des rangs de
+2035) ; photos `golden_master_v1.json` et
+`golden_master_cadre_2028.json` (seuls RN et LFI y bougent). Une lecture publiée change d'un cran : avec la pente des
+prix au haut de l'étendue citée, 9 des dix rangs de 2035 changent au lieu de 10 (10 avec un rappel de 0,1) ; le texte
+dit désormais « au moins 9 des dix rangs », et `tests/test_dettes_proches_2032.py` garde ce seuil.
+`tests/test_rangements_publies.py` lit les crédits du RN année par année.
+
 **Équations**
 - **Paie publique, règle unique** (17/11/2026) : la paie d'un poste public rend aux recettes, l'année même, ce
   qu'elle porte de prélèvements, et ne crée de demande que sur son montant net ; postes rangés par service.

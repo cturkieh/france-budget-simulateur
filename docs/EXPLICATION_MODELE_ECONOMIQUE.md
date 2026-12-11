@@ -676,7 +676,7 @@ dure plusieurs années, entre ceux des deux modèles de référence pour la Fran
 générale du Trésor, e-mod.fr de l'OFCE) ;
 il s'estompe ensuite, et les trajectoires s'écartent. L'ordre de 2032 dépend du réglage des multiplicateurs ; celui
 de 2035 en dépend peu, mais il dépend de la pente de la courbe des prix et de la vitesse du retour vers le potentiel :
-au haut de l'étendue publiée de l'une, ou avec un retour deux fois plus lent, les dix rangs de 2035 changent. Chiffres, comparaison aux sources et sensibilité : METHODOLOGIE, § « Pourquoi les dettes des
+au haut de l'étendue publiée de l'une, ou avec un retour deux fois plus lent, au moins 9 des dix rangs de 2035 changent. Chiffres, comparaison aux sources et sensibilité : METHODOLOGIE, § « Pourquoi les dettes des
 programmes sont proches en 2032 » et limites 49 à 52.
 
 ### Ajustements Contextuels

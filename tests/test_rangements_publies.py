@@ -36,7 +36,10 @@ def rampe_en_valeurs(montant, ajout):
 
 
 ECO_RN = {2028: -15.0, 2029: -29.0, 2030: -29.0, 2031: -29.0, 2032: -29.0}
-CREDITS_RN = rampe_en_valeurs(3.24, ECO_RN)
+# Crédits du programme du RN, montant fixé pour chaque année par la fiche (Outre-mer, octroi de mer, pompiers :
+# calendrier « valeurs » du site depuis le 11/12/2026) ; l'autre rangement y ajoute les économies, année par année.
+PROGRAMME_RN = {2028: 3.0, 2029: 3.8, 2030: 4.6, 2031: 5.4, 2032: 6.0}
+CREDITS_RN = {'forme': 'valeurs', 'valeurs': {str(a): round(PROGRAMME_RN[a] + ECO_RN[a], 10) for a in MANDAT}}
 CREDITS_PS = rampe_en_valeurs(-7.5, {a: 2.6 for a in MANDAT})
 
 # Un montant rangé par nous : scénario, nom sur la fiche, objet (mots de la source), rangement retenu, autres
@@ -236,16 +239,21 @@ def mesures(scenarios):
     return mesures_des_rangements(scenarios)
 
 
-@pytest.mark.parametrize('sid,montant,ajout,attendu', [
-    ('rn_2027', 3.24, {}, 3.24),
-    ('ps_2027', 0.0, {a: 2.6 for a in MANDAT}, 2.6),
-])
-def test_la_rampe_reecrite_en_valeurs_rend_le_scenario(scenarios, sid, montant, ajout, attendu):
-    """Contrôle des calendriers « valeurs » ci-dessus : le scénario réécrit sans changer de montant est identique au
-    bit (RN : la rampe des 3,24 Md€ de crédits ; PS : les 2,6 Md€ de crédits comptés chaque année)."""
-    sc = scenarios[sid]
-    assert sc['apiMeasures']['depenses_publiques']['credits_etat'] == attendu
-    reecrit = variante(sc, {}, {'depenses_publiques.credits_etat': rampe_en_valeurs(montant, ajout)})
+def test_les_credits_du_rn_sont_ceux_de_la_fiche(scenarios):
+    """Contrôle du calendrier « valeurs » du RN ci-dessus : les crédits auxquels l'autre rangement ajoute les
+    économies sont, année par année, ceux que le site encode (sinon la variante changerait aussi le programme)."""
+    sc = scenarios['rn_2027']
+    assert sc['apiMeasures']['depenses_publiques']['credits_etat'] == PROGRAMME_RN[2032]
+    assert sc['profils']['depenses_publiques.credits_etat'] == {
+        'forme': 'valeurs', 'valeurs': {str(a): PROGRAMME_RN[a] for a in MANDAT}}
+
+
+def test_la_rampe_reecrite_en_valeurs_rend_le_scenario(scenarios):
+    """Contrôle du calendrier « valeurs » du PS ci-dessus : le scénario réécrit sans changer de montant est identique
+    au bit (les 2,6 Md€ de crédits comptés chaque année)."""
+    sc = scenarios['ps_2027']
+    assert sc['apiMeasures']['depenses_publiques']['credits_etat'] == 2.6
+    reecrit = variante(sc, {}, {'depenses_publiques.credits_etat': rampe_en_valeurs(0.0, {a: 2.6 for a in MANDAT})})
     assert simuler(reecrit)['brut'] == simuler(sc)['brut']
 
 
