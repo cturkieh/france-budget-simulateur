@@ -18,9 +18,10 @@ bas) ; le simulateur sait appliquer la loi sur l'âge de la retraite quand on le
 disent, pour chaque groupe de réglages, le montant de chaque réglage et ce que le groupe rend aux recettes la même
 année. Aucune donnée que le site lisait n'est retirée (détail : « Contrat lu par le site », plus bas).
 
-**Depuis la publication — 11/12/2026 : documents et photos de référence réalignés sur deux encodages du site.**
+**Depuis la publication — 11/12/2026 : documents et photos de référence réalignés sur trois encodages du site.**
 Aucune ligne du moteur ne change, le numéro reste 0.10.0 : pour une même requête, le calcul rend le même résultat.
-Le site compte trois mesures écrites par des candidats, relues dans leur source le 11/12/2026 :
+Le site compte trois mesures écrites par des candidats, relues dans leur source le 11/12/2026, et le livret de
+Renaissance du 02/12/2026 :
 - **RN** : octroi de mer réformé et compensé aux collectivités (« coûtera 1,8 milliard d'euros », article du
   27/11/2026, lu comme un montant annuel, compté dès 2028 en dépense de l'État) ; moyens des services d'incendie et
   de secours au rythme de la lettre « Aux pompiers » (PDF créé le 03/12/2026 ; « 400 millions d’euros la première année », 200 millions de plus chaque année,
@@ -31,21 +32,68 @@ Le site compte trois mesures écrites par des candidats, relues dans leur source
   règle déjà appliquée au plan textile ; investissement de la transition écologique 6,6 → 8,1 Md€ par an. Le plan dit
   se financer en majorité par redéploiement, sans montant : aucune économie n'est comptée à ce titre, c'est écrit sur
   la fiche.
+- **Renaissance** : livret « Prenons un temps d'avance » du 02/12/2026, compté en entier (décision du mainteneur du
+  11/12/2026). Plan de 150 Md€ d'économies lu ligne par ligne : les deux premières étapes comptent dès 2028, la
+  troisième (« économies cumulées sur la période 2029-2032 ») est lue comme le niveau atteint en 2032, monté d'un quart
+  par an ; deux lignes ne sont pas comptées (durée effective de travail, retour au travail, 5 Md€ chacune), économies
+  attendues d'un changement de comportement que le modèle calcule lui-même (règle d'encodage 3) ; deux sont calculées par le simulateur (année blanche sur les prestations sociales, postes de fonctionnaires). Suppression de
+  la CSG sous 3 000 € bruts, 40 Md€ (cotisations des salariés 5 → 40 Md€) ; assurance chômage 13 Md€ en 2032, durée
+  de 15 mois comprise ; crédits de l'État 10 → −41,3 Md€ en 2032 (IA 100 Md€ publics sur treize ans, 7,7 Md€ par an) ;
+  dotation des collectivités 109,6 → 99,6 Md€ ; frein aux prestations sociales, 16 Md€ sans partage écrit, à parts
+  égales entre pensions et prestations de solidarité (8 Md€ chacune) ; assurance maladie −6 Md€ ; efficience de la
+  santé, 20 Md€ ; fraudes, 8 Md€ à parts égales. Calendriers « valeurs » pour les crédits, la dotation, les pensions
+  et la solidarité. Hausse des enseignants « entièrement financés par la baisse du nombre d’élèves […], qui
+  dégagera 4 Mds€ d’économies » : règle commune du financement annoncé comme intégral (celle de LR), 4 Md€ crédités,
+  sous le coût que le simulateur compte (4,7 Md€) ; budget de l'éducation 65 → 61 Md€, montée régulière jusqu'en 2032
+  (« ces prochaines années », sans date). Lectures retenues et rangements : fiche du programme, `docs/SCENARIOS_POLITIQUES.md`.
 - **Nouvelle Énergie** : aucune valeur ne change ; la règle d'encodage n° 8 de METHODOLOGIE cite les phrases en ligne
   depuis la réécriture de la page du parti (27/11/2026), à la place de celles qui n'y figurent plus.
 
 Effets (mode cadre 2027-2032, contrat du site, dette publiée) : RN, dette 2032 140,87 → 140,91 % du PIB, dette 2035
 154,37 → 154,58, déficit 2032 −7,78 → −7,82 ; LFI, dette 2032 141,16 → 141,10, dette 2035 157,53 → 157,45, déficit 2032
-−8,89 → −8,90. Les huit autres scénarios : identiques au bit. Aucun rang de dette ne change, en 2032 comme en 2035.
+−8,89 → −8,90 ; Renaissance, dette 2032 140,01 → 141,11, dette 2035 151,55 → 150,92, déficit 2032 −7,13 → −5,94,
+chômage 2032 7,96 → 8,64 %. Les sept autres scénarios : identiques au bit. Les encodages du RN et de LFI seuls ne
+changent aucun rang de dette ; Renaissance passe du 5ᵉ au 10ᵉ rang de dette 2032 (Écologistes, PS, Institut Montaigne,
+RN et LFI remontent d'un rang) et du 6ᵉ au 5ᵉ en 2035 (le budget voté passe 6ᵉ). Ce 10ᵉ rang de 2032 est fragile : à
+pleine précision, 141,1130 contre 141,1039 pour LFI, 0,009 point d'écart ; d'autres lectures défendables de la fiche,
+chacune seule, font passer Renaissance 9ᵉ (autre lecture des 98 Md€ de l'étape 3 : 8ᵉ ; assurance chômage à 5 Md€ ;
+dépense locale rangée en crédits de l'État ; fraudes toutes fiscales ; financement des enseignants non crédité ou
+crédité à 2,5 Md€).
 
 Réalignés : `docs/SCENARIOS_POLITIQUES.md` (table des paramètres, montants rangés par nous) ; `docs/METHODOLOGIE.md`
 (règle d'encodage n° 8 ; « Pourquoi les dettes des programmes sont proches en 2032 » ; limites 52 et 54 ; effet prix
 des rémunérations ; limites du SMIC ; tableau agrégé, dix-septième colonne) ; `docs/EXPLICATION_MODELE_ECONOMIQUE.md` (même lecture des rangs de
 2035) ; photos `golden_master_v1.json` et
-`golden_master_cadre_2028.json` (seuls RN et LFI y bougent). Une lecture publiée change d'un cran : avec la pente des
+`golden_master_cadre_2028.json` (seuls RN et LFI y bougent, puis Renaissance seule au second réalignement du jour). Une lecture publiée change d'un cran : avec la pente des
 prix au haut de l'étendue citée, 9 des dix rangs de 2035 changent au lieu de 10 (10 avec un rappel de 0,1) ; le texte
 dit désormais « au moins 9 des dix rangs », et `tests/test_dettes_proches_2032.py` garde ce seuil.
-`tests/test_rangements_publies.py` lit les crédits du RN année par année.
+`tests/test_rangements_publies.py` lit les crédits du RN année par année ; il mesure quatre montants de Renaissance
+rangés par nous (dépense locale et mille-feuille, prestations sociales, santé, fraudes ; neuf montants en tout, limite 54).
+Livret de Renaissance, réalignés aussi : règle d'encodage n° 8 (le lien écrit entre la baisse de CSG et les économies),
+« Pourquoi les dettes des programmes sont proches en 2032 » (rangs, et la pente des prix : au plus 5 des dix rangs de
+2035 changent au lieu de 2 sous les réglages autres que les deux lents), limite 52 (un scénario change de 6 rangs au
+lieu de 7), effet prix des rémunérations, dotation et investissement local, tableau agrégé (dix-septième colonne,
+Renaissance +0,2 → +1,3, à +1,33) ; garde-fou du pouvoir d'achat 2029 (`tests/snapshots/pa_2029_figes.json`) : Renaissance
+100,7 → 98,9, écart attribué réglage par réglage dans le fichier (baisse de CSG +1,9 ; crédits de l'État −1,1 ;
+frein aux prestations sociales −1,1 ; chômage −0,6 ; santé −0,4 ; dotation −0,3 ; assurance maladie, fraudes et financement des
+enseignants −0,1 chacun ; mode
+historique de la garde, sans les calendriers du site ; script `docs/experiences/2026-12-11-renaissance-livret/pa2029.py`
+du dépôt du site). Règle n° 8 : Renaissance écrit que la baisse de CSG est financée par des économies, mais le livret
+la date « DÈS L’ÉTÉ 2027 », comme le frein d'urgence sur la dépense, sans écrire qu'elle est une part des économies ni
+qu'elle ne vient qu'après elles ; ce rythme écrit prime (règle 5) : elle compte en entier dès 2028. La règle donne pour
+mémoire les économies comptées (44,1 Md€ en 2028) et les quatre que le livret nomme pour la baisse (27,4 à 42,4 Md€ en
+2028, chacune rapportée à sa ligne du tableau des 150 Md€).
+Relecture indépendante du lot Renaissance (11/12/2026, aucun constat critique), corrections reportées ici :
+`docs/SCENARIOS_POLITIQUES.md` publie pour le frein aux prestations sociales les deux rangements extrêmes (tout en
+solidarité, tout en pensions) avec la dette et la note globale du site, qui bouge plus que la dette (3,9 et 4,1, 4,0
+avec le rangement retenu) ; l'orientation de Renaissance donne pour les deux lignes non
+comptées le motif de la fiche (règle d'encodage 3). Paragraphe de l'effet prix des rémunérations (METHODOLOGIE) : la phrase « deux programmes échangent les 9ᵉ
+et 10ᵉ rangs » était fausse avant ce lot ; re-mesurés par la fonction du test, avec et sans l'effet prix, six
+programmes changent de rang de dette 2032 à pleine précision, aucun de déficit ; `tests/test_effet_prix_remunerations.py`
+garde désormais ces rangs. Le même test triait les écarts par valeur absolue, ce qui taisait le signe d'un programme
+dont la dette monte (+0,277 point) quand les trois autres du groupe baissent ; il écrit désormais le signe quand les
+écarts n'ont pas tous le même, et les phrases de METHODOLOGIE et d'EXPLICATION (dette, déficit, inflation du
+déflateur) le disent.
 
 **Équations**
 - **Paie publique, règle unique** (17/11/2026) : la paie d'un poste public rend aux recettes, l'année même, ce

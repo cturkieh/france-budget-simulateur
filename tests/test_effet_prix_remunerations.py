@@ -238,6 +238,8 @@ def test_le_smic_seul_releve_le_pib_publie_de_sa_part_agents_publics(runs, debut
 
 # --- Réfutation B du lot 5d : chiffres de « Ce qui bouge » liés à la mesure -----------------------------------
 
+NOMBRES_EXPLICATION = {1: 'un', 2: 'deux', 3: 'trois', 4: 'quatre'}
+
 def _fr(x, decimales, signe=False):
     t = f'{x:+.{decimales}f}' if signe else f'{x:.{decimales}f}'
     return t.replace('-', '−').replace('.', ',')
@@ -245,10 +247,41 @@ def _fr(x, decimales, signe=False):
 
 def _de_a(valeurs, decimales=3, signe=True):
     """« x à y », du plus petit au plus grand écart en valeur absolue ; « x » seul si les deux bornes s'écrivent
-    pareil à cette précision."""
-    tri = sorted(valeurs, key=abs)
+    pareil à cette précision. Écarts de signes contraires (relecture du 11/12/2026 : le tri par valeur absolue taisait
+    un écart positif au milieu d'écarts négatifs) : bornes signées, de la plus basse à la plus haute, quel que soit
+    ``signe``."""
+    valeurs = list(valeurs)
+    if min(valeurs) < 0 < max(valeurs):
+        tri, signe = sorted(valeurs), True
+    else:
+        tri = sorted(valeurs, key=abs)
     bas, haut = _fr(tri[0], decimales, signe), _fr(tri[-1], decimales, signe)
     return bas if bas == haut else f"{bas} à {haut}"
+
+
+def _sans_signe(valeurs, decimales=3):
+    """« x à y » en valeur absolue, pour une phrase qui dit le sens en mots (« abaisse », « baisse ») : refuse des
+    écarts de signes contraires, qu'elle tairait."""
+    valeurs = list(valeurs)
+    assert not (min(valeurs) < 0 < max(valeurs)), ('signes contraires', valeurs)
+    return _de_a(valeurs, decimales, signe=False).replace('−', '')
+
+
+def _rangs(resultats, cle, decimales=None, sens=1):
+    """{nom: (rang, ex aequo)} des dix scénarios publiés sur ``cle`` 2032 (dette : 1 = la plus basse ; déficit, valeurs
+    négatives, ``sens`` = −1 : 1 = le plus faible), en pleine précision ou arrondi à ``decimales`` (demi supérieur)."""
+    from decimal import Decimal, ROUND_HALF_UP
+    noms = [n for n in resultats if n is not None]
+    v = {n: sens * (resultats[n][cle] if decimales is None else
+                    float(Decimal(repr(resultats[n][cle])).quantize(Decimal(1).scaleb(-decimales), ROUND_HALF_UP)))
+         for n in noms}
+    return {n: (1 + sum(1 for m in noms if v[m] < v[n]), sum(1 for m in noms if v[m] == v[n]) > 1) for n in noms}
+
+
+def _changements(avant, apres, cle, decimales=None, sens=1):
+    """Rangs qui changent avec l'effet prix, sans nom de scénario : [((rang, ex aequo) avant, après)], triés."""
+    ra, rp = _rangs(avant, cle, decimales, sens), _rangs(apres, cle, decimales, sens)
+    return sorted((ra[n], rp[n]) for n in ra if ra[n] != rp[n])
 
 
 def _publie_cadre(nom, leviers='tous'):
@@ -322,7 +355,9 @@ def test_ce_qui_bouge_lie_a_la_mesure():
     l'ensemble). Les groupes de programmes sont lus dans les impacts (leviers qui versent une rémunération), sans
     nom de scénario. Vérifié aussi : la dette et le déficit en euros, la croissance, le chômage, le Gini, le pouvoir
     d'achat et l'indice des prix à la consommation sont identiques au bit, et les scénarios sans rémunération en
-    tout. Non liés : les rangs.
+    tout. Rangs liés depuis la relecture du 11/12/2026 (la phrase « deux programmes échangent les 9ᵉ et 10ᵉ rangs »
+    était fausse) : changements de rang de dette et de déficit 2032, sans nom de scénario, en pleine précision et aux
+    deux arrondis, chacun cherché tel quel.
 
     Re-déclaré le 24/11/2026 (décision de la session, mandat de nuit du mainteneur) : les groupes sont lus dans les
     PARAMÈTRES des programmes (``_leviers_de_paie_propres``), les quatre catégories d'origine gardent leur sens :
@@ -365,25 +400,61 @@ def test_ce_qui_bouge_lie_a_la_mesure():
             f"les deux qui relèvent le point d'indice (PIB publié 2032 plus haut de {_fr(pib[point[0]], 2)} et "
             f"{_fr(pib[point[1]], 2)} %), {_fr(d[ens_smic], 3, True)} point pour un programme qui revalorise les "
             f"enseignants et relève le SMIC, de {_de_a([d[n] for n in groupes['enseignants']])} point pour les "
-            f"quatre autres ; déficit 2032 rapporté au PIB plus faible de "
-            f"{_de_a([apres[n]['deficit'] - avant[n]['deficit'] for n in remuneres], signe=False)} point",
-            f"inflation du déflateur publiée plus haute de "
-            f"{_de_a([sum(v) / len(v) for v in inflation.values()], signe=False)} point par an en moyenne sur "
+            f"quatre autres ; écart de déficit 2032 rapporté au PIB de "
+            f"{_de_a([apres[n]['deficit'] - avant[n]['deficit'] for n in remuneres])} point (positif : déficit plus "
+            f"faible)",
+            f"écart d'inflation du déflateur publiée de "
+            f"{_de_a([sum(v) / len(v) for v in inflation.values()])} point par an en moyenne sur "
             f"2028-2032 (jusqu'à {_fr(max(max(v) for v in inflation.values()), 2)} point l'année d'une forte hausse)",
             f"le point d'indice seul abaisse la dette rapportée au PIB de 2032 de "
             f"{' et '.join(_fr(-x, 3) for x in sorted(seul['fonction_publique'].values()))} point ; la "
-            f"revalorisation des enseignants seule de {_de_a(seul['education'].values(), signe=False).replace('−', '')}"
+            f"revalorisation des enseignants seule de {_sans_signe(seul['education'].values())}"
             f" point ; la part « agents publics » du SMIC seule de "
-            f"{_de_a(seul['smic'].values(), signe=False).replace('−', '')} point",
+            f"{_sans_signe(seul['smic'].values())} point",
             f"mesurée en retirant la seule part du SMIC de l'ensemble, elle vaut "
-            f"{_de_a(smic_retire, signe=False).replace('−', '')} point"):
+            f"{_sans_signe(smic_retire)} point"):
         assert attendu in methodologie, attendu
+    # Rangs (pleine précision ; sorties du moteur, deux décimales ; site, une décimale), sans nom de scénario.
+    assert _changements(avant, apres, 'deficit', None, -1) == _changements(avant, apres, 'deficit', 2, -1) \
+        == _changements(avant, apres, 'deficit', 1, -1) == []
+    assert _changements(avant, apres, 'dette') == [((2, False), (3, False)), ((3, False), (2, False)),
+                                                   ((6, False), (7, False)), ((7, False), (8, False)),
+                                                   ((8, False), (9, False)), ((9, False), (6, False))]
+    assert _changements(avant, apres, 'dette', 2) == [((1, True), (1, False)), ((1, True), (3, False)),
+                                                      ((3, False), (2, False)), ((6, False), (6, True)),
+                                                      ((7, False), (8, False)), ((8, False), (9, False)),
+                                                      ((9, False), (6, True))]
+    assert _changements(avant, apres, 'dette', 1) == [((1, True), (1, False)), ((1, True), (3, False)),
+                                                      ((3, False), (2, False)), ((6, False), (6, True)),
+                                                      ((7, False), (8, True)), ((8, False), (8, True)),
+                                                      ((9, False), (6, True))]
+    for attendu in (
+            "en dette 2032 rapportée au PIB, six programmes changent de rang : l'un passe du 9ᵉ au 6ᵉ, trois reculent "
+            "d'un rang (du 6ᵉ au 7ᵉ, du 7ᵉ au 8ᵉ, du 8ᵉ au 9ᵉ), deux échangent les 2ᵉ et 3ᵉ rangs ; déficit, "
+            "croissance, chômage, pouvoir d'achat, compétitivité et Gini : aucun rang ne change",
+            "Aux sorties du moteur (deux décimales), deux programmes ex æquo au 1ᵉʳ rang se départagent (1ᵉʳ et 3ᵉ), et "
+            "celui qui passait du 9ᵉ au 6ᵉ y devient ex æquo avec celui qui était 6ᵉ ; aux valeurs affichées par le "
+            "site (une décimale), s'y ajoute un ex æquo au 8ᵉ rang, entre ceux qui passaient du 7ᵉ au 8ᵉ et du 8ᵉ au "
+            "9ᵉ ; en déficit, aucun rang ne change à aucune des deux précisions"):
+        assert attendu in methodologie, attendu
+    # « dont les postes supprimés pèsent plus que la revalorisation » : pour un programme du groupe « enseignants » dont
+    # la dette monte, le levier des postes (fonction publique, part rendue dans un service individuel), compté seul,
+    # la relève de plus que la revalorisation seule ne l'abaisse.
+    for n in groupes['enseignants']:
+        if d[n] > 0:
+            assert 'fonction_publique' in apres[n]['emetteurs'], n
+            postes = _publie_cadre(n, {'fonction_publique'})['dette'] - avant[n]['dette']
+            assert postes > -seul['education'][n] > 0, (n, postes, seul['education'][n])
     explication = ' '.join((RACINE / 'docs' / 'EXPLICATION_MODELE_ECONOMIQUE.md').read_text(encoding='utf-8').split())
     for attendu in (
-            f"baisse donc d'environ {_de_a([d[n] for n in point], 1, False).replace('−', '')} point pour les deux "
+            f"baisse donc d'environ {_sans_signe([d[n] for n in point], 1)} point pour les deux "
             f"programmes qui relèvent fortement le point d'indice, de "
-            f"{_de_a([d[n] for n in groupes['enseignants']], 1, False).replace('−', '')} point pour ceux qui "
-            f"revalorisent les enseignants",
+            f"{_sans_signe([d[n] for n in groupes['enseignants'] if d[n] < 0], 1)} point pour "
+            f"{NOMBRES_EXPLICATION[sum(1 for n in groupes['enseignants'] if d[n] < 0)]} des "
+            f"{NOMBRES_EXPLICATION[len(groupes['enseignants'])]} qui revalorisent les enseignants ; elle monte de "
+            f"{_sans_signe([d[n] for n in groupes['enseignants'] if d[n] > 0], 1)} point pour "
+            f"{'le dernier' if sum(1 for n in groupes['enseignants'] if d[n] > 0) == 1 else 'les autres'}, dont les "
+            f"postes supprimés pèsent plus que la revalorisation",
             f"(jusqu'à {_fr(max(abs(x) for x in seul['smic'].values()), 1)} point pour un programme)"):
         assert attendu in explication, attendu
 

@@ -582,11 +582,12 @@ le point d'indice relève donc le PIB en euros, et ses prix, sans rien changer a
 constaté en 2022). Le moteur l'ajoute désormais au PIB publié, qui sert à calculer la dette et le déficit en part
 du PIB. La dette et le déficit en euros ne changent pas : c'est le PIB en valeur, au dénominateur, qui est relevé.
 La dette rapportée au PIB de 2032 baisse donc d'environ 1,6 point pour les deux programmes qui relèvent
-fortement le point d'indice, de 0,1 à 0,3 point pour ceux qui revalorisent les enseignants ; la part de la hausse
+fortement le point d'indice, de 0,1 à 0,3 point pour trois des quatre qui revalorisent les enseignants ; elle monte de
+0,3 point pour le dernier, dont les postes supprimés pèsent plus que la revalorisation ; la part de la hausse
 du SMIC versée aux agents publics compte aussi (jusqu'à 0,1 point pour un programme). Les recettes et les dépenses
-rapportées au PIB baissent de même, sans que les montants en euros bougent. Les prix à la consommation, la
+rapportées au PIB bougent de même, sans que les montants en euros bougent. Les prix à la consommation, la
 croissance, le chômage et le pouvoir d'achat ne changent pas ; la colonne « déflateur du PIB » du simulateur, elle,
-monte (METHODOLOGIE, encadré du lot 5d).
+suit le PIB en valeur (METHODOLOGIE, encadré du lot 5d).
 
 **Coupes de pensions et d'allocations du rabot : comme des transferts (lot 5e, 16/11/2026, v0.9.0).** Le rabot
 uniforme baisse aussi des pensions, des allocations chômage et des minima sociaux, environ un tiers de ce qu'il

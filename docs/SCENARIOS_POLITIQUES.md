@@ -106,8 +106,8 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 ### Programme Renaissance Attal 2027
 <!-- scenario:renaissance_2027 -->
 
-- **Source** : Programme de G. Attal (Renaissance) : fiches-mesures d'attalpresident.fr et lettre aux Français du 15/10/2026, lus le 11/11/2026
-- **Orientation** : redressement des comptes par la dépense plutôt que par l'impôt (objectif affiché de retour à l'équilibre en une décennie, effort d'abord sur le modèle social et les effectifs publics, sans hausse d'impôt), désormais combiné à des engagements de dépense et de baisse de prélèvements : plan d'investissement « France 2040 » pour l'IA (part publique ~10 Md€/an), baisse des cotisations sur le travail pour « rapprocher le salaire net du salaire brut », financée par les économies d'assurance chômage et revalorisation enseignante. Le candidat adosse ces promesses aux mêmes économies non ventilées ; le paramétrage encode les mesures chiffrables des deux volets — non la cible d'équilibre, qui est un résultat calculé par le moteur.
+- **Source** : Programme de G. Attal (Renaissance) : livret « Prenons un temps d'avance » du 02/12/2026, lu le 11/12/2026 ; fiches-mesures d'attalpresident.fr et lettre aux Français du 15/10/2026, lues le 11/11/2026
+- **Orientation** : redressement des comptes par la dépense plutôt que par l'impôt. Le livret « Prenons un temps d'avance » du 02/12/2026 vise un déficit « sous les 3 % » avant 2032 et l'équilibre en 2037 ; il détaille un plan de 150 Md€ d'économies ligne par ligne, en trois étapes (frein d'urgence dès l'été 2027, budget 2028, réformes structurelles de 2029 à 2032), supprime la CSG sur les salaires inférieurs à 3 000 € bruts (environ 40 Md€, « financée par des économies »), finance un plan pour l'IA (200 Md€ « d'ici 2040 », moitié publics) et revalorise les enseignants, hausse « entièrement financés » par la baisse du nombre d'élèves (4 Md€ d'économies, crédités dans la limite du coût compté, comme pour LR). Le paramétrage compte chaque ligne chiffrée du plan sur le réglage de même nature, au niveau atteint en 2032 pour la troisième étape (lecture écrite sur la fiche) ; deux lignes (durée effective de travail et retour au travail, 5 Md€ chacune), économies attendues d'un changement de comportement que le modèle calcule lui-même, ne sont pas comptées. Les cibles de déficit sont des résultats, calculés par le moteur, pas des paramètres.
 
 ### Programme Horizons Philippe 2027
 <!-- scenario:horizons_2027 -->
@@ -152,18 +152,21 @@ scénario de référence voterait, silencieusement, un ajustement que le législ
 Règle d'encodage n° 5 de METHODOLOGIE (« montant et objet écrits, partage inconnu », décision du mainteneur du
 26/11/2026) : un montant qu'un programme annonce en disant sur quoi il porte, sans le détailler par mesure, est compté ;
 le poste où il est rangé est notre choix, remplacé par le détail dès que le programme le publie. Le même protocole pour
-chacun (mesure du 26/11/2026, refaite le 11/12/2026 pour le RN et LFI, dont l'encodage a reçu des mesures écrites ;
-contrat du site, les neuf autres scénarios tels qu'encodés ; dette publiée, en % du PIB ;
+chacun (mesure du 26/11/2026, refaite pour tous le 11/12/2026 : l'encodage du RN et de LFI a reçu des mesures écrites,
+celui de Renaissance son livret du 02/12/2026 ; contrat du site, les neuf autres scénarios tels qu'encodés ; dette publiée, en % du PIB ;
 rang 1 = la dette la plus basse, ex aequo quand deux dettes publiées sont égales) : le montant est porté en entier sur
 chacun des autres postes que son objet laisse possibles ; quand le simulateur ne peut pas l'y porter en entier, c'est
 dit. Résumé : limite 54 de METHODOLOGIE ; calcul et garde : `tests/test_rangements_publies.py`.
 
-- **RN** : montant annoncé sans détail par mesure (économies « immigration et priorité nationale », 15 Md€ en 2028 puis 29 Md€ par an) ; rangé, faute de précision, en baisse des prestations de solidarité versées aux ménages ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 141,33 au lieu de 140,91 (10ᵉ au lieu de 9ᵉ).
-- **LFI** : montant annoncé sans détail par mesure (22 Md€ d'exonérations supprimées) ; rangé, faute de précision, en niches fiscales et niches sociales des grandes entreprises, au prorata de ce que le simulateur compte de chacune (57 et 68 Md€) ; avec un autre rangement (tout en niches fiscales), dette 2032 141,27 au lieu de 141,10 (10ᵉ, inchangé) ; avec un autre rangement (tout en niches sociales), dette 2032 140,96 au lieu de 141,10 (10ᵉ, inchangé).
-- **Renaissance** : montant annoncé sans détail par mesure (« plus de 7 milliards » d'économies par la réorganisation de l'État et des collectivités, lus comme 7 Md€ par an) ; rangé, faute de précision, en dotations aux collectivités ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 139,83 au lieu de 140,01 (5ᵉ, inchangé).
+- **RN** : montant annoncé sans détail par mesure (économies « immigration et priorité nationale », 15 Md€ en 2028 puis 29 Md€ par an) ; rangé, faute de précision, en baisse des prestations de solidarité versées aux ménages ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 141,33 au lieu de 140,91 (10ᵉ au lieu de 8ᵉ).
+- **LFI** : montant annoncé sans détail par mesure (22 Md€ d'exonérations supprimées) ; rangé, faute de précision, en niches fiscales et niches sociales des grandes entreprises, au prorata de ce que le simulateur compte de chacune (57 et 68 Md€) ; avec un autre rangement (tout en niches fiscales), dette 2032 141,27 au lieu de 141,10 (10ᵉ au lieu de 9ᵉ) ; avec un autre rangement (tout en niches sociales), dette 2032 140,96 au lieu de 141,10 (9ᵉ, inchangé).
+- **Renaissance** : montant annoncé sans détail par mesure (« maîtrise de la dépense publique locale », 5 Md€, et « fin des doublons administratifs et simplification du mille-feuille territorial », 12 Md€, soit 17 Md€ en 2032) ; rangé, faute de précision, en dotations aux collectivités ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 140,95 au lieu de 141,11 (9ᵉ au lieu de 10ᵉ).
+- **Renaissance** : montant annoncé sans détail par mesure (« frein à la progression des dépenses sociales et des prestations sociales », 16 Md€) ; rangé, faute de précision, à parts égales, 8 Md€ de pensions de retraite et 8 Md€ de prestations de solidarité versées aux ménages ; avec un autre rangement (tout en prestations de solidarité), dette 2032 141,12 au lieu de 141,11 (10ᵉ, inchangé) ; avec un autre rangement (tout en pensions de retraite), dette 2032 inchangée, 141,11 (10ᵉ, inchangé). La note globale, elle, bouge : 4,0 avec le rangement retenu, 3,9 tout en prestations de solidarité, 4,1 tout en pensions de retraite (note des inégalités 2,8, 2,2 et 3,5 ; barème de notation du site, mesuré le 11/12/2026).
+- **Renaissance** : montant annoncé sans détail par mesure (« améliorer l'efficacité de la dépense de santé », 5 Md€ dès 2028 puis 15 Md€, soit 20 Md€ en 2032) ; rangé, faute de précision, en efficience de l'hôpital, des soins de ville, de la prévention et de l'organisation des soins ; avec un autre rangement (tout en dépenses d'assurance maladie), impossible dans le simulateur (le curseur des dépenses d'assurance maladie s'arrête à 10 Md€ d'économies par an, dont 6 déjà comptés).
+- **Renaissance** : montant annoncé sans détail par mesure (« lutter contre les fraudes sociales et fiscales », 8 Md€) ; rangé, faute de précision, à parts égales, 4 Md€ de fraude fiscale et 4 Md€ de fraude sociale ; avec un autre rangement (tout en fraude fiscale), dette 2032 140,95 au lieu de 141,11 (9ᵉ au lieu de 10ᵉ) ; avec un autre rangement (tout en fraude sociale), dette 2032 141,26 au lieu de 141,11 (10ᵉ, inchangé).
 - **Horizons** : montant annoncé sans détail par mesure (50 Md€ d'« aides publiques improductives » en moins) ; rangé, faute de précision, en niches fiscales et subventions des grandes entreprises, au prorata de ce que le simulateur compte de chacune (57 et 33 Md€) ; avec un autre rangement (tout en niches fiscales), dette 2032 139,10 au lieu de 139,35 (1ᵉʳ au lieu de 2ᵉ) ; avec un autre rangement (tout en subventions), impossible dans le simulateur (le simulateur ne compte que 33 Md€ de subventions).
-- **PS** : montant annoncé sans détail par mesure (« plus de 7,5 Mds € » d'économies par la suppression des doublons entre l'État et les collectivités, lus comme 7,5 Md€ par an) ; rangé, faute de précision, en dotations aux collectivités ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 140,19 au lieu de 140,24 (6ᵉ ex aequo au lieu de 7ᵉ).
-- **PS** : montant annoncé sans détail par mesure (200 Md€ d'argent public « sur la durée du quinquennat », soit 40 Md€ par an) ; rangé, faute de précision, pour moitié en prestations de solidarité versées aux ménages, pour moitié en investissement de la transition écologique ; avec un autre rangement (tout en investissement de la transition écologique), dette 2032 139,03 au lieu de 140,24 (1ᵉʳ au lieu de 7ᵉ) ; avec un autre rangement (tout en prestations de solidarité), impossible dans le simulateur (le curseur des prestations de solidarité s'arrête à 30 Md€ par an).
+- **PS** : montant annoncé sans détail par mesure (« plus de 7,5 Mds € » d'économies par la suppression des doublons entre l'État et les collectivités, lus comme 7,5 Md€ par an) ; rangé, faute de précision, en dotations aux collectivités ; avec un autre rangement (tout en crédits des ministères et des opérateurs), dette 2032 140,19 au lieu de 140,24 (5ᵉ ex aequo au lieu de 6ᵉ).
+- **PS** : montant annoncé sans détail par mesure (200 Md€ d'argent public « sur la durée du quinquennat », soit 40 Md€ par an) ; rangé, faute de précision, pour moitié en prestations de solidarité versées aux ménages, pour moitié en investissement de la transition écologique ; avec un autre rangement (tout en investissement de la transition écologique), dette 2032 139,03 au lieu de 140,24 (1ᵉʳ au lieu de 6ᵉ) ; avec un autre rangement (tout en prestations de solidarité), impossible dans le simulateur (le curseur des prestations de solidarité s'arrête à 30 Md€ par an).
 
 Les autres scénarios (budget voté, LR, Écologistes, Nouvelle Énergie, Institut Montaigne) n'ont aucun montant rangé
 par nous. Pour Nouvelle Énergie, la clé de partage des économies comptées (60 % aux actifs, 20 % aux impôts de
@@ -218,22 +221,22 @@ pas.
 | asu | asu_activation | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | asu | asu_plafonnement | 0.65 | 0.65 | 0.65 | 0.65 | 0.65 | 0.65 | 0.65 | 0.65 | 0.65 | 0.65 |
 | chomage_alloc | degressivite | false | false | false | false | false | false | false | false | false | false |
-| chomage_alloc | duree | 18 | 18 | 18 | 18 | 12 | 15 | 18 | 18 | 18 | 18 |
-| chomage_alloc | montant | — | — | 39.6 | 31.6 | — | 24.85 | — | — | — | — |
+| chomage_alloc | duree | 18 | 18 | 18 | 15 | 12 | 15 | 18 | 18 | 18 | 18 |
+| chomage_alloc | montant | — | — | 39.6 | 25.1459 | — | 24.85 | — | — | — | — |
 | chomage_alloc | taux_remplacement | 0.6 | 0.6 | — | — | 0.6 | — | 0.6 | 0.6 | 0.6 | 0.6 |
-| collectivites | dotation | 116.6 | 116.6 | 116.6 | 109.6 | 116.6 | 104.6277 | 109.1 | 116.6 | 116.6 | 116.6 |
+| collectivites | dotation | 116.6 | 116.6 | 116.6 | 99.6 | 116.6 | 104.6277 | 109.1 | 116.6 | 116.6 | 116.6 |
 | collectivites | investissement | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | cotisations_patronales | taux | 0.27 | 0.27 | 0.27 | 0.27 | 0.27 | 0.2538 | 0.27 | 0.28 | 0.27 | 0.27 |
 | cotisations_salariales | baisse_points | 0 | 0 | 0 | — | 0 | — | 0 | 0 | 0 | — |
-| cotisations_salariales | montant_md | — | — | — | 5 | — | 15 | — | — | — | 27.03 |
+| cotisations_salariales | montant_md | — | — | — | 40 | — | 15 | — | — | — | 27.03 |
 | csg | progressive | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | csg | taux | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.098039 | 0.085523 | 0.108039 | 0.098039 | 0.098039 |
 | defense | budget | 58 | 58 | 58 | 58 | 58 | 58.1 | 58 | 58 | 58 | 58 |
-| depenses_publiques | credits_etat | — | 6 | 27.19 | 10 | — | -55.9112 | 2.6 | 3 | — | — |
-| depenses_publiques | ondam | — | — | 2.4 | — | — | -5.9861 | 9.6 | — | — | 0.75 |
+| depenses_publiques | credits_etat | — | 6 | 27.19 | -41.3077 | — | -55.9112 | 2.6 | 3 | — | — |
+| depenses_publiques | ondam | — | — | 2.4 | -6 | — | -5.9861 | 9.6 | — | — | 0.75 |
 | depenses_publiques | transferts_capital | — | — | — | 0.66 | — | — | — | — | — | — |
 | droits_succession | variation | — | — | 20 | — | — | — | 25 | — | — | — |
-| education | budget | 65 | 65 | 72.1 | 65 | 65 | 62.8 | 65 | 65 | 65 | 65 |
+| education | budget | 65 | 65 | 72.1 | 61 | 65 | 62.8 | 65 | 65 | 65 | 65 |
 | education | enseignants | 0 | 0 | 10000 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | education | salaires | 0 | 0 | 0 | 6.5 | 20 | 4.4 | 16 | 5 | 0 | 20 |
 | elargissement_ir | taux_contribuables_cible | 0.45 | 0.45 | 0.45 | 0.45 | 0.45 | 0.45 | 0.45 | 0.45 | 0.45 | 0.45 |
@@ -246,8 +249,8 @@ pas.
 | fonction_publique | point_indice | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 10 | 0 | 0 |
 | fonction_publique_reforme | digitalisation | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | fonction_publique_reforme | fusion_agences | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| fraude_fiscale | effort | 0.14 | 0.14 | 0.24 | 0.14 | 0.14 | 0.4068 | 0.14 | 0.14 | 0.14 | 0.14 |
-| fraude_sociale | effort | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.3369 | 0.1 | 0.1 | 0.1 | 0.1 |
+| fraude_fiscale | effort | 0.14 | 0.14 | 0.24 | 0.3361 | 0.14 | 0.4068 | 0.14 | 0.14 | 0.14 | 0.14 |
+| fraude_sociale | effort | 0.1 | 0.1 | 0.1 | 0.3177 | 0.1 | 0.3369 | 0.1 | 0.1 | 0.1 | 0.1 |
 | immigration | ame | 1.2 | 1.2 | 1.2 | 1.2 | 1.2 | 0.4597 | 1.2 | 1.2 | 1.2 | 0.45 |
 | immigration | integration | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 |
 | impot_plancher_patrimoine | taux | — | — | 0.02 | — | — | — | 0.02 | 0.02 | — | — |
@@ -270,8 +273,8 @@ pas.
 | operations_financieres | taux_ttf | 0.004 | 0.004 | — | 0.004 | 0.004 | 0.004 | 0.004 | 0.007 | 0.004 | 0.004 |
 | optimisation_dette | intensite | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | prestations_indexation | taux_indexation | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 1 | 1 | 1 |
-| prestations_menages | pensions | — | — | — | — | — | -13.2783 | — | — | — | — |
-| prestations_menages | solidarite | — | -29 | 22.8 | — | — | -16.5289 | 20 | 8.89 | — | -8 |
+| prestations_menages | pensions | — | — | — | -8 | — | -13.2783 | — | — | — | — |
+| prestations_menages | solidarite | — | -29 | 22.8 | -8 | — | -16.5289 | 20 | 8.89 | — | -8 |
 | rabot_uniforme | exclure_defense | — | — | — | — | — | — | — | — | 1 | — |
 | rabot_uniforme | exclure_dette | — | — | — | — | — | — | — | — | 1 | — |
 | rabot_uniforme | exclure_ue | — | — | — | — | — | — | — | — | 1 | — |
@@ -285,9 +288,9 @@ pas.
 | retraites | duree_annees_montee | — | — | — | — | 10 | — | — | — | — | — |
 | retraites | duree_cotisation | 42.5 | 42 | 40 | 42.5 | 45 | 42.5 | 42.5 | 42.5 | 42.5 | 43.5 |
 | retraites | indexation | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 1 | 1 | 1 |
-| sante | effort_ambu | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
-| sante | effort_hopital | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 |
-| sante | effort_prev_org | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 |
+| sante | effort_ambu | 20 | 20 | 20 | 86.6667 | 20 | 20 | 20 | 20 | 20 | 20 |
+| sante | effort_hopital | 15 | 15 | 15 | 81.6667 | 15 | 15 | 15 | 15 | 15 | 15 |
+| sante | effort_prev_org | 10 | 10 | 10 | 76.6667 | 10 | 10 | 10 | 10 | 10 | 10 |
 | sante | franchise_participation_taux | 120 | 120 | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
 | sante | prevention_budget | 7.5 | 7.5 | 7.5 | 7.5 | 7.5 | 7.5 | 11.2 | 7.5 | 7.5 | 7.5 |
 | smic | montant_brut | 1867.02 | 1867.02 | 2147.55 | 1867.02 | 1867.02 | 1867.02 | 2040.65 | 2000 | 1867.02 | 1867.02 |
@@ -307,8 +310,14 @@ pas.
 - Calendrier, Programme LFI Mélenchon 2027, `recette_exceptionnelle.montant` : une seule année, 2028 (annee)
 - Calendrier, Programme LFI Mélenchon 2027, `recherche_publique.budget` : montant fixé pour chaque année, 2028 : 14.61, 2029 : 19.77, 2030 : 24.95, 2031 : 30.55, 2032 : 36.16 (valeurs)
 - Calendrier, Programme LFI Mélenchon 2027, `transferts_etranger.montant` : montant fixé pour chaque année, 2028 : 2.03, 2029 : 4.05, 2030 : 6.08, 2031 : 8.1, 2032 : 10.13 (valeurs)
+- Calendrier, Programme Renaissance Attal 2027, `chomage_alloc.montant` : montée progressive jusqu'à la fin du mandat (rampe)
+- Calendrier, Programme Renaissance Attal 2027, `collectivites.dotation` : montant fixé pour chaque année, 2028 : 111.6, 2029 : 108.6, 2030 : 105.6, 2031 : 102.6, 2032 : 99.6 (valeurs)
+- Calendrier, Programme Renaissance Attal 2027, `depenses_publiques.credits_etat` : montant fixé pour chaque année, 2028 : -19.3077, 2029 : -24.8077, 2030 : -30.3077, 2031 : -35.8077, 2032 : -41.3077 (valeurs)
+- Calendrier, Programme Renaissance Attal 2027, `education.budget` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme Renaissance Attal 2027, `impots_production.montant` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme Renaissance Attal 2027, `prestations_indexation.taux_indexation` : une seule année, 2028 (annee)
+- Calendrier, Programme Renaissance Attal 2027, `prestations_menages.pensions` : montant fixé pour chaque année, 2028 : 0, 2029 : -2, 2030 : -4, 2031 : -6, 2032 : -8 (valeurs)
+- Calendrier, Programme Renaissance Attal 2027, `prestations_menages.solidarite` : montant fixé pour chaque année, 2028 : 0, 2029 : -2, 2030 : -4, 2031 : -6, 2032 : -8 (valeurs)
 - Calendrier, Programme Renaissance Attal 2027, `retraites.indexation` : une seule année, 2028 (annee)
 - Calendrier, Programme Horizons Philippe 2027, `education.salaires` : montée progressive jusqu'à la fin du mandat (rampe)
 - Calendrier, Programme Horizons Philippe 2027, `impots_production.montant` : montée progressive jusqu'à la fin du mandat (rampe)

@@ -41,6 +41,17 @@ ECO_RN = {2028: -15.0, 2029: -29.0, 2030: -29.0, 2031: -29.0, 2032: -29.0}
 PROGRAMME_RN = {2028: 3.0, 2029: 3.8, 2030: 4.6, 2031: 5.4, 2032: 6.0}
 CREDITS_RN = {'forme': 'valeurs', 'valeurs': {str(a): round(PROGRAMME_RN[a] + ECO_RN[a], 10) for a in MANDAT}}
 CREDITS_PS = rampe_en_valeurs(-7.5, {a: 2.6 for a in MANDAT})
+# Renaissance (fiche du 11/12/2026) : crédits, dotation, pensions et prestations de solidarité en calendrier « valeurs » ;
+# l'autre rangement des collectivités porte, chaque année, la baisse de la dotation sous le droit (116,6 Md€) sur les
+# crédits ; ceux du frein aux prestations sociales (16 Md€, à parts égales : 8 sur chaque poste) le portent en entier
+# sur un seul poste, chaque année le double de la part de la fiche.
+DOTATION_DROIT = 116.6
+CREDITS_REN = {2028: -19.3077, 2029: -24.8077, 2030: -30.3077, 2031: -35.8077, 2032: -41.3077}
+DOTATION_REN = {2028: 111.6, 2029: 108.6, 2030: 105.6, 2031: 102.6, 2032: 99.6}
+FREIN_REN = {str(a): v for a, v in zip(MANDAT, (0.0, -2.0, -4.0, -6.0, -8.0))}
+FREIN_REN_TOUT = {'forme': 'valeurs', 'valeurs': {a: 2 * v for a, v in FREIN_REN.items()}}
+CREDITS_REN_TOUT = {'forme': 'valeurs', 'valeurs': {
+    str(a): round(CREDITS_REN[a] - (DOTATION_DROIT - DOTATION_REN[a]), 4) for a in MANDAT}}
 
 # Un montant rangé par nous : scénario, nom sur la fiche, objet (mots de la source), rangement retenu, autres
 # rangements. Un autre rangement : (libellé, paramètres changés {(levier, paramètre): valeur, None = retiré},
@@ -74,13 +85,48 @@ CAS = [
              ("tout en niches sociales", {('niches_fiscales_tge', 'montant'): None,
                                           ('niches_sociales_tge', 'montant'): 46.0}, {}, None),
          ]),
+    # Renaissance, livret « Prenons un temps d'avance » du 02/12/2026 (fiche du 11/12/2026) : quatre montants rangés.
     dict(sid='renaissance_2027', nom='Renaissance',
-         objet="« plus de 7 milliards » d'économies par la réorganisation de l'État et des collectivités, lus comme "
-               "7 Md€ par an",
+         objet="« maîtrise de la dépense publique locale », 5 Md€, et « fin des doublons administratifs et "
+               "simplification du mille-feuille territorial », 12 Md€, soit 17 Md€ en 2032",
          poste='en dotations aux collectivités',
          autres=[
+             # La baisse de la dotation (5 Md€ en 2028, puis 3 de plus par an) passe, année par année, sur les crédits
+             # du programme, eux-mêmes en calendrier « valeurs » (contrôle : test_les_postes_de_renaissance_...).
              ("tout en crédits des ministères et des opérateurs",
-              {('collectivites', 'dotation'): 116.6, ('depenses_publiques', 'credits_etat'): 3.0}, {}, None),
+              {('collectivites', 'dotation'): DOTATION_DROIT,
+               ('depenses_publiques', 'credits_etat'): CREDITS_REN_TOUT['valeurs']['2032']},
+              {'collectivites.dotation': None, 'depenses_publiques.credits_etat': CREDITS_REN_TOUT}, None),
+         ]),
+    dict(sid='renaissance_2027', nom='Renaissance',
+         objet="« frein à la progression des dépenses sociales et des prestations sociales », 16 Md€",
+         poste='à parts égales, 8 Md€ de pensions de retraite et 8 Md€ de prestations de solidarité versées aux '
+               'ménages',
+         autres=[
+             ("tout en prestations de solidarité",
+              {('prestations_menages', 'solidarite'): -16.0, ('prestations_menages', 'pensions'): None},
+              {'prestations_menages.solidarite': FREIN_REN_TOUT, 'prestations_menages.pensions': None}, None),
+             ("tout en pensions de retraite",
+              {('prestations_menages', 'solidarite'): None, ('prestations_menages', 'pensions'): -16.0},
+              {'prestations_menages.solidarite': None, 'prestations_menages.pensions': FREIN_REN_TOUT}, None),
+         ]),
+    dict(sid='renaissance_2027', nom='Renaissance',
+         objet="« améliorer l'efficacité de la dépense de santé », 5 Md€ dès 2028 puis 15 Md€, soit 20 Md€ en 2032",
+         poste="en efficience de l'hôpital, des soins de ville, de la prévention et de l'organisation des soins",
+         autres=[
+             ("tout en dépenses d'assurance maladie", None, None,
+              "le curseur des dépenses d'assurance maladie s'arrête à 10 Md€ d'économies par an, dont 6 déjà comptés"),
+         ]),
+    dict(sid='renaissance_2027', nom='Renaissance',
+         objet="« lutter contre les fraudes sociales et fiscales », 8 Md€",
+         poste='à parts égales, 4 Md€ de fraude fiscale et 4 Md€ de fraude sociale',
+         autres=[
+             # Rendement du simulateur : 30 Md€ × 0,68 par point d'effort sur la fraude fiscale, 3 × 8,75 Md€ × 0,70
+             # sur la fraude sociale (mêmes coefficients que la fiche) ; base : efforts du budget voté.
+             ("tout en fraude fiscale", {('fraude_fiscale', 'effort'): 0.5322, ('fraude_sociale', 'effort'): 0.1},
+              {}, None),
+             ("tout en fraude sociale", {('fraude_fiscale', 'effort'): 0.14, ('fraude_sociale', 'effort'): 0.5354},
+              {}, None),
          ]),
     dict(sid='ps_2027', nom='PS',
          objet="« plus de 7,5 Mds € » d'économies par la suppression des doublons entre l'État et les collectivités, "
@@ -190,8 +236,10 @@ def phrase(cas, base, lignes):
             continue
         rv = rang(base, cas['sid'], r)
         classement = rang_texte(rv) + (f" au lieu de {rang_texte(r0)}" if rv != r0 else ", inchangé")
-        morceaux.append(f"avec un autre rangement ({libelle}), dette 2032 {fr(r['publiee'][2032])} au lieu de "
-                        f"{fr(b['publiee'][2032])} ({classement})")
+        # Valeurs publiées égales : « inchangée », jamais « 141,11 au lieu de 141,11 » (relecture du 11/12/2026).
+        dette = (f"dette 2032 inchangée, {fr(b['publiee'][2032])}" if fr(r['publiee'][2032]) == fr(b['publiee'][2032])
+                 else f"dette 2032 {fr(r['publiee'][2032])} au lieu de {fr(b['publiee'][2032])}")
+        morceaux.append(f"avec un autre rangement ({libelle}), {dette} ({classement})")
     return tete + ' ; '.join(morceaux) + '.'
 
 
@@ -246,6 +294,27 @@ def test_les_credits_du_rn_sont_ceux_de_la_fiche(scenarios):
     assert sc['apiMeasures']['depenses_publiques']['credits_etat'] == PROGRAMME_RN[2032]
     assert sc['profils']['depenses_publiques.credits_etat'] == {
         'forme': 'valeurs', 'valeurs': {str(a): PROGRAMME_RN[a] for a in MANDAT}}
+
+
+def test_les_postes_de_renaissance_sont_ceux_de_la_fiche(scenarios):
+    """Contrôle des calendriers « valeurs » de Renaissance ci-dessus : crédits, dotation, pensions, prestations de
+    solidarité et efforts contre la fraude sont, année par année, ceux que le site encode, et la dotation du droit est celle du budget
+    voté (sinon un autre rangement changerait aussi le reste du programme)."""
+    sc, plf = scenarios['renaissance_2027'], scenarios['plf_2026']['apiMeasures']
+    assert plf['collectivites']['dotation'] == DOTATION_DROIT
+    m, p = sc['apiMeasures'], sc['profils']
+    assert m['depenses_publiques']['credits_etat'] == CREDITS_REN[2032]
+    assert p['depenses_publiques.credits_etat'] == {'forme': 'valeurs', 'valeurs': {str(a): CREDITS_REN[a] for a in MANDAT}}
+    assert m['collectivites']['dotation'] == DOTATION_REN[2032]
+    assert p['collectivites.dotation'] == {'forme': 'valeurs', 'valeurs': {str(a): DOTATION_REN[a] for a in MANDAT}}
+    assert m['prestations_menages'] == {'solidarite': -8, 'pensions': -8}
+    for poste in ('solidarite', 'pensions'):
+        assert p[f'prestations_menages.{poste}'] == {'forme': 'valeurs', 'valeurs': FREIN_REN}
+    assert (plf['fraude_fiscale']['effort'], plf['fraude_sociale']['effort']) == (0.14, 0.1)
+    assert m['fraude_fiscale']['effort'] == round(0.14 + 4 / (30 * 0.68), 4)
+    assert m['fraude_sociale']['effort'] == round(0.1 + 4 / (3 * 8.75 * 0.70), 4)
+    assert round(0.14 + 8 / (30 * 0.68), 4) == 0.5322 and round(0.1 + 8 / (3 * 8.75 * 0.70), 4) == 0.5354
+    assert m['depenses_publiques']['ondam'] == -6
 
 
 def test_la_rampe_reecrite_en_valeurs_rend_le_scenario(scenarios):
